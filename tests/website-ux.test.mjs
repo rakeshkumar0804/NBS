@@ -156,7 +156,7 @@ test('website: how-to-play accordion at controls location, collapsed with + togg
   }
   assert.equal((site.match(/class="faq-q"/g) || []).length, 6);
   assert.equal((site.match(/class="faq-q" aria-expanded="false"/g) || []).length, 6);
-  assert.match(site, /Not yet\. NBS is solo against AI/);
+  assert.equal((site.match(/Not yet\. NBS is solo against AI right now, but multiplayer with friends is being worked on\./g) || []).length, 2);
   assert.match(site, /progress is saved on your own device, in your browser/);
   assert.match(site, /Rakesh Kumar made NBS as a solo developer/);
   assert.match(site, /"@type":"FAQPage"/);
