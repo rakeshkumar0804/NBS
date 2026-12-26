@@ -38,7 +38,7 @@ test('website UI: two oranges, spacing tokens, one style block, no dead CSS', ()
   assert.match(site, /\.btn\{[^}]*font-weight:600;[^}]*text-transform:none;[^}]*border-radius:9px/);
   assert.match(site, /\.kicker\{[^}]*font-weight:600;letter-spacing:\.1em/);
   assert.match(site, /h1,h2,h3\{[^}]*font-style:normal;text-transform:none/);
-  assert.match(site, /h2\{[^}]*font-weight:600;[^}]*letter-spacing:-\.025em/);
+  assert.match(site, /h2\{[^}]*font-weight:600;[^}]*letter-spacing:-\.02em/);
   assert.doesNotMatch(site, /font-style:italic|font-weight:900|letter-spacing:\.(22|3|58)em/);
   // heading accent <em> must not fall back to browser-default italic
   assert.match(site, /h1 em,h2 em,h3 em\{color:var\(--orange\);font-style:normal;font-family:inherit;font-weight:inherit\}/);
@@ -49,8 +49,10 @@ test('website UI: two oranges, spacing tokens, one style block, no dead CSS', ()
   assert.match(site, />Play free<\/a>/); assert.match(site, /Play now — free/);
   assert.match(site, /<h2>Latest news<\/h2>/);
   assert.doesNotMatch(site, />PLAY|>Play Free|>Play Now|Latest News<\/h2>/);
-  assert.match(site, /Archivo:wght@400;500;600;700;800&family=JetBrains\+Mono:wght@400;600/);
-  assert.doesNotMatch(site, /Archivo:ital/);
+  assert.match(site, /Inter:wght@400;500;600;700;800&family=JetBrains\+Mono:wght@400;600&display=swap/);
+  assert.doesNotMatch(site, /Archivo/);
+  assert.match(site, /--font:"Inter",system-ui/);
+  assert.match(site, /body\{[^}]*font-family:var\(--font\)/);
   assert.match(site, /scrollbar-width:thin/);
   assert.match(site, /\.btn:focus-visible[^}]*outline:2px solid var\(--orange\)/);
 });
