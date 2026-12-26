@@ -139,4 +139,28 @@ test('website: how-to-play accordion at controls location, collapsed with + togg
   assert.ok(site.indexOf('id="controls"') < site.indexOf('id="news"'));
   assert.ok(site.indexOf('id="contact"') < site.indexOf('<footer>'));
   assert.ok(!site.slice(site.indexOf('id="contact"')).includes('How to play'));
+  // narrow reference column: + sits near the heading, left edge aligned with site column
+  assert.match(site, /\.howto-col\{max-width:920px\}/);
+  assert.match(site, /<div class="wrap"><div class="howto-col">/);
+  assert.doesNotMatch(site, /\.howto-col\{[^}]*margin:0 auto/);
+  // Questions FAQ: plain two-column accordion rows, no boxes, honest answers
+  assert.match(site, /<div class="faq" id="questions">\s*<h2>Questions<\/h2>/);
+  assert.match(site, /\.faq-grid\{display:grid;grid-template-columns:1fr 1fr;/);
+  assert.match(site, /@media \(max-width:760px\)\{\.faq-grid\{grid-template-columns:1fr\}\}/);
+  assert.match(site, /\.faq-item\{border-bottom:1px solid var\(--line\)\}/);
+  assert.doesNotMatch(site, /\.faq-item\{[^}]*background:/);
+  assert.doesNotMatch(site, /\.faq-icon\{[^}]*border:/);
+  for (const q of ['Is NBS free to play?','Do I need to download NBS?','Can I play NBS on my phone?',
+    'Can I play NBS with friends?','Is NBS safe to play?','Who made NBS?']) {
+    assert.ok(site.includes(q), `missing FAQ ${q}`);
+  }
+  assert.equal((site.match(/class="faq-q"/g) || []).length, 6);
+  assert.equal((site.match(/class="faq-q" aria-expanded="false"/g) || []).length, 6);
+  assert.match(site, /Not yet\. NBS is solo against AI/);
+  assert.match(site, /progress is saved on your own device, in your browser/);
+  assert.match(site, /Rakesh Kumar made NBS as a solo developer/);
+  assert.match(site, /"@type":"FAQPage"/);
+  // FAQ sits under How to play, before news
+  assert.ok(site.indexOf('id="howtoPanel"') < site.indexOf('id="questions"'));
+  assert.ok(site.indexOf('id="questions"') < site.indexOf('id="news"'));
 });
