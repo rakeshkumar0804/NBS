@@ -61,7 +61,14 @@ test('website UI: dark news, framed logo, weapon backdrop, numeral stats', () =>
   assert.match(site, /\.news-card\{background:var\(--panel\)/);
   assert.match(site, /\.logo img\{[^}]*border-radius:14px/);
   assert.match(site, /\.weapon-art\{[^}]*radial-gradient/);
-  assert.match(site, /<b>0<\/b><span>Cost to play<\/span>/);
+  assert.match(site, /<b class="word">Free<\/b><span>To play<\/span>/);
+  assert.match(site, /<b class="word">No download<\/b><span>In your browser<\/span>/);
+  assert.match(site, /<b class="word">No account<\/b><span>Just open and play<\/span>/);
+  assert.doesNotMatch(site, /<b>0<\/b>/);
+  assert.match(site, /Real fights from District 09, Dry Dock, Redstone and Citadel/);
+  assert.match(site, /shot-drydock\.svg\?v=dd2/);
+  assert.equal((site.match(/chapter-go">Play chapter/g)||[]).length, 1);
+  for (const n of ['01','02','03']) assert.match(site, new RegExp('chapter-go">Unlocks after Chapter '+n));
   assert.match(site, /<b>1<\/b><span>Player vs AI<\/span>/);
   assert.match(site, /Aim down sights/);
   assert.doesNotMatch(site, /class="tag"/);

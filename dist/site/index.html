@@ -149,6 +149,7 @@ section{position:relative}
 .stat:first-child{border-left:0}
 .stat b{display:block;font-weight:700;font-size:clamp(2rem,4.2vw,3.1rem);line-height:1.05;letter-spacing:-.03em;color:#fff}
 .stat b i{color:var(--orange)}
+.stat b.word{font-size:clamp(1.35rem,2.6vw,2rem);line-height:1.55;white-space:nowrap}
 .stat > span{display:block;margin-top:.55rem;font-family:var(--font);font-size:.68rem;
   font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:var(--faint)}
 
@@ -585,7 +586,7 @@ footer{background:#04070b;padding:clamp(44px,6vw,64px) 0 0}
     <div class="sec-head reveal">
       <span class="kicker">Screenshots</span>
       <h2>Straight from <em>the game.</em></h2>
-      <p class="lede">Real fights from District 09, Redstone and Citadel. Tap any shot to view it big.</p>
+      <p class="lede">Real fights from District 09, Dry Dock, Redstone and Citadel. Tap any shot to view it big.</p>
     </div>
     <div class="gal-grid reveal">
       <figure class="g-clip">
@@ -597,7 +598,7 @@ footer{background:#04070b;padding:clamp(44px,6vw,64px) 0 0}
       <button class="gal g-shot" data-cap="Redstone cliffs — M-60"><img src="media/shot-redstone.svg?v=ux1" alt="First-person M-60 view over Redstone desert cliffs" loading="lazy"><figcaption><b>Redstone cliffs</b> · M-60</figcaption></button>
       <button class="gal g-shot" data-cap="Citadel — relay doorway"><img src="media/shot-citadel.svg?v=ux1" alt="First-person M-60 view at the Citadel relay doorway" loading="lazy"><figcaption><b>Citadel</b> · Relay doorway</figcaption></button>
       <button class="gal g-shot" data-cap="District 09 — M-60"><img src="media/shot-district.svg?v=ux1" alt="First-person M-60 view on a District 09 rooftop, enemy close" loading="lazy"><figcaption><b>District 09</b> · M-60</figcaption></button>
-      <button class="gal g-half" data-cap="Dry Dock — container lanes"><img src="media/shot-drydock.svg?v=ux1" alt="First-person combat among Dry Dock containers" loading="lazy"><figcaption><b>Dry Dock</b> · Container lanes</figcaption></button>
+      <button class="gal g-half" data-cap="Dry Dock — container lanes"><img src="media/shot-drydock.svg?v=dd2" alt="First-person combat among Dry Dock containers" loading="lazy"><figcaption><b>Dry Dock</b> · Container lanes</figcaption></button>
       <button class="gal g-half" data-cap="District 09 — rooftop fight"><img src="media/shot-district2.svg?v=ux1" alt="First-person rooftop fight in District 09" loading="lazy"><figcaption><b>District 09</b> · Rooftop fight</figcaption></button>
     </div>
   </div>
@@ -607,9 +608,9 @@ footer{background:#04070b;padding:clamp(44px,6vw,64px) 0 0}
 <section class="stats" aria-label="Game numbers">
   <div class="wrap">
     <div class="stats-grid">
-      <div class="stat"><b>0</b><span>Cost to play</span></div>
-      <div class="stat"><b>0</b><span>Downloads</span></div>
-      <div class="stat"><b>0</b><span>Accounts</span></div>
+      <div class="stat"><b class="word">Free</b><span>To play</span></div>
+      <div class="stat"><b class="word">No download</b><span>In your browser</span></div>
+      <div class="stat"><b class="word">No account</b><span>Just open and play</span></div>
       <div class="stat"><b><span data-count="40">40</span></b><span>Missions</span></div>
       <div class="stat"><b>1</b><span>Player vs AI</span></div>
     </div>
@@ -634,15 +635,15 @@ footer{background:#04070b;padding:clamp(44px,6vw,64px) 0 0}
       <a class="chapter reveal" data-n="01" href="https://rakeshkumar0804.github.io/NBS/?map=district&mode=story" aria-label="Play Chapter 01 in the game">
         <span class="no">Chapter 01</span><h3>District 09</h3>
         <p>The blackout starts here. Fight through silent streets to the relay terminal and find out who pulled the plug.</p><span class="chapter-go">Play chapter →</span></a>
-      <a class="chapter reveal" data-n="02" href="https://rakeshkumar0804.github.io/NBS/?map=harbor&mode=story" aria-label="Play Chapter 02 in the game">
+      <a class="chapter reveal" data-n="02" href="https://rakeshkumar0804.github.io/NBS/?map=harbor&mode=story" aria-label="Chapter 02 unlocks after Chapter 01">
         <span class="no">Chapter 02</span><h3>Dry Dock</h3>
-        <p>A ship that never sailed, containers stacked like walls, and patrols that know every corner. The signal is moving cargo.</p><span class="chapter-go">Play chapter →</span></a>
-      <a class="chapter reveal" data-n="03" href="https://rakeshkumar0804.github.io/NBS/?map=quarry&mode=story" aria-label="Play Chapter 03 in the game">
+        <p>A ship that never sailed, containers stacked like walls, and patrols that know every corner. The signal is moving cargo.</p><span class="chapter-go">Unlocks after Chapter 01</span></a>
+      <a class="chapter reveal" data-n="03" href="https://rakeshkumar0804.github.io/NBS/?map=quarry&mode=story" aria-label="Chapter 03 unlocks after Chapter 02">
         <span class="no">Chapter 03</span><h3>Redstone</h3>
-        <p>Red rock, long sightlines and nowhere to hide. If you can see the Citadel, the Citadel can see you.</p><span class="chapter-go">Play chapter →</span></a>
-      <a class="chapter reveal" data-n="04" href="https://rakeshkumar0804.github.io/NBS/?map=citadel&mode=story" aria-label="Play Chapter 04 in the game">
+        <p>Red rock, long sightlines and nowhere to hide. If you can see the Citadel, the Citadel can see you.</p><span class="chapter-go">Unlocks after Chapter 02</span></a>
+      <a class="chapter reveal" data-n="04" href="https://rakeshkumar0804.github.io/NBS/?map=citadel&mode=story" aria-label="Chapter 04 unlocks after Chapter 03">
         <span class="no">Chapter 04</span><h3>Citadel</h3>
-        <p>The source of the Black Signal. One fortress, one beacon, one last extraction. Finish it loud.</p><span class="chapter-go">Play chapter →</span></a>
+        <p>The source of the Black Signal. One fortress, one beacon, one last extraction. Finish it loud.</p><span class="chapter-go">Unlocks after Chapter 03</span></a>
     </div>
   </div>
 </section>
