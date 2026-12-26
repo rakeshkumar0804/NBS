@@ -304,25 +304,24 @@ a.chapter:hover{border-color:var(--orange);transform:translateY(-3px)}
   background:var(--panel);color:#fff;font-size:1.25rem;line-height:1}
 
 /* ---------- controls ---------- */
-.controls{background:var(--bg2);padding:clamp(30px,4.5vw,48px) 0}
+.controls{background:var(--bg2);padding:clamp(20px,3.5vw,36px) 0}
 .howto-head{margin:0}
 .howto-toggle{width:100%;display:flex;align-items:center;justify-content:space-between;gap:20px;
-  text-align:left;background:var(--panel);color:var(--ink);border:1px solid var(--line);
-  border-left:3px solid var(--orange);border-radius:14px;padding:22px 26px;transition:border-color .2s ease,background .2s ease}
-.howto-toggle:hover{border-color:var(--orange)}
-.howto-name{display:block;font-size:clamp(1.45rem,3vw,2.05rem);font-weight:600;letter-spacing:-.025em;
+  text-align:left;background:none;color:var(--ink);border:none;border-bottom:1px solid var(--line);
+  border-radius:0;padding:6px 2px 18px;transition:color .2s ease}
+.howto-toggle:hover{color:var(--orange)}
+.howto-name{display:block;font-size:clamp(1.4rem,2.6vw,1.85rem);font-weight:600;letter-spacing:-.025em;
   line-height:1.15;text-transform:none}
-.howto-sub{display:block;margin-top:.55rem;font-family:"Archivo",system-ui,sans-serif;font-size:.68rem;
-  font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:var(--orange)}
-.howto-icon{flex:none;width:44px;height:44px;display:grid;place-items:center;border:1px solid var(--line);border-radius:10px;
-  color:var(--orange);font-size:1.5rem;font-weight:400;line-height:1}
-.howto-toggle:hover .howto-icon{border-color:var(--orange)}
+.howto-sub{display:block;margin-top:.35rem;font-size:.92rem;font-weight:400;letter-spacing:0;
+  text-transform:none;color:var(--muted)}
+.howto-icon{flex:none;color:var(--muted);font-size:1.4rem;font-weight:400;line-height:1;transition:color .2s ease}
+.howto-toggle:hover .howto-icon{color:var(--orange)}
 .howto-panel{display:grid;grid-template-rows:0fr;transition:grid-template-rows .45s ease}
 .howto-panel.open{grid-template-rows:1fr}
 .howto-panel[hidden]{display:none}
 .howto-inner{overflow:hidden;min-height:0}
-.howto-body{padding-top:clamp(28px,4vw,44px)}
-@media (max-width:760px){.howto-toggle{padding:18px}.howto-icon{width:40px;height:40px}}
+.howto-body{padding-top:clamp(24px,3.5vw,38px)}
+@media (max-width:760px){.howto-toggle{padding:4px 2px 16px}}
 .ctrl-grid{display:grid;grid-template-columns:1.15fr .85fr;gap:clamp(30px,5vw,64px);align-items:center}
 .ctrl-h2{margin:.9rem 0 1rem}
 .keys{display:grid;grid-template-columns:1fr 1fr;gap:14px clamp(28px,4vw,56px);margin-top:34px;

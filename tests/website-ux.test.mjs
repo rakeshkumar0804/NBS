@@ -98,6 +98,11 @@ test('website: how-to-play accordion at controls location, collapsed with + togg
   assert.match(site, /<div class="howto-panel" id="howtoPanel" role="region" aria-labelledby="howtoToggle" hidden>/);
   assert.match(site, /\.howto-panel\{display:grid;grid-template-rows:0fr;transition:grid-template-rows \.45s ease\}/);
   assert.match(site, /\.howto-panel\.open\{grid-template-rows:1fr\}/);
+  // plain listing row: no card box/border/background, plain + icon, hairline divider only
+  assert.match(site, /\.howto-toggle\{[^}]*background:none;[^}]*border:none;border-bottom:1px solid var\(--line\);/);
+  assert.doesNotMatch(site, /\.howto-toggle\{[^}]*background:var\(--panel\)/);
+  assert.doesNotMatch(site, /\.howto-icon\{[^}]*border:/);
+  assert.match(site, /\.howto-sub\{[^}]*text-transform:none;color:var\(--muted\)\}/);
   // toggle swaps + to × and flips aria-expanded; hash arrival auto-opens
   assert.match(site, /howtoIcon\.textContent = open \? "×" : "\+"/);
   assert.match(site, /setAttribute\("aria-expanded", open \? "true" : "false"\)/);
