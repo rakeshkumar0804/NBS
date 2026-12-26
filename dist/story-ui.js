@@ -38,7 +38,7 @@ export function createStoryUI({map,getGame,getMode,getDifficulty,onStart,onResum
    {const credits=$('story-credits');if(credits)credits.hidden=!(won&&map.id==='citadel');}
    $('story-panel-time').textContent=clock(s.elapsed);$('story-panel-kills').textContent=g.stats.kills;$('story-panel-stage').textContent=`CHECKPOINT ${s.stage+1} / 4`;
    $('story-radio-log').replaceChildren();for(const entry of log){const row=document.createElement('p'),name=document.createElement('strong');name.textContent=entry.speaker;row.append(name,document.createTextNode(entry.line));$('story-radio-log').append(row);}
-   $('story-log-details').hidden=won||!log.length;$('story-resume').hidden=!!r;$('story-retry').hidden=won;$('story-replay').hidden=!won;$('story-replay').textContent=`REPLAY CHAPTER ${chapter.number} ↗`;$('story-frontline').hidden=!won;
+   $('story-log-details').hidden=won||!log.length;$('story-feedback').hidden=!r;$('story-resume').hidden=!!r;$('story-retry').hidden=won;$('story-replay').hidden=!won;$('story-replay').textContent=`REPLAY CHAPTER ${chapter.number} ↗`;$('story-frontline').hidden=!won;
    const nextLink=$('story-next').querySelector('a'),hasNext=won&&!$('story-next').hidden&&!!nextLink;
    if(nextLink)nextLink.className=hasNext?'primary':'secondary';$('story-replay').className=hasNext?'secondary':'primary';
   },

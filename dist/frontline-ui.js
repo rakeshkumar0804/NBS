@@ -111,7 +111,7 @@ export function createFrontlineUI({map,getGame,getMode,onOpen,onResume,onBank,on
    $('frontline-panel-detail').textContent=`Pressure ${f.tier} · best streak ${f.bestStreak} · ${g.stats.headshots} headshot eliminations · ${r?.accuracy??(g.stats.shots?Math.round(g.stats.hits/g.stats.shots*100):0)}% accuracy`;
    const best=records.runs[frontlineRecordKey({map:map.id,difficulty:g.difficulty,daily:f.daily,wave:f.wave,day:f.day})];
    $('frontline-panel-note').textContent=r?`${newBest?'NEW PERSONAL BEST · ':''}Best score ${(best?.score||0).toLocaleString()} · longest run ${formatCombatTime(best?.seconds||0)}. ${f.daily?'Retry today’s seed or return to change the map.':'Fresh run = new zone order and squads.'}`:'The clock and enemies are paused. Bank this run to save your score, or resume the fight.';
-   $('frontline-resume').hidden=!!r;$('frontline-bank').hidden=!!r;$('frontline-retry').hidden=!r;$('frontline-title').hidden=!r;
+   $('frontline-feedback').hidden=!r;$('frontline-resume').hidden=!!r;$('frontline-bank').hidden=!!r;$('frontline-retry').hidden=!r;$('frontline-title').hidden=!r;
    $('frontline-retry').textContent=f.daily?'RETRY DAILY CHALLENGE ↗':'START A FRESH RUN ↗';
   },
   update(){const g=getGame(),f=g.frontline;$('frontline-hud').hidden=!f||getMode()!=='play';const panel=$('assignment-panel');if(f&&panel.parentElement!==$('frontline-hud'))$('frontline-hud').appendChild(panel);else if(!f&&panel.parentElement===$('frontline-hud'))$('hud').appendChild(panel);if(!f)return;
