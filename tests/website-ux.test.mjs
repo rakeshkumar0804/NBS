@@ -32,21 +32,30 @@ test('website UI: two oranges, spacing tokens, one style block, no dead CSS', ()
   assert.equal((site.match(/<style>/g) || []).length, 1);
   assert.doesNotMatch(site, /\.torn|\.logo-box|\.feat-grid|\.studio-grid|\.banner-card|\.story-copy/);
   assert.doesNotMatch(site, /font-weight:(550|650|750|850)/);
-  // calm weight hierarchy: body regular, emphasis semibold, 900 only hero wordmark
+  // premium clean typography: normal headings, semibold, no italic/uppercase shouting
   assert.match(site, /body\{[^}]*font-weight:400/);
   assert.match(site, /b,strong\{font-weight:600\}/);
-  assert.match(site, /\.btn\{[^}]*font-weight:700/);
-  assert.match(site, /\.kicker\{[^}]*font-weight:600/);
-  assert.match(site, /h2\{[^}]*font-weight:700/);
-  assert.equal((site.match(/font-weight:900/g) || []).length, 1);
-  assert.match(site, /Archivo:ital,wght@0,400;0,500;0,600;0,700;0,800;1,700;1,800;1,900&family=JetBrains\+Mono:wght@400;600/);
+  assert.match(site, /\.btn\{[^}]*font-weight:600;[^}]*text-transform:none;[^}]*border-radius:9px/);
+  assert.match(site, /\.kicker\{[^}]*font-weight:600;letter-spacing:\.1em/);
+  assert.match(site, /h1,h2,h3\{[^}]*font-style:normal;text-transform:none/);
+  assert.match(site, /h2\{[^}]*font-weight:600;[^}]*letter-spacing:-\.025em/);
+  assert.doesNotMatch(site, /font-style:italic|font-weight:900|letter-spacing:\.(22|3|58)em/);
+  assert.match(site, /\.hero h1\{font-weight:800/);
+  assert.match(site, /\.hero-sub\{font-weight:600;[^}]*text-transform:none/);
+  assert.match(site, /\.nav-links a\{[^}]*font-weight:500;[^}]*text-transform:none/);
+  assert.match(site, /\.howto-name\{[^}]*font-weight:600;[^}]*text-transform:none/);
+  assert.match(site, />Play free<\/a>/); assert.match(site, /Play now — free/);
+  assert.match(site, /<h2>Latest news<\/h2>/);
+  assert.doesNotMatch(site, />PLAY|>Play Free|>Play Now|Latest News<\/h2>/);
+  assert.match(site, /Archivo:wght@400;500;600;700;800&family=JetBrains\+Mono:wght@400;600/);
+  assert.doesNotMatch(site, /Archivo:ital/);
   assert.match(site, /scrollbar-width:thin/);
-  assert.match(site, /\.btn:focus-visible[^}]*drop-shadow/);
+  assert.match(site, /\.btn:focus-visible[^}]*outline:2px solid var\(--orange\)/);
 });
 test('website UI: dark news, framed logo, weapon backdrop, numeral stats', () => {
-  assert.doesNotMatch(site, /border-radius:14px|hero-meta/);
+  assert.doesNotMatch(site, /hero-meta/); assert.match(site, /\.news-card\{[^}]*border-radius:16px/);
   assert.match(site, /\.news-card\{background:var\(--panel\)/);
-  assert.match(site, /\.logo img\{[^}]*clip-path/);
+  assert.match(site, /\.logo img\{[^}]*border-radius:14px/);
   assert.match(site, /\.weapon-art\{[^}]*radial-gradient/);
   assert.match(site, /<b>0<\/b><span>Cost to play<\/span>/);
   assert.match(site, /<b>1<\/b><span>Player vs AI<\/span>/);
