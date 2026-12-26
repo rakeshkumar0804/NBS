@@ -40,6 +40,8 @@ test('website UI: two oranges, spacing tokens, one style block, no dead CSS', ()
   assert.match(site, /h1,h2,h3\{[^}]*font-style:normal;text-transform:none/);
   assert.match(site, /h2\{[^}]*font-weight:600;[^}]*letter-spacing:-\.025em/);
   assert.doesNotMatch(site, /font-style:italic|font-weight:900|letter-spacing:\.(22|3|58)em/);
+  // heading accent <em> must not fall back to browser-default italic
+  assert.match(site, /h1 em,h2 em,h3 em\{color:var\(--orange\);font-style:normal;font-family:inherit;font-weight:inherit\}/);
   assert.match(site, /\.hero h1\{font-weight:800/);
   assert.match(site, /\.hero-sub\{font-weight:600;[^}]*text-transform:none/);
   assert.match(site, /\.nav-links a\{[^}]*font-weight:500;[^}]*text-transform:none/);
