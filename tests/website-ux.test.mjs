@@ -151,15 +151,25 @@ test('website: how-to-play accordion at controls location, collapsed with + togg
   assert.doesNotMatch(site, /\.faq-item\{[^}]*background:/);
   assert.doesNotMatch(site, /\.faq-icon\{[^}]*border:/);
   for (const q of ['Is NBS free to play?','Do I need to download NBS?','Can I play NBS on my phone?',
-    'Can I play NBS with friends?','Is NBS safe to play?','Who made NBS?']) {
+    'Can I play NBS with friends?','Is NBS safe to play?','Who made NBS?',
+    'Will my progress be saved?','What computer do I need?','Can I play offline?',
+    'I have never played a shooter. Is it hard to start?','How long is the story?',
+    'I found a bug. Where do I report it?']) {
     assert.ok(site.includes(q), `missing FAQ ${q}`);
   }
-  assert.equal((site.match(/class="faq-q"/g) || []).length, 6);
-  assert.equal((site.match(/class="faq-q" aria-expanded="false"/g) || []).length, 6);
+  assert.equal((site.match(/class="faq-q"/g) || []).length, 12);
+  assert.equal((site.match(/class="faq-q" aria-expanded="false"/g) || []).length, 12);
   assert.equal((site.match(/Not yet\. NBS is solo against AI right now, but multiplayer with friends is being worked on\./g) || []).length, 2);
   assert.match(site, /progress is saved on your own device, in your browser/);
   assert.match(site, /Rakesh Kumar made NBS as a solo developer/);
   assert.match(site, /"@type":"FAQPage"/);
+  // first-time player answers: honest, verified, in visible FAQ and JSON-LD alike
+  for (const a of ['saved in the same browser on the same device',
+    'browser that supports WebGL', 'you need internet to open the game',
+    'practise first in Combat Academy', '4 chapters, one on each of four maps',
+    'Mail rakeshchauhan6651@gmail.com']) {
+    assert.equal(site.split(a).length - 1, 2, `FAQ answer not in both visible + JSON-LD: ${a}`);
+  }
   // FAQ sits under How to play, before news
   assert.ok(site.indexOf('id="howtoPanel"') < site.indexOf('id="questions"'));
   assert.ok(site.indexOf('id="questions"') < site.indexOf('id="news"'));
