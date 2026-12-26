@@ -93,7 +93,8 @@ test('website: how-to-play accordion at controls location, collapsed with + togg
   assert.match(site, /#how-to-play\{scroll-margin-top:90px\}/);
   // collapsed by default: clean How to play row, + icon, tap to expand
   assert.match(site, /<h2 class="howto-head" id="how-to-play"><button class="howto-toggle" id="howtoToggle" aria-expanded="false" aria-controls="howtoPanel">/);
-  assert.match(site, /<span class="howto-name">How to play NBS<\/span><span class="howto-sub">Keyboard \+ mouse controls<\/span>/);
+  assert.match(site, /<span class="howto-name">How to play NBS<\/span><span class="howto-icon"/);
+  assert.doesNotMatch(site, /howto-sub/); // reference-clean: no subtitle clutter
   assert.match(site, /<span class="howto-icon" id="howtoIcon" aria-hidden="true">\+<\/span>/);
   assert.match(site, /<div class="howto-panel" id="howtoPanel" role="region" aria-labelledby="howtoToggle" hidden>/);
   assert.match(site, /\.howto-panel\{display:grid;grid-template-rows:0fr;transition:grid-template-rows \.45s ease\}/);
@@ -102,7 +103,7 @@ test('website: how-to-play accordion at controls location, collapsed with + togg
   assert.match(site, /\.howto-toggle\{[^}]*background:none;[^}]*border:none;border-bottom:1px solid var\(--line\);/);
   assert.doesNotMatch(site, /\.howto-toggle\{[^}]*background:var\(--panel\)/);
   assert.doesNotMatch(site, /\.howto-icon\{[^}]*border:/);
-  assert.match(site, /\.howto-sub\{[^}]*text-transform:none;color:var\(--muted\)\}/);
+  assert.match(site, /\.howto-name\{[^}]*font-size:clamp\(1\.45rem,2\.4vw,1\.75rem\)/);
   // toggle swaps + to × and flips aria-expanded; hash arrival auto-opens
   assert.match(site, /howtoIcon\.textContent = open \? "×" : "\+"/);
   assert.match(site, /setAttribute\("aria-expanded", open \? "true" : "false"\)/);
@@ -140,7 +141,7 @@ test('website: how-to-play accordion at controls location, collapsed with + togg
   assert.ok(site.indexOf('id="contact"') < site.indexOf('<footer>'));
   assert.ok(!site.slice(site.indexOf('id="contact"')).includes('How to play'));
   // narrow reference column: + sits near the heading, left edge aligned with site column
-  assert.match(site, /\.howto-col\{max-width:920px\}/);
+  assert.match(site, /\.howto-col\{max-width:960px\}/);
   assert.match(site, /<div class="wrap"><div class="howto-col">/);
   assert.doesNotMatch(site, /\.howto-col\{[^}]*margin:0 auto/);
   // Questions FAQ: plain two-column accordion rows, no boxes, honest answers
@@ -159,6 +160,18 @@ test('website: how-to-play accordion at controls location, collapsed with + togg
   }
   assert.equal((site.match(/class="faq-q"/g) || []).length, 12);
   assert.equal((site.match(/class="faq-q" aria-expanded="false"/g) || []).length, 12);
+  // player-journey order, left-to-right pairs, visible and JSON-LD alike
+  const faqOrder = ['Is NBS free to play?','Do I need to download NBS?','Can I play NBS on my phone?',
+    'Can I play NBS with friends?','Is NBS safe to play?','Will my progress be saved?',
+    'What computer do I need?','Can I play offline?','I have never played a shooter. Is it hard to start?',
+    'How long is the story?','Who made NBS?','I found a bug. Where do I report it?'];
+  const visible = [...site.matchAll(/class="faq-q"[^>]*><span>([^<]+)<\/span>/g)].map(m => m[1]);
+  assert.deepEqual(visible, faqOrder);
+  const ld = JSON.parse(site.match(/\{"@context":"https:\/\/schema\.org","@type":"FAQPage".*?\}\n/)[0]);
+  assert.deepEqual(ld.mainEntity.map(e => e.name), faqOrder);
+  assert.match(site, /\.faq\{margin-top:48px\}/);
+  assert.match(site, /\.faq h2\{font-size:clamp\(1\.45rem,2\.4vw,1\.75rem\)/);
+  assert.match(site, /\.faq-a\{[^}]*font-size:\.95rem\}/);
   assert.equal((site.match(/Not yet\. NBS is solo against AI right now, but multiplayer with friends is being worked on\./g) || []).length, 2);
   assert.match(site, /progress is saved on your own device, in your browser/);
   assert.match(site, /Rakesh Kumar made NBS as a solo developer/);

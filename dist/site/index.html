@@ -20,7 +20,7 @@
 {"@context":"https://schema.org","@type":"VideoGame","name":"NBS: Nine Blocks Silent","url":"https://rakeshkumar0804.github.io/NBS/","genre":"Tactical first-person shooter","gamePlatform":"Web browser","operatingSystem":"Any (web browser)","author":{"@type":"Person","name":"Rakesh Kumar"},"offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}
 </script>
 <script type="application/ld+json">
-{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Is NBS free to play?","acceptedAnswer":{"@type":"Answer","text":"Yes. NBS is free to play in your browser. There is no payment, and nothing to buy."}},{"@type":"Question","name":"Do I need to download NBS?","acceptedAnswer":{"@type":"Answer","text":"No download and no account. Open the game link, click Enter Lobby, and you are in."}},{"@type":"Question","name":"Can I play NBS on my phone?","acceptedAnswer":{"@type":"Answer","text":"Basic touch controls work on a phone or tablet, but crouch and peek are keyboard-only for now. For the real fight, a computer with keyboard and mouse is best."}},{"@type":"Question","name":"Can I play NBS with friends?","acceptedAnswer":{"@type":"Answer","text":"Not yet. NBS is solo against AI right now, but multiplayer with friends is being worked on."}},{"@type":"Question","name":"Is NBS safe to play?","acceptedAnswer":{"@type":"Answer","text":"Yes. The game runs in your browser with no download or install, and your progress is saved on your own device, in your browser."}},{"@type":"Question","name":"Who made NBS?","acceptedAnswer":{"@type":"Answer","text":"Rakesh Kumar made NBS as a solo developer."}},{"@type":"Question","name":"Will my progress be saved?","acceptedAnswer":{"@type":"Answer","text":"Yes. Your story progress, records and settings are saved in the same browser on the same device. If you clear your browser data, or switch to another browser or device, that saved progress will not carry over."}},{"@type":"Question","name":"What computer do I need?","acceptedAnswer":{"@type":"Answer","text":"A normal modern computer with an up-to-date browser that supports WebGL, plus a keyboard and mouse. You do not need a powerful gaming PC to try it — if the game feels slow, set Render quality to Performance in Settings."}},{"@type":"Question","name":"Can I play offline?","acceptedAnswer":{"@type":"Answer","text":"No. NBS loads in your browser, so you need internet to open the game."}},{"@type":"Question","name":"I have never played a shooter. Is it hard to start?","acceptedAnswer":{"@type":"Answer","text":"No. Start with Story Chapter 01 in District 09, or practise first in Combat Academy, where you respawn and can leave any time. The controls are the usual WASD and mouse."}},{"@type":"Question","name":"How long is the story?","acceptedAnswer":{"@type":"Answer","text":"The Black Signal story has 4 chapters, one on each of four maps, and every chapter has 4 checkpoints. After the story there are 40 missions and other modes to keep playing."}},{"@type":"Question","name":"I found a bug. Where do I report it?","acceptedAnswer":{"@type":"Answer","text":"Mail rakeshchauhan6651@gmail.com, or use the contact section below. Say what happened and which map or mode you were in — that helps a lot."}}]}
+{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Is NBS free to play?","acceptedAnswer":{"@type":"Answer","text":"Yes. NBS is free to play in your browser. There is no payment, and nothing to buy."}},{"@type":"Question","name":"Do I need to download NBS?","acceptedAnswer":{"@type":"Answer","text":"No download and no account. Open the game link, click Enter Lobby, and you are in."}},{"@type":"Question","name":"Can I play NBS on my phone?","acceptedAnswer":{"@type":"Answer","text":"Basic touch controls work on a phone or tablet, but crouch and peek are keyboard-only for now. For the real fight, a computer with keyboard and mouse is best."}},{"@type":"Question","name":"Can I play NBS with friends?","acceptedAnswer":{"@type":"Answer","text":"Not yet. NBS is solo against AI right now, but multiplayer with friends is being worked on."}},{"@type":"Question","name":"Is NBS safe to play?","acceptedAnswer":{"@type":"Answer","text":"Yes. The game runs in your browser with no download or install, and your progress is saved on your own device, in your browser."}},{"@type":"Question","name":"Will my progress be saved?","acceptedAnswer":{"@type":"Answer","text":"Yes. Your story progress, records and settings are saved in the same browser on the same device. If you clear your browser data, or switch to another browser or device, that saved progress will not carry over."}},{"@type":"Question","name":"What computer do I need?","acceptedAnswer":{"@type":"Answer","text":"A normal modern computer with an up-to-date browser that supports WebGL, plus a keyboard and mouse. You do not need a powerful gaming PC to try it — if the game feels slow, set Render quality to Performance in Settings."}},{"@type":"Question","name":"Can I play offline?","acceptedAnswer":{"@type":"Answer","text":"No. NBS loads in your browser, so you need internet to open the game."}},{"@type":"Question","name":"I have never played a shooter. Is it hard to start?","acceptedAnswer":{"@type":"Answer","text":"No. Start with Story Chapter 01 in District 09, or practise first in Combat Academy, where you respawn and can leave any time. The controls are the usual WASD and mouse."}},{"@type":"Question","name":"How long is the story?","acceptedAnswer":{"@type":"Answer","text":"The Black Signal story has 4 chapters, one on each of four maps, and every chapter has 4 checkpoints. After the story there are 40 missions and other modes to keep playing."}},{"@type":"Question","name":"Who made NBS?","acceptedAnswer":{"@type":"Answer","text":"Rakesh Kumar made NBS as a solo developer."}},{"@type":"Question","name":"I found a bug. Where do I report it?","acceptedAnswer":{"@type":"Answer","text":"Mail rakeshchauhan6651@gmail.com, or use the contact section below. Say what happened and which map or mode you were in — that helps a lot."}}]}
 </script>
 
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -307,17 +307,15 @@ a.chapter:hover{border-color:var(--orange);transform:translateY(-3px)}
   background:var(--panel);color:#fff;font-size:1.25rem;line-height:1}
 
 /* ---------- controls ---------- */
-".controls{background:var(--bg2);padding:clamp(20px,3.5vw,36px) 0}
-.howto-col{max-width:920px}
+.controls{background:var(--bg2);padding:clamp(20px,3.5vw,36px) 0}
+.howto-col{max-width:960px}
 .howto-head{margin:0}
 .howto-toggle{width:100%;display:flex;align-items:center;justify-content:space-between;gap:20px;
   text-align:left;background:none;color:var(--ink);border:none;border-bottom:1px solid var(--line);
-  border-radius:0;padding:6px 2px 18px;transition:color .2s ease}
+  border-radius:0;padding:18px 2px 20px;transition:color .2s ease}
 .howto-toggle:hover{color:var(--orange)}
-.howto-name{display:block;font-size:clamp(1.4rem,2.6vw,1.85rem);font-weight:600;letter-spacing:-.025em;
+.howto-name{display:block;font-size:clamp(1.45rem,2.4vw,1.75rem);font-weight:600;letter-spacing:-.025em;
   line-height:1.15;text-transform:none}
-.howto-sub{display:block;margin-top:.35rem;font-size:.92rem;font-weight:400;letter-spacing:0;
-  text-transform:none;color:var(--muted)}
 .howto-icon{flex:none;color:var(--muted);font-size:1.4rem;font-weight:400;line-height:1;transition:color .2s ease}
 .howto-toggle:hover .howto-icon{color:var(--orange)}
 .howto-panel{display:grid;grid-template-rows:0fr;transition:grid-template-rows .45s ease}
@@ -325,7 +323,7 @@ a.chapter:hover{border-color:var(--orange);transform:translateY(-3px)}
 .howto-panel[hidden]{display:none}
 .howto-inner{overflow:hidden;min-height:0}
 .howto-body{padding-top:clamp(24px,3.5vw,38px)}
-@media (max-width:760px){.howto-toggle{padding:4px 2px 16px}}
+@media (max-width:760px){.howto-toggle{padding:16px 2px 18px}}
 .ctrl-grid{display:grid;grid-template-columns:1.15fr .85fr;gap:clamp(30px,5vw,64px);align-items:center}
 .ctrl-h2{margin:.9rem 0 1rem}
 .keys{display:grid;grid-template-columns:1fr 1fr;gap:14px clamp(28px,4vw,56px);margin-top:34px;
@@ -353,13 +351,13 @@ kbd{font-family:"JetBrains Mono",monospace;font-size:.78rem;font-weight:600;colo
 @media (max-width:480px){.ctrl-meta{grid-template-columns:1fr}}
 
 /* ---------- questions (plain listing rows, no boxes) ---------- */
-.faq{margin-top:clamp(36px,5vw,52px)}
-.faq h2{font-size:clamp(1.5rem,2.8vw,2rem);margin-bottom:10px}
-.faq-grid{display:grid;grid-template-columns:1fr 1fr;gap:0 clamp(36px,5vw,64px)}
+.faq{margin-top:48px}
+.faq h2{font-size:clamp(1.45rem,2.4vw,1.75rem);margin-bottom:12px}
+.faq-grid{display:grid;grid-template-columns:1fr 1fr;gap:0 56px}
 .faq-item{border-bottom:1px solid var(--line)}
 .faq-q{width:100%;display:flex;align-items:center;justify-content:space-between;gap:18px;
   text-align:left;background:none;color:var(--ink);border:none;border-radius:0;
-  padding:18px 2px;font-size:1rem;font-weight:600;letter-spacing:-.01em;transition:color .2s ease}
+  padding:19px 2px;font-size:1rem;font-weight:600;letter-spacing:-.01em;transition:color .2s ease}
 .faq-q:hover{color:var(--orange)}
 .faq-icon{flex:none;color:var(--muted);font-size:1.15rem;font-weight:400;line-height:1;transition:color .2s ease}
 .faq-q:hover .faq-icon{color:var(--orange)}
@@ -367,7 +365,7 @@ kbd{font-family:"JetBrains Mono",monospace;font-size:.78rem;font-weight:600;colo
 .faq-panel.open{grid-template-rows:1fr}
 .faq-panel[hidden]{display:none}
 .faq-inner{overflow:hidden;min-height:0}
-.faq-a{margin:0;padding:0 28px 18px 2px;color:var(--muted);line-height:1.65;font-size:.97rem}
+.faq-a{margin:0;padding:0 28px 19px 2px;color:var(--muted);line-height:1.65;font-size:.95rem}
 @media (max-width:900px){.ctrl-grid{grid-template-columns:1fr}}
 @media (max-width:760px){.faq-grid{grid-template-columns:1fr}}
 
@@ -742,7 +740,7 @@ footer{background:#04070b;padding:clamp(44px,6vw,64px) 0 0}
 <!-- HOW TO PLAY / CONTROLS -->
 <section class="controls" id="controls">
   <div class="wrap"><div class="howto-col">
-    <h2 class="howto-head" id="how-to-play"><button class="howto-toggle" id="howtoToggle" aria-expanded="false" aria-controls="howtoPanel"><span><span class="howto-name">How to play NBS</span><span class="howto-sub">Keyboard + mouse controls</span></span><span class="howto-icon" id="howtoIcon" aria-hidden="true">+</span></button></h2>
+    <h2 class="howto-head" id="how-to-play"><button class="howto-toggle" id="howtoToggle" aria-expanded="false" aria-controls="howtoPanel"><span class="howto-name">How to play NBS</span><span class="howto-icon" id="howtoIcon" aria-hidden="true">+</span></button></h2>
     <div class="howto-panel" id="howtoPanel" role="region" aria-labelledby="howtoToggle" hidden>
     <div class="howto-inner"><div class="howto-body">
     <div class="ctrl-grid">
@@ -791,12 +789,12 @@ footer{background:#04070b;padding:clamp(44px,6vw,64px) 0 0}
         <div class="faq-item"><h3><button class="faq-q" aria-expanded="false" aria-controls="faqPanel3"><span>Can I play NBS on my phone?</span><span class="faq-icon" aria-hidden="true">+</span></button></h3><div class="faq-panel" id="faqPanel3" role="region" hidden><div class="faq-inner"><p class="faq-a">Basic touch controls work on a phone or tablet, but crouch and peek are keyboard-only for now. For the real fight, a computer with keyboard and mouse is best.</p></div></div></div>
         <div class="faq-item"><h3><button class="faq-q" aria-expanded="false" aria-controls="faqPanel4"><span>Can I play NBS with friends?</span><span class="faq-icon" aria-hidden="true">+</span></button></h3><div class="faq-panel" id="faqPanel4" role="region" hidden><div class="faq-inner"><p class="faq-a">Not yet. NBS is solo against AI right now, but multiplayer with friends is being worked on.</p></div></div></div>
         <div class="faq-item"><h3><button class="faq-q" aria-expanded="false" aria-controls="faqPanel5"><span>Is NBS safe to play?</span><span class="faq-icon" aria-hidden="true">+</span></button></h3><div class="faq-panel" id="faqPanel5" role="region" hidden><div class="faq-inner"><p class="faq-a">Yes. The game runs in your browser with no download or install, and your progress is saved on your own device, in your browser.</p></div></div></div>
-        <div class="faq-item"><h3><button class="faq-q" aria-expanded="false" aria-controls="faqPanel6"><span>Who made NBS?</span><span class="faq-icon" aria-hidden="true">+</span></button></h3><div class="faq-panel" id="faqPanel6" role="region" hidden><div class="faq-inner"><p class="faq-a">Rakesh Kumar made NBS as a solo developer.</p></div></div></div>
-        <div class="faq-item"><h3><button class="faq-q" aria-expanded="false" aria-controls="faqPanel7"><span>Will my progress be saved?</span><span class="faq-icon" aria-hidden="true">+</span></button></h3><div class="faq-panel" id="faqPanel7" role="region" hidden><div class="faq-inner"><p class="faq-a">Yes. Your story progress, records and settings are saved in the same browser on the same device. If you clear your browser data, or switch to another browser or device, that saved progress will not carry over.</p></div></div></div>
-        <div class="faq-item"><h3><button class="faq-q" aria-expanded="false" aria-controls="faqPanel8"><span>What computer do I need?</span><span class="faq-icon" aria-hidden="true">+</span></button></h3><div class="faq-panel" id="faqPanel8" role="region" hidden><div class="faq-inner"><p class="faq-a">A normal modern computer with an up-to-date browser that supports WebGL, plus a keyboard and mouse. You do not need a powerful gaming PC to try it — if the game feels slow, set Render quality to Performance in Settings.</p></div></div></div>
-        <div class="faq-item"><h3><button class="faq-q" aria-expanded="false" aria-controls="faqPanel9"><span>Can I play offline?</span><span class="faq-icon" aria-hidden="true">+</span></button></h3><div class="faq-panel" id="faqPanel9" role="region" hidden><div class="faq-inner"><p class="faq-a">No. NBS loads in your browser, so you need internet to open the game.</p></div></div></div>
-        <div class="faq-item"><h3><button class="faq-q" aria-expanded="false" aria-controls="faqPanel10"><span>I have never played a shooter. Is it hard to start?</span><span class="faq-icon" aria-hidden="true">+</span></button></h3><div class="faq-panel" id="faqPanel10" role="region" hidden><div class="faq-inner"><p class="faq-a">No. Start with Story Chapter 01 in District 09, or practise first in Combat Academy, where you respawn and can leave any time. The controls are the usual WASD and mouse.</p></div></div></div>
-        <div class="faq-item"><h3><button class="faq-q" aria-expanded="false" aria-controls="faqPanel11"><span>How long is the story?</span><span class="faq-icon" aria-hidden="true">+</span></button></h3><div class="faq-panel" id="faqPanel11" role="region" hidden><div class="faq-inner"><p class="faq-a">The Black Signal story has 4 chapters, one on each of four maps, and every chapter has 4 checkpoints. After the story there are 40 missions and other modes to keep playing.</p></div></div></div>
+        <div class="faq-item"><h3><button class="faq-q" aria-expanded="false" aria-controls="faqPanel6"><span>Will my progress be saved?</span><span class="faq-icon" aria-hidden="true">+</span></button></h3><div class="faq-panel" id="faqPanel6" role="region" hidden><div class="faq-inner"><p class="faq-a">Yes. Your story progress, records and settings are saved in the same browser on the same device. If you clear your browser data, or switch to another browser or device, that saved progress will not carry over.</p></div></div></div>
+        <div class="faq-item"><h3><button class="faq-q" aria-expanded="false" aria-controls="faqPanel7"><span>What computer do I need?</span><span class="faq-icon" aria-hidden="true">+</span></button></h3><div class="faq-panel" id="faqPanel7" role="region" hidden><div class="faq-inner"><p class="faq-a">A normal modern computer with an up-to-date browser that supports WebGL, plus a keyboard and mouse. You do not need a powerful gaming PC to try it — if the game feels slow, set Render quality to Performance in Settings.</p></div></div></div>
+        <div class="faq-item"><h3><button class="faq-q" aria-expanded="false" aria-controls="faqPanel8"><span>Can I play offline?</span><span class="faq-icon" aria-hidden="true">+</span></button></h3><div class="faq-panel" id="faqPanel8" role="region" hidden><div class="faq-inner"><p class="faq-a">No. NBS loads in your browser, so you need internet to open the game.</p></div></div></div>
+        <div class="faq-item"><h3><button class="faq-q" aria-expanded="false" aria-controls="faqPanel9"><span>I have never played a shooter. Is it hard to start?</span><span class="faq-icon" aria-hidden="true">+</span></button></h3><div class="faq-panel" id="faqPanel9" role="region" hidden><div class="faq-inner"><p class="faq-a">No. Start with Story Chapter 01 in District 09, or practise first in Combat Academy, where you respawn and can leave any time. The controls are the usual WASD and mouse.</p></div></div></div>
+        <div class="faq-item"><h3><button class="faq-q" aria-expanded="false" aria-controls="faqPanel10"><span>How long is the story?</span><span class="faq-icon" aria-hidden="true">+</span></button></h3><div class="faq-panel" id="faqPanel10" role="region" hidden><div class="faq-inner"><p class="faq-a">The Black Signal story has 4 chapters, one on each of four maps, and every chapter has 4 checkpoints. After the story there are 40 missions and other modes to keep playing.</p></div></div></div>
+        <div class="faq-item"><h3><button class="faq-q" aria-expanded="false" aria-controls="faqPanel11"><span>Who made NBS?</span><span class="faq-icon" aria-hidden="true">+</span></button></h3><div class="faq-panel" id="faqPanel11" role="region" hidden><div class="faq-inner"><p class="faq-a">Rakesh Kumar made NBS as a solo developer.</p></div></div></div>
         <div class="faq-item"><h3><button class="faq-q" aria-expanded="false" aria-controls="faqPanel12"><span>I found a bug. Where do I report it?</span><span class="faq-icon" aria-hidden="true">+</span></button></h3><div class="faq-panel" id="faqPanel12" role="region" hidden><div class="faq-inner"><p class="faq-a">Mail rakeshchauhan6651@gmail.com, or use the contact section below. Say what happened and which map or mode you were in — that helps a lot.</p></div></div></div>
       </div>
     </div>
