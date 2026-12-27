@@ -322,15 +322,16 @@ test('duel phase4 bushes hide both sides equally (symmetric concealment)',()=>{
  assert.equal(duelBushChord({x:bush.x-8,y:4.5,z:bush.z},{x:bush.x+8,y:4.5,z:bush.z},bush),0,'over the top');
  // Point blank rustling gives you away.
  assert.equal(duelBushBlocks({x:bush.x,y:1.62,z:bush.z},{x:bush.x+1.5,y:1.62,z:bush.z}),false,'close range');
+ assert.equal(duelBushBlocks({x:DUEL_BUSHES[1].x-3,y:1.62,z:DUEL_BUSHES[1].z+1.2},{x:DUEL_BUSHES[1].x+3,y:1.62,z:DUEL_BUSHES[1].z+1.2}),false,'grazing the bush edge does not hide');
  const engine=readSrc(new URL('../dist/engine.js',import.meta.url),'utf8');
  assert.match(engine,/duelBushBlocks\(origin,body\)/,'AI perception uses bush concealment');
 });
 
 test('duel phase4 performance budget: instanced grass, quality counts, draw calls',()=>{
- assert.equal(duelGrassCount('high'),9000);
- assert.equal(duelGrassCount('balanced'),4500);
- assert.equal(duelGrassCount('low'),1500);
- assert.equal(duelGrassCount('nonsense'),4500,'unknown quality falls back to balanced');
+ assert.equal(duelGrassCount('high'),3600);
+ assert.equal(duelGrassCount('balanced'),1800);
+ assert.equal(duelGrassCount('low'),600);
+ assert.equal(duelGrassCount('nonsense'),1800,'unknown quality falls back to balanced');
  assert.ok(DUEL_PERF.grass.high*DUEL_PERF.grassTriangles<=DUEL_PERF.maxGrassTriangles,'grass triangle budget');
  const view=readSrc(new URL('../dist/duel-view.js',import.meta.url),'utf8');
  assert.match(view,/new THREE\.InstancedMesh\(tuftGeometry/,'grass is one InstancedMesh');
@@ -338,6 +339,15 @@ test('duel phase4 performance budget: instanced grass, quality counts, draw call
  assert.match(view,/duel-canopy/,'tree canopy instanced');
  assert.match(view,/batchMeshSiblings\(THREE,root\)/,'static boxes batched');
  assert.match(view,/setQuality\(q\)/,'quality changes drawn grass count');
+ assert.match(view,/\.27,dz\*\.35/,'grass tuft half height');
+ assert.match(view,/patchNoise/,'patchy grass distribution');
+ assert.match(view,/centre field almost clear/,'centre field almost clear');
+ const agents=readSrc(new URL('../dist/agents-view.js',import.meta.url),'utf8');
+ assert.match(agents,/duelOpponent/,'duel opponent visibility treatment');
+ assert.match(agents,/duel-vest-front/,'bright vest band');
+ assert.doesNotMatch(agents,/duelRimMat[^;]*depthTest:false/,'no wallhack marker');
+ const eng=readSrc(new URL('../dist/engine.js',import.meta.url),'utf8');
+ assert.match(eng,/duelOpponent:true/,'duel enemy marked for visibility');
  assert.doesNotMatch(view,/update\(time\)\{[^}]*new /,'no per-frame allocation in environment update');
  const game=readSrc(new URL('../dist/game.js',import.meta.url),'utf8');
  assert.match(game,/quality:settings\.quality/,'quality passed to level build');

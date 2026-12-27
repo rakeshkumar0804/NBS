@@ -88,8 +88,23 @@ export function buildAgentModels({THREE,scene}){
   const indicator=mesh(root,ringGeo,warningMat,0,2.01,0,1,1,1,'indicator');indicator.castShadow=indicator.receiveShadow=false;indicator.visible=false;
   templates.set(role,root);
  }
+ const duelRimMat=new THREE.MeshBasicMaterial({color:'#ff6a1a'});materials.add(duelRimMat);
+ const duelBandMat=new THREE.MeshBasicMaterial({color:'#ffb03a'});materials.add(duelBandMat);
  function create(e){
   const root=(templates.get(e.role)||templates.get('rifleman')).clone(true);scene.add(root);live.add(root);
+  if(e.duelOpponent){ // Duel visibility: orange rim/emissive + bright bands, depth-tested (no wallhack)
+   root.scale.multiplyScalar(1.05);
+   const cache=new Map();
+   root.traverse(o=>{if(o.isMesh&&o.material&&o.material.isMeshStandardMaterial){
+    if(!cache.has(o.material.uuid)){const m=o.material.clone();m.emissive=new THREE.Color('#ff5a00');m.emissiveIntensity=.34;materials.add(m);cache.set(o.material.uuid,m);}
+    o.material=cache.get(o.material.uuid);}});
+   const upper=root.getObjectByName('upper'),head=root.getObjectByName('head'),hips=root.getObjectByName('hips');
+   block(upper,duelRimMat,0,1.24,-.205,.46,.30,.05,'duel-vest-front');
+   block(upper,duelRimMat,0,1.24,.205,.46,.30,.05,'duel-vest-back');
+   block(upper,duelBandMat,0,1.42,0,.62,.09,.36,'duel-shoulder-band');
+   block(head,duelBandMat,0,.13,0,.34,.09,.34,'duel-helmet-band');
+   block(hips,duelRimMat,0,.02,0,.46,.10,.36,'duel-belt-band');
+  }
   const get=name=>root.getObjectByName(name),agent={root,rig:get('rig'),upper:get('upper'),hips:get('hips'),head:get('head'),pose:get('pose'),weapon:get('weapon'),magazine:get('magazine'),fire:get('fire'),indicator:get('indicator'),leftHand:get('left-hand'),leftArm:get('left-forearm'),leftUpper:get('left-upper-arm'),legs:[get('left-thigh'),get('right-thigh')],knees:[get('left-knee'),get('right-knee')],fireUntil:0,yaw:e.yaw,gait:0,posePitch:0,poseRoll:0};
   root.rotation.y=e.yaw;return agent;
  }

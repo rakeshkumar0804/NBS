@@ -1,11 +1,11 @@
-import * as district from './world-district.js?v=36.5';
-import {CITADEL} from './world-citadel.js?v=36.5';
+import * as district from './world-district.js?v=36.6';
+import {CITADEL} from './world-citadel.js?v=36.6';
 import {SUBSTATION} from './world-substation.js?v=31.6';
-import {HARBOR,QUARRY} from './world-expeditions.js?v=36.5';
+import {HARBOR,QUARRY} from './world-expeditions.js?v=36.6';
 import {TRAINING_WORLD} from './world-training.js?v=32.8';
 import {COMBAT_WORLD} from './world-combat.js?v=31.6';
-import {DUEL_WORLD} from './world-duel.js?v=36.5';
-import {MAPS,TRAINING_MAP,COMBAT_MAP,DUEL_MAP,resolveMapId} from './map-catalog.js?v=36.5';
+import {DUEL_WORLD} from './world-duel.js?v=36.6';
+import {MAPS,TRAINING_MAP,COMBAT_MAP,DUEL_MAP,resolveMapId} from './map-catalog.js?v=36.6';
 import {rampHeight} from './terrain.js?v=31.6';
 // A map change navigates to a fresh page, resetting simulation and GPU resources together.
 export const MAP=[...MAPS,TRAINING_MAP,COMBAT_MAP,DUEL_MAP].find(m=>m.id===resolveMapId(globalThis.location?.search||''));

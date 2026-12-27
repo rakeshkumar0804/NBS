@@ -3,20 +3,24 @@
 // foliage is visual + concealment only (duelBushBlocks in duel.js), never
 // solid. Everything repeated is instanced or batched: grass is ONE
 // InstancedMesh whose drawn count follows the render quality setting.
-import {DUEL_WORLD,DUEL_BUSHES,DUEL_ZONE} from './world-duel.js?v=36.5';
-import {duelGrassCount,DUEL_PERF} from './duel.js?v=36.5';
-import {buildRamp} from './terrain-view.js?v=36.5';
+import {DUEL_WORLD,DUEL_BUSHES,DUEL_ZONE} from './world-duel.js?v=36.6';
+import {duelGrassCount,DUEL_PERF} from './duel.js?v=36.6';
+import {buildRamp} from './terrain-view.js?v=36.6';
 import {batchMeshSiblings} from './render-budget.js?v=31.6';
 
 // Deterministic scatter so every load (and every screenshot) looks the same.
 function rng(seed){let s=seed>>>0;return()=>{s=(Math.imul(s,1664525)+1013904223)>>>0;return s/4294967296;};}
 const inRect=(x,z,r,m=0)=>x>r.x0-m&&x<r.x1+m&&z>r.z0-m&&z<r.z1+m;
 const HOUSE={x0:11.5,x1:24.5,z0:9.5,z1:22.5};
+// Patchy clumps: smooth deterministic noise, bare ground between patches.
+function patchNoise(x,z){return Math.sin(x*.34+1.7)+Math.sin(z*.29-.6)+Math.sin((x+z)*.13);}
 function grassSpot(x,z){
  if(Math.abs(x)>29.2||Math.abs(z)>29.2)return false;
  if(inRect(x,z,HOUSE,.4))return false;                    // house interior
- if(Math.abs(x)<7.6&&Math.abs(z)<7.6)return false;        // centre dirt
- if(Math.abs(x)<4.6&&Math.abs(Math.abs(z)-24)<4.6)return false; // spawn pads
+ if(Math.abs(x)<13&&Math.abs(z)<13&&patchNoise(x,z)<2.25)return false; // centre field almost clear
+ if(Math.abs(x)<2.4&&Math.abs(z)>6)return false;          // spawn-centre paths
+ if(Math.abs(x)<5.6&&Math.abs(Math.abs(z)-24)<5.6)return false; // spawn pads
+ if(patchNoise(x,z)<.15)return false;                      // patchy: bare ground between clumps
  for(const c of DUEL_WORLD.COVER)
   if(Math.abs(x-c.x)<c.w/2+.25&&Math.abs(z-c.z)<c.d/2+.25)return false;
  return true;
@@ -33,8 +37,8 @@ function hillHeight(x,z){
 function tuftGeometry(THREE){
  const pos=[],nor=[],idx=[];
  for(const a of [0,Math.PI/2]){
-  const dx=Math.cos(a)*.16,dz=Math.sin(a)*.16,base=pos.length/3;
-  pos.push(-dx,0,-dz, dx,0,dz, dx*.35,.55,dz*.35, -dx*.35,.55,-dz*.35);
+  const dx=Math.cos(a)*.13,dz=Math.sin(a)*.13,base=pos.length/3;
+  pos.push(-dx,0,-dz, dx,0,dz, dx*.35,.27,dz*.35, -dx*.35,.27,-dz*.35);
   for(let i=0;i<4;i++)nor.push(0,1,0);
   idx.push(base,base+1,base+2,base,base+2,base+3);
  }
@@ -53,7 +57,7 @@ export function buildDuel({THREE,scene,box,cylinder,ring,mat,materials,quality='
  const sun=new THREE.DirectionalLight('#ffe3ae',3.4);sun.position.set(-34,52,26);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);
  Object.assign(sun.shadow.camera,{left:-42,right:42,top:42,bottom:-42,near:1,far:150});sun.shadow.bias=-.0003;sun.shadow.normalBias=.045;scene.add(sun,sun.target);
  const fill=new THREE.DirectionalLight('#9fc3d8',.5);fill.position.set(30,20,-34);scene.add(fill);
- mat('duelGrass','#6f9450',0,1);mat('duelGrassDark','#587c3e',0,1);mat('duelDirt','#8a7355',0,1);
+ mat('duelGrass','#82a75e',0,1);mat('duelGrassDark','#587c3e',0,1);mat('duelDirt','#8a7355',0,1);
  mat('duelDirtLight','#a08660',0,1);mat('duelWood','#8a6a48',0,.95);mat('duelWoodDark','#6d5236',0,.95);
  mat('duelStone','#9a968c',0,.95);mat('duelRock','#8d8a80',0,1);mat('duelLeaf','#4e7a3a',0,1);
  mat('duelLeafLight','#63914a',0,1);mat('duelHouse','#c9b294',0,.95);mat('duelRoof','#7a5a40',0,.95);
@@ -190,14 +194,14 @@ export function buildDuel({THREE,scene,box,cylinder,ring,mat,materials,quality='
   new THREE.MeshStandardMaterial({roughness:1,side:THREE.DoubleSide}),grassMax);
  grass.name='duel-grass';grass.castShadow=false;grass.receiveShadow=true;
  {
-  const d=new THREE.Object3D(),col=new THREE.Color(),tones=['#79a355','#67934a','#86ad5c','#5d8745','#93b464'];
+  const d=new THREE.Object3D(),col=new THREE.Color(),tones=['#9cbc74','#8fb268','#a9c67f','#84a862','#b5cf8d'];
   let placed=0,guard=0;
   while(placed<grassMax&&guard++<grassMax*14){
    const x=(rand()-.5)*58.6,z=(rand()-.5)*58.6;
    if(!grassSpot(x,z))continue;
-   const s=.75+rand()*.8;
+   const s=.7+rand()*.55;
    d.position.set(x,hillHeight(x,z),z);d.rotation.y=rand()*Math.PI;
-   d.scale.set(s,s*(0.8+rand()*.7),s);d.updateMatrix();
+   d.scale.set(s,s*(0.55+rand()*.45),s); // max ~0.34m, half the old heightd.updateMatrix();
    grass.setMatrixAt(placed,d.matrix);
    grass.setColorAt(placed,col.set(tones[(rand()*tones.length)|0]));
    placed++;

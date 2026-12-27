@@ -1,8 +1,8 @@
 // Duel mode rules (Phase 1): 1v1 against one AI on Green Hollow.
 // Pure round logic lives here so it is testable without the engine;
 // engine.js wires it to the simulation (spawn, reset, AI, HUD events).
-import {WEAPONS,weaponById} from './operations.js?v=36.5';
-import {DUEL_SPAWNS,DUEL_ZONE,DUEL_SEARCH,DUEL_WORLD,DUEL_BUSHES} from './world-duel.js?v=36.5';
+import {WEAPONS,weaponById} from './operations.js?v=36.6';
+import {DUEL_SPAWNS,DUEL_ZONE,DUEL_SEARCH,DUEL_WORLD,DUEL_BUSHES} from './world-duel.js?v=36.6';
 
 export const DUEL=Object.freeze({
  winRounds:5,roundCap:120,zoneAt:60,zoneHold:5,zoneRadius:DUEL_ZONE.radius,
@@ -216,7 +216,7 @@ export function duelUtilityDecision({kit={},lastSeen=null,contactAge=99,canSee=f
 // equals bushBlocks(b,a): the AI cannot see the player through a bush, and
 // the opaque rendered foliage means the player cannot see the AI either.
 // Bullets still pass (foliage is not solid cover) for both sides.
-export const DUEL_BUSH=Object.freeze({chord:1.15,closeRange:2.6});
+export const DUEL_BUSH=Object.freeze({chord:1.55,closeRange:4});
 export function duelBushChord(a,b,bush){
  const dx=b.x-a.x,dz=b.z-a.z,len2=dx*dx+dz*dz;
  if(len2<1e-9)return 0;
@@ -236,8 +236,8 @@ export function duelBushBlocks(a,b,bushes=DUEL_BUSHES){
 // Render budget for Green Hollow polish (Phase 4). Grass is one
 // InstancedMesh; quality only changes how many instances draw.
 export const DUEL_PERF=Object.freeze({
- grass:{high:9000,balanced:4500,low:1500},
+ grass:{high:3600,balanced:1800,low:600},
  grassTriangles:4, // one crossed-quad tuft = 4 triangles
- maxGrassTriangles:36000,maxDrawCalls:140
+ maxGrassTriangles:14400,maxDrawCalls:140
 });
 export const duelGrassCount=q=>DUEL_PERF.grass[q]??DUEL_PERF.grass.balanced;
