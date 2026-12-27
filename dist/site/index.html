@@ -854,7 +854,7 @@ footer{background:#04070b;padding:clamp(44px,6vw,64px) 0 0}
     <label class="fb-check"><input type="checkbox" id="fbShow"> You can show my words on this website</label>
     <button type="button" class="btn btn-orange" id="fbSend">Send feedback</button>
     <p class="fb-msg" id="fbMsg" role="status" hidden>Give a star rating or write a line first — either one helps.</p>
-    <p class="fb-note">Opens Gmail with your feedback filled in. No account on this site.</p>
+    <p class="fb-note">Your feedback goes straight to the developer.</p>
   </div></div>
 </section>
 
@@ -1366,7 +1366,7 @@ footer{background:#04070b;padding:clamp(44px,6vw,64px) 0 0}
   document.getElementById("lbNext").addEventListener("click", function(){ showLb(lbIndex + 1); });
   lb.addEventListener("click", function(e){ if (e.target === lb) closeLb(); });
 
-  /* feedback: builds a Gmail compose link, stores nothing */
+  /* feedback: sends straight to the developer via Formspree, no account needed */
   (function(){
     var rating=0, device="";
     var stars=document.querySelectorAll(".fb-star");
@@ -1387,20 +1387,28 @@ footer{background:#04070b;padding:clamp(44px,6vw,64px) 0 0}
     if(send) send.addEventListener("click", function(){
       var text=document.getElementById("fbText").value.trim();
       var msg=document.getElementById("fbMsg");
-      if(!rating && !text){ msg.hidden=false; return; }
-      msg.hidden=true;
+      if(!rating && !text){ msg.textContent="Give a star rating or write a line first — either one helps."; msg.hidden=false; return; }
       var name=document.getElementById("fbName").value.trim();
       var show=document.getElementById("fbShow").checked;
-      var lines=[];
-      if(rating) lines.push("Rating: "+rating+" / 5");
-      if(text) lines.push("", text);
-      if(device) lines.push("", "Played on: "+device);
-      if(name) lines.push("Name: "+name);
-      lines.push("You can show my words on the website: "+(show?"yes":"no"));
-      var url="https://mail.google.com/mail/?view=cm&fs=1&to=rakeshchauhan6651@gmail.com"
-        +"&su="+encodeURIComponent("NBS feedback"+(rating?" — "+rating+"/5":""))
-        +"&body="+encodeURIComponent(lines.join("\n"));
-      window.open(url,"_blank","noopener");
+      send.disabled=true;
+      var label=send.textContent;
+      send.textContent="Sending…";
+      msg.hidden=true;
+      fetch("https://formspree.io/f/xjyrjzeq", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", "Accept": "application/json" },
+        body: JSON.stringify({ rating: rating, device: device, name: name, show: show ? "yes" : "no", text: text,
+          _subject: "NBS feedback" + (rating ? " — " + rating + "/5" : "") })
+      }).then(function(r){
+        msg.textContent = r.ok ? "Thanks! Feedback sent." : "Could not send. Try again.";
+        msg.hidden=false;
+      }).catch(function(){
+        msg.textContent="Could not send. Check your connection.";
+        msg.hidden=false;
+      }).finally(function(){
+        send.disabled=false;
+        send.textContent=label;
+      });
     });
   })();
   document.addEventListener("keydown", function(e){

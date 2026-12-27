@@ -7,7 +7,7 @@ const game = readFileSync(new URL('../dist/index.html', import.meta.url), 'utf8'
 const storyUI = readFileSync(new URL('../dist/story-ui.js', import.meta.url), 'utf8');
 const frontlineUI = readFileSync(new URL('../dist/frontline-ui.js', import.meta.url), 'utf8');
 
-test('website feedback section: stars, text, device, name, permission, Gmail compose', () => {
+test('website feedback section: stars, text, device, name, permission, direct Formspree submit', () => {
   assert.ok(site.indexOf('id="questions"') < site.indexOf('id="feedback"'));
   assert.ok(site.indexOf('id="feedback"') < site.indexOf('id="news"'));
   assert.match(site, /Tell us how it felt/);
@@ -20,13 +20,22 @@ test('website feedback section: stars, text, device, name, permission, Gmail com
   assert.match(site, /data-device="Phone"/);
   assert.match(site, /Your name \(optional\)/);
   assert.match(site, /You can show my words on this website/);
-  assert.match(site, /Opens Gmail with your feedback filled in\. No account on this site\./);
-  // Gmail compose builder, no external form service, nothing stored
-  assert.match(site, /https:\/\/mail\.google\.com\/mail\/\?view=cm&fs=1&to=rakeshchauhan6651@gmail\.com/);
-  assert.match(site, /encodeURIComponent\("NBS feedback"/);
-  assert.match(site, /You can show my words on the website: "/);
+  assert.match(site, /Your feedback goes straight to the developer\./);
+  assert.doesNotMatch(site, /Opens Gmail/);
+  // direct submit to Rakesh's Formspree form, no Gmail compose for feedback
+  assert.match(site, /fetch\("https:\/\/formspree\.io\/f\/xjyrjzeq"/);
+  assert.match(site, /method: "POST"/);
+  assert.match(site, /"Content-Type": "application\/json", "Accept": "application\/json"/);
+  assert.match(site, /JSON\.stringify\(\{ rating: rating, device: device, name: name, show: show \? "yes" : "no", text: text,/);
+  assert.match(site, /Thanks! Feedback sent\./);
+  assert.match(site, /Could not send\. Try again\./);
+  assert.match(site, /Could not send\. Check your connection\./);
+  assert.match(site, /send\.disabled=true/);
+  assert.match(site, /send\.disabled=false/);
   assert.match(site, /Give a star rating or write a line first/);
-  assert.doesNotMatch(site, /tally\.so|docs\.google\.com\/forms|formspree/i);
+  assert.doesNotMatch(site, /tally\.so|docs\.google\.com\/forms/i);
+  // feedback no longer opens Gmail; only the contact email button still does
+  assert.equal((site.match(/mail\.google\.com/g) || []).length, 1);
   // empty stars light grey on dark (not --line, which was near-invisible), filled orange
   assert.match(site, /\.fb-star\{[^}]*color:#93a3b0/);
   assert.match(site, /\.fb-star\.on\{color:var\(--orange-deep\)\}/);
