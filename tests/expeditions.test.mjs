@@ -20,6 +20,6 @@ test('A full squad shares limited firing slots, giving the player a response win
 test('Map URLs are validated and save keys keep the existing District campaign separate',()=>{
  assert.equal(resolveMapId(''),'district');assert.equal(resolveMapId('?map=unknown'),'district');assert.equal(progressStorageKey('district'),'kinetic-missions-v1');assert.equal(new Set(MAPS.map(m=>progressStorageKey(m.id))).size,MAPS.length);for(const m of MAPS)assert.equal(resolveMapId('?map='+m.id),m.id);
 });
-for(const id of ['harbor','quarry','citadel'])test(`${id}: all spawns, caches, ramps and the full 174-kill campaign work`,{timeout:180000},()=>{
- const result=spawnSync(process.execPath,['scripts/verify-map.mjs',id],{cwd:new URL('../',import.meta.url),encoding:'utf8',timeout:170000});assert.equal(result.status,0,result.stdout+'\n'+result.stderr);const report=JSON.parse(result.stdout.trim());assert.equal(report.kills,174);assert.equal(report.missionResults,8);
+for(const [id,kills] of [['harbor',174],['quarry',190],['citadel',174]])test(`${id}: all spawns, caches, ramps and the full ${kills}-kill campaign work`,{timeout:180000},()=>{
+ const result=spawnSync(process.execPath,['scripts/verify-map.mjs',id],{cwd:new URL('../',import.meta.url),encoding:'utf8',timeout:170000});assert.equal(result.status,0,result.stdout+'\n'+result.stderr);const report=JSON.parse(result.stdout.trim());assert.equal(report.kills,kills);assert.equal(report.missionResults,8);
 });

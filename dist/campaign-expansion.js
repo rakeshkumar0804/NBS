@@ -12,8 +12,8 @@ export const CAMPAIGN_EXPANSION={
   m('port-blackout','Port blackout','Entire port',30,10,{x:4,z:-25,yaw:-Math.PI/2},{x:20,z:0},[t('intel','Recover the control archive',50,-11),t('sabotage','Disable warehouse power',9,23),t('hold','Secure the dock clearance',20,-24,18,3.2)],{x:-52,z:24,label:'West gate extraction'})
  ],
  quarry:[
-  m('crusher-lookout','Crusher lookout','New crusher deck → Cave',20,8,{x:40,z:22,yaw:0},{x:40,z:-20},[t('intel','Recover crusher lookout data',51,2,3,2.4),t('hold','Defend the cave archive',40,-35,16)],{x:26,z:27,label:'Stone arch pickup'}),
-  m('mesa-assault','Mesa assault','High mesa → Cave station',24,9,{x:-49,z:45,yaw:0},{x:-38,z:-23},[t('sabotage','Cut the mesa backup signal',-38,-23,3,5.4),t('intel','Recover the cave access keys',41,-25)],{x:53,z:-43,label:'Drill camp extraction'}),
-  m('dustfall','Dustfall','Entire canyon',30,10,{x:-7,z:-51,yaw:Math.PI},{x:26,z:20},[t('sabotage','Shut down the crusher',39,7),t('hold','Secure the canyon crossing',26,27,18),t('intel','Retrieve the mesa archive',-38,-23,3,5.4)],{x:-49,z:45,label:'Base camp extraction'})
+  m('crusher-lookout','Crusher lookout','New crusher deck → Cave',22,8,{x:40,z:22,yaw:0},{x:40,z:-20},[t('intel','Recover crusher lookout data',51,2,3,2.4),t('hold','Defend the cave archive',40,-35,16)],{x:26,z:27,label:'Stone arch pickup'}),
+  m('mesa-assault','Mesa assault','High mesa → Cave station',26,9,{x:-49,z:45,yaw:0},{x:-38,z:-23},[t('sabotage','Cut the mesa backup signal',-38,-23,3,5.4),t('intel','Recover the cave access keys',41,-25)],{x:53,z:-43,label:'Drill camp extraction'}),
+  m('dustfall','Dustfall','Entire canyon',32,10,{x:-7,z:-51,yaw:Math.PI},{x:26,z:20},[t('sabotage','Shut down the crusher',39,7),t('hold','Secure the canyon crossing',26,27,18),t('intel','Retrieve the mesa archive',-38,-23,3,5.4)],{x:-49,z:45,label:'Base camp extraction'})
  ]
 };

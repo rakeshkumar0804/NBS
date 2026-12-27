@@ -1,4 +1,4 @@
-import {COMBAT_PRESSURE,formatCombatTime,nearCombatExit} from './combat-training.js?v=35.4';
+import {COMBAT_PRESSURE,formatCombatTime,nearCombatExit} from './combat-training.js?v=35.5';
 import {COMBAT_WORLD} from './world-combat.js?v=31.6';
 import {MAPS} from './map-catalog.js?v=31.6';
 const $=id=>document.getElementById(id);

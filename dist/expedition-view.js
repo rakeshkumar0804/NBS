@@ -2,7 +2,7 @@ import {batchMeshSiblings} from './render-budget.js?v=31.6';
 import {buildRamp} from './terrain-view.js?v=31.6';
 import {coverVolumes} from './terrain.js?v=31.6';
 import {buildRockMesh} from './rock-view.js?v=31.6';
-import {MAP,ARENA as G_ARENA,COVER as G_COVER,PLATFORMS as G_PLATFORMS,RAMPS as G_RAMPS,ROOFS as G_ROOFS,ZONES as G_ZONES} from './world.js?v=35.4';
+import {MAP,ARENA as G_ARENA,COVER as G_COVER,PLATFORMS as G_PLATFORMS,RAMPS as G_RAMPS,ROOFS as G_ROOFS,ZONES as G_ZONES} from './world.js?v=35.5';
 
 export function buildExpedition({THREE,scene,box,cylinder,ring,label,mat,materials,hazardMat,layout,mapId}){
  // layout/mapId let the lobby render a real preview of a non-loaded map;
@@ -15,12 +15,12 @@ export function buildExpedition({THREE,scene,box,cylinder,ring,label,mat,materia
  scene.add(new THREE.HemisphereLight(harbor?'#c2dcef':'#e4eff2',harbor?'#415260':'#9f7754',1.65));
  const sun=new THREE.DirectionalLight(harbor?'#c0dcff':'#ffe3b5',harbor?2.4:3.2);sun.position.set(-38,56,22);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);Object.assign(sun.shadow.camera,{left:-74,right:74,top:78,bottom:-78,near:1,far:180});sun.shadow.bias=-.0003;sun.shadow.normalBias=.055;scene.add(sun,sun.target);
  const fill=new THREE.DirectionalLight(harbor?'#efb17c':'#a5bdce',.65);fill.position.set(25,15,-32);scene.add(fill);
- mat('cargoBlue',harbor?'#355f7e':'#6e7865',.18,.85);mat('cargoOrange',harbor?'#ba6748':'#9d6f42',.14,.85);mat('cargoWhite','#a7afa7',.12,.88);
- mat('roof',harbor?'#527385':'#a9977c',.2,.85);mat('yellow','#e3ba6a',.1,.85);mat('glass','#517c89',.5,.35);mat('rock','#c5a27b',.01,1);mat('stoneBand','#8e745a',.01,1);mat('mark',harbor?'#afc3bc':'#e3ceb0',.02,.95);
- materials.wall.color.set(harbor?'#8f9d9e':'#b6a58b');materials.floor.color.set(harbor?'#61777d':'#c3a479');
- function textured(base,strata=false){const canvas=document.createElement('canvas');canvas.width=canvas.height=512;const ctx=canvas.getContext('2d');ctx.fillStyle=base;ctx.fillRect(0,0,512,512);for(let i=0;i<11000;i++){ctx.fillStyle=i%2?'#151f2420':'#fff2d825';const s=1+rand()*3;ctx.fillRect(rand()*512,rand()*512,s,s);}for(let i=0;i<30;i++){const x=rand()*512,y=rand()*512,r=20+rand()*65,g=ctx.createRadialGradient(x,y,0,x,y,r);g.addColorStop(0,'#30261f27');g.addColorStop(1,'#30261f00');ctx.fillStyle=g;ctx.fillRect(x-r,y-r,r*2,r*2);}if(strata){for(let y=0;y<512;y+=70+rand()*60){ctx.strokeStyle='#66533f25';ctx.lineWidth=3+rand()*7;ctx.beginPath();ctx.moveTo(0,y);for(let x=0;x<=512;x+=32)ctx.lineTo(x,y+Math.sin(x/80)*8);ctx.stroke();}for(let i=0;i<45;i++){const x=rand()*512,y=rand()*512;ctx.strokeStyle='#584d3f28';ctx.lineWidth=.6;ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x+rand()*18-9,y+5+rand()*18);ctx.stroke();}}const t=new THREE.CanvasTexture(canvas);t.colorSpace=THREE.SRGBColorSpace;t.wrapS=t.wrapT=THREE.RepeatWrapping;t.anisotropy=4;return t;}
- const ground=textured('#e1dacb');ground.repeat.set(w/5,d/5);materials.floor.map=ground;
- const wallTex=textured('#ded7c9'),rockTex=textured('#d6c7b2',true);materials.wall.map=wallTex;materials.rock.map=rockTex;materials.rock.bumpMap=rockTex;materials.rock.bumpScale=.08;
+ mat('cargoBlue',harbor?'#355f7e':'#5f7263',.18,.85);mat('cargoOrange',harbor?'#ba6748':'#b45a32',.14,.85);mat('cargoWhite',harbor?'#a7afa7':'#c9b896',.12,.88);
+ mat('roof',harbor?'#527385':'#a9977c',.2,.85);mat('yellow',harbor?'#e3ba6a':'#e0a83e',.1,.85);mat('glass','#517c89',.5,.35);mat('rock',harbor?'#c5a27b':'#c08a5e',.01,1);mat('stoneBand',harbor?'#8e745a':'#7c4f36',.01,1);mat('mark',harbor?'#afc3bc':'#f0dcb4',.02,.95);mat('rust','#a34d2a',.15,.9);mat('cream','#e8d3a8',.02,.95);mat('slate','#5d6a68',.1,.9);
+ materials.wall.color.set(harbor?'#8f9d9e':'#b08a68');materials.floor.color.set(harbor?'#61777d':'#c99a68');
+ function textured(base,strata=false){const canvas=document.createElement('canvas');canvas.width=canvas.height=512;const ctx=canvas.getContext('2d');ctx.fillStyle=base;ctx.fillRect(0,0,512,512);for(let i=0;i<11000;i++){ctx.fillStyle=i%2?'#151f2420':'#fff2d825';const s=1+rand()*3;ctx.fillRect(rand()*512,rand()*512,s,s);}for(let i=0;i<30;i++){const x=rand()*512,y=rand()*512,r=20+rand()*65,g=ctx.createRadialGradient(x,y,0,x,y,r);g.addColorStop(0,'#30261f27');g.addColorStop(1,'#30261f00');ctx.fillStyle=g;ctx.fillRect(x-r,y-r,r*2,r*2);}if(strata){const bands=harbor?['#66533f25']:['#8a4b2c55','#e6c49155','#6e554055','#b45a3244','#f0dcb444'];let bi=0;for(let y=0;y<512;y+=46+rand()*44){ctx.strokeStyle=bands[bi++%bands.length];ctx.lineWidth=3+rand()*7;ctx.beginPath();ctx.moveTo(0,y);for(let x=0;x<=512;x+=32)ctx.lineTo(x,y+Math.sin(x/80)*8);ctx.stroke();}for(let i=0;i<45;i++){const x=rand()*512,y=rand()*512;ctx.strokeStyle='#584d3f28';ctx.lineWidth=.6;ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x+rand()*18-9,y+5+rand()*18);ctx.stroke();}}const t=new THREE.CanvasTexture(canvas);t.colorSpace=THREE.SRGBColorSpace;t.wrapS=t.wrapT=THREE.RepeatWrapping;t.anisotropy=4;return t;}
+ const ground=textured(harbor?'#e1dacb':'#e8cf9f');ground.repeat.set(w/5,d/5);materials.floor.map=ground;
+ const wallTex=textured(harbor?'#ded7c9':'#dfc39a'),rockTex=textured(harbor?'#d6c7b2':'#e0b98a',true);materials.wall.map=wallTex;materials.rock.map=rockTex;materials.rock.bumpMap=rockTex;materials.rock.bumpScale=.08;
  const metal=textured('#bcbfb8');for(const n of ['cargoBlue','cargoOrange','cargoWhite','roof'])materials[n].map=metal;
  box(0,-.25,0,w,.5,d,materials.floor).castShadow=false;
  const sky=new THREE.Mesh(new THREE.SphereGeometry(210,32,16),new THREE.ShaderMaterial({side:THREE.BackSide,depthWrite:false,uniforms:{top:{value:new THREE.Color(harbor?'#112d50':'#527c94')},bottom:{value:new THREE.Color(harbor?'#668997':'#e4c49a')}},vertexShader:'varying vec3 v;void main(){v=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0);}',fragmentShader:'uniform vec3 top;uniform vec3 bottom;varying vec3 v;void main(){float h=max(normalize(v).y,0.0);gl_FragColor=vec4(mix(bottom,top,smoothstep(0.0,.7,h)),1.0);}'}));sky.renderOrder=-10;scene.add(sky);
@@ -104,7 +104,14 @@ export function buildExpedition({THREE,scene,box,cylinder,ring,label,mat,materia
   for(let i=0;i<42;i++){const angle=i/42*Math.PI*2,x=Math.cos(angle)*(83+rand()*13),z=Math.sin(angle)*(77+rand()*15),mesh=new THREE.Mesh(new THREE.IcosahedronGeometry(1,0),materials.rock);mesh.position.set(x,5,z);mesh.scale.set(10+rand()*12,14+rand()*17,10+rand()*9);mesh.rotation.y=rand()*3;mesh.castShadow=true;scene.add(mesh);}
   // Worn tracks follow the bends, rather than repeating straight city roads.
   const paint=document.createElement('canvas');paint.width=paint.height=1024;const ctx=paint.getContext('2d'),sx=x=>(x-ARENA.x0)/w*1024,sz=z=>(z-ARENA.z0)/d*1024;
-  ctx.lineCap=ctx.lineJoin='round';for(const route of [[[-49,45],[-48,36],[-22,21],[-20,-22],[-4,-25],[-5,-50]],[[-22,21],[-21,48],[24,46],[26,24],[41,21],[26,-5],[26,-21],[39,-23],[55,-43]]]){ctx.strokeStyle='#9d79592c';ctx.lineWidth=48;ctx.beginPath();route.forEach(([x,z],i)=>i?ctx.lineTo(sx(x),sz(z)):ctx.moveTo(sx(x),sz(z)));ctx.stroke();ctx.strokeStyle='#dfbd8d22';ctx.lineWidth=27;ctx.stroke();}
+  ctx.lineCap=ctx.lineJoin='round';
+  // Coloured dust patches break up the single-tone quarry floor.
+  for(let i=0;i<90;i++){const x=rand()*1024,y=rand()*1024,r=30+rand()*110,g=ctx.createRadialGradient(x,y,0,x,y,r);g.addColorStop(0,['#a34d2a22','#f0dcb42a','#5d6a6820','#e0a83e1e'][i%4]);g.addColorStop(1,'#00000000');ctx.fillStyle=g;ctx.fillRect(x-r,y-r,r*2,r*2);}
+  const routes=[[[-49,45],[-48,36],[-22,21],[-20,-22],[-4,-25],[-5,-50]],[[-22,21],[-21,48],[24,46],[26,24],[41,21],[26,-5],[26,-21],[39,-23],[55,-43]],[[-49,45],[-44,32],[-45,14]],[[-33,-53],[-32,-40],[-38,-23]]];
+  for(const route of routes){ctx.strokeStyle='#8a5a382e';ctx.lineWidth=48;ctx.beginPath();route.forEach(([x,z],i)=>i?ctx.lineTo(sx(x),sz(z)):ctx.moveTo(sx(x),sz(z)));ctx.stroke();ctx.strokeStyle='#f0dcb42e';ctx.lineWidth=27;ctx.stroke();}
+  // Painted chevrons point along the main routes so paths read at a glance.
+  ctx.strokeStyle='#e07a2e99';ctx.lineWidth=7;
+  for(const route of routes)for(let i=0;i<route.length-1;i++){const [ax,az]=route[i],[bx,bz]=route[i+1],len=Math.hypot(bx-ax,bz-az),ux=(bx-ax)/len,uz=(bz-az)/len;for(let t=7;t<len-3;t+=11){const cx=sx(ax+ux*t),cy=sz(az+uz*t),px=-uz,py=ux;ctx.beginPath();ctx.moveTo(cx-px*13-ux*9,cy-py*13-uz*9);ctx.lineTo(cx+ux*11,cy+uz*11);ctx.lineTo(cx+px*13-ux*9,cy+py*13-uz*9);ctx.stroke();}}
   const track=new THREE.CanvasTexture(paint);track.colorSpace=THREE.SRGBColorSpace;const marks=new THREE.Mesh(new THREE.PlaneGeometry(w,d),new THREE.MeshStandardMaterial({map:track,transparent:true,depthWrite:false,roughness:1}));marks.rotation.x=-Math.PI/2;marks.position.y=.015;marks.receiveShadow=true;scene.add(marks);
   // Small ground debris is walkable decoration; large rocks remain authored solids.
   const rubble=new THREE.InstancedMesh(new THREE.IcosahedronGeometry(1,0),materials.rock,360),dummy=new THREE.Object3D();
@@ -130,6 +137,19 @@ export function buildExpedition({THREE,scene,box,cylinder,ring,label,mat,materia
   for(const x of [35,43]){box(x,2.1,-21,.1,4.2,.1,materials.dark);box(x,4.2,-21,.5,.13,.4,materials.light);}
   const lamp=new THREE.PointLight('#bcd9df',20,15,2);lamp.position.set(39,4.6,-28);scene.add(lamp);
   for(const [name,x,z] of [['CANYON',-21,18],['NORTH PASS',-6,-49],['STONE ARCH',26,37]]){const sign=label(name,x,.04,z,7,.65,'#e8d3af',null,83);sign.rotation.x=-Math.PI/2;}
+  // Junction signs name the way onward at every route decision point.
+  for(const [name,x,z,ry] of [['ARCH / CRUSHER >',-16,26,0],['< MESA RAMP',-39,35,0],['CAVE >',33,-14,0],['< NORTH PASS',12,-27,0],['DRILL CAMP >',54,-40,0]]){
+   box(x-.9,1.1,z,.12,2.2,.12,materials.dark);box(x+.9,1.1,z,.12,2.2,.12,materials.dark);
+   const sign=label(name,x,1.9,z,5.4,.62,'#f3e3bc','#6e3f24',80);sign.rotation.y=ry;
+  }
+  // Painted tops and pallet slats dress the new cover inside its solid bounds.
+  for(const [x,z,top,w]of [[-20,46,1.2,4],[36,46,1.2,4],[16,-24,1.25,4],[56,-34,1.2,3]])
+   for(const off of[-.55,0,.55])box(x,top+.05,z+off,w-.3,.1,.34,materials.rust);
+  for(const [x,z]of [[48,18],[-24,8]]){const pile=new THREE.Mesh(new THREE.ConeGeometry(1.15,.8,6),materials.cream);pile.position.set(x,2.35,z);pile.castShadow=true;scene.add(pile);}
+  // Strata bands in rust, cream and slate wrap the mesa platform faces.
+  for(const [y,m]of [[1.1,materials.rust],[2.3,materials.cream],[3.5,materials.slate],[4.7,materials.rust]])
+   box(-23.98,y,-10,.04,.34,40,m);
+  const archLamp=new THREE.PointLight('#ffb36b',16,16,2);archLamp.position.set(26,4.5,27);scene.add(archLamp);
  }
  if(harbor)label('PIER / CHECKPOINT',37,2.5,27.56,6,.5,'#dbe9ed','#36576c',80);else label('SURVEY OUTPOST',43,1.8,42.08,5,.45,'#ead7b6','#6c5946',80);
  // Batch static boxes. The scene contains no player models at build time.

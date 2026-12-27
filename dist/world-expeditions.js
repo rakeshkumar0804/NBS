@@ -71,13 +71,17 @@ export const QUARRY={
   // Quarry dressing pass: boulders and crate barriers break the open south
   // lane, east crossing, north-east approach and arch south lane.
   c(0,50,4,2,1.6,'rock'),c(38,-18,4,3,2,'rock'),c(44,-50,4,2,1.2),
-  c(-56,30,2,4,1.4,'rock'),c(18,36,4,2,1.2)
+  c(-56,30,2,4,1.4,'rock'),c(18,36,4,2,1.2),
+  // Redstone bigger pass: cover for the long south lane, east crossing,
+  // west canyon and drill-camp approach so fights use the whole big map.
+  c(-20,46,4,2,1.2),c(36,46,4,2,1.2),c(48,18,3,4,2,'rock'),
+  c(16,-24,4,2,1.25),c(-24,8,3,4,1.8,'rock'),c(56,-34,3,2,1.2)
  ],
  PLATFORMS:[{x0:-54,x1:-24,z0:-30,z1:10,h:5.4},{x0:48,x1:55,z0:-2,z1:5,h:2.4}],
  RAMPS:[{x0:49,x1:53,z0:5,z1:15,h:2.4},{x0:-49,x1:-42,z0:10,z1:32,h:5.4},{x0:-36,x1:-29,z0:-52,z1:-30,h:5.4,high:'max'}],
  ROOFS:[{x:26,z:28,w:14,d:8,y:7.8,thickness:2.4,kind:'rock'},{x:39,z:-30,w:17,d:19,y:6.4,thickness:1.8,kind:'rock'},{x:-49,z:42,w:8,d:7,y:3.4}],
  SUPPLIES:[{id:'lookout',x:50,z:1,y:2.4,name:'CRUSHER LOOKOUT CACHE'},{id:'camp',x:-53,z:45,name:'BASE CAMP CACHE'},{id:'mesa',x:-48,z:-8,y:5.4,name:'MESA CACHE'},{id:'arch',x:26,z:29,name:'STONE ARCH CACHE'},{id:'cave',x:41,z:-25,name:'CAVE STATION CACHE'},{id:'north',x:-7,z:-52,name:'NORTH PASS CACHE'}],
- BARRELS:[{x:-42,z:39},{x:11,z:44},{x:41,z:4},{x:41,z:-38},{x:-28,z:-39}],
+ BARRELS:[{x:-42,z:39},{x:11,z:44},{x:41,z:4},{x:41,z:-38},{x:-28,z:-39},{x:44,z:44},{x:-10,z:-34}],
  SPAWNS:[{x:-47,z:22},{x:-19,z:33},{x:-19,z:18},{x:-5,z:48},{x:24,z:44},{x:26,z:24},{x:44,z:22},{x:56,z:9},{x:39,z:7},{x:26,z:-7},{x:14,z:0},{x:-5,z:-2},{x:-18,z:-24},{x:-31,z:-23},{x:-48,z:-8},{x:-32,z:2},{x:39,z:-23},{x:40,z:-35},{x:54,z:-22},{x:7,z:-31},{x:-7,z:-40},{x:-34,z:-54},{x:51,z:-44},{x:-51,z:49}],
  PATROLS:[{x:-19,z:18},{x:26,z:24},{x:39,z:7},{x:40,z:-35},{x:-7,z:-40},{x:-31,z:-23}],
  MISSIONS:[
@@ -91,3 +95,6 @@ export const QUARRY={
 
 HARBOR.COVER.push(c(-2,-1,2,3,1.1,'barrier'),c(48,8,3,1.2,1.2,'barrier'),c(8,15,1.2,3,1.1,'barrier'));
 QUARRY.COVER.push(c(48,1.5,.25,7,1,'barrier',2.4),c(55,1.5,.25,7,1,'barrier',2.4),c(51.5,-2,7,.25,1,'barrier',2.4));
+// Redstone is the largest arena (124x112 m), so its missions carry two more
+// hostiles each than the same-tier missions on smaller maps. Caps unchanged.
+for(const mission of QUARRY.MISSIONS)mission.target+=2;

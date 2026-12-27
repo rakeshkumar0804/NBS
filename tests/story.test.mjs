@@ -61,7 +61,7 @@ test('Chapter 04 (The Citadel) has separate checkpoints and is playable end-to-e
 test('Extraction stages hold a reserve wave that triggers near the beacon, so the finish is not quiet',()=>{
  for(const chapter of Object.values(S.STORY_CHAPTERS)){
   const stage=chapter.stages[3];assert.equal(stage.kind,'extract');
-  assert.equal(stage.reserve,3,`${chapter.number} reserve size`);
+  assert.equal(stage.reserve,chapter.number==='03'?4:3,`${chapter.number} reserve size`);
   assert.equal(stage.roles.length,stage.wave+stage.reserve,`${chapter.number} roles cover reserve`);
   const near=stage.entries.filter(e=>{const d=Math.hypot(e.x-stage.x,e.z-stage.z);return d>stage.radius&&d<=20;});
   assert.ok(near.length>=2,`${chapter.number} has reserve entries near but outside the beacon`);

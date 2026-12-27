@@ -65,10 +65,10 @@ test('Dry Dock ground routes stay open between spawn, objectives and extraction'
   assert.ok(reachable(start,target),`route to ${target.x},${target.z} stays open`);
 });
 
-test('Dry Dock dressing is cache-busted at 35.4 with no stale module versions',()=>{
+test('Dry Dock dressing is cache-busted at 35.5 with no stale module versions',()=>{
  const html=readFileSync(new URL('../dist/index.html',import.meta.url),'utf8');
  for(const asset of ['game.js','level.js','expedition-view.js','world.js','world-expeditions.js'])
-  assert.ok(html.includes(`./${asset}?v=35.4`),asset+' at 35.4 in index');
+  assert.ok(html.includes(`./${asset}?v=35.5`),asset+' at 35.5 in index');
  const expedition=readFileSync(new URL('../dist/expedition-view.js',import.meta.url),'utf8');
  assert.match(expedition,/mooring bollards/,'dock dressing rendered');
  assert.ok(!expedition.includes('KNT'),'container labels stay NBS');

@@ -16,7 +16,7 @@ for(const target of FRONTLINE_ZONES[mapId]){const g=E.createGame({practice:true}
 for(let i=0;i<E.MISSIONS.length;i++){const g=E.createGame({missionIndex:i,seed:20});assert.equal(g.mapId,mapId);assert.equal(g.missionSpawned,E.MISSIONS[i].cap,`Mission ${i} cannot fill wave`);for(const e of g.enemies){assert.ok(E.findPath(g.player,e).length);assert.ok(Math.hypot(e.x-g.player.x,e.z-g.player.z)>18);}g.practice=true;g.phase='active';g.enemies=[];walk(g,E.MISSIONS[i].focus);}
 if(mapId==='citadel'){const g=E.createGame({practice:true});for(const start of [{x:15.32,z:-13,y:0},{x:-27.81,z:-17.02,y:0}]){Object.assign(g.player,start);walk(g,{x:10,z:-29,y:3});assert.equal(g.player.y,3);}}
 if(mapId==='harbor'){const g=E.createGame({practice:true});Object.assign(g.player,{x:31.8875,z:-5.5047,y:0});walk(g,{x:20,z:-24,y:3.2});assert.equal(g.player.y,3.2);}
-const frontline=E.createGame({runMode:'frontline',seed:44});advance(frontline,4.1);assert.equal(frontline.frontline.state,'fighting');assert.equal(frontline.enemies.length,5);assert.ok(frontline.enemies.every(e=>E.findPath(frontline.player,e).length));
+const frontline=E.createGame({runMode:'frontline',seed:44});advance(frontline,4.1);assert.equal(frontline.frontline.state,'fighting');assert.equal(frontline.enemies.length,mapId==='quarry'?6:5);assert.ok(frontline.enemies.every(e=>E.findPath(frontline.player,e).length));
 if(process.argv.includes('--layout-only')){console.log(mapId+': all spawns, supplies, objectives and ramps traversed');process.exit(0);}
 // Clear the real campaign with aiming, navigation and medkits, without teleporting or damage cheats.
 const g=E.createGame({seed:10,difficulty:'standard',extendedMags:true});let path=[],pathTimer=0;
