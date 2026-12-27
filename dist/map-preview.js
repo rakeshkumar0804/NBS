@@ -6,7 +6,8 @@ export const MAP_CARD_PALETTES={
  harbor:['#173c47','#5f8a94','#b7d3d6','#2f5b68','#72e8ff'],
  quarry:['#6e4f36','#c99a68','#f0cd9c','#96694a','#ffd9a0'],
  citadel:['#31463f','#82988a','#ccd2b4','#4c6659','#f3b27e'],
- substation:['#1e3a4d','#648da9','#b9def2','#33566e','#72e8ff']
+ substation:['#1e3a4d','#648da9','#b9def2','#33566e','#72e8ff'],
+ duel:['#24402a','#5d8a4e','#b7d98f','#38543a','#ffd9a0']
 };
 export function mapCardBoxes(layout){
  const boxes=[];
@@ -63,7 +64,8 @@ export const MAP_BANNER_MOODS={
  harbor:{sky:['#10242f','#1d4552','#3d7a86'],horizon:'#27505c',ground:'#22333a',grid:'#3a5560',sun:'#a8ecff',skyline:'cranes'},
  quarry:{sky:['#33231c','#7a4c30','#c98a54'],horizon:'#6e4630',ground:'#4a3626',grid:'#6e5238',sun:'#ffd9a0',skyline:'mesas'},
  citadel:{sky:['#1c2a2c','#38504c','#6d8a7c'],horizon:'#41584f',ground:'#2c3a34',grid:'#46584e',sun:'#f3d9ae',skyline:'towers'},
- substation:{sky:['#0e1e30','#1c3a54','#35648c'],horizon:'#26465e',ground:'#22323e',grid:'#38566c',sun:'#a8dcff',skyline:'pylons'}
+ substation:{sky:['#0e1e30','#1c3a54','#35648c'],horizon:'#26465e',ground:'#22323e',grid:'#38566c',sun:'#a8dcff',skyline:'pylons'},
+ duel:{sky:['#7fb2d9','#b8d9e8','#f2e3b3'],horizon:'#5d8a4e',ground:'#6f9a52',grid:'#87b568',sun:'#fff0b0',skyline:'mesas'}
 };
 const KIND_TINT={cargo:.16,machine:-.12,rock:-.14,wall:0,barrier:-.06,tower:.05,rail:.22,crate:.14,wreck:-.18,tank:-.08,reactor:.2,furnace:.24,support:-.04,perimeter:-.1};
 function hexRgb(hex){if(hex[0]!=='#'){const p=hex.match(/[\d.]+/g).map(Number);return[p[0],p[1],p[2]];}const n=parseInt(hex.slice(1),16);return[n>>16&255,n>>8&255,n&255];}

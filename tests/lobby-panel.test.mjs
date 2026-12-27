@@ -38,7 +38,7 @@ test('deploy panel is grouped without step numbers, current cache versions',()=>
  assert.equal((html.match(/class="deploy-group/g)||[]).length,3);
  assert.doesNotMatch(html,/deploy-step/,'incomplete step numbers removed');
  assert.match(html,/lobby\.css\?v=34\.9/);
- assert.match(html,/map-preview\.js\?v=34\.7/);
+ assert.match(html,/map-preview\.js\?v=37\.0/);
  assert.match(html,/game\.js\?v=36\.9/);
  assert.match(html,/lobby\.js\?v=36\.9/);
  assert.match(html,/frontline-ui\.js\?v=36\.9/);
