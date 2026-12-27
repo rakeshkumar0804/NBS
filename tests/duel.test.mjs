@@ -114,7 +114,7 @@ test('duel wiring: lobby button, direct link, no pickups/regen, honest AI search
  assert.match(nav,/'duel'/);
  assert.match(engine,/if\(!g\.duel\)g\.pickups\.push/,'no pickup drops in duel');
  assert.match(engine,/!g\.duel&&p\.damageAgo>=RULES\.regenDelay/,'no regen in duel');
- assert.match(engine,/medkits:0,smokes:0,frags:0/,'phase 1 kit has no utility yet');
+ assert.match(engine,/medkits:0,smokes:DUEL_KIT\.smoke/,'no medkits, utility kit from phase 3');
  assert.match(engine,/lastSeen:null,contactAge:99/,'AI starts with no player knowledge');
  assert.match(engine,/duelSearchPoints\(\)/,'AI actively searches likely spots');
  assert.match(game,/game\.duel\|\|smokeObscures/,'AI hidden from radar in duel');
@@ -135,7 +135,7 @@ test('duel HUD regression: plan finite, radar draw safe, mission/dash panels hid
  const game=readFileSync(new URL('../dist/game.js',import.meta.url),'utf8');
  assert.match(game,/combatTop\.hidden=inDuel/,'mission panel hidden in duel');
  assert.match(game,/abilityPanel\.hidden=inDuel/,'dash panel hidden in duel');
- assert.match(game,/equipmentPanel\.hidden=inDuel/,'medkit/smoke/frag panel hidden in duel');
+ assert.match(game,/equipmentPanel\.children\[0\]\.hidden=inDuel/,'medkit slot hidden in duel, kit counts shown');
  assert.match(game,/button\.hidden=inDuel&&button\.dataset\.weapon!==game\.duel\.primary&&button\.dataset\.weapon!=='sidearm'/,'weapon bar shows primary + P-9 only');
  const level=readFileSync(new URL('../dist/level.js',import.meta.url),'utf8');
  assert.match(level,/if\(MAP\.duel\)return buildDuel\(args\)/,'duel map renderer registered');
@@ -229,9 +229,76 @@ test('duel phase2 tactic priority: retreat, zone, stale flank, search',()=>{
  assert.equal(duelTactic({lastSeen:null,contactAge:99}),'search','no knowledge means search, never exact-position flank');
 });
 
-test('duel phase2 engine wiring: brain observes only seen positions, no utility added',()=>{
+test('duel phase2 engine wiring: brain observes only seen positions',()=>{
  const engine=readSrc(new URL('../dist/engine.js',import.meta.url),'utf8');
  assert.match(engine,/duelCampStep\(b\.watch,canSee\?\{x:g\.player\.x,z:g\.player\.z\}:null,dt\)/,'camp watch fed only when seen');
  assert.match(engine,/duelBrainStep\(g,e,dt,canSee\)/);
- assert.doesNotMatch(engine,/molotov/i,'phase 3 utility not added');
+});
+
+import {MOLOTOV,molotovDps,molotovDamage,molotovSmokeOut} from '../dist/molotov.js';
+import {DUEL_KIT,duelUtilityDecision} from '../dist/duel.js';
+import {createGame,step,throwMolotov} from '../dist/engine.js';
+
+test('duel phase3 molotov: area denial damage, duration, smoke puts it out',()=>{
+ assert.ok(molotovDps(0)>molotovDps(2),'centre burns hotter than edge');
+ assert.equal(molotovDps(MOLOTOV.radius),0,'no damage outside the burning area');
+ assert.ok(molotovDamage(0,1)<25,'not instant kill: one second in centre is survivable');
+ assert.ok(molotovDamage(0,MOLOTOV.duration)>100,'standing in centre for the full burn is lethal');
+ assert.ok(molotovDamage(MOLOTOV.radius-.2,MOLOTOV.duration)<60,'crossing the edge is survivable');
+ const fire={x:0,y:0,z:0,life:MOLOTOV.duration};
+ assert.equal(molotovSmokeOut(fire,[{x:1,y:0,z:0,life:5}]),true,'smoke over fire smothers it');
+ assert.equal(molotovSmokeOut(fire,[{x:20,y:0,z:0,life:5}]),false,'far smoke does not');
+ assert.equal(molotovSmokeOut(fire,[{x:0,y:0,z:0,life:0}]),false,'dead smoke does not');
+});
+
+test('duel phase3 molotov in engine: throw arc, break, burn both sides, smoke-out',()=>{
+ const g=createGame({practice:true,seed:7});
+ g.phase='active';g.enemies=[];g.events=[];
+ Object.assign(g.player,{x:0,z:20,y:0,yaw:0,pitch:.1,hp:100,molotovs:1,throwCooldown:0,switching:0});
+ assert.equal(throwMolotov(g),true);
+ assert.equal(g.player.molotovs,0,'molotov consumed');
+ assert.equal(throwMolotov(g),false,'only one per round');
+ for(let i=0;i<240&&!g.fires.length;i++)step(g,{},1/60);
+ assert.equal(g.fires.length,1,'bottle broke and ignited a burning area');
+ const fire=g.fires[0];
+ assert.ok(fire.life>0&&fire.life<=MOLOTOV.duration);
+ // Thrower standing in own fire takes damage too.
+ Object.assign(g.player,{x:fire.x,z:fire.z,y:fire.y,hp:100});
+ for(let i=0;i<60;i++)step(g,{},1/60);
+ assert.ok(g.player.hp<100,'own molotov burns the thrower');
+ assert.ok(g.player.hp>60,'one second is not instant death');
+ // Smoke over the fire puts it out fast.
+ g.smokes.push({id:999,x:fire.x,z:fire.z,y:fire.y,age:1,life:9});
+ const before=fire.life;
+ for(let i=0;i<30;i++)step(g,{},1/60);
+ assert.ok(!g.fires.length||g.fires[0].life<before-1.5,'smoke extinguishes the fire');
+});
+
+test('duel phase3 kit: 1 frag, 1 smoke, 1 molotov both sides, reset each round',()=>{
+ assert.deepEqual({...DUEL_KIT},{frag:1,smoke:1,molotov:1});
+ const engine=readSrc(new URL('../dist/engine.js',import.meta.url),'utf8');
+ assert.match(engine,/smokes:DUEL_KIT\.smoke,frags:DUEL_KIT\.frag,molotovs:DUEL_KIT\.molotov/,'player kit reset every round');
+ assert.match(engine,/kit:\{\.\.\.DUEL_KIT\}/,'AI kit reset every round');
+ assert.match(engine,/g\.fires=\[\]/,'fires cleared between rounds');
+ const game=readSrc(new URL('../dist/game.js',import.meta.url),'utf8');
+ assert.match(game,/throwMolotov\(game\)/,'molotov key wired');
+ assert.match(game,/onMolotov:/,'touch molotov wired');
+ assert.match(game,/INCOMING MOLOTOV/,'warning indicator for AI molotov');
+ const html=readSrc(new URL('../dist/index.html',import.meta.url),'utf8');
+ assert.match(html,/id="molotov-count"/,'HUD molotov count');
+ assert.match(html,/id="touch-molotov"/,'touch molotov button');
+});
+
+test('duel phase3 AI utility: honest triggers only',()=>{
+ const kit={frag:1,smoke:1,molotov:1},seen={x:0,z:0};
+ assert.equal(duelUtilityDecision({kit,lastSeen:null,contactAge:99}),null,'no knowledge, no throw at hidden player');
+ assert.equal(duelUtilityDecision({kit,lastSeen:seen,contactAge:0,canSee:true,camping:true,distance:15}),'frag','camper gets fragged');
+ assert.equal(duelUtilityDecision({kit:{frag:0,smoke:1,molotov:1},lastSeen:seen,contactAge:0,canSee:true,camping:true,distance:15}),'molotov','camper gets molotov when frag spent');
+ assert.equal(duelUtilityDecision({kit,lastSeen:seen,contactAge:3,canSee:false,distance:16}),'molotov','known cover position gets flushed');
+ assert.equal(duelUtilityDecision({kit,lastSeen:seen,contactAge:0,canSee:true,distance:15,hp:25}),'smoke','low HP retreat smoke');
+ assert.equal(duelUtilityDecision({kit,lastSeen:seen,contactAge:0,canSee:true,distance:18,crossing:true}),'smoke','crossing open ground under fire');
+ assert.equal(duelUtilityDecision({kit:{frag:0,smoke:0,molotov:0},lastSeen:seen,contactAge:0,canSee:true,camping:true,distance:15}),null,'spent kit throws nothing');
+ const engine=readSrc(new URL('../dist/engine.js',import.meta.url),'utf8');
+ assert.match(engine,/Escape the burning area first/,'AI escapes fire');
+ assert.match(engine,/push through it, do not wait/,'AI pushes through smoke');
 });

@@ -1,7 +1,7 @@
 // Duel HUD + kit/result/pause panel. The panel opens between rounds
 // (kit choice), on pause, and at match end; the score HUD stays in play.
-import {WEAPONS} from './operations.js?v=36.3';
-import {DUEL,DUEL_PRIMARIES} from './duel.js?v=36.3';
+import {WEAPONS} from './operations.js?v=36.4';
+import {DUEL,DUEL_PRIMARIES} from './duel.js?v=36.4';
 const $=id=>document.getElementById(id);
 const clock=s=>{s=Math.max(0,Math.ceil(s));return Math.floor(s/60)+':'+String(s%60).padStart(2,'0');};
 
@@ -26,7 +26,7 @@ export function createDuelUI({getGame,getMode,onChoose,onResume,onRematch,onTitl
    $('duel-panel-title').textContent=done?(d.result.winner==='you'?'You win the duel.':'The AI takes it.'):kitMode?'Pick your primary.':'Take a breath.';
    $('duel-panel-detail').textContent=done
     ?`Final score ${d.scoreYou} — ${d.scoreAi}${d.draws?` · ${d.draws} drawn round${d.draws>1?'s':''}`:''}. ${d.result.winner==='you'?'Green Hollow is yours.':'Run it back.'}`
-    :kitMode?'Same primary for the AI, P-9 pistol for both. No medkits, no regen. Centre zone opens at 1:00.'
+    :kitMode?'Same primary for the AI, P-9 pistol, 1 frag (V), 1 smoke (G), 1 molotov (B) for both. No medkits, no regen. Centre zone opens at 1:00.'
     :`Round ${d.round} · YOU ${d.scoreYou} — ${d.scoreAi} AI · first to ${DUEL.winRounds}.`;
    kit.hidden=!kitMode;
    $('duel-resume').hidden=kind!=='pause';

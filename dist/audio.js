@@ -151,6 +151,9 @@ export class CombatAudio {
   if(name==='shellLoaded'){this.noise(t,.07,.17,1900,b,'bandpass');tone(190,.055,.045,'triangle',130);}
   if(name==='magInserted'){this.noise(t,.08,.21,1700,b,'bandpass');tone(180,.05,.07,'triangle',110);}
   if(name==='explosion'){const bus=this.spatialBus(position),source=this.ctx.createBufferSource();source.buffer=this.blastBuffer;source.connect(bus);source.start(t);source.onended=()=>source.disconnect();this.duckUntil=Math.max(this.duckUntil,t+.65);}
+  if(name==='molotovThrow'){this.noise(t,.06,.13,2600,b,'bandpass');this.noise(t+.1,.12,.08,700,b,'lowpass');}
+  if(name==='molotovFire'){const bus=this.spatialBus(position);this.noise(t,.08,.22,3200,bus,'highpass');this.noise(t+.06,1.1,.20,900,bus,'bandpass');this.noise(t+.3,1.4,.10,500,bus,'lowpass');}
+  if(name==='molotovOut'){const bus=this.spatialBus(position);this.noise(t,.5,.10,2400,bus,'highpass');}
   if(name==='smoke'){const bus=this.spatialBus(position);this.noise(t,.1,.2,2200,bus,'bandpass');this.noise(t+.12,.7,.12,1800,bus,'lowpass');}
   if(name==='bandage'){this.noise(t,.4,.13,3500,b,'bandpass');this.noise(t+.5,.25,.08,2200,b,'bandpass');}
   if(name==='heal'){tone(520,.16,.12,'sine');this.oscillator(780,t+.12,.22,'sine',.12,b);}

@@ -1,4 +1,4 @@
-import {objectiveGoal} from './objectives.js?v=36.3';
+import {objectiveGoal} from './objectives.js?v=36.4';
 // Small world markers and visible fused projectiles. No global enemy outlines.
 export function buildObjectiveView({THREE,scene,box,cylinder,ring,materials}){
  const root=new THREE.Group();scene.add(root);const amber=new THREE.MeshBasicMaterial({color:'#ffca78'}),green=new THREE.MeshBasicMaterial({color:'#93efbc'}),grenadeMat=new THREE.MeshStandardMaterial({color:'#5a634b',roughness:.85,metalness:.2}),lightMat=new THREE.MeshBasicMaterial({color:'#ff8d58'});
@@ -10,10 +10,41 @@ export function buildObjectiveView({THREE,scene,box,cylinder,ring,materials}){
  const device=new THREE.Group();marker.add(device);box(0,.19,0,.5,.38,.35,materials.dark,device);box(0,.39,0,.44,.035,.28,amber,device);cylinder(0,.7,0,.024,.6,materials.edge,device,8);
  const diamond=new THREE.Mesh(new THREE.OctahedronGeometry(.18),amber);diamond.position.y=1.5;marker.add(diamond);
  const grenadeGeo=new THREE.IcosahedronGeometry(.12,1),fuses=new Map();
+ const molotovMat=new THREE.MeshStandardMaterial({color:'#7a4a1e',roughness:.4,metalness:.1,emissive:'#ff6a00',emissiveIntensity:.55});
+ const fireDiscMat=new THREE.MeshBasicMaterial({color:'#ff7a28',transparent:true,opacity:.5,blending:THREE.AdditiveBlending,depthWrite:false,side:THREE.DoubleSide});
+ const flameMat=new THREE.MeshBasicMaterial({color:'#ffb347',transparent:true,opacity:.75,blending:THREE.AdditiveBlending,depthWrite:false});
+ const flameCoreMat=new THREE.MeshBasicMaterial({color:'#fff0b0',transparent:true,opacity:.85,blending:THREE.AdditiveBlending,depthWrite:false});
+ const fires=new Map();
  return{update(g,time,visible){
   root.visible=visible;const goal=objectiveGoal(g);marker.visible=!!goal&&visible;
   if(goal){marker.position.set(goal.x,goal.y||0,goal.z);const exfil=goal.kind==='extract';ground.scale.setScalar(goal.radius/2.5);disc.scale.setScalar(goal.radius/2.5);beam.scale.set(goal.radius*.62,1,goal.radius*.62);beamMat.color.set(exfil?'#57e89a':'#ffb347');discMat.color.set(exfil?'#57e89a':'#ffb347');beamMat.opacity=.13+Math.sin(time*2.4)*.035;ground.material=diamond.material=exfil?green:amber;device.visible=!exfil;diamond.rotation.y=time*.8;diamond.position.y=1.5+Math.sin(time*2)*.08;}
   const ids=new Set(g.grenades.map(b=>b.id));for(const [id,mesh] of fuses)if(!ids.has(id)){root.remove(mesh);fuses.delete(id);}
-  for(const b of g.grenades){let mesh=fuses.get(b.id);if(!mesh){mesh=new THREE.Group();mesh.add(new THREE.Mesh(grenadeGeo,grenadeMat));const light=new THREE.Mesh(grenadeGeo,lightMat);light.scale.setScalar(.27);light.position.y=.13;mesh.add(light);root.add(mesh);fuses.set(b.id,mesh);}mesh.position.set(b.x,b.y,b.z);mesh.rotation.set(time*7,time*4,0);mesh.children[1].visible=Math.sin(time*(b.fuse<.65?32:14))>0;}
+  for(const b of g.grenades){let mesh=fuses.get(b.id);if(!mesh){mesh=new THREE.Group();mesh.add(new THREE.Mesh(grenadeGeo,b.kind==='molotov'?molotovMat:grenadeMat));const light=new THREE.Mesh(grenadeGeo,lightMat);light.scale.setScalar(.27);light.position.y=.13;mesh.add(light);root.add(mesh);fuses.set(b.id,mesh);}mesh.position.set(b.x,b.y,b.z);mesh.rotation.set(time*7,time*4,0);mesh.children[1].visible=b.kind==='molotov'||Math.sin(time*(b.fuse<.65?32:14))>0;}
+  const fireIds=new Set((g.fires||[]).map(f=>f.id));
+  for(const [id,mesh] of fires)if(!fireIds.has(id)){root.remove(mesh);fires.delete(id);}
+  for(const f of g.fires||[]){
+   let mesh=fires.get(f.id);
+   if(!mesh){
+    mesh=new THREE.Group();
+    const disc=new THREE.Mesh(new THREE.CircleGeometry(3.2,36),fireDiscMat);disc.rotation.x=-Math.PI/2;disc.position.y=.04;disc.renderOrder=4;mesh.add(disc);
+    for(let i=0;i<9;i++){
+     const a=i/9*Math.PI*2,r=i%3===0?.6:1.7;
+     const flame=new THREE.Mesh(new THREE.ConeGeometry(.55,1.7,7),i%2?flameMat:flameCoreMat);
+     flame.position.set(Math.cos(a)*r,.85,Math.sin(a)*r);flame.userData.phase=i*1.7;mesh.add(flame);
+    }
+    const light=new THREE.PointLight('#ff8a30',18,11,1.6);light.position.y=1.2;mesh.add(light);
+    root.add(mesh);fires.set(f.id,mesh);
+   }
+   mesh.position.set(f.x,f.y,f.z);
+   const fade=Math.min(1,f.life/1.2),grow=Math.min(1,f.age*3+.25);
+   mesh.scale.set(grow,1,grow);
+   for(const child of mesh.children){
+    if(child.isMesh&&child.geometry?.type==='ConeGeometry'){
+     const flick=.8+Math.sin(time*11+child.userData.phase)*.28;
+     child.scale.set(1,flick*fade,1);child.position.y=.85*flick*fade;
+    }
+    if(child.isPointLight)child.intensity=18*fade*(0.85+Math.sin(time*13+f.id)*.15);
+   }
+  }
  }};
 }

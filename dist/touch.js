@@ -1,6 +1,6 @@
 const $=id=>document.getElementById(id);
 export const isTouchDevice=()=>typeof matchMedia==='function'&&matchMedia('(pointer:coarse)').matches;
-export function createTouchControls({onLook,onShoot,onAim,onReload,onJump,onHeal,onSmoke,onFrag,onDash,onSwitchWeapon,onPause}){
+export function createTouchControls({onLook,onShoot,onAim,onReload,onJump,onHeal,onSmoke,onFrag,onMolotov,onDash,onSwitchWeapon,onPause}){
  const root=$('touch-hud'),stick=$('touch-stick'),knob=$('touch-knob'),look=$('touch-look');
  const state={forward:0,strafe:0,interact:false,sprint:false,ads:false,shoot:false};
  let stickId=null,stickCenter={x:0,y:0},lookId=null,lookLast={x:0,y:0};
@@ -64,6 +64,7 @@ export function createTouchControls({onLook,onShoot,onAim,onReload,onJump,onHeal
  hold('touch-heal',onHeal);
  hold('touch-smoke',onSmoke);
  hold('touch-frag',onFrag);
+ hold('touch-molotov',onMolotov);
  hold('touch-dash',onDash);
  hold('touch-weapon',onSwitchWeapon);
  hold('touch-pause',onPause);

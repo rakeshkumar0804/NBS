@@ -1,8 +1,8 @@
 // Duel mode rules (Phase 1): 1v1 against one AI on Green Hollow.
 // Pure round logic lives here so it is testable without the engine;
 // engine.js wires it to the simulation (spawn, reset, AI, HUD events).
-import {WEAPONS,weaponById} from './operations.js?v=36.3';
-import {DUEL_SPAWNS,DUEL_ZONE,DUEL_SEARCH,DUEL_WORLD} from './world-duel.js?v=36.3';
+import {WEAPONS,weaponById} from './operations.js?v=36.4';
+import {DUEL_SPAWNS,DUEL_ZONE,DUEL_SEARCH,DUEL_WORLD} from './world-duel.js?v=36.4';
 
 export const DUEL=Object.freeze({
  winRounds:5,roundCap:120,zoneAt:60,zoneHold:5,zoneRadius:DUEL_ZONE.radius,
@@ -50,7 +50,7 @@ export function createDuel(primary='rifle'){
    focus:{x:DUEL_ZONE.x,z:DUEL_ZONE.z},
    tasks:[{kind:'hold',label:'Centre zone',x:DUEL_ZONE.x,z:DUEL_ZONE.z,y:0,seconds:DUEL.zoneHold,radius:DUEL.zoneRadius}],
    extraction:{x:DUEL_ZONE.x,z:DUEL_ZONE.z,label:'Centre zone'},
-   brief:'First to 5 rounds. Same kit both sides.',intel:'No medkits, no regen. At 60s the centre zone opens.',
+   brief:'First to 5 rounds. Same kit both sides: primary, P-9, frag, smoke, molotov.',intel:'No medkits, no regen. At 60s the centre zone opens.',
    spawn:DUEL_SPAWNS[0]}
  };
 }
@@ -187,4 +187,24 @@ export function duelTactic({hp=100,maxHp=100,lastSeen=null,contactAge=99,camping
  if(lastSeen&&contactAge>=DUEL_AI.flankStale&&contactAge<14)return'flank';
  if(lastSeen)return'cover';
  return'search';
+}
+
+// ---- Phase 3: utility (frag, smoke, molotov) both sides ----
+export const DUEL_KIT=Object.freeze({frag:1,smoke:1,molotov:1});
+// One honest utility decision. The AI only acts on what it has seen/heard:
+// without a last-seen position (or eyes on the player) it never throws at
+// the player's hidden spot. Camping/known cover -> frag or molotov to flush;
+// low HP, crossing open ground or pushing the zone under fire -> smoke.
+export function duelUtilityDecision({kit={},lastSeen=null,contactAge=99,canSee=false,camping=false,distance=99,hp=100,maxHp=100,zoneOpen=false,inZone=false,crossing=false}={}){
+ const known=!!lastSeen&&contactAge<14;
+ if(known&&camping&&distance>=8&&distance<=27){
+  if(kit.frag>0&&distance>=10)return'frag';
+  if(kit.molotov>0)return'molotov';
+  if(kit.frag>0)return'frag';
+ }
+ if(known&&!canSee&&contactAge>=1.5&&contactAge<8&&distance>=8&&distance<=24&&kit.molotov>0)return'molotov';
+ if(kit.smoke>0&&canSee&&hp<maxHp*.4)return'smoke';
+ if(kit.smoke>0&&canSee&&crossing&&distance>=10)return'smoke';
+ if(kit.smoke>0&&zoneOpen&&!inZone&&canSee&&distance>=12)return'smoke';
+ return null;
 }

@@ -1,21 +1,22 @@
-import {startStory,updateStory,finishStory,storyChapter,STORY_CHAPTERS} from './story.js?v=36.3';
+import {startStory,updateStory,finishStory,storyChapter,STORY_CHAPTERS} from './story.js?v=36.4';
 import {FRAG,fragDamage} from './frag.js?v=31.6';
-import {startFrontline,updateFrontline,recordFrontlineKill,finishFrontline,FRONTLINE_LIMITS} from './frontline.js?v=36.3';
-import {startTraining,updateTraining,trainingCanShoot,recordTrainingShot,trainingTargetDown,trainingBlast} from './training.js?v=36.3';
-import {startCombatTraining,updateCombatTraining,downCombatPlayer,recordCombatKill,COMBAT_LIMITS,combatCanFight} from './combat-training.js?v=36.3';
+import {startFrontline,updateFrontline,recordFrontlineKill,finishFrontline,FRONTLINE_LIMITS} from './frontline.js?v=36.4';
+import {startTraining,updateTraining,trainingCanShoot,recordTrainingShot,trainingTargetDown,trainingBlast} from './training.js?v=36.4';
+import {startCombatTraining,updateCombatTraining,downCombatPlayer,recordCombatKill,COMBAT_LIMITS,combatCanFight} from './combat-training.js?v=36.4';
 // Fixed-step combat simulation. Metres; yaw 0 faces north (-Z).
-import {MAP,ARENA,PLAYER_SPAWN,ZONES,zoneAt,COVER,PLATFORMS,RAMPS,ROOFS,SUPPLIES,BARRELS,SPAWNS,floorHeight} from './world.js?v=36.3';
+import {MAP,ARENA,PLAYER_SPAWN,ZONES,zoneAt,COVER,PLATFORMS,RAMPS,ROOFS,SUPPLIES,BARRELS,SPAWNS,floorHeight} from './world.js?v=36.4';
 export {ARENA,PLAYER_SPAWN,ZONES,zoneAt,COVER,PLATFORMS,RAMPS,ROOFS,SUPPLIES,BARRELS,SPAWNS,floorHeight};
-import { MISSIONS, WEAPONS, weaponById, configuredWeapon, missionAt, DIFFICULTIES } from './operations.js?v=36.3';
+import { MISSIONS, WEAPONS, weaponById, configuredWeapon, missionAt, DIFFICULTIES } from './operations.js?v=36.4';
 import {recoilKick,handlingFor,settleWeapon,playerBulletDamage,stoppingTime} from './combat-feel.js?v=31.9';
 import {polygonPlanes,overlapsSolid,rayPrism} from './rock-shape.js?v=31.6';
 import {enemyProfile} from './enemy-profiles.js?v=31.6';
-import {DUEL,createDuel,duelSpawns,duelInZone,duelZoneStep,duelDeathWinner,duelCapWinner,duelApplyRound,duelWeaponProfile,duelSearchPoints,duelChooseCover,duelFlankRoute,duelCampStep,duelTactic} from './duel.js?v=36.3';
-export {DUEL,duelWeaponProfile};
-import {SMOKE,smokeObscures} from './smoke.js?v=31.6';
-import {PATROLS} from './world.js?v=36.3';
+import {DUEL,createDuel,duelSpawns,duelInZone,duelZoneStep,duelDeathWinner,duelCapWinner,duelApplyRound,duelWeaponProfile,duelSearchPoints,duelChooseCover,duelFlankRoute,duelCampStep,duelTactic,DUEL_KIT,duelUtilityDecision} from './duel.js?v=36.4';
+export {DUEL,duelWeaponProfile,MOLOTOV};
+import {SMOKE,smokeObscures,smokeExposure} from './smoke.js?v=36.4';
+import {MOLOTOV,molotovDamage,molotovSmokeOut} from './molotov.js?v=36.4';
+import {PATROLS} from './world.js?v=36.4';
 import {rampPlane,coverVolumes} from './terrain.js?v=31.6';
-import {createObjectives,objectiveGoal,objectiveInRange,updateObjectives} from './objectives.js?v=36.3';
+import {createObjectives,objectiveGoal,objectiveInRange,updateObjectives} from './objectives.js?v=36.4';
 export {objectiveGoal,objectiveInRange};
 export { MISSIONS, WEAPONS, weaponById, missionAt, DIFFICULTIES };
 export const RULES=Object.freeze({speed:6.9,sprint:9.6,crouchSpeed:3.5,radius:.32,eye:1.64,crouchEye:1.08,gravity:23,jump:7.8,magazine:30,reserve:150,fireInterval:.105,reload:1.85,damage:34,headDamage:100,dashCooldown:6,dashTime:.17,dashSpeed:23,rounds:8,healTime:2.6,healAmount:55,maxMedkits:3,regenDelay:6,regenCap:55,regenRate:8,peekDistance:.62,smokeTime:SMOKE.duration,smokeRadius:SMOKE.radius});
@@ -67,10 +68,10 @@ export function currentMission(g){return g.duel?.plan||g.story?.plan||g.frontlin
 export function createGame({difficulty='standard',seed=Date.now()>>>0,practice=false,missionIndex=0,weapon='rifle',extendedMags=false,practiceArea='deployment',runMode='campaign',daily=false,wave=false,day,runSeed=seed,storyCheckpoint=null}={}){
  practice=practice||MAP.training===true||MAP.combatTraining===true||(MAP.duel===true&&runMode!=='duel');
  const index=practice?0:clamp(Math.floor(Number(missionIndex)||0),0,MISSIONS.length-1);
- const player={...PLAYER_SPAWN,y:0,yaw:0,pitch:0,vx:0,vz:0,vy:0,eye:RULES.eye,grounded:true,hp:100,weapon:weaponById(weapon).id,inventory:Object.fromEntries(WEAPONS.map(w=>[w.id,{ammo:w.magazine,reserve:w.reserve}])),reload:0,fire:0,switching:0,dash:0,dashCooldown:0,damageAgo:99,ads:false,crouching:false,lean:0,peek:0,medkits:2,healing:0,smokes:2};
+ const player={...PLAYER_SPAWN,y:0,yaw:0,pitch:0,vx:0,vz:0,vy:0,eye:RULES.eye,grounded:true,hp:100,weapon:weaponById(weapon).id,inventory:Object.fromEntries(WEAPONS.map(w=>[w.id,{ammo:w.magazine,reserve:w.reserve}])),reload:0,fire:0,switching:0,dash:0,dashCooldown:0,damageAgo:99,ads:false,crouching:false,lean:0,peek:0,medkits:2,healing:0,smokes:2,molotovs:0};
  Object.assign(player,{extendedMags:!!extendedMags,shotChain:0,lastShotAt:-99,reloadTotal:0,shellTimer:0,reloadShells:0,reloadCue:0,recoilPitch:0,recoilYaw:0,bloom:0,sprintRecovery:0,sprinting:false});
  Object.defineProperties(player,{ammo:{enumerable:true,get(){return this.inventory[this.weapon].ammo;},set(n){this.inventory[this.weapon].ammo=n;}},reserve:{enumerable:true,get(){return this.inventory[this.weapon].reserve;},set(n){this.inventory[this.weapon].reserve=n;}}});
- const g={seed,difficulty:DIFFICULTIES[difficulty]?difficulty:'standard',practice,time:0,round:index+1,missionIndex:index,missionKills:0,missionSpawned:0,missionTime:0,phase:'ready',phaseTime:3,reinforcementTime:2,player,enemies:[],pickups:[],supplies:[],barrels:[],smokes:[],events:[],stats:{kills:0,headshots:0,shots:0,hits:0,damage:0,score:0,distance:0,healed:0,medkitsUsed:0,barrelKills:0},jumpHeld:false,triggerHeld:false,serial:0,results:[]};
+ const g={seed,difficulty:DIFFICULTIES[difficulty]?difficulty:'standard',practice,time:0,round:index+1,missionIndex:index,missionKills:0,missionSpawned:0,missionTime:0,phase:'ready',phaseTime:3,reinforcementTime:2,player,enemies:[],pickups:[],supplies:[],barrels:[],smokes:[],fires:[],events:[],stats:{kills:0,headshots:0,shots:0,hits:0,damage:0,score:0,distance:0,healed:0,medkitsUsed:0,barrelKills:0},jumpHeld:false,triggerHeld:false,serial:0,results:[]};
  g.mapId=MAP.id;g.practiceArea=practiceArea;prepareMission(g);if(practice){g.phase='active';g.enemies=[];g.events=[];if(practiceArea==='foundry'&&MAP.id==='district')Object.assign(g.player,{x:-34,z:-10.5,y:0,yaw:0});}if(MAP.training)startTraining(g);if(MAP.combatTraining)startCombatTraining(g);if(runMode==='frontline'&&!practice)startFrontline(g,{daily,wave,day,seed:runSeed});if(runMode==='story'&&!practice)startStory(g,storyCheckpoint);if(runMode==='duel'&&MAP.duel)startDuel(g,weapon);return g;
 }
 function prepareMission(g){
@@ -78,7 +79,7 @@ function prepareMission(g){
  for(const base of WEAPONS){const w=configuredWeapon(base.id,p.extendedMags);p.inventory[w.id]={ammo:w.magazine,reserve:w.reserve};}
  g.phase='ready';g.phaseTime=3;g.round=g.missionIndex+1;g.missionKills=0;g.missionSpawned=0;g.missionTime=0;g.reinforcementTime=2;g.nextAttackAt=g.time;g.missionStart={...g.stats};g.readyDistance=g.stats.distance;g.triggerHeld=false;g.triggerQueued=false;g.enemies=[];g.pickups=[];g.smokes=[];
  g.supplies=SUPPLIES.map(s=>({...s,used:false}));g.barrels=BARRELS.map((b,i)=>({...b,y:floorHeight(b.x,b.z),id:i,hp:60}));
- g.objectives=createObjectives();g.grenades=[];p.frags=2;p.throwCooldown=0;p.pumpCue=0;
+ g.objectives=createObjectives();g.grenades=[];g.fires=[];p.frags=2;p.molotovs=0;p.throwCooldown=0;p.pumpCue=0;
  if(!g.practice)for(let n=0;n<m.cap;n++)spawnHostile(g,true);
  g.events.push({type:'missionStart',index:g.missionIndex});
 }
@@ -126,7 +127,7 @@ export function nearbySupply(g){return g.supplies.find(s=>!s.used&&Math.hypot(s.
 export function resupply(g){if(g.duel)return false;const s=nearbySupply(g),p=g.player;if(!s||!['active','ready','countdown'].includes(g.phase))return false;if(p.medkits>=3&&ammoFull(p)&&p.smokes>=2&&p.frags>=2){g.events.push({type:'notice',message:'SUPPLIES ALREADY FULL'});return false;}s.used=true;if(g.combat||g.frontline)s.cooldown=g.frontline?FRONTLINE_LIMITS.cache:COMBAT_LIMITS.cache;p.medkits=Math.min(3,p.medkits+1);replenishAmmo(p,2);p.smokes=Math.min(2,p.smokes+1);p.frags=Math.min(2,p.frags+1);g.events.push({type:'resupply',name:s.name});return true;}
 export function throwSmoke(g){
  const p=g.player;if(g.phase!=='active'||!canFight(g))return false;if(g.training?.active){g.events.push({type:'notice',message:'TIMED DRILL · bullets only. T opens practice settings.'});return false;}if(g.training&&g.smokes.length>=3){g.events.push({type:'notice',message:'THREE CLOUDS ACTIVE · wait for smoke to clear'});return false;}
- if(p.smokes<=0){g.events.push({type:'notice',message:'NO SMOKE · RESUPPLY AT A FIELD CACHE'});return false;}
+ if(p.smokes<=0){g.events.push({type:'notice',message:g.duel?'NO SMOKE LEFT THIS ROUND':'NO SMOKE · RESUPPLY AT A FIELD CACHE'});return false;}
  cancelHeal(g);p.smokes--;
  const o=eye(p),d=direction(p.yaw,p.pitch),hit=worldImpact(o,d,14);
  // Never force a minimum throw past a nearby wall. Looking down gives a short drop.
@@ -141,11 +142,45 @@ export function throwSmoke(g){
 export function nearbyObjective(g){const goal=objectiveGoal(g);return goal&&goal.stage==='field'&&goal.kind!=='hold'&&objectiveInRange(g,goal)&&lineOfSight(eye(g.player),{x:goal.x,y:(goal.y||0)+.9,z:goal.z})?goal:null;}
 export function throwFrag(g){
  if(g.training?.active){g.events.push({type:'notice',message:'TIMED DRILL · bullets only. T opens practice settings.'});return false;}
- const p=g.player;if(g.phase!=='active'||!canFight(g)||p.frags<=0||p.throwCooldown>0||p.switching>0)return false;
+ const p=g.player;if(g.phase!=='active'||!canFight(g)||p.throwCooldown>0||p.switching>0)return false;if(p.frags<=0){if(g.duel)g.events.push({type:'notice',message:'NO FRAG LEFT THIS ROUND'});return false;}
  cancelHeal(g);p.reload=0;p.frags--;p.throwCooldown=.75;p.fire=Math.max(p.fire,.45);
  const o=eye(p),d=direction(p.yaw,clamp(p.pitch+.18,-.7,1.1)),offset=Math.max(0,Math.min(.45,worldDistance(o,d,.6)-.16));
- const b={id:++g.serial,x:o.x+d.x*offset,y:o.y+d.y*offset,z:o.z+d.z*offset,vx:d.x*15,vy:d.y*15+2.5,vz:d.z*15,fuse:2.4,bounces:0};
+ const b={id:++g.serial,kind:'frag',x:o.x+d.x*offset,y:o.y+d.y*offset,z:o.z+d.z*offset,vx:d.x*15,vy:d.y*15+2.5,vz:d.z*15,fuse:2.4,bounces:0};
  g.grenades.push(b);g.events.push({type:'fragThrow'});return true;
+}
+
+export function throwMolotov(g){
+ const p=g.player;if(g.phase!=='active'||!canFight(g)||p.throwCooldown>0||p.switching>0)return false;
+ if(!(p.molotovs>0)){g.events.push({type:'notice',message:g.duel?'NO MOLOTOV LEFT THIS ROUND':'NO MOLOTOV'});return false;}
+ cancelHeal(g);p.reload=0;p.molotovs--;p.throwCooldown=.75;p.fire=Math.max(p.fire,.45);
+ const o=eye(p),d=direction(p.yaw,clamp(p.pitch+.18,-.7,1.1)),offset=Math.max(0,Math.min(.45,worldDistance(o,d,.6)-.16));
+ const b={id:++g.serial,kind:'molotov',x:o.x+d.x*offset,y:o.y+d.y*offset,z:o.z+d.z*offset,vx:d.x*14,vy:d.y*14+2.5,vz:d.z*14,fuse:6,bounces:0};
+ g.grenades.push(b);g.events.push({type:'molotovThrow'});return true;
+}
+function igniteMolotov(g,b,point){
+ const y=floorHeight(point.x,point.z);
+ g.fires.push({id:++g.serial,x:point.x,y,z:point.z,age:0,life:MOLOTOV.duration,tick:0,fromEnemy:!!b.fromEnemy});
+ g.events.push({type:'molotovFire',x:point.x,y:y+.4,z:point.z,fromEnemy:!!b.fromEnemy});
+}
+function updateFires(g,dt){
+ for(const f of g.fires){
+  f.age+=dt;f.life-=dt;
+  if(molotovSmokeOut(f,g.smokes)){f.life-=dt*5;if(f.life<=0&&!f.out){f.out=true;g.events.push({type:'molotovOut',x:f.x,y:f.y+.4,z:f.z});}}
+  f.tick+=dt;
+  if(f.tick>=.25&&f.life>0){
+   const step=f.tick;f.tick=0;const p=g.player;
+   const pd=Math.hypot(p.x-f.x,p.z-f.z);
+   if(pd<MOLOTOV.radius&&Math.abs(p.y-f.y)<1.7)damagePlayer(g,molotovDamage(pd,step),f);
+   for(const e of g.enemies){
+    if(e.hp<=0)continue;const ed=Math.hypot(e.x-f.x,e.z-f.z);
+    if(ed<MOLOTOV.radius&&Math.abs(e.y-f.y)<1.7){
+     e.hp-=molotovDamage(ed,step);e.hit=.25;e.alert=Math.max(e.alert,.8);e.reposition=1;
+     if(e.hp<=0)kill(g,e,false);
+    }
+   }
+  }
+ }
+ g.fires=g.fires.filter(f=>f.life>0);
 }
 export function explodeFrag(g,b){
  trainingBlast(g,b);const origin={x:b.x,y:b.y+.12,z:b.z};g.events.push({type:'explosion',...origin});
@@ -157,9 +192,10 @@ function updateGrenades(g,dt){
  for(const b of g.grenades){
   b.fuse-=dt;b.vy-=18*dt;const speed=Math.hypot(b.vx,b.vy,b.vz),dir={x:b.vx/speed,y:b.vy/speed,z:b.vz/speed},travel=speed*dt;
   const hit=worldImpact(b,dir,travel+.13);
+  if(hit&&b.kind==='molotov'){igniteMolotov(g,b,hit.point);b.fuse=0;continue;}
   if(hit){const n=hit.normal,dot=b.vx*n.x+b.vy*n.y+b.vz*n.z;Object.assign(b,{x:hit.point.x+n.x*.14,y:hit.point.y+n.y*.14,z:hit.point.z+n.z*.14});b.vx=(b.vx-1.48*dot*n.x)*.77;b.vy=(b.vy-1.48*dot*n.y)*.77;b.vz=(b.vz-1.48*dot*n.z)*.77;if(speed>2&&b.bounces++<5)g.events.push({type:'fragBounce',x:b.x,y:b.y,z:b.z});}
   else{b.x+=b.vx*dt;b.y+=b.vy*dt;b.z+=b.vz*dt;}
-  if(b.fuse<=0)explodeFrag(g,b);
+  if(b.fuse<=0){if(b.kind==='molotov')igniteMolotov(g,b,b);else explodeFrag(g,b);}
  }
  g.grenades=g.grenades.filter(b=>b.fuse>0);
 }
@@ -350,6 +386,27 @@ function moveDefensively(g,e,dt){
  if(e.stepTravel>=1.55){e.stepTravel=0;g.events.push({type:'enemyStep',x:e.x,y:e.y+.12,z:e.z,surface:MAP.id==='quarry'?'sand':e.y>.3?'metal':'concrete',heavy:e.role==='heavy'});}
  return true;
 }
+// Duel Phase 3 utility: the AI throws only at seen/heard positions.
+function duelThrowUtility(g,e,kind){
+ if(!e.kit||e.kit[kind]<=0)return false;
+ const p=g.player,target=e.lastSeen||{x:p.x,z:p.z};
+ const err=kind==='smoke'?0:1.1;
+ const tx=target.x+(random(g)-.5)*2*err,tz=target.z+(random(g)-.5)*2*err;
+ e.kit[kind]--;e.utilityAt=g.time+4;e.cooldown=Math.max(e.cooldown,1);e.aim=0;e.burst=0;
+ if(kind==='smoke'){
+  // Smoke between the AI and the player: cover to push, retreat or cross.
+  const dx=p.x-e.x,dz=p.z-e.z,d=Math.max(1,Math.hypot(dx,dz)),step=e.hp<e.maxHp*.4?3:Math.min(7,d*.55);
+  const x=clamp(e.x+dx/d*step,ARENA.x0+.4,ARENA.x1-.4),z=clamp(e.z+dz/d*step,ARENA.z0+.4,ARENA.z1-.4);
+  g.smokes.push({id:++g.serial,x,z,y:floorHeight(x,z),age:0,life:RULES.smokeTime,fromEnemy:true});
+  g.events.push({type:'enemyUtility',kind,x,y:floorHeight(x,z)+1,z});
+  return true;
+ }
+ const o={x:e.x,y:e.y+e.eye-.2,z:e.z},dx=tx-o.x,dz=tz-o.z,horiz=Math.max(1,Math.hypot(dx,dz));
+ const speed=Math.min(17,Math.max(8,horiz*1.02));
+ g.grenades.push({id:++g.serial,kind,x:o.x,y:o.y,z:o.z,vx:dx/horiz*speed,vy:Math.max(4.5,horiz*.3+(floorHeight(tx,tz)-o.y)*.5),vz:dz/horiz*speed,fuse:kind==='molotov'?6:2.6,bounces:0,fromEnemy:true});
+ g.events.push({type:'enemyUtility',kind,x:e.x,y:e.y+1.4,z:e.z});
+ return true;
+}
 // Duel Phase 2 brain: cover-to-cover, flank routes, camping response.
 // It only receives observed info (canSee position, lastSeen, damage taken),
 // never the player's hidden position. Utility response is Phase 3.
@@ -360,6 +417,12 @@ function duelBrainStep(g,e,dt,canSee){
  const camping=duelCampStep(b.watch,canSee?{x:g.player.x,z:g.player.z}:null,dt);
  if(e.hp<b.lastHp-.01){b.suppressedUntil=g.time+2.5;e.reposition=1;}
  b.lastHp=e.hp;
+ const fire=g.fires?.find(f=>Math.hypot(e.x-f.x,e.z-f.z)<MOLOTOV.radius+.9&&Math.abs(e.y-f.y)<1.7);
+ if(fire){ // Escape the burning area first, whatever the tactic was.
+  const dx=e.x-fire.x,dz=e.z-fire.z,d=Math.max(.5,Math.hypot(dx,dz));
+  b.mode='flee';b.waypoints=[];b.goal={x:clamp(e.x+dx/d*7,ARENA.x0+1,ARENA.x1-1),z:clamp(e.z+dz/d*7,ARENA.z0+1,ARENA.z1-1)};
+  e.tacticGoal=b.goal;e.tacticTime=3;e.pathTimer=0;e.reposition=0;return;
+ }
  while(b.waypoints.length&&len(e,b.waypoints[0])<1.6)b.waypoints.shift();
  const goal=b.waypoints[0]||b.goal;
  if(b.mode==='cover'&&goal&&len(e,goal)<1.1&&!b.atCover){b.atCover=true;b.coverUntil=g.time+3.5;}
@@ -371,6 +434,18 @@ function duelBrainStep(g,e,dt,canSee){
   suppressed:g.time<b.suppressedUntil&&len(e,g.player)>profile.preferred,
   zoneOpen:g.duel.zoneOpen,inZone:duelInZone(e)});
  b.mode=tactic;
+ if(g.time>=(e.utilityAt||0)){
+  const crossing=(tactic==='flank'||tactic==='zone')&&canSee;
+  const kind=duelUtilityDecision({kit:e.kit,lastSeen:e.lastSeen,contactAge:e.contactAge,canSee,camping,
+   distance:len(e,g.player),hp:e.hp,maxHp:e.maxHp,zoneOpen:g.duel.zoneOpen,inZone:duelInZone(e),crossing});
+  if(kind)duelThrowUtility(g,e,kind);
+ }
+ // Player hiding in smoke with fresh contact: push through it, do not wait.
+ if(!canSee&&e.lastSeen&&e.contactAge<5&&smokeExposure(g.smokes,{x:e.lastSeen.x,y:e.y+1,z:e.lastSeen.z})>.3){
+  const dx=e.lastSeen.x-e.x,dz=e.lastSeen.z-e.z,d=Math.max(1,Math.hypot(dx,dz));
+  b.mode='flank';b.waypoints=[{x:e.lastSeen.x-dx/d*3.5,z:e.lastSeen.z-dz/d*3.5}];b.goal=b.waypoints[0];
+  e.tacticGoal=b.goal;e.tacticTime=5;e.pathTimer=0;e.reposition=0;return;
+ }
  if(tactic==='flank'&&e.lastSeen){
   if(!b.waypoints.length){const route=duelFlankRoute({ai:e,lastSeen:e.lastSeen,side:b.side});
    if(route){b.waypoints=route.waypoints;b.lane=route.lane;b.side*=-1;}}
@@ -434,7 +509,7 @@ function updateEnemies(g,dt){
   if(e.role==='grenadier'&&canSee&&e.alert>=1&&distance>=(awareMap()?12:9)&&distance<=28&&g.time>=(e.grenadeAt??4)&&e.aim===0&&e.cooldown<=0){
    e.grenadeAt=g.time+(profile.grenadeCooldown||12);e.cooldown=Math.max(e.cooldown,1.1);
    const o={x:e.x,y:e.y+e.eye-.2,z:e.z},dx=p.x-o.x,dz=p.z-o.z,horiz=Math.max(1,Math.hypot(dx,dz)),speed=Math.min(18,Math.max(8,horiz*1.05));
-   g.grenades.push({id:++g.serial,x:o.x,y:o.y,z:o.z,vx:dx/horiz*speed,vy:Math.max(4.5,horiz*.28+(p.y-o.y)*.5),vz:dz/horiz*speed,fuse:2.6,bounces:0,fromEnemy:true});
+   g.grenades.push({id:++g.serial,kind:'frag',x:o.x,y:o.y,z:o.z,vx:dx/horiz*speed,vy:Math.max(4.5,horiz*.28+(p.y-o.y)*.5),vz:dz/horiz*speed,fuse:2.6,bounces:0,fromEnemy:true});
    g.events.push({type:'enemyGrenade',id:e.id,x:e.x,y:e.y+1.4,z:e.z});
   }
   e.fireReady=canSee&&e.alert>=1&&e.cooldown<=0&&e.aim===0;
@@ -456,7 +531,7 @@ function updateEnemies(g,dt){
   const duelMove=!!brainGoal&&len(e,brainGoal)>1.1&&e.brain.mode!=='hold-zone'&&(e.brain.mode!=='cover'||!canSee||g.time<e.brain.movingUntil);
   const flanking=e.lastSeen&&(e.role==='rusher'||e.id%3===0||e.hp<e.maxHp*(g.duel?.2:awareMap()?AWARENESS.retreatHp:.65)||!canSee)||duelMove&&e.brain.mode==='flank';
   const coveredPush=e.role==='rusher'&&e.lastSeen&&e.contactAge<3&&g.enemies.some(a=>a!==e&&a.hp>0&&len(a,e)<28&&(a.aim>0||a.burst>0));
-  e.state=duelMove?(e.brain.mode==='flank'?'flanking':e.brain.mode==='retreat'?'retreating':e.brain.mode==='zone'?'zone':'cover'):coveredPush?'pushing':flanking?'flanking':canSee?'hunting':'searching';
+  e.state=duelMove?(e.brain.mode==='flee'?'fleeing-fire':e.brain.mode==='flank'?'flanking':e.brain.mode==='retreat'?'retreating':e.brain.mode==='zone'?'zone':'cover'):coveredPush?'pushing':flanking?'flanking':canSee?'hunting':'searching';
   if(canSee&&!flanking&&!duelMove&&distance<34&&Math.abs(e.y-p.y)<.5){
    if(e.decision<=0){e.strife=random(g)>.5?1:-1;e.decision=.65+random(g)*1.2;}
    const desired=awareMap()?Math.max(6,profile.preferred-2):profile.preferred,away=distance<desired-(awareMap()?5:4)?(awareMap()?-.55:-1):distance>desired+3?(awareMap()?1:.7):0,n=Math.max(.1,distance);
@@ -481,9 +556,9 @@ function updateEnemies(g,dt){
 // ---- Duel (Phase 1): 1v1 rounds vs one AI on Green Hollow ----
 function resetDuelRound(g){
  const d=g.duel,p=g.player,spawns=duelSpawns(d.round);
- Object.assign(p,{x:spawns.you.x,z:spawns.you.z,y:floorHeight(spawns.you.x,spawns.you.z),yaw:spawns.you.yaw,pitch:0,vx:0,vz:0,vy:0,hp:DUEL.hp,medkits:0,smokes:0,frags:0,reload:0,reloadTotal:0,reloadShells:0,healing:0,fire:0,switching:0,lean:0,peek:0,dash:0,dashCooldown:0,eye:RULES.eye,grounded:true,damageAgo:99,shotChain:0,lastShotAt:-99,extendedMags:false,weapon:d.primary});
+ Object.assign(p,{x:spawns.you.x,z:spawns.you.z,y:floorHeight(spawns.you.x,spawns.you.z),yaw:spawns.you.yaw,pitch:0,vx:0,vz:0,vy:0,hp:DUEL.hp,medkits:0,smokes:DUEL_KIT.smoke,frags:DUEL_KIT.frag,molotovs:DUEL_KIT.molotov,throwCooldown:0,reload:0,reloadTotal:0,reloadShells:0,healing:0,fire:0,switching:0,lean:0,peek:0,dash:0,dashCooldown:0,eye:RULES.eye,grounded:true,damageAgo:99,shotChain:0,lastShotAt:-99,extendedMags:false,weapon:d.primary});
  for(const w of WEAPONS)p.inventory[w.id]=(w.id===d.primary||w.id==='sidearm')?{ammo:w.magazine,reserve:w.magazine*4}:{ammo:0,reserve:0};
- g.enemies=[];g.pickups=[];g.smokes=[];g.grenades=[];g.supplies=[];g.barrels=[];
+ g.enemies=[];g.pickups=[];g.smokes=[];g.grenades=[];g.fires=[];g.supplies=[];g.barrels=[];
  d.timer=0;d.zoneOpen=false;d.holdYou=0;d.holdAi=0;g.triggerHeld=false;g.triggerQueued=false;
 }
 function spawnDuelEnemy(g){
@@ -493,7 +568,7 @@ function spawnDuelEnemy(g){
  // searches likely spots (hill, house, centre, ditches) and never idles.
  const points=duelSearchPoints(),shift=(d.round*3)%points.length;
  const route=[...points.slice(shift),...points.slice(0,shift)];
- Object.assign(e,{brain:{watch:{anchor:null,time:0},mode:'search',goal:null,waypoints:[],side:d.round%2?1:-1,decideAt:0,movingUntil:0,coverUntil:0,atCover:false,suppressedUntil:0,lastHp:DUEL.hp,lane:null},lastSeen:null,contactAge:99,radio:0,tacticTime:0,tacticGoal:null,searchGoal:{...route[0]},patrolRoute:route,patrolIndex:0,patrolWait:0,reposition:0,stepTravel:0,roundsFired:0,reloadTime:0,stagger:0,staggerCooldown:0,stance:0,aimPitch:0,reloadTotal:0});
+ Object.assign(e,{kit:{...DUEL_KIT},utilityAt:2.5,brain:{watch:{anchor:null,time:0},mode:'search',goal:null,waypoints:[],side:d.round%2?1:-1,decideAt:0,movingUntil:0,coverUntil:0,atCover:false,suppressedUntil:0,lastHp:DUEL.hp,lane:null},lastSeen:null,contactAge:99,radio:0,tacticTime:0,tacticGoal:null,searchGoal:{...route[0]},patrolRoute:route,patrolIndex:0,patrolWait:0,reposition:0,stepTravel:0,roundsFired:0,reloadTime:0,stagger:0,staggerCooldown:0,stance:0,aimPitch:0,reloadTotal:0});
  g.enemies.push(e);return e;
 }
 export function startDuel(g,primary='rifle'){
@@ -557,11 +632,11 @@ function tick(g,input,dt){
  if(g.phase==='countdown'){g.phaseTime=Math.max(0,g.phaseTime-dt);updatePlayer(g,{...input,shoot:false},dt);if(!g.phaseTime){g.phase='active';g.events.push({type:'fight',round:g.round});}return;}
  g.time+=dt;g.missionTime+=dt;
  if(g.duel){
-  if(g.duel.state==='fighting'){updatePlayer(g,input,dt);updateGrenades(g,dt);}
+  if(g.duel.state==='fighting'){updatePlayer(g,input,dt);updateGrenades(g,dt);updateFires(g,dt);}
   else if(g.duel.state==='countdown')updatePlayer(g,{...input,forward:0,strafe:0,shoot:false,jump:false,sprint:false},dt);
   updateDuel(g,dt,updateEnemies);return;
  }
- if(g.combat?.state!=='respawning')updatePlayer(g,input,dt);updateGrenades(g,dt);if(g.training){updateTraining(g,dt);return;}if(g.combat){updateCombatTraining(g,dt,spawnHostile,updateEnemies);return;}if(g.frontline){updateFrontline(g,dt,spawnHostile,updateEnemies,lineOfSight);return;}if(g.story){updateStory(g,input,dt,spawnHostile,updateEnemies,lineOfSight);return;}if(g.phase!=='active')return;updateEnemies(g,dt);if(g.phase!=='active')return;updateObjectives(g,input,dt,lineOfSight);if(finishMission(g))return;
+ if(g.combat?.state!=='respawning')updatePlayer(g,input,dt);updateGrenades(g,dt);updateFires(g,dt);if(g.training){updateTraining(g,dt);return;}if(g.combat){updateCombatTraining(g,dt,spawnHostile,updateEnemies);return;}if(g.frontline){updateFrontline(g,dt,spawnHostile,updateEnemies,lineOfSight);return;}if(g.story){updateStory(g,input,dt,spawnHostile,updateEnemies,lineOfSight);return;}if(g.phase!=='active')return;updateEnemies(g,dt);if(g.phase!=='active')return;updateObjectives(g,input,dt,lineOfSight);if(finishMission(g))return;
  if(!g.practice){g.enemies=g.enemies.filter(e=>e.hp>0||e.deadFor<5);g.reinforcementTime-=dt;const m=currentMission(g);if(g.reinforcementTime<=0&&g.enemies.filter(e=>e.hp>0).length<m.cap&&g.missionSpawned<m.target){spawnHostile(g);g.reinforcementTime=2.3-g.missionIndex*.25;}}
 }
 export function step(g,input={},delta=1/60){let left=Math.min(.1,Math.max(0,delta));while(left>1e-8){const dt=Math.min(left,1/120);tick(g,input,dt);left-=dt;}}
