@@ -27,13 +27,19 @@ test('website feedback section: stars, text, device, name, permission, Gmail com
   assert.match(site, /You can show my words on the website: "/);
   assert.match(site, /Give a star rating or write a line first/);
   assert.doesNotMatch(site, /tally\.so|docs\.google\.com\/forms|formspree/i);
+  // empty stars light grey on dark (not --line, which was near-invisible), filled orange
+  assert.match(site, /\.fb-star\{[^}]*color:#93a3b0/);
+  assert.match(site, /\.fb-star\.on\{color:var\(--orange-deep\)\}/);
+  assert.match(site, /\.fb-star:hover,\.fb-star:focus-visible,\.fb-star\.preview\{color:#ffc38f\}/);
 });
 
-test('game feedback links on chapter end and run end only', () => {
+test('game feedback links on chapter end, run end and mission result', () => {
   const link = 'href="https://rakeshkumar0804.github.io/NBS/site/#feedback" target="_blank" rel="noopener"';
-  assert.equal(game.split(link).length - 1, 2);
+  assert.equal(game.split(link).length - 1, 3);
   assert.match(game, /id="story-feedback"[^>]*hidden>Tell us how it felt/);
   assert.match(game, /id="frontline-feedback"[^>]*hidden>Tell us how it felt/);
   assert.match(storyUI, /\$\('story-feedback'\)\.hidden=!r;/);
   assert.match(frontlineUI, /\$\('frontline-feedback'\)\.hidden=!r;/);
+  // result panel only shows at mission end (death or final extraction), link always visible there
+  assert.match(game, /id="result-feedback"[^>]*>Tell us how it felt/);
 });
