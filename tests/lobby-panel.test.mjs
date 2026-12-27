@@ -8,10 +8,10 @@ import {MAPS} from '../dist/map-catalog.js';
 import {CITADEL} from '../dist/world-citadel.js';
 import {SUBSTATION} from '../dist/world-substation.js';
 
-test('map card palettes cover all five maps with distinct colours',()=>{
- assert.deepEqual(Object.keys(MAP_CARD_PALETTES).sort(),['citadel','district','harbor','quarry','substation']);
+test('map card palettes cover all six arenas with distinct colours',()=>{
+ assert.deepEqual(Object.keys(MAP_CARD_PALETTES).sort(),['citadel','district','duel','harbor','quarry','substation']);
  const tops=Object.values(MAP_CARD_PALETTES).map(p=>p[2]);
- assert.equal(new Set(tops).size,5,'each map thumbnail needs its own top colour');
+ assert.equal(new Set(tops).size,6,'each map thumbnail needs its own top colour');
 });
 
 test('map card boxes include platforms and roofs, exclude perimeter walls',()=>{
@@ -39,9 +39,9 @@ test('deploy panel is grouped without step numbers, current cache versions',()=>
  assert.doesNotMatch(html,/deploy-step/,'incomplete step numbers removed');
  assert.match(html,/lobby\.css\?v=34\.9/);
  assert.match(html,/map-preview\.js\?v=34\.7/);
- assert.match(html,/game\.js\?v=36\.8/);
- assert.match(html,/lobby\.js\?v=36\.8/);
- assert.match(html,/frontline-ui\.js\?v=36\.8/);
+ assert.match(html,/game\.js\?v=36\.9/);
+ assert.match(html,/lobby\.js\?v=36\.9/);
+ assert.match(html,/frontline-ui\.js\?v=36\.9/);
  const css=readFileSync(new URL('../dist/lobby.css',import.meta.url),'utf8');
  assert.match(css,/\.deploy-panel \.deploy-group\{/);
  assert.doesNotMatch(css,/^\.deploy-group\{/m,'group rules stay scoped to the deploy panel');
@@ -99,7 +99,7 @@ test('self-written mode param never overrides first-visit Story default',()=>{
  const html=readFileSync(new URL('../dist/index.html',import.meta.url),'utf8');
  // Arrival mode is captured by the inline boot script, before the module.
  assert.match(html,/arrivalMode:params\.get\('mode'\)/);
- assert.ok(html.indexOf('arrivalMode')<html.indexOf('game.js?v=36.8'),'arrival captured before engine module');
+ assert.ok(html.indexOf('arrivalMode')<html.indexOf('game.js?v=36.9'),'arrival captured before engine module');
  const ui=readFileSync(new URL('../dist/frontline-ui.js',import.meta.url),'utf8');
  assert.match(ui,/boot&&'arrivalMode' in boot\?boot\.arrivalMode/,'explicit link means arrival param only');
  // While START HERE is showing, menu() must not write a mode param that a

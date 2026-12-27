@@ -40,7 +40,7 @@ test('every map renders a rich banner scene from its layout',()=>{
 
 test('banner moods and palettes are distinct per map',()=>{
  const skies=Object.values(MAP_BANNER_MOODS).map(m=>m.sky.join());
- assert.equal(new Set(skies).size,5);
+ assert.equal(new Set(skies).size,6);
  const accents=Object.values(MAP_CARD_PALETTES).map(p=>p[4]);
  assert.ok(new Set(accents).size>=3);
  for(const id of Object.keys(LAYOUTS))assert.ok(MAP_BANNER_MOODS[id],id+' mood');
@@ -64,7 +64,7 @@ test('shade accepts hex and rgb() colours',()=>{
 
 test('lobby preview uses the banner renderer, not the stretched thumbnail',()=>{
  const lobby=readFileSync(new URL('../dist/lobby.js',import.meta.url),'utf8');
- assert.ok(lobby.includes('getMapPreview?.(sel.id)'),'lobby asks caller for banner');
+ assert.ok(lobby.includes('getMapPreview?.(bannerMap.id)'),'lobby asks caller for banner');
  const game=readFileSync(new URL('../dist/game.js',import.meta.url),'utf8');
  assert.ok(game.includes('drawMapBanner(c,MAP_LAYOUTS[id]'),'game renders banner from layout');
  assert.ok(game.includes('c.width=1600;c.height=560'),'banner at hero resolution');

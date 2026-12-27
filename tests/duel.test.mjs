@@ -389,3 +389,17 @@ test('molotov flames are layered orange-red with a fading scorch mark',()=>{
  assert.match(view,/\(time-sc\.deadAt\)\/12/,'scorch fades after fire ends');
  assert.match(view,/smokeWispMat/,'smoke wisps above flames');
 });
+
+test('lobby Duel preview shows Green Hollow immediately, not District 09',()=>{
+ const lobby=readSrc(new URL('../dist/lobby.js',import.meta.url),'utf8');
+ const game=readSrc(new URL('../dist/game.js',import.meta.url),'utf8');
+ const preview=readSrc(new URL('../dist/map-preview.js',import.meta.url),'utf8');
+ assert.match(lobby,/const bannerMap=duel\?DUEL_MAP:sel/,'duel banner uses Green Hollow map');
+ assert.match(lobby,/getMapPreview\?\.\(bannerMap\.id\)/,'duel preview image requested for Green Hollow');
+ assert.match(lobby,/const active=duel\?false:/,'no battlefield card selected in duel');
+ assert.match(lobby,/Green Hollow selected — Play starts the 1v1 duel/,'duel map note');
+ assert.match(game,/duel:DUEL_WORLD/,'duel layout available for banner');
+ assert.match(game,/\[\.\.\.MAPS,DUEL_MAP\]\.find/,'duel banner metadata lookup');
+ assert.match(preview,/duel:\{sky:/,'green duel banner mood');
+ assert.match(lobby,/start\.textContent='PLAY DUEL'/,'Play still starts duel');
+});

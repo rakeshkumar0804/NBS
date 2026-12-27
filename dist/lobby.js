@@ -1,7 +1,7 @@
 import {createArmoryPreview} from './armory-preview.js?v=33.6';
-import {mapDestination,trainingDestination,STORY_MAPS} from './lobby-navigation.js?v=36.8';
-import {MAPS,progressStorageKey} from './map-catalog.js?v=36.8';
-import {STORY_CHAPTERS,STORY_ORDER,storyChapterAccess,cleanStorySave} from './story.js?v=36.8';
+import {mapDestination,trainingDestination,STORY_MAPS} from './lobby-navigation.js?v=36.9';
+import {MAPS,DUEL_MAP,progressStorageKey} from './map-catalog.js?v=36.9';
+import {STORY_CHAPTERS,STORY_ORDER,storyChapterAccess,cleanStorySave} from './story.js?v=36.9';
 const $=id=>document.getElementById(id);
 // Banner line follows the selected mode so it never describes story flow
 // while Endless/Missions is selected.
@@ -128,17 +128,20 @@ export function createLobbyUI({map,settings,getRunMode,getStartHere,sound,onWeap
   const chapterSave=access?cleanStorySave(storySaves()[sel.id],access.chapter.id):null;
   const chapterCheckpoint=chapterSave?.checkpoints[settings.difficulty]||null;
   const hero=$('lobby-map-preview');
-  const bannerText={name:sel.name,tag:training?(map.training?'TARGET RANGE':'COMBAT TRAINING'):sel.tag,description:bannerLine(sel,run)};
-  if(previewing){
+  // Duel always previews Green Hollow, even while District 09 is the
+  // loaded/selected battlefield map underneath.
+  const bannerMap=duel?DUEL_MAP:sel;
+  const bannerText={name:bannerMap.name,tag:training?(map.training?'TARGET RANGE':'COMBAT TRAINING'):bannerMap.tag,description:bannerLine(bannerMap,run)};
+  if(previewing||(duel&&map.id!=='duel')){
    // Real in-game capture of that map once rendered (idle, cached by
    // caller); until then a wide canvas scene from layout data. Never the
    // small card thumbnail stretched across the hero.
-   const preview=getMapPreview?.(sel.id),banner=typeof preview==='string'?preview:preview?.src;
-   if(banner)setBanner({src:banner,alt:sel.name+(preview?.captured?' arena, captured from the game':' overview'),badge:preview?.captured?'IN-GAME VIEW':'MAP OVERVIEW',...bannerText});
+   const preview=getMapPreview?.(bannerMap.id),banner=typeof preview==='string'?preview:preview?.src;
+   if(banner)setBanner({src:banner,alt:bannerMap.name+(preview?.captured?' arena, captured from the game':' overview'),badge:preview?.captured?'IN-GAME VIEW':'MAP OVERVIEW',...bannerText});
    else{
-    const card=[...$('map-options').querySelectorAll('a')].find(a=>(a.dataset.map||new URL(a.href).searchParams.get('map'))===sel.id);
+    const card=[...$('map-options').querySelectorAll('a')].find(a=>(a.dataset.map||new URL(a.href).searchParams.get('map'))===bannerMap.id);
     const thumb=card?.querySelector('canvas');
-    setBanner({src:thumb?thumb.toDataURL():null,alt:sel.name+' layout',badge:'MAP OVERVIEW',...bannerText});
+    setBanner({src:thumb?thumb.toDataURL():null,alt:bannerMap.name+' layout',badge:'MAP OVERVIEW',...bannerText});
    }
   }else if(hero.dataset.capturedSrc){
    setBanner({src:hero.dataset.capturedSrc,alt:map.name+' arena, captured from the game',badge:hero.dataset.capturedBadge||'IN-GAME VIEW',...bannerText});
@@ -162,12 +165,12 @@ export function createLobbyUI({map,settings,getRunMode,getStartHere,sound,onWeap
   for(const link of $('map-options').querySelectorAll('a')){
    const id=link.dataset.map||new URL(link.href).searchParams.get('map');
    link.href=mapDestination(id,training?'frontline':run,$('frontline-daily').getAttribute('aria-pressed')==='true',!!getStartHere?.());
-   const active=training?id===map.id:id===sel.id;
+   const active=duel?false:training?id===map.id:id===sel.id;
    link.classList.toggle('selected',active);
    link.classList.toggle('chapter-locked',story&&!!storyChapterAccess(id,storySaves())?.locked);
    if(active)link.setAttribute('aria-current','true');else link.removeAttribute?.('aria-current');
   }
-  $('lobby-map-note').textContent=story?(access?(access.locked?`Chapter ${access.chapter.number} is locked — clear Chapter ${access.clearFirst} first. Story: District 09 (Ch. 01) → Dry Dock (Ch. 02) → Redstone (Ch. 03) → Citadel (Ch. 04).`:`${CHAPTER_LABEL[sel.id][0]} on ${sel.name} selected — Play starts this chapter. Progress saves on this browser.`):'Substation has no story chapter — Play starts Endless on Substation.'):training?'Choose any battlefield above to return to the game.':previewing?`${sel.name} selected — it loads when you press Play.`:'Every map supports Endless and Missions.';
+  $('lobby-map-note').textContent=duel?'Green Hollow selected — Play starts the 1v1 duel. Battlefield maps return in Story, Endless and Missions.':story?(access?(access.locked?`Chapter ${access.chapter.number} is locked — clear Chapter ${access.clearFirst} first. Story: District 09 (Ch. 01) → Dry Dock (Ch. 02) → Redstone (Ch. 03) → Citadel (Ch. 04).`:`${CHAPTER_LABEL[sel.id][0]} on ${sel.name} selected — Play starts this chapter. Progress saves on this browser.`):'Substation has no story chapter — Play starts Endless on Substation.'):training?'Choose any battlefield above to return to the game.':previewing?`${sel.name} selected — it loads when you press Play.`:'Every map supports Endless and Missions.';
   $('lobby-configure-label').textContent=training?'Training guide':story?(access?'Chapter details & checkpoint':'Rules & personal records'):frontline?'Rules & personal records':'Mission briefing & objectives';
   $('lobby-deployment-note').textContent=story?(access?(access.locked?`LOCKED · CLEAR CHAPTER ${access.clearFirst} FIRST`:chapterCheckpoint?`CHECKPOINT SAVED · ${access.chapter.stages[chapterCheckpoint.stage].name.toUpperCase()}`:access.completed?'CHAPTER COMPLETE · REPLAY AVAILABLE':'FOUR CHECKPOINTS · PROGRESS SAVES ON THIS BROWSER'):'NO STORY CHAPTER ON SUBSTATION'):'';
   if(story&&access){
