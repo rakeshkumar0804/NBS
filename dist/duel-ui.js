@@ -1,7 +1,7 @@
 // Duel HUD + kit/result/pause panel. The panel opens between rounds
 // (kit choice), on pause, and at match end; the score HUD stays in play.
-import {WEAPONS} from './operations.js?v=36.9';
-import {DUEL,DUEL_PRIMARIES} from './duel.js?v=36.9';
+import {WEAPONS} from './operations.js?v=37.1';
+import {DUEL,DUEL_PRIMARIES} from './duel.js?v=37.1';
 const $=id=>document.getElementById(id);
 const clock=s=>{s=Math.max(0,Math.ceil(s));return Math.floor(s/60)+':'+String(s%60).padStart(2,'0');};
 
@@ -22,7 +22,7 @@ export function createDuelUI({getGame,getMode,onChoose,onResume,onRematch,onTitl
   show(kind){
    const g=getGame(),d=g.duel;if(!d)return;
    const kitMode=kind==='kit',done=kind==='complete';
-   $('duel-panel-status').textContent=done?'DUEL / MATCH COMPLETE':kitMode?`DUEL / ROUND ${d.round} · YOU ${d.scoreYou} — ${d.scoreAi} AI`:'DUEL / PAUSED';
+   $('duel-panel-status').textContent=done?'DUEL / MATCH COMPLETE':kitMode?`DUEL / ROUND ${d.round} · YOU ${d.scoreYou} — ${d.scoreAi} AI · ${(g.difficulty||'standard').toUpperCase()}`:'DUEL / PAUSED';
    $('duel-panel-title').textContent=done?(d.result.winner==='you'?'You win the duel.':'The AI takes it.'):kitMode?'Pick your primary.':'Take a breath.';
    $('duel-panel-detail').textContent=done
     ?`Final score ${d.scoreYou} — ${d.scoreAi}${d.draws?` · ${d.draws} drawn round${d.draws>1?'s':''}`:''}. ${d.result.winner==='you'?'Green Hollow is yours.':'Run it back.'}`

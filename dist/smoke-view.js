@@ -1,4 +1,4 @@
-import {SMOKE,smokeVolume} from './smoke.js?v=36.9';
+import {SMOKE,smokeVolume} from './smoke.js?v=37.1';
 
 // A single bounded volume per smoke: no overlapping solid spheres or flat cards.
 // The small shared 3D noise texture keeps the fragment work bounded on laptops.

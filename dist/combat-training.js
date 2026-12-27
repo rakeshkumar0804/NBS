@@ -1,4 +1,4 @@
-import {WEAPONS,configuredWeapon} from './operations.js?v=36.9';
+import {WEAPONS,configuredWeapon} from './operations.js?v=37.1';
 import {COMBAT_WORLD} from './world-combat.js?v=31.6';
 
 export const COMBAT_PRESSURE=Object.freeze({recruit:6,standard:8,veteran:10});

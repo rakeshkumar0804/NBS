@@ -157,15 +157,15 @@ test('duel AI strength: exposed stationary player dies in a real fight, difficul
   return p.windup*t.reaction+100/(p.burst*perShot/cycle);
  };
  const std=ttk('rifle','standard');
- assert.ok(std>=1.0&&std<=1.3,`standard rifle TTK ${std.toFixed(2)}s elite but not instant melt`);
- assert.ok(ttk('rifle','recruit')>std+.4,'recruit clearly slower');
- const vet=ttk('rifle','veteran');assert.ok(vet>=.7&&vet<=1.0,`veteran rifle TTK ${vet.toFixed(2)}s much stronger than player`);
+ assert.ok(std>=.55&&std<=.75,`standard rifle TTK ${std.toFixed(2)}s elite but not instant melt`);
+ assert.ok(ttk('rifle','recruit')>std+.25,'recruit clearly slower');
+ const vet=ttk('rifle','veteran');assert.ok(vet>=.4&&vet<=.55,`veteran rifle TTK ${vet.toFixed(2)}s much stronger than player`);
  for(const id of DUEL_PRIMARIES){
   const t=ttk(id,'standard');
-  assert.ok(t>.7&&t<2,`${id} standard TTK ${t.toFixed(2)}s elite sane band`);
+  assert.ok(t>.45&&t<1.6,`${id} standard TTK ${t.toFixed(2)}s elite sane band`);
  }
- assert.equal(DUEL_DAMAGE_SCALE,.55);
- assert.equal(Math.round(duelWeaponProfile('rifle').damage),20,'rifle ~20/hit like player');
+ assert.equal(DUEL_DAMAGE_SCALE,.75);
+ assert.equal(Math.round(duelWeaponProfile('rifle').damage),27,'rifle ~27/hit near player');
  assert.equal(DUEL.hp,100,'AI 100% health');
 });
 
