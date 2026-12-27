@@ -66,7 +66,7 @@ test('website UI: dark news, framed logo, weapon backdrop, numeral stats', () =>
   assert.match(site, /<b class="word">No account<\/b><span>Just open and play<\/span>/);
   assert.doesNotMatch(site, /<b>0<\/b>/);
   assert.match(site, /Real fights from District 09, Dry Dock, Redstone and Citadel/);
-  assert.match(site, /shot-drydock\.svg\?v=dd2/);
+  assert.match(site, /shot-drydock\.svg\?v=dd3/);
   assert.equal((site.match(/chapter-go">Play chapter/g)||[]).length, 1);
   for (const n of ['01','02','03']) assert.match(site, new RegExp('chapter-go">Unlocks after Chapter '+n));
   assert.match(site, /<b>1<\/b><span>Player vs AI<\/span>/);
