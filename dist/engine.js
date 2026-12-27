@@ -1,21 +1,21 @@
-import {startStory,updateStory,finishStory,storyChapter,STORY_CHAPTERS} from './story.js?v=36.1';
+import {startStory,updateStory,finishStory,storyChapter,STORY_CHAPTERS} from './story.js?v=36.2';
 import {FRAG,fragDamage} from './frag.js?v=31.6';
-import {startFrontline,updateFrontline,recordFrontlineKill,finishFrontline,FRONTLINE_LIMITS} from './frontline.js?v=36.1';
-import {startTraining,updateTraining,trainingCanShoot,recordTrainingShot,trainingTargetDown,trainingBlast} from './training.js?v=36.1';
-import {startCombatTraining,updateCombatTraining,downCombatPlayer,recordCombatKill,COMBAT_LIMITS,combatCanFight} from './combat-training.js?v=36.1';
+import {startFrontline,updateFrontline,recordFrontlineKill,finishFrontline,FRONTLINE_LIMITS} from './frontline.js?v=36.2';
+import {startTraining,updateTraining,trainingCanShoot,recordTrainingShot,trainingTargetDown,trainingBlast} from './training.js?v=36.2';
+import {startCombatTraining,updateCombatTraining,downCombatPlayer,recordCombatKill,COMBAT_LIMITS,combatCanFight} from './combat-training.js?v=36.2';
 // Fixed-step combat simulation. Metres; yaw 0 faces north (-Z).
-import {MAP,ARENA,PLAYER_SPAWN,ZONES,zoneAt,COVER,PLATFORMS,RAMPS,ROOFS,SUPPLIES,BARRELS,SPAWNS,floorHeight} from './world.js?v=36.1';
+import {MAP,ARENA,PLAYER_SPAWN,ZONES,zoneAt,COVER,PLATFORMS,RAMPS,ROOFS,SUPPLIES,BARRELS,SPAWNS,floorHeight} from './world.js?v=36.2';
 export {ARENA,PLAYER_SPAWN,ZONES,zoneAt,COVER,PLATFORMS,RAMPS,ROOFS,SUPPLIES,BARRELS,SPAWNS,floorHeight};
-import { MISSIONS, WEAPONS, weaponById, configuredWeapon, missionAt, DIFFICULTIES } from './operations.js?v=36.1';
+import { MISSIONS, WEAPONS, weaponById, configuredWeapon, missionAt, DIFFICULTIES } from './operations.js?v=36.2';
 import {recoilKick,handlingFor,settleWeapon,playerBulletDamage,stoppingTime} from './combat-feel.js?v=31.9';
 import {polygonPlanes,overlapsSolid,rayPrism} from './rock-shape.js?v=31.6';
 import {enemyProfile} from './enemy-profiles.js?v=31.6';
-import {DUEL,createDuel,duelSpawns,duelInZone,duelZoneStep,duelDeathWinner,duelCapWinner,duelApplyRound,duelWeaponProfile,duelSearchPoints} from './duel.js?v=36.1';
+import {DUEL,createDuel,duelSpawns,duelInZone,duelZoneStep,duelDeathWinner,duelCapWinner,duelApplyRound,duelWeaponProfile,duelSearchPoints} from './duel.js?v=36.2';
 export {DUEL,duelWeaponProfile};
 import {SMOKE,smokeObscures} from './smoke.js?v=31.6';
-import {PATROLS} from './world.js?v=36.1';
+import {PATROLS} from './world.js?v=36.2';
 import {rampPlane,coverVolumes} from './terrain.js?v=31.6';
-import {createObjectives,objectiveGoal,objectiveInRange,updateObjectives} from './objectives.js?v=36.1';
+import {createObjectives,objectiveGoal,objectiveInRange,updateObjectives} from './objectives.js?v=36.2';
 export {objectiveGoal,objectiveInRange};
 export { MISSIONS, WEAPONS, weaponById, missionAt, DIFFICULTIES };
 export const RULES=Object.freeze({speed:6.9,sprint:9.6,crouchSpeed:3.5,radius:.32,eye:1.64,crouchEye:1.08,gravity:23,jump:7.8,magazine:30,reserve:150,fireInterval:.105,reload:1.85,damage:34,headDamage:100,dashCooldown:6,dashTime:.17,dashSpeed:23,rounds:8,healTime:2.6,healAmount:55,maxMedkits:3,regenDelay:6,regenCap:55,regenRate:8,peekDistance:.62,smokeTime:SMOKE.duration,smokeRadius:SMOKE.radius});
@@ -243,7 +243,7 @@ function enemyFire(g,e,target){
  const p=g.player,profile=profileOf(e),forward=direction(e.yaw),origin={x:e.x+forward.x*profile.muzzle+Math.cos(e.yaw)*.18,y:e.y+(e.eye||1.62)-.39,z:e.z+forward.z*profile.muzzle-Math.sin(e.yaw)*.18};
  if(!lineOfSight({x:e.x,y:e.y+(e.eye||1.62)-.22,z:e.z},origin))return;
  const dx=target.x-origin.x,dy=target.y-origin.y,dz=target.z-origin.z,dist=Math.hypot(dx,dy,dz);
- const accuracy=.042*DIFFICULTIES[g.difficulty].accuracy*profile.accuracy*(1+Math.min(3,Math.hypot(e.vx,e.vz))*(g.duel?.08:.18))/(1+g.missionIndex*.09);
+ const accuracy=.042*DIFFICULTIES[g.difficulty].accuracy*profile.accuracy*(e.ads?(profile.adsAccuracy??.5):1)*(1+Math.min(3,Math.hypot(e.vx,e.vz))*(g.duel?.05:.18))/(1+g.missionIndex*.09);
  e.roundsFired=(e.roundsFired||0)+1;
  for(let pellet=0;pellet<(profile.pellets||1);pellet++){
   const spread=profile.pellets>1?accuracy*2.6:accuracy;
@@ -316,7 +316,7 @@ function beginEnemyReload(g,e){
  if(path.length){e.path=path;e.defendGoal=goal;e.defendUntil=g.time+e.reloadTime;e.defendKind='reloading';}
 }
 function strafeBurst(g,e,dt){
- const speed=g.duel?.95:e.role==='rusher'?1.0:e.role==='rifleman'?.55:0;if(!speed)return;
+ const speed=g.duel?(e.ads?.55:1.25):e.role==='rusher'?1.0:e.role==='rifleman'?.55:0;if(!speed)return;
  const oldX=e.x,oldZ=e.z;moveBody(e,Math.cos(e.yaw)*e.strife*speed*dt,-Math.sin(e.yaw)*e.strife*speed*dt,.36);
  e.y=supportHeight(e.x,e.z);e.vx=(e.x-oldX)/dt;e.vz=(e.z-oldZ)/dt;
 }
@@ -355,13 +355,16 @@ function updateEnemies(g,dt){
  for(const e of g.enemies){
   e.fireReady=false;e.hit=Math.max(0,e.hit-dt);e.staggerCooldown=Math.max(0,(e.staggerCooldown||0)-dt);if(e.hp<=0){e.deadFor+=dt;continue;}if(g.phase!=='active'||!canFight(g))break;
   const profile=profileOf(e),reloadMoving=e.defendKind==='reloading'&&e.defendUntil>g.time&&e.path?.length;
-  e.stance=(e.stance||0)+((e.reloadTime>0&&!reloadMoving?1:0)-(e.stance||0))*(1-Math.exp(-dt*10));e.eye=1.62-e.stance*.4;
+  e.stance=(e.stance||0)+((e.reloadTime>0&&!reloadMoving||g.duel&&e.ads&&len(e,p)>14?1:0)-(e.stance||0))*(1-Math.exp(-dt*10));e.eye=1.62-e.stance*.4;
   if(e.deploy>0){e.deploy=Math.max(0,e.deploy-dt);e.vx=e.vz=0;continue;}
   const distance=len(e,p),target=distance<profile.range?enemyTarget(g,e):null,canSee=!!target;
   if(target)e.aimPitch=Math.atan2(target.y-(e.y+e.eye-.39),Math.max(.1,distance));
+  // Duel elite: scope/ADS like the player at range — tighter aim, slower strafe, crouch-aim far out, peek cycle from cover.
+  e.ads=!!(g.duel&&canSee&&e.alert>=.55&&distance>=(profile.adsRange??10));
+  e.peek=g.duel&&canSee&&distance>8?Math.sin(g.time*1.7+e.id)*.32:0;
   e.cooldown=Math.max(0,e.cooldown-dt);e.pathTimer-=dt;e.decision-=dt;e.radio=Math.max(0,(e.radio||0)-dt);e.contactAge=(e.contactAge??99)+dt;e.tacticTime=Math.max(0,(e.tacticTime||0)-dt);e.vx=e.vz=0;
   if(canSee){const centre=.45+.55*Math.max(0,e.seenDot??1),distRate=distance<8?2.8:distance<18?1.85:distance<32?1.3:.9;
-   e.alert=Math.min(1,e.alert+dt*(awareMap()?distRate*centre:1.8)*(g.duel?1.7:1)/tuning.reaction);e.lastSeen={x:p.x,z:p.z};e.contactAge=0;if(!e.radio)shareContact(g,e);}
+   e.alert=Math.min(1,e.alert+dt*(awareMap()?distRate*centre:1.8)*(g.duel?2.4:1)/tuning.reaction);e.lastSeen={x:p.x,z:p.z};e.contactAge=0;if(!e.radio)shareContact(g,e);}
   else if(awareMap()&&(()=>{const speed=Math.hypot(p.vx||0,p.vz||0),hear=p.crouching?AWARENESS.crouchHear:speed>8?AWARENESS.sprintHear:speed>4?AWARENESS.walkHear:speed>1?6:0;
    return distance<AWARENESS.presence||distance<hear;})()){
    // Beside/behind at close range, or loud movement: turn and engage.
@@ -377,7 +380,7 @@ function updateEnemies(g,dt){
   if(e.burst>0){
    e.state='firing';e.shotTimer-=dt;if(canSee)strafeBurst(g,e,dt);
    if(!canSee){e.burst=0;e.cooldown=.2;}
-   else if(e.shotTimer<=0){enemyFire(g,e,target);e.burst--;e.shotTimer=profile.interval;if(!e.burst){e.cooldown=Math.max(g.duel?.25:.4,profile.recovery-g.missionIndex*.035)*tuning.reaction+random(g)*(g.duel?.05:.15);e.reposition=1;if(e.roundsFired>=profile.magazine)beginEnemyReload(g,e);}}
+   else if(e.shotTimer<=0){enemyFire(g,e,target);e.burst--;e.shotTimer=profile.interval;if(!e.burst){e.cooldown=Math.max(g.duel?.18:.4,profile.recovery-g.missionIndex*.035)*tuning.reaction+random(g)*(g.duel?.03:.15);e.reposition=1;if(e.roundsFired>=profile.magazine)beginEnemyReload(g,e);}}
    continue;
   }
   // Rotate firing slots by last engagement, so an early array entry cannot
@@ -394,7 +397,7 @@ function updateEnemies(g,dt){
   if(canSee&&e.alert>=1&&e.cooldown<=0&&(e.aim>0||hasPriority&&attackers<tuning.attackers&&g.time>=(g.nextAttackAt||0))){
    if(e.aim===0){g.nextAttackAt=g.time+tuning.attackSpacing;e.lastAttackAt=g.time;e.fireReady=false;}
    e.state='aiming';e.aim+=dt;
-   const windup=Math.max(g.duel?.18:.35,profile.windup-g.missionIndex*.045)*tuning.reaction;
+   const windup=Math.max(g.duel?.10:.35,profile.windup-g.missionIndex*.045)*tuning.reaction;
    if(e.aim>=windup){e.aim=0;e.burst=Math.min(profile.burst,profile.magazine-(e.roundsFired||0));e.shotTimer=0;}
    continue;
   }
@@ -409,7 +412,7 @@ function updateEnemies(g,dt){
   if(canSee&&!flanking&&distance<34&&Math.abs(e.y-p.y)<.5){
    if(e.decision<=0){e.strife=random(g)>.5?1:-1;e.decision=.65+random(g)*1.2;}
    const desired=awareMap()?Math.max(6,profile.preferred-2):profile.preferred,away=distance<desired-(awareMap()?5:4)?(awareMap()?-.55:-1):distance>desired+3?(awareMap()?1:.7):0,n=Math.max(.1,distance);
-   e.vx=(p.x-e.x)/n*away*(g.duel?3.8:awareMap()?3.2:2.7)+(p.z-e.z)/n*e.strife*(g.duel?2.4:1.6);e.vz=(p.z-e.z)/n*away*(g.duel?3.8:awareMap()?3.2:2.7)-(p.x-e.x)/n*e.strife*(g.duel?2.4:1.6);
+   e.vx=(p.x-e.x)/n*away*(g.duel?4.6:awareMap()?3.2:2.7)+(p.z-e.z)/n*e.strife*(g.duel?(e.ads?1.5:3.0):1.6);e.vz=(p.z-e.z)/n*away*(g.duel?4.6:awareMap()?3.2:2.7)-(p.x-e.x)/n*e.strife*(g.duel?(e.ads?1.5:3.0):1.6);
   }else{
    if(!e.lastSeen&&e.patrolRoute?.length&&len(e,contact)<1.3){e.patrolWait=(e.patrolWait||0)+dt;e.yaw=(e.guardYaw??e.yaw)+Math.sin(g.time*.8+e.id*1.7)*(awareMap()?.95:0);if(e.patrolWait>(g.duel?.25:awareMap()?.8:1.2)){e.patrolIndex=(e.patrolIndex+1)%e.patrolRoute.length;e.searchGoal={...e.patrolRoute[e.patrolIndex]};e.patrolWait=0;e.pathTimer=0;}else continue;}
    let goal=e.lastSeen?(e.tacticTime>0?e.tacticGoal:contact):e.searchGoal||contact;
@@ -417,7 +420,7 @@ function updateEnemies(g,dt){
    if(goal&&len(e,goal)<1&&!canSee)goal=contact;
    if(e.pathTimer<=0){e.path=findPath(e,goal||contact);e.pathTimer=.75+random(g)*.5;}
    while(e.path.length&&len(e,e.path[0])<.22)e.path.shift();
-   if(e.path.length){const n=e.path[0],d=Math.max(.01,len(e,n)),speed=(e.role==='rusher'?(coveredPush?5.35:4.9):e.role==='heavy'?2.65:e.role==='marksman'?3.0:3.7)+(awareMap()&&e.alert>=.55?.35:0)+(g.duel?1.3:0)+g.missionIndex*.12;e.vx=(n.x-e.x)/d*speed;e.vz=(n.z-e.z)/d*speed;}
+   if(e.path.length){const n=e.path[0],d=Math.max(.01,len(e,n)),speed=(e.role==='rusher'?(coveredPush?5.35:4.9):e.role==='heavy'?2.65:e.role==='marksman'?3.0:3.7)+(awareMap()&&e.alert>=.55?.35:0)+(g.duel?2.0:0)+g.missionIndex*.12;e.vx=(n.x-e.x)/d*speed;e.vz=(n.z-e.z)/d*speed;}
   }
   // Separation prevents a squad from standing inside one another at a corner.
   for(const ally of g.enemies){if(ally===e||ally.hp<=0)continue;const d=len(e,ally);if(d>.01&&d<.85){e.vx+=(e.x-ally.x)/d*(.85-d)*3;e.vz+=(e.z-ally.z)/d*(.85-d)*3;}}
@@ -437,7 +440,7 @@ function resetDuelRound(g){
 }
 function spawnDuelEnemy(g){
  const d=g.duel,spawns=duelSpawns(d.round),profile=duelWeaponProfile(d.primary);
- const e={id:++g.serial,x:spawns.ai.x,y:floorHeight(spawns.ai.x,spawns.ai.z),z:spawns.ai.z,eye:1.62,hp:DUEL.hp,maxHp:DUEL.hp,yaw:spawns.ai.yaw,vx:0,vz:0,state:'searching',role:profile.role,profile,alert:0,aim:0,cooldown:.25,deploy:0,burst:0,shotTimer:0,strife:1,lastAttackAt:-1,fireReady:false,decision:.3,path:[],pathTimer:0,flank:1,hit:0,deadFor:0};
+ const e={id:++g.serial,x:spawns.ai.x,y:floorHeight(spawns.ai.x,spawns.ai.z),z:spawns.ai.z,eye:1.62,hp:DUEL.hp,maxHp:DUEL.hp,yaw:spawns.ai.yaw,vx:0,vz:0,state:'searching',role:profile.role,profile,alert:0,aim:0,ads:false,peek:0,cooldown:.15,deploy:0,burst:0,shotTimer:0,strife:1,lastAttackAt:-1,fireReady:false,decision:.3,path:[],pathTimer:0,flank:1,hit:0,deadFor:0};
  // Honest AI: no knowledge of the player at round start. It actively
  // searches likely spots (hill, house, centre, ditches) and never idles.
  const points=duelSearchPoints(),shift=(d.round*3)%points.length;

@@ -97,7 +97,7 @@ export function buildAgentModels({THREE,scene}){
   create,
   remove(agent){scene.remove(agent.root);live.delete(agent.root);},
   update(b,e,dt,time,camera,reducedMotion=false){
-   b.root.position.set(e.x,e.y,e.z);const turn=Math.atan2(Math.sin(e.yaw-b.yaw),Math.cos(e.yaw-b.yaw));b.yaw+=turn*(1-Math.exp(-dt*14));b.root.rotation.y=b.yaw;
+   b.root.position.set(e.x+Math.cos(e.yaw)*(e.peek||0),e.y,e.z-Math.sin(e.yaw)*(e.peek||0));const turn=Math.atan2(Math.sin(e.yaw-b.yaw),Math.cos(e.yaw-b.yaw));b.yaw+=turn*(1-Math.exp(-dt*14));b.root.rotation.y=b.yaw;
    if(e.hp<=0){const fall=Math.min(1,e.deadFor*2.8);b.rig.rotation.z=fall*1.46;b.rig.rotation.x=-fall*.35;b.rig.position.y=-fall*.17;b.root.visible=e.deadFor<4;b.indicator.visible=b.fire.visible=false;return;}
    b.root.visible=true;const speed=Math.hypot(e.vx,e.vz),moving=Math.min(1,speed/3),stance=e.stance||0,loading=e.reloadTime>0;
    b.gait+=speed*dt*2.6;const stride=b.gait+e.id,forward=(-Math.sin(e.yaw)*e.vx-Math.cos(e.yaw)*e.vz)/Math.max(.01,speed),side=(Math.cos(e.yaw)*e.vx-Math.sin(e.yaw)*e.vz)/Math.max(.01,speed),walk=Math.sin(stride)*moving;
@@ -106,10 +106,10 @@ export function buildAgentModels({THREE,scene}){
    for(let n=0;n<2;n++){const phase=n?-walk:walk;b.legs[n].rotation.x=phase*.46*forward-stance*.42;b.legs[n].rotation.z=phase*.24*side;b.knees[n].rotation.x=Math.max(0,-phase)*.65+stance*.82;}
    const profile=enemyProfile(e.role),reloadT=loading?1-e.reloadTime/(e.reloadTotal||profile.reload):0,reach=loading?Math.sin(Math.PI*Math.min(1,reloadT*1.15)):0;
    const desiredPitch=loading?-.32:e.state==='evading'||e.state==='retreating'?-.25:(e.aimPitch||0);b.posePitch+=(desiredPitch-b.posePitch)*(1-Math.exp(-dt*14));b.poseRoll+=((loading?-.10:0)-b.poseRoll)*(1-Math.exp(-dt*14));b.pose.rotation.x=b.posePitch;b.pose.rotation.z=b.poseRoll;
-   b.weapon.position.z=-.25+(time<b.fireUntil?.045:0);b.magazine.position.y=-.13-reach*.10;
+   b.weapon.position.z=-.25+(time<b.fireUntil?.045:0)+(e.ads?-.06:0);b.weapon.position.x=.18-(e.ads?.10:0);b.weapon.position.y=-.07+(e.ads?.16:0);b.magazine.position.y=-.13-reach*.10;
    const hand=loading?[.13-reach*.10,-.12-reach*.25,-.30+reach*.20]:[.12,-.07,e.role==='rusher'?-.44:-.55];
    b.leftHand.position.set(...hand);setLink(b.leftArm,[-.32,-.17,-.17],hand,.12,.13);
-   b.head.rotation.y=loading?-.10:0;b.head.rotation.x=loading?.10:-(e.aimPitch||0)*.25;
+   b.head.rotation.y=loading?-.10:e.ads?.12:0;b.head.rotation.x=loading?.10:e.ads?.16-(e.aimPitch||0)*.25:-(e.aimPitch||0)*.25;
    b.fire.visible=time<b.fireUntil;b.indicator.visible=e.state==='aiming'||e.deploy>0;b.indicator.lookAt(camera.position);b.indicator.scale.setScalar(.80+Math.min(1,e.aim||0)*.45);
   },
   prepare(renderer,camera){for(const root of templates.values())scene.add(root);const ready=renderer.compileAsync(scene,camera);for(const root of templates.values())scene.remove(root);return ready;},
