@@ -50,8 +50,8 @@ test('A grenade behind solid cover does not give enemies knowledge through walls
  const g=encounter(),e=g.enemies[0];Object.assign(e,{x:-16,z:24});const b={id:701,x:-16,y:.15,z:31,vx:0,vy:0,vz:0,fuse:2.4,bounceAt:0};g.grenades.push(b);
  assert.equal(lineOfSight({...e,y:1.45},{...b,y:.27}),false);advance(g,.2);assert.equal(e.threat,undefined);assert.notEqual(e.state,'evading');
 });
-test('Wounded enemies cancel an incoming burst to retreat, with a finite retreat and cooldown',()=>{
- const g=encounter(),e=g.enemies[0];Object.assign(g.player,{x:0,z:22});Object.assign(e,{x:-10,z:22,hp:40,alert:1,aim:.7,burst:3,shotTimer:0,cooldown:0});
+test('Badly wounded enemies cancel an incoming burst to retreat, with a finite retreat and cooldown',()=>{
+ const g=encounter(),e=g.enemies[0];Object.assign(g.player,{x:0,z:22});Object.assign(e,{x:-10,z:22,hp:25,alert:1,aim:.7,burst:3,shotTimer:0,cooldown:0});
  step(g,{},.01);assert.equal(e.state,'retreating');assert.equal(e.aim,0);assert.equal(e.burst,0);assert.ok(!g.events.some(v=>v.type==='enemyShot'));const deadline=e.defendUntil,cooldown=e.retreatReadyAt;
  advance(g,3.6);assert.ok(g.time>deadline);assert.ok(g.time<cooldown);assert.notEqual(e.state,'retreating');assert.equal(e.retreatReadyAt,cooldown);
 });

@@ -1,6 +1,6 @@
-import {storyGoal} from './story.js?v=35.6';
-import {missionAt} from './operations.js?v=35.6';
-import {floorHeight} from './world.js?v=35.6';
+import {storyGoal} from './story.js?v=35.7';
+import {missionAt} from './operations.js?v=35.7';
+import {floorHeight} from './world.js?v=35.7';
 export function createObjectives(){return{index:0,progress:0,extractionTime:0,extracted:false,contested:false,engaged:false,stage:'field'};}
 export function objectiveGoal(g){
  if(g.story)return storyGoal(g);

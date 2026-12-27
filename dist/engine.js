@@ -1,22 +1,27 @@
-import {startStory,updateStory,finishStory,storyChapter,STORY_CHAPTERS} from './story.js?v=35.6';
+import {startStory,updateStory,finishStory,storyChapter,STORY_CHAPTERS} from './story.js?v=35.7';
 import {FRAG,fragDamage} from './frag.js?v=31.6';
-import {startFrontline,updateFrontline,recordFrontlineKill,finishFrontline,FRONTLINE_LIMITS} from './frontline.js?v=35.6';
-import {startTraining,updateTraining,trainingCanShoot,recordTrainingShot,trainingTargetDown,trainingBlast} from './training.js?v=35.6';
-import {startCombatTraining,updateCombatTraining,downCombatPlayer,recordCombatKill,COMBAT_LIMITS,combatCanFight} from './combat-training.js?v=35.6';
+import {startFrontline,updateFrontline,recordFrontlineKill,finishFrontline,FRONTLINE_LIMITS} from './frontline.js?v=35.7';
+import {startTraining,updateTraining,trainingCanShoot,recordTrainingShot,trainingTargetDown,trainingBlast} from './training.js?v=35.7';
+import {startCombatTraining,updateCombatTraining,downCombatPlayer,recordCombatKill,COMBAT_LIMITS,combatCanFight} from './combat-training.js?v=35.7';
 // Fixed-step combat simulation. Metres; yaw 0 faces north (-Z).
-import {MAP,ARENA,PLAYER_SPAWN,ZONES,zoneAt,COVER,PLATFORMS,RAMPS,ROOFS,SUPPLIES,BARRELS,SPAWNS,floorHeight} from './world.js?v=35.6';
+import {MAP,ARENA,PLAYER_SPAWN,ZONES,zoneAt,COVER,PLATFORMS,RAMPS,ROOFS,SUPPLIES,BARRELS,SPAWNS,floorHeight} from './world.js?v=35.7';
 export {ARENA,PLAYER_SPAWN,ZONES,zoneAt,COVER,PLATFORMS,RAMPS,ROOFS,SUPPLIES,BARRELS,SPAWNS,floorHeight};
-import { MISSIONS, WEAPONS, weaponById, configuredWeapon, missionAt, DIFFICULTIES } from './operations.js?v=35.6';
+import { MISSIONS, WEAPONS, weaponById, configuredWeapon, missionAt, DIFFICULTIES } from './operations.js?v=35.7';
 import {recoilKick,handlingFor,settleWeapon,playerBulletDamage,stoppingTime} from './combat-feel.js?v=31.9';
 import {polygonPlanes,overlapsSolid,rayPrism} from './rock-shape.js?v=31.6';
 import {enemyProfile} from './enemy-profiles.js?v=31.6';
 import {SMOKE,smokeObscures} from './smoke.js?v=31.6';
-import {PATROLS} from './world.js?v=35.6';
+import {PATROLS} from './world.js?v=35.7';
 import {rampPlane,coverVolumes} from './terrain.js?v=31.6';
-import {createObjectives,objectiveGoal,objectiveInRange,updateObjectives} from './objectives.js?v=35.6';
+import {createObjectives,objectiveGoal,objectiveInRange,updateObjectives} from './objectives.js?v=35.7';
 export {objectiveGoal,objectiveInRange};
 export { MISSIONS, WEAPONS, weaponById, missionAt, DIFFICULTIES };
 export const RULES=Object.freeze({speed:6.9,sprint:9.6,crouchSpeed:3.5,radius:.32,eye:1.64,crouchEye:1.08,gravity:23,jump:7.8,magazine:30,reserve:150,fireInterval:.105,reload:1.85,damage:34,headDamage:100,dashCooldown:6,dashTime:.17,dashSpeed:23,rounds:8,healTime:2.6,healAmount:55,maxMedkits:3,regenDelay:6,regenCap:55,regenRate:8,peekDistance:.62,smokeTime:SMOKE.duration,smokeRadius:SMOKE.radius});
+// Awareness overhaul (4 working maps): wider peripheral vision, proximity and
+// footstep sensing, loud gunfire investigation, spread guard posts, aggression.
+// Substation is deliberately left as-is (separate Duel plans); training stays gentle.
+export const AWARENESS=Object.freeze({visionDot:.16,proximity:9,presence:3.2,sprintHear:15,walkHear:10,crouchHear:4,gunshotHear:46,suppressedHear:18,radioRadius:32,retreatHp:.35});
+const awareMap=()=>!['substation'].includes(MAP.id)&&!MAP.training&&!MAP.combatTraining;
 const canFight=g=>combatCanFight(g)&&(!g.frontline||g.frontline.state==='fighting')&&(!g.story||g.story.state==='fighting');
 const clamp=(n,a,b)=>Math.min(b,Math.max(a,n));
 const len=(a,b)=>Math.hypot(a.x-b.x,a.z-b.z);
@@ -89,7 +94,13 @@ function spawnHostile(g,initial=false){
  const patrols=[...PATROLS].sort((a,b)=>len(a,spawn)-len(b,spawn));
  Object.assign(e,{lastSeen:null,contactAge:99,radio:0,tacticTime:0,tacticGoal:null,searchGoal:{...patrols[0]},patrolRoute:patrols.slice(0,3),patrolIndex:0,patrolWait:0,reposition:0,stepTravel:0,roundsFired:0,reloadTime:0,stagger:0,staggerCooldown:0,stance:0,aimPitch:0,reloadTotal:0});
  if(g.combat){e.lastSeen={x:p.x,z:p.z};e.contactAge=0;e.searchGoal={x:p.x,z:p.z};e.alert=.6;e.deploy=1.2;}
- if(g.frontline||g.story){e.searchGoal={...m.focus};e.patrolRoute=[{...m.focus}];e.deploy=initial?0:1.2;}
+ if(g.frontline||g.story){e.deploy=initial?0:1.2;
+  if(awareMap()){ // Spread guards around the objective instead of stacking on it.
+   const posts=[];for(let k=0;k<3;k++){const a=slot*2.399963+k*2.094,r=7+(slot%3)*3.5;let post=null;
+    for(const rr of [r,r*.65,r*.35,0]){const x=clamp(m.focus.x+Math.cos(a)*rr,ARENA.x0+1.5,ARENA.x1-1.5),z=clamp(m.focus.z+Math.sin(a)*rr,ARENA.z0+1.5,ARENA.z1-1.5);if(!blocked(x,z,.42)){post={x,z};break;}}
+    posts.push(post||{...m.focus});}
+   e.patrolRoute=posts;e.searchGoal={...posts[0]};e.guardYaw=Math.atan2(-(posts[0].x-m.focus.x),-(posts[0].z-m.focus.z));
+  }else{e.searchGoal={...m.focus};e.patrolRoute=[{...m.focus}];}}
  e.yaw=Math.atan2(-(e.searchGoal.x-e.x),-(e.searchGoal.z-e.z));
  g.enemies.push(e);if(!initial)g.events.push({type:'reinforcement',id:e.id});return true;
 }
@@ -159,7 +170,8 @@ export function shoot(g,{ads=false,moving=false,perfect=false}={}){
  if(p.reload>0){if(w.shellTime&&p.ammo>0){p.reload=0;p.reloadShells=0;p.fire=.08;g.events.push({type:'reloadCancel'});}return null;}
  cancelHeal(g);if(p.ammo<=0){reload(g);return null;}if(!g.training?.infiniteAmmo)p.ammo--;p.fire=w.interval;g.stats.shots++;if(g.time-p.lastShotAt>.32)p.shotChain=0;const kick=recoilKick(w,p.shotChain++,ads,p.crouching);p.lastShotAt=g.time;if(w.id==='shotgun')p.pumpCue=.16;
  // Nearby opponents investigate an approximate gunshot location, even out of sight.
- for(const e of g.enemies)if(e.hp>0&&len(e,p)<(w.id==='sidearm'?12:34)){e.lastSeen={x:Math.round(p.x/3)*3,z:Math.round(p.z/3)*3};e.contactAge=0;e.alert=Math.max(e.alert||0,.55);}
+ const hearR=awareMap()?(w.id==='sidearm'?AWARENESS.suppressedHear:AWARENESS.gunshotHear):(w.id==='sidearm'?12:34);
+ for(const e of g.enemies)if(e.hp>0&&len(e,p)<hearR){e.lastSeen={x:Math.round(p.x/2)*2,z:Math.round(p.z/2)*2};e.contactAge=0;e.alert=Math.max(e.alert||0,awareMap()?(len(e,p)<28?.82:.6):.55);if(awareMap()){e.investigate=1;e.reposition=1;e.tacticTime=0;}}
  const origin=eye(p),spread=perfect?0:((ads?w.adsSpread:w.spread)+(moving?w.moveSpread*(ads?.4:1):0)+(p.bloom||0)*handlingFor(w).bloom)*(p.crouching?.82:1),hits=[];let connected=false,representative=null,totalDamage=0,headHit=false,hitDistance=0;
  const pelletRotation=w.pellets>1?random(g)*Math.PI*2:0;
  for(let n=0;n<w.pellets;n++){
@@ -169,6 +181,11 @@ export function shoot(g,{ads=false,moving=false,perfect=false}={}){
   if(hit.enemy){connected=true;if(!representative.enemy)representative=hit;const damage=playerBulletDamage(w,hit.head,hit.distance,hit.enemy.role);totalDamage+=damage;headHit||=hit.head;hitDistance=hit.distance;hit.enemy.hp-=damage;hit.enemy.hit=.16;hit.enemy.alert=1;hit.enemy.reposition=1;hit.enemy.lastSeen={x:p.x,z:p.z};hit.enemy.contactAge=0;if(!(hit.enemy.staggerCooldown>0)){hit.enemy.stagger=stoppingTime(w,hit.enemy.role);hit.enemy.staggerCooldown=2;hit.enemy.aim=0;hit.enemy.burst=0;}g.events.push({type:'hit',head:hit.head,armored:hit.enemy.role==='heavy',damage:Math.round(damage),...hit.point});if(hit.enemy.hp<=0)kill(g,hit.enemy,hit.head);}
   if(hit.barrel){hit.barrel.hp-=w.damage*falloff;if(hit.barrel.hp<=0){hit.barrel.hp=0;detonate(g,hit.barrel);}}
  }
+ if(awareMap()&&representative?.point)for(const e of g.enemies){if(e.hp<=0)continue;
+  // A bullet cracking past / impacting nearby gives the shooter away.
+  if(Math.hypot(e.x-representative.point.x,e.z-representative.point.z)<7&&len(e,p)>=hearR){e.lastSeen={x:Math.round(p.x/2)*2,z:Math.round(p.z/2)*2};e.contactAge=0;e.alert=Math.max(e.alert||0,.9);e.investigate=1;e.reposition=1;e.tacticTime=0;}
+  // A wounded enemy radios the contact: allies engage, they do not just hide.
+  if(connected&&e.alert>=1)for(const ally of g.enemies)if(ally!==e&&ally.hp>0&&len(ally,e)<AWARENESS.radioRadius){ally.lastSeen={x:Math.round(p.x/2)*2,z:Math.round(p.z/2)*2};ally.contactAge=0;ally.alert=Math.max(ally.alert||0,.68);ally.investigate=1;ally.reposition=1;ally.tacticTime=0;}}
  recordTrainingShot(g,connected,totalDamage,headHit,hitDistance);if(connected)g.stats.hits++;p.recoilPitch=clamp((p.recoilPitch||0)+kick.pitch,0,.11);p.recoilYaw=clamp((p.recoilYaw||0)+kick.yaw,-.035,.035);p.bloom=Math.min(1,(p.bloom||0)+.14);g.events.push({type:'shot',weapon:w.id,origin,point:representative.point,points:hits.map(h=>h.point),impacts:hits.map(h=>h.surface).filter(Boolean),kick,hit:connected,damage:Math.round(totalDamage),headHit});return representative;
 }
 function blocked(x,z,r=.35){if(x<ARENA.x0+r||x>ARENA.x1-r||z<ARENA.z0+r||z>ARENA.z1-r)return true;const y=floorHeight(x,z);return SOLIDS.some(b=>y<b.y1-.03&&y+1.8>b.y0&&overlapsSolid(b,x,z,r));}
@@ -209,7 +226,9 @@ function updatePlayer(g,input,dt){const p=g.player;p.fire=Math.max(0,p.fire-dt);
 function enemyTarget(g,e){const p=g.player,origin={x:e.x,y:e.y+(e.eye||1.62)-.17,z:e.z},body={x:p.x,y:p.y+p.eye*.72,z:p.z},head=eye(p);
  // Vision cone: an unalerted enemy cannot see behind itself, so flanking and
  // the suppressed sidearm have a job. Engaged enemies track normally.
- const dx=p.x-e.x,dz=p.z-e.z,dist=Math.hypot(dx,dz),facing=dist<6||e.alert>=1||(e.contactAge??99)<2||(-Math.sin(e.yaw)*dx-Math.cos(e.yaw)*dz)/Math.max(.01,dist)>.42;
+ const dx=p.x-e.x,dz=p.z-e.z,dist=Math.hypot(dx,dz),dot=(-Math.sin(e.yaw)*dx-Math.cos(e.yaw)*dz)/Math.max(.01,dist);
+ e.seenDot=dot;e.seenDist=dist;
+ const facing=awareMap()?(dist<AWARENESS.proximity||e.alert>=.55||(e.contactAge??99)<2||dot>AWARENESS.visionDot):(dist<6||e.alert>=1||(e.contactAge??99)<2||dot>.42);
  if(!facing)return null;
  if(combatSight(g,origin,body))return body;if(combatSight(g,origin,head))return head;return null;}
 export function enemyBulletDamage(g,e,distance=0){
@@ -229,9 +248,9 @@ function enemyFire(g,e,target){
 }
 function shareContact(g,e){
  for(const ally of g.enemies){
-  if(ally===e||ally.hp<=0||len(ally,e)>22)continue;
+  if(ally===e||ally.hp<=0||len(ally,e)>(awareMap()?AWARENESS.radioRadius:22))continue;
   // Radio shares the observed location; it never follows a player behind cover.
-  ally.lastSeen={x:Math.round(e.lastSeen.x/4)*4,z:Math.round(e.lastSeen.z/4)*4};ally.contactAge=0;ally.alert=Math.max(ally.alert,.55);
+  ally.lastSeen={x:Math.round(e.lastSeen.x/4)*4,z:Math.round(e.lastSeen.z/4)*4};ally.contactAge=0;ally.alert=Math.max(ally.alert,awareMap()?.65:.55);if(awareMap()){ally.investigate=1;ally.reposition=1;ally.tacticTime=0;}
  }
  e.radio=1.25;
 }
@@ -251,7 +270,7 @@ function chooseCombatPosition(g,e,contact,retreat=false){
   if(best)return best;
  }
  // Rushers swing wide; the other roles keep standoff distance and crossfire angles.
- const side=e.role==='rusher'?9:6,range=e.role==='marksman'?25:e.role==='heavy'?15:e.role==='rusher'?4:11;
+ const side=e.role==='rusher'?8:5,range=awareMap()?(e.role==='marksman'?22:e.role==='heavy'?12:e.role==='rusher'?4:e.role==='breacher'?6:e.role==='grenadier'?14:10):(e.role==='marksman'?25:e.role==='heavy'?15:e.role==='rusher'?4:11);
  const wanted={x:clamp(contact.x-dx*range+dz*e.flank*side,ARENA.x0+1,ARENA.x1-1),z:clamp(contact.z-dz*range-dx*e.flank*side,ARENA.z0+1,ARENA.z1-1)};
  const node=nearestNode(wanted);return node?{x:node.x,z:node.z}:{...contact};
 }
@@ -306,7 +325,7 @@ function moveDefensively(g,e,dt){
   e.escapePicked=true;const escape=planGrenadeEscape(e,e.threat);
   if(escape){e.defendGoal=escape.goal;e.path=escape.path;e.defendUntil=e.dangerUntil;e.defendKind='evading';e.burst=e.aim=0;}
  }
- if(!e.threat&&e.hp<e.maxHp*.45&&e.lastSeen&&g.time>=(e.retreatReadyAt||0)&&g.time>=(e.defendUntil||0)){
+ if(!e.threat&&e.hp<e.maxHp*(awareMap()?.3:.45)&&e.lastSeen&&g.time>=(e.retreatReadyAt||0)&&g.time>=(e.defendUntil||0)){
   e.retreatReadyAt=g.time+9;const goal=chooseCombatPosition(g,e,e.lastSeen,true),path=findPath(e,goal);
   if(len(e,goal)>1.5&&path.length&&path.length<18){e.defendGoal=goal;e.path=path;e.defendUntil=g.time+3.3;e.defendKind='retreating';e.burst=e.aim=0;}
  }
@@ -334,10 +353,17 @@ function updateEnemies(g,dt){
   const distance=len(e,p),target=distance<profile.range?enemyTarget(g,e):null,canSee=!!target;
   if(target)e.aimPitch=Math.atan2(target.y-(e.y+e.eye-.39),Math.max(.1,distance));
   e.cooldown=Math.max(0,e.cooldown-dt);e.pathTimer-=dt;e.decision-=dt;e.radio=Math.max(0,(e.radio||0)-dt);e.contactAge=(e.contactAge??99)+dt;e.tacticTime=Math.max(0,(e.tacticTime||0)-dt);e.vx=e.vz=0;
-  if(canSee){e.alert=Math.min(1,e.alert+dt*1.8/tuning.reaction);e.lastSeen={x:p.x,z:p.z};e.contactAge=0;if(!e.radio)shareContact(g,e);}
-  else{e.alert=Math.max(0,e.alert-dt*.12);if(e.contactAge>10)e.lastSeen=null;}
+  if(canSee){const centre=.45+.55*Math.max(0,e.seenDot??1),distRate=distance<8?2.8:distance<18?1.85:distance<32?1.3:.9;
+   e.alert=Math.min(1,e.alert+dt*(awareMap()?distRate*centre:1.8)/tuning.reaction);e.lastSeen={x:p.x,z:p.z};e.contactAge=0;if(!e.radio)shareContact(g,e);}
+  else if(awareMap()&&(()=>{const speed=Math.hypot(p.vx||0,p.vz||0),hear=p.crouching?AWARENESS.crouchHear:speed>8?AWARENESS.sprintHear:speed>4?AWARENESS.walkHear:speed>1?6:0;
+   return distance<AWARENESS.presence||distance<hear;})()){
+   // Beside/behind at close range, or loud movement: turn and engage.
+   e.alert=Math.min(1,e.alert+dt*(distance<5?2.4:1.15)/tuning.reaction);
+   if(e.alert>.35){e.lastSeen={x:Math.round(p.x/2)*2,z:Math.round(p.z/2)*2};e.contactAge=0;e.investigate=1;}}
+  else{e.alert=Math.max(0,e.alert-dt*(awareMap()&&e.alert>=.55?.06:.12));if(e.contactAge>(awareMap()?14:10))e.lastSeen=null;}
   const contact=e.lastSeen||e.searchGoal||currentMission(g).focus;
-  e.yaw=Math.atan2(-(contact.x-e.x),-(contact.z-e.z));
+  if(canSee||e.alert>=.55&&e.lastSeen||!awareMap())e.yaw=Math.atan2(-(contact.x-e.x),-(contact.z-e.z));
+  else if(e.searchGoal&&len(e,e.searchGoal)>1.3)e.yaw=Math.atan2(-(e.searchGoal.x-e.x),-(e.searchGoal.z-e.z));
   if(e.stagger>0){e.stagger=Math.max(0,e.stagger-dt);e.state='staggered';e.aim=0;e.burst=0;e.cooldown=Math.max(e.cooldown,.15);continue;}
   if(moveDefensively(g,e,dt))continue;
   if(e.reloadTime>0){e.state='reloading';e.reloadTime=Math.max(0,e.reloadTime-dt);e.aim=0;if(!e.reloadTime){e.roundsFired=0;e.cooldown=Math.max(e.cooldown,.3);}continue;}
@@ -349,7 +375,7 @@ function updateEnemies(g,dt){
   }
   // Rotate firing slots by last engagement, so an early array entry cannot
   // repeatedly jump the queue. Readiness from later agents is at most one tick old.
-  if(e.role==='grenadier'&&canSee&&e.alert>=1&&distance>=9&&distance<=28&&g.time>=(e.grenadeAt??4)&&e.aim===0&&e.cooldown<=0){
+  if(e.role==='grenadier'&&canSee&&e.alert>=1&&distance>=(awareMap()?12:9)&&distance<=28&&g.time>=(e.grenadeAt??4)&&e.aim===0&&e.cooldown<=0){
    e.grenadeAt=g.time+(profile.grenadeCooldown||12);e.cooldown=Math.max(e.cooldown,1.1);
    const o={x:e.x,y:e.y+e.eye-.2,z:e.z},dx=p.x-o.x,dz=p.z-o.z,horiz=Math.max(1,Math.hypot(dx,dz)),speed=Math.min(18,Math.max(8,horiz*1.05));
    g.grenades.push({id:++g.serial,x:o.x,y:o.y,z:o.z,vx:dx/horiz*speed,vy:Math.max(4.5,horiz*.28+(p.y-o.y)*.5),vz:dz/horiz*speed,fuse:2.6,bounces:0,fromEnemy:true});
@@ -367,24 +393,24 @@ function updateEnemies(g,dt){
   }
   e.aim=0;
   if(e.lastSeen&&(e.reposition||!e.tacticTime)){
-   const retreat=e.role!=='rusher'&&e.hp<e.maxHp*.65;
-   e.tacticGoal=chooseCombatPosition(g,e,contact,retreat);e.tacticTime=retreat?2.2:2.8+random(g);e.pathTimer=0;e.reposition=0;
+   const retreat=e.role!=='rusher'&&e.hp<e.maxHp*(awareMap()?AWARENESS.retreatHp:.65);
+   e.tacticGoal=chooseCombatPosition(g,e,contact,retreat);e.tacticTime=retreat?2.2:e.investigate?1.6:2.8+random(g);e.investigate=0;e.pathTimer=0;e.reposition=0;
   }
-  const flanking=e.lastSeen&&(e.role==='rusher'||e.id%3===0||e.hp<e.maxHp*.65||!canSee);
+  const flanking=e.lastSeen&&(e.role==='rusher'||e.id%3===0||e.hp<e.maxHp*(awareMap()?AWARENESS.retreatHp:.65)||!canSee);
   const coveredPush=e.role==='rusher'&&e.lastSeen&&e.contactAge<3&&g.enemies.some(a=>a!==e&&a.hp>0&&len(a,e)<28&&(a.aim>0||a.burst>0));
   e.state=coveredPush?'pushing':flanking?'flanking':canSee?'hunting':'searching';
   if(canSee&&!flanking&&distance<34&&Math.abs(e.y-p.y)<.5){
    if(e.decision<=0){e.strife=random(g)>.5?1:-1;e.decision=.65+random(g)*1.2;}
-   const desired=profile.preferred,away=distance<desired-4?-1:distance>desired+3?.7:0,n=Math.max(.1,distance);
-   e.vx=(p.x-e.x)/n*away*2.7+(p.z-e.z)/n*e.strife*1.5;e.vz=(p.z-e.z)/n*away*2.7-(p.x-e.x)/n*e.strife*1.5;
+   const desired=awareMap()?Math.max(6,profile.preferred-2):profile.preferred,away=distance<desired-(awareMap()?5:4)?(awareMap()?-.55:-1):distance>desired+3?(awareMap()?1:.7):0,n=Math.max(.1,distance);
+   e.vx=(p.x-e.x)/n*away*(awareMap()?3.2:2.7)+(p.z-e.z)/n*e.strife*1.6;e.vz=(p.z-e.z)/n*away*(awareMap()?3.2:2.7)-(p.x-e.x)/n*e.strife*1.6;
   }else{
-   if(!e.lastSeen&&e.patrolRoute?.length&&len(e,contact)<1.3){e.patrolWait=(e.patrolWait||0)+dt;if(e.patrolWait>1.2){e.patrolIndex=(e.patrolIndex+1)%e.patrolRoute.length;e.searchGoal={...e.patrolRoute[e.patrolIndex]};e.patrolWait=0;e.pathTimer=0;}else continue;}
+   if(!e.lastSeen&&e.patrolRoute?.length&&len(e,contact)<1.3){e.patrolWait=(e.patrolWait||0)+dt;e.yaw=(e.guardYaw??e.yaw)+Math.sin(g.time*.8+e.id*1.7)*(awareMap()?.95:0);if(e.patrolWait>(awareMap()?.8:1.2)){e.patrolIndex=(e.patrolIndex+1)%e.patrolRoute.length;e.searchGoal={...e.patrolRoute[e.patrolIndex]};e.patrolWait=0;e.pathTimer=0;}else continue;}
    let goal=e.lastSeen?(e.tacticTime>0?e.tacticGoal:contact):e.searchGoal||contact;
    // Reaching an empty firing angle triggers a search of the last observed position.
    if(goal&&len(e,goal)<1&&!canSee)goal=contact;
    if(e.pathTimer<=0){e.path=findPath(e,goal||contact);e.pathTimer=.75+random(g)*.5;}
    while(e.path.length&&len(e,e.path[0])<.22)e.path.shift();
-   if(e.path.length){const n=e.path[0],d=Math.max(.01,len(e,n)),speed=(e.role==='rusher'?(coveredPush?5.35:4.9):e.role==='heavy'?2.65:e.role==='marksman'?3.0:3.7)+g.missionIndex*.12;e.vx=(n.x-e.x)/d*speed;e.vz=(n.z-e.z)/d*speed;}
+   if(e.path.length){const n=e.path[0],d=Math.max(.01,len(e,n)),speed=(e.role==='rusher'?(coveredPush?5.35:4.9):e.role==='heavy'?2.65:e.role==='marksman'?3.0:3.7)+(awareMap()&&e.alert>=.55?.35:0)+g.missionIndex*.12;e.vx=(n.x-e.x)/d*speed;e.vz=(n.z-e.z)/d*speed;}
   }
   // Separation prevents a squad from standing inside one another at a corner.
   for(const ally of g.enemies){if(ally===e||ally.hp<=0)continue;const d=len(e,ally);if(d>.01&&d<.85){e.vx+=(e.x-ally.x)/d*(.85-d)*3;e.vz+=(e.z-ally.z)/d*(.85-d)*3;}}

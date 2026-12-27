@@ -31,10 +31,10 @@ test('A spotter shares the last seen position with a nearby squadmate without tr
  g.enemies=[ally];Object.assign(g.player,{x:-17,z:35});advance(g,.15);
  assert.deepEqual(ally.lastSeen,{x:-16,z:32});assert.equal(g.player.hp,100);
 });
-test('Rushers choose a wide flank, while wounded riflemen seek solid cover',()=>{
+test('Rushers choose a wide flank, while badly wounded riflemen seek solid cover',()=>{
  const g=encounter();const r=g.enemies[0];Object.assign(r,{role:'rusher',cooldown:4});step(g,{},.05);
  assert.equal(r.state,'flanking');assert.ok(Math.abs(r.tacticGoal.x-g.player.x)>=5);assert.ok(r.path.length>0);
- const h=encounter(),e=h.enemies[0];Object.assign(h.player,{x:0,z:22});Object.assign(e,{x:-10,z:22,hp:40,maxHp:100,cooldown:4,alert:1});step(h,{},.05);
+ const h=encounter(),e=h.enemies[0];Object.assign(h.player,{x:0,z:22});Object.assign(e,{x:-10,z:22,hp:25,maxHp:100,cooldown:4,alert:1});step(h,{},.05);
  assert.equal(e.state,'retreating');assert.ok(e.path.length>0);assert.equal(combatSight(h,{...e.defendGoal,y:1.4},eye(h.player)),false);const before=Math.hypot(e.x-e.defendGoal.x,e.z-e.defendGoal.z);advance(h,.5);assert.ok(Math.hypot(e.x-e.defendGoal.x,e.z-e.defendGoal.z)<before);assert.equal(e.aim,0);assert.equal(e.burst,0);
 });
 test('Wrecked trucks stop bullets and player movement at the rendered cover bounds',()=>{
