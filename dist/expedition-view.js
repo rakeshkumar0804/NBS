@@ -2,7 +2,7 @@ import {batchMeshSiblings} from './render-budget.js?v=31.6';
 import {buildRamp} from './terrain-view.js?v=31.6';
 import {coverVolumes} from './terrain.js?v=31.6';
 import {buildRockMesh} from './rock-view.js?v=31.6';
-import {MAP,ARENA as G_ARENA,COVER as G_COVER,PLATFORMS as G_PLATFORMS,RAMPS as G_RAMPS,ROOFS as G_ROOFS,ZONES as G_ZONES} from './world.js?v=31.6';
+import {MAP,ARENA as G_ARENA,COVER as G_COVER,PLATFORMS as G_PLATFORMS,RAMPS as G_RAMPS,ROOFS as G_ROOFS,ZONES as G_ZONES} from './world.js?v=35.3';
 
 export function buildExpedition({THREE,scene,box,cylinder,ring,label,mat,materials,hazardMat,layout,mapId}){
  // layout/mapId let the lobby render a real preview of a non-loaded map;
@@ -85,6 +85,17 @@ export function buildExpedition({THREE,scene,box,cylinder,ring,label,mat,materia
    const stain=new THREE.Mesh(new THREE.CircleGeometry(1,18),new THREE.MeshStandardMaterial({color:'#253d44',transparent:true,opacity:.28,roughness:.18,depthWrite:false}));stain.rotation.x=-Math.PI/2;stain.position.set(x,.023,z);stain.scale.set(2.5,1.1,1);scene.add(stain);
   }
   for(const [name,x,z] of [['GATE 01',-51,26],['CARGO CUT',-25,21],['EAST PIER',44,27]]){const sign=label(name,x,.04,z,8,.7,'#c4d6cf',null,80);sign.rotation.x=-Math.PI/2;}
+  // Dock dressing on the authored cover: pallet slats on the crate stacks,
+  // a forklift mast and forks on the east machine block, mooring bollards
+  // inside the deck-edge barrier footprint. All inside solid cover bounds.
+  for(const [x,z,top,w]of [[18,2,1.25,5],[30,-15,1.25,3.5],[-12,29,1.2,5],[52,11,1.25,4],[15,-19,4.45,4],[38,-20,4.35,3]])
+   for(const off of[-.55,0,.55])box(x,top+.05,z+off,w-.3,.1,.34,materials.yellow);
+  for(const z of[1.25,2.75])box(43.3,1.6,z,.14,3.2,.14,materials.dark);
+  box(43.3,3.05,2,.14,.16,1.65,materials.dark);
+  for(const z of[1.45,2.55])box(42.75,.1,z,1.3,.09,.22,materials.edge);
+  for(const [x,z]of [[40.9,1.25],[40.9,2.75]])box(x,2.35,z,.12,.55,.12,materials.dark);
+  box(42.1,2.66,2,2.6,.1,1.65,materials.yellow);
+  for(const x of[2,12,24,36]){cylinder(x,3.58,-28,.26,.76,materials.dark);cylinder(x,3.98,-28,.34,.12,materials.edge);}
  }else{
   box(0,-.7,0,280,.4,280,materials.rock).castShadow=false;
   // Continuous rock at the collision boundary; irregular silhouettes outside it.

@@ -1,5 +1,5 @@
-import {utcDay} from './frontline.js?v=31.6';
-import {formatCombatTime} from './combat-training.js?v=31.6';
+import {utcDay} from './frontline.js?v=35.3';
+import {formatCombatTime} from './combat-training.js?v=35.3';
 import {FRONTLINE_RECORDS_KEY,frontlineRecordKey,cleanFrontlineRecords,recordFrontlineRun} from './frontline-records.js?v=31.6';
 const $=id=>document.getElementById(id);
 export const LOBBY_MODE_KEY='kinetic-lobby-mode-v1';

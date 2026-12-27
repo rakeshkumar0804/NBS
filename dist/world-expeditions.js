@@ -24,7 +24,12 @@ export const HARBOR={
   c(45,-9,.6,16,5.2,'wall'),c(55,-12,.6,10,5.2,'wall'),
   c(50,-17,10,.6,5.2,'wall'),c(48,-1,6,.6,5.2,'wall'),
   c(36,6,3.5,12,6.2,'cargo'),c(44,12,9,3.5,3.1,'cargo'),c(54,24,5,2.5,1.25),
-  c(32,25,5,2,1.2),c(-6,-26,.6,.6,15,'support'),c(39,-26,.6,.6,15,'support')
+  c(32,25,5,2,1.2),c(-6,-26,.6,.6,15,'support'),c(39,-26,.6,.6,15,'support'),
+  // Dock dressing pass: pallet crate stacks, a forklift and one extra
+  // container break up the open central yard, deck and east pier lanes.
+  c(18,2,5,2,1.25),c(30,-15,3.5,2,1.25),c(42,2,3,2,2.1,'machine'),
+  c(-16,-11,7,3.5,3.1,'cargo'),c(-12,29,5,1.6,1.2),c(52,11,4,2,1.25),
+  c(15,-19,4,2,1.25,'barrier',3.2),c(38,-20,3,1.5,1.15,'barrier',3.2)
  ],
  PLATFORMS:[{x0:0,x1:44,z0:-28,z1:-17,h:3.2}],
  RAMPS:[{x0:-13,x1:0,z0:-27,z1:-22,h:3.2,axis:'x',high:'max'},{x0:32,x1:38,z0:-17,z1:-4,h:3.2}],

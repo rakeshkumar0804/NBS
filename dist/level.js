@@ -4,11 +4,11 @@ import {buildTrainingGround} from './training-view.js?v=33.5';
 import {buildCombatAcademy} from './combat-training-view.js?v=33.5';
 import {batchMeshSiblings} from './render-budget.js?v=31.6';
 import {buildRamp} from './terrain-view.js?v=31.6';
-import {ARENA as G_ARENA,COVER as G_COVER,PLATFORMS as G_PLATFORMS,RAMPS as G_RAMPS,ROOFS as G_ROOFS} from './world.js?v=31.6';
-import {buildFoundry} from './foundry.js?v=34.8';
-import {buildEnvironment} from './environment.js?v=34.8';
-import {MAP} from './world.js?v=31.6';
-import {buildExpedition} from './expedition-view.js?v=35.1';
+import {ARENA as G_ARENA,COVER as G_COVER,PLATFORMS as G_PLATFORMS,RAMPS as G_RAMPS,ROOFS as G_ROOFS} from './world.js?v=35.3';
+import {buildFoundry} from './foundry.js?v=35.3';
+import {buildEnvironment} from './environment.js?v=35.3';
+import {MAP} from './world.js?v=35.3';
+import {buildExpedition} from './expedition-view.js?v=35.3';
 export function buildLevel(args){
  if(MAP.combatTraining)return buildCombatAcademy(args);
  if(MAP.training)return buildTrainingGround(args);
