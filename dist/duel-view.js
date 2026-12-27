@@ -1,8 +1,8 @@
 // Green Hollow greybox render (Phase 1): grass/dirt ground, simple shapes
 // for every dataset cover piece, trees and bush markers. Polish (instanced
 // grass, real foliage) is Phase 4; shapes here match collision exactly.
-import {DUEL_WORLD,DUEL_BUSHES,DUEL_ZONE} from './world-duel.js?v=36.2';
-import {buildRamp} from './terrain-view.js?v=36.2';
+import {DUEL_WORLD,DUEL_BUSHES,DUEL_ZONE} from './world-duel.js?v=36.3';
+import {buildRamp} from './terrain-view.js?v=36.3';
 
 export function buildDuel({THREE,scene,box,cylinder,ring,mat,materials}){
  const root=new THREE.Group();root.name='duel-green-hollow';scene.add(root);

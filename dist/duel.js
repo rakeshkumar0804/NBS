@@ -1,8 +1,8 @@
 // Duel mode rules (Phase 1): 1v1 against one AI on Green Hollow.
 // Pure round logic lives here so it is testable without the engine;
 // engine.js wires it to the simulation (spawn, reset, AI, HUD events).
-import {WEAPONS,weaponById} from './operations.js?v=36.2';
-import {DUEL_SPAWNS,DUEL_ZONE,DUEL_SEARCH} from './world-duel.js?v=36.2';
+import {WEAPONS,weaponById} from './operations.js?v=36.3';
+import {DUEL_SPAWNS,DUEL_ZONE,DUEL_SEARCH,DUEL_WORLD} from './world-duel.js?v=36.3';
 
 export const DUEL=Object.freeze({
  winRounds:5,roundCap:120,zoneAt:60,zoneHold:5,zoneRadius:DUEL_ZONE.radius,
@@ -97,3 +97,94 @@ export function duelApplyRound(d,winner,reason){
  return'next';
 }
 export const duelSearchPoints=()=>DUEL_SEARCH.map(p=>({...p}));
+
+// ---- Phase 2: smarter AI tactics (cover, flank, camping response) ----
+// Pure decision logic: the AI only ever receives positions it has seen or
+// heard (lastSeen). With no lastSeen there is no flank target at all, so it
+// can never run to the player's exact hidden position.
+export const DUEL_AI=Object.freeze({
+ campTime:6,campRadius:3.2,flankStale:2.5,retreatHp:.35,coverRange:26,
+ lanes:[{name:'west ditch',x:-27,z:0},{name:'east ditch',x:27,z:0},{name:'hill',x:-18,z:-16},{name:'house',x:18,z:16}]
+});
+// Candidate cover points: standing spots beside solid cover pieces.
+export function duelCoverPoints(cover=DUEL_WORLD.COVER){
+ const points=[];
+ for(const c of cover){
+  if(c.kind==='perimeter'||c.kind==='tree'||c.h<.9)continue;
+  for(const [x,z] of [[c.x-c.w/2-.85,c.z],[c.x+c.w/2+.85,c.z],[c.x,c.z-c.d/2-.85],[c.x,c.z+c.d/2+.85]])
+   if(Math.abs(x)<29&&Math.abs(z)<29)points.push({x,z,cover:c});
+ }
+ return points;
+}
+// 2D segment vs axis-aligned rect (cover footprint, slightly shrunk so
+// grazing the edge does not count as protection).
+function segmentHitsRect(a,b,c){
+ const x0=c.x-c.w/2+.05,x1=c.x+c.w/2-.05,z0=c.z-c.d/2+.05,z1=c.z+c.d/2-.05;
+ let t0=0,t1=1;const dx=b.x-a.x,dz=b.z-a.z;
+ for(const [p,q] of [[-dx,a.x-x0],[dx,x1-a.x],[-dz,a.z-z0],[dz,z1-a.z]]){
+  if(Math.abs(p)<1e-9){if(q<0)return false;continue;}
+  const r=q/p;if(p<0)t0=Math.max(t0,r);else t1=Math.min(t1,r);
+  if(t0>t1)return false;
+ }
+ return true;
+}
+// Is a standing point protected from a threat position by tall cover?
+export function duelProtectedFrom(point,threat,cover=DUEL_WORLD.COVER){
+ if(!threat)return false;
+ return cover.some(c=>c.h>=1.05&&c.kind!=='tree'&&segmentHitsRect(threat,point,c));
+}
+// Pick the next cover point: protected from lastSeen, near preferred range,
+// reachable-ish (not too far), and a different angle from the current spot
+// so the AI keeps moving cover-to-cover instead of sitting on one angle.
+export function duelChooseCover({ai,lastSeen,preferred=11,avoid=null,cover=DUEL_WORLD.COVER}={}){
+ if(!ai||!lastSeen)return null;
+ let best=null,score=Infinity;
+ for(const point of duelCoverPoints(cover)){
+  const toAi=Math.hypot(point.x-ai.x,point.z-ai.z);
+  if(toAi<1.6||toAi>DUEL_AI.coverRange)continue;
+  if(avoid&&Math.hypot(point.x-avoid.x,point.z-avoid.z)<2.5)continue;
+  const toThreat=Math.hypot(point.x-lastSeen.x,point.z-lastSeen.z);
+  if(toThreat<4)continue;
+  const protectedSpot=duelProtectedFrom(point,lastSeen,cover);
+  const rangeCost=Math.abs(toThreat-preferred);
+  const angleCost=Math.abs(Math.atan2(point.z-lastSeen.z,point.x-lastSeen.x)-Math.atan2(ai.z-lastSeen.z,ai.x-lastSeen.x));
+  const s=toAi*.55+rangeCost*.8-angleCost*2.2+(protectedSpot?-9:7);
+  if(s<score){score=s;best={x:point.x,z:point.z,protected:protectedSpot};}
+ }
+ return best;
+}
+// Flank route: swing wide through a side lane (ditch/hill/house), then come
+// at the last-seen spot from the side. No lastSeen -> no flank (no wallhack).
+export function duelFlankRoute({ai,lastSeen,side=1}={}){
+ if(!ai||!lastSeen)return null;
+ const dx=lastSeen.x-ai.x,dz=lastSeen.z-ai.z,d=Math.max(1,Math.hypot(dx,dz));
+ const px=-dz/d*side,pz=dx/d*side;
+ const wide={x:Math.max(-27,Math.min(27,lastSeen.x+px*15)),z:Math.max(-27,Math.min(27,lastSeen.z+pz*15))};
+ const lane=DUEL_AI.lanes.reduce((best,l)=>{
+  const s=Math.hypot(l.x-wide.x,l.z-wide.z)+Math.hypot(l.x-ai.x,l.z-ai.z)*.35;
+  return !best||s<best.s?{...l,s}:best;
+ },null);
+ const approach={x:Math.max(-28,Math.min(28,lastSeen.x+px*8-dx/d*3)),z:Math.max(-28,Math.min(28,lastSeen.z+pz*8-dz/d*3))};
+ return{lane:lane.name,waypoints:[{x:lane.x,z:lane.z},wide,approach]};
+}
+// Camping watch: fed only with observed positions (seen/heard). The player
+// counts as camping after staying inside a small radius for campTime.
+export function duelCampStep(watch,observed,dt){
+ if(!observed){watch.time=Math.max(0,watch.time-dt*.35);return watch.time>=DUEL_AI.campTime;}
+ if(!watch.anchor||Math.hypot(observed.x-watch.anchor.x,observed.z-watch.anchor.z)>DUEL_AI.campRadius){
+  watch.anchor={x:observed.x,z:observed.z};watch.time=0;return false;
+ }
+ watch.time+=dt;
+ return watch.time>=DUEL_AI.campTime;
+}
+// One decision, in priority order. Inputs are only what the AI can know:
+// its HP, last-seen position and its age, camping watch, zone state.
+export function duelTactic({hp=100,maxHp=100,lastSeen=null,contactAge=99,camping=false,suppressed=false,zoneOpen=false,inZone=false}={}){
+ if(hp<maxHp*DUEL_AI.retreatHp&&lastSeen)return'retreat';
+ if(zoneOpen&&(!lastSeen||contactAge>5))return inZone?'hold-zone':'zone';
+ if(lastSeen&&camping)return'flank';
+ if(lastSeen&&suppressed&&contactAge<3)return'flank';
+ if(lastSeen&&contactAge>=DUEL_AI.flankStale&&contactAge<14)return'flank';
+ if(lastSeen)return'cover';
+ return'search';
+}

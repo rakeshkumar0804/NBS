@@ -181,3 +181,57 @@ test('duel AI strength: duel-only reaction, strafe, search speed and late retrea
  assert.match(view,/e\.ads\?\.16:0/,'scope visual: gun raised to eye in ADS');
  for(const id of DUEL_PRIMARIES){const pr=duelWeaponProfile(id);assert.ok(pr.adsRange>0&&pr.adsAccuracy<1&&pr.scopeZoom>0,`${id} scope profile`);}
 });
+
+import {duelChooseCover,duelFlankRoute,duelCampStep,duelTactic,duelProtectedFrom,DUEL_AI} from '../dist/duel.js';
+import {readFileSync as readSrc} from 'node:fs';
+
+test('duel phase2 cover: chooses a protected point at fighting range, different angle',()=>{
+ const ai={x:0,z:20},lastSeen={x:0,z:-10};
+ const cover=duelChooseCover({ai,lastSeen,preferred:11});
+ assert.ok(cover,'cover found');
+ assert.equal(cover.protected,true,'chosen cover blocks the threat sightline');
+ assert.equal(duelProtectedFrom(cover,lastSeen),true);
+ const range=Math.hypot(cover.x-lastSeen.x,cover.z-lastSeen.z);
+ assert.ok(range>=4&&range<22,`fighting range, got ${range}`);
+ const next=duelChooseCover({ai:cover,lastSeen,preferred:11,avoid:cover});
+ assert.ok(next&&Math.hypot(next.x-cover.x,next.z-cover.z)>=2.5,'next cover is a new angle, not the same spot');
+ assert.equal(duelChooseCover({ai,lastSeen:null}),null,'no knowledge, no cover decision');
+});
+
+test('duel phase2 flank: side lane route only with last-seen knowledge',()=>{
+ assert.equal(duelFlankRoute({ai:{x:0,z:20},lastSeen:null}),null,'no knowledge, no flank to exact position');
+ const route=duelFlankRoute({ai:{x:0,z:20},lastSeen:{x:0,z:-10},side:1});
+ assert.ok(route.waypoints.length>=3);
+ assert.ok(['west ditch','east ditch','hill','house'].includes(route.lane));
+ const wide=route.waypoints[1];
+ assert.ok(Math.abs(wide.x)>=10,'route swings wide, not frontal');
+ const last=route.waypoints.at(-1);
+ assert.ok(Math.hypot(last.x-0,last.z-(-10))>4,'approach stops short of the exact last-seen spot');
+});
+
+test('duel phase2 camping: stationary observed player triggers flank, moving does not',()=>{
+ const watch={anchor:null,time:0};
+ let camping=false;
+ for(let t=0;t<DUEL_AI.campTime+1;t+=.5)camping=duelCampStep(watch,{x:5,z:5},.5);
+ assert.equal(camping,true);
+ const watch2={anchor:null,time:0};
+ for(let i=0;i<20;i++)assert.equal(duelCampStep(watch2,{x:i*4,z:0},.5),false,'moving player is not camping');
+ assert.equal(duelTactic({lastSeen:{x:5,z:5},contactAge:0,camping:true}),'flank');
+ assert.equal(duelTactic({lastSeen:{x:5,z:5},contactAge:0,camping:false}),'cover');
+});
+
+test('duel phase2 tactic priority: retreat, zone, stale flank, search',()=>{
+ assert.equal(duelTactic({hp:20,lastSeen:{x:0,z:0},contactAge:0}),'retreat');
+ assert.equal(duelTactic({zoneOpen:true,lastSeen:null}),'zone');
+ assert.equal(duelTactic({zoneOpen:true,lastSeen:null,inZone:true}),'hold-zone');
+ assert.equal(duelTactic({lastSeen:{x:0,z:0},contactAge:4}),'flank','stale contact flanks');
+ assert.equal(duelTactic({lastSeen:{x:0,z:0},contactAge:0,suppressed:true}),'flank','suppressed at range repositions by flank');
+ assert.equal(duelTactic({lastSeen:null,contactAge:99}),'search','no knowledge means search, never exact-position flank');
+});
+
+test('duel phase2 engine wiring: brain observes only seen positions, no utility added',()=>{
+ const engine=readSrc(new URL('../dist/engine.js',import.meta.url),'utf8');
+ assert.match(engine,/duelCampStep\(b\.watch,canSee\?\{x:g\.player\.x,z:g\.player\.z\}:null,dt\)/,'camp watch fed only when seen');
+ assert.match(engine,/duelBrainStep\(g,e,dt,canSee\)/);
+ assert.doesNotMatch(engine,/molotov/i,'phase 3 utility not added');
+});
