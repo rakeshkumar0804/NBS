@@ -2,23 +2,23 @@ import {buildAfterActionReport,renderAfterActionReport} from './after-action.js?
 import {ShoulderCamera,thirdPersonLookTarget,thirdPersonClearanceSafe} from './perspective.js?v=31.6';
 import {buildPlayerView} from './player-view.js?v=33.9';
 import {drawMapCard,drawMapBanner} from './map-preview.js?v=34.7';
-import {createLobbyUI} from './lobby.js?v=35.9';
-import {playDestination,STORY_MAPS} from './lobby-navigation.js?v=35.9';
+import {createLobbyUI} from './lobby.js?v=36.0';
+import {playDestination,STORY_MAPS} from './lobby-navigation.js?v=36.0';
 import {createTouchControls,isTouchDevice} from './touch.js?v=31.6';
-import {createStoryUI} from './story-ui.js?v=35.9';
-import {STORY_CHAPTERS,STORY_ORDER,storyChapterAccess} from './story.js?v=35.9';
+import {createStoryUI} from './story-ui.js?v=36.0';
+import {STORY_CHAPTERS,STORY_ORDER,storyChapterAccess} from './story.js?v=36.0';
 import {createOpening} from './opening.js?v=33.9';
-import {createFrontlineUI} from './frontline-ui.js?v=35.9';
-import {createDuelUI} from './duel-ui.js?v=35.9';
-import {chooseDuelPrimary} from './engine.js?v=35.9';
-import {finishFrontline} from './frontline.js?v=35.9';
-import {CITADEL} from './world-citadel.js?v=35.9';
+import {createFrontlineUI} from './frontline-ui.js?v=36.0';
+import {createDuelUI} from './duel-ui.js?v=36.0';
+import {chooseDuelPrimary} from './engine.js?v=36.0';
+import {finishFrontline} from './frontline.js?v=36.0';
+import {CITADEL} from './world-citadel.js?v=36.0';
 import {SUBSTATION} from './world-substation.js?v=31.6';
-import {startTraining,refillTraining,nearbyTrainingStation} from './training.js?v=35.9';
+import {startTraining,refillTraining,nearbyTrainingStation} from './training.js?v=36.0';
 import {buildTrainingTargets} from './training-view.js?v=33.5';
-import {createCombatTrainingUI} from './combat-training-ui.js?v=35.9';
-import {finishCombatTraining,refillCombatTraining,nearCombatExit} from './combat-training.js?v=35.9';
-import {createTrainingUI} from './training-ui.js?v=35.9';
+import {createCombatTrainingUI} from './combat-training-ui.js?v=36.0';
+import {finishCombatTraining,refillCombatTraining,nearCombatExit} from './combat-training.js?v=36.0';
+import {createTrainingUI} from './training-ui.js?v=36.0';
 import {AdaptiveResolution,ShadowBudget,renderProfile,buildLocalLighting} from './render-budget.js?v=31.6';
 import {FrameMeter} from './frame-meter.js?v=31.6';
 import {buildAgentModels} from './agents-view.js?v=31.6';
@@ -26,26 +26,26 @@ import {enemyProfile} from './enemy-profiles.js?v=31.6';
 import {buildExplosionView} from './explosion-view.js?v=31.6';
 import {buildSmokeView} from './smoke-view.js?v=31.6';
 import {smokeVolume,smokeExposure,smokeObscures} from './smoke.js?v=31.6';
-import {buildObjectiveView} from './objective-view.js?v=35.9';
-import {updateObjectiveUI,drawObjectiveMap} from './objective-ui.js?v=35.9';
-import { SPAWNS } from './world.js?v=35.9';
+import {buildObjectiveView} from './objective-view.js?v=36.0';
+import {updateObjectiveUI,drawObjectiveMap} from './objective-ui.js?v=36.0';
+import { SPAWNS } from './world.js?v=36.0';
 import * as THREE from './vendor/three.module.js';
-import { RULES, ARENA, COVER, ZONES, PLATFORMS, RAMPS, floorHeight, zoneAt, MISSIONS, WEAPONS, weaponById, currentWeapon, currentMission, advanceMission, switchWeapon, createGame, step, shoot, reload, dash, heal, throwSmoke, throwFrag, resupply, nearbySupply, nearbyObjective, objectiveGoal, traceShot, worldDistance, direction, eye, lineOfSight } from './engine.js?v=35.9';
-import { buildLevel,buildDistrict } from './level.js?v=35.9';
-import {buildExpedition} from './expedition-view.js?v=35.9';
-import {buildCitadel} from './citadel-view.js?v=35.9';
+import { RULES, ARENA, COVER, ZONES, PLATFORMS, RAMPS, floorHeight, zoneAt, MISSIONS, WEAPONS, weaponById, currentWeapon, currentMission, advanceMission, switchWeapon, createGame, step, shoot, reload, dash, heal, throwSmoke, throwFrag, resupply, nearbySupply, nearbyObjective, objectiveGoal, traceShot, worldDistance, direction, eye, lineOfSight } from './engine.js?v=36.0';
+import { buildLevel,buildDistrict } from './level.js?v=36.0';
+import {buildExpedition} from './expedition-view.js?v=36.0';
+import {buildCitadel} from './citadel-view.js?v=36.0';
 import {buildSubstation} from './substation-view.js?v=33.5';
 import {buildBallistics} from './ballistics-view.js?v=31.6';
 import { CombatAudio,acousticSpace } from './audio.js?v=31.6';
-import { cleanProgress, unlockedMission, recordMission, DIFFICULTIES, configuredWeapon } from './operations.js?v=35.9';
+import { cleanProgress, unlockedMission, recordMission, DIFFICULTIES, configuredWeapon } from './operations.js?v=36.0';
 import { buildWeaponModels } from './weapons-view.js?v=32.4';
 import { MovementInput, keyCode, DEFAULT_BINDS, BIND_LABELS, formatBind } from './input.js?v=35.0';
-import {MAP,ROOFS} from './world.js?v=35.9';
+import {MAP,ROOFS} from './world.js?v=36.0';
 import {handlingFor} from './combat-feel.js?v=31.9';
 import {rockOutline} from './rock-shape.js?v=31.6';
-import {MAPS,progressStorageKey} from './map-catalog.js?v=35.9';
-import * as districtLayout from './world-district.js?v=35.9';
-import {HARBOR,QUARRY} from './world-expeditions.js?v=35.9';
+import {MAPS,progressStorageKey} from './map-catalog.js?v=36.0';
+import * as districtLayout from './world-district.js?v=36.0';
+import {HARBOR,QUARRY} from './world-expeditions.js?v=36.0';
 const $=id=>document.getElementById(id),canvas=$('world');
 document.body.classList.toggle('training-world',MAP.training===true);
 document.body.classList.toggle('combat-training-world',MAP.combatTraining===true);
@@ -455,8 +455,18 @@ function drawMap(c,full=false){const width=c.canvas.width,height=c.canvas.height
 }
 function drawRadar(){drawMap(radar);}
 function drawTactical(){drawMap(tactical,true);}
+const combatTop=document.querySelector('.combat-top'),abilityPanel=document.querySelector('.ability-panel'),equipmentPanel=document.querySelector('.equipment-panel'),runClock=document.querySelector('.run-clock'),controlsStrip=document.querySelector('.controls-strip');
 function updateHud(){
  document.body.classList.toggle('frontline-mode',!!game.frontline&&mode==='play');
+ // Duel has its own score HUD: hide the mission panel, dash (off in duel),
+ // medkit/smoke/frag equipment (none in phase 1) and the eliminations clock.
+ const inDuel=!!game.duel;
+ if(combatTop)combatTop.hidden=inDuel;
+ if(abilityPanel)abilityPanel.hidden=inDuel;
+ if(equipmentPanel)equipmentPanel.hidden=inDuel;
+ if(runClock)runClock.hidden=inDuel;
+ if(controlsStrip)controlsStrip.hidden=inDuel;
+ for(const id of['touch-dash','touch-heal','touch-frag','touch-smoke']){const b=$(id);if(b)b.hidden=inDuel;}
  const p=game.player,remaining=game.enemies.filter(e=>e.hp>0).length,m=currentMission(game),w=currentWeapon(game);
  updateObjectiveUI(game,mode,camera,THREE);$('frag-count').textContent=p.frags;
  $('medkit-count').textContent=p.medkits;$('smoke-count').textContent=p.smokes;$('heal-progress').hidden=!p.healing;$('heal-seconds').textContent=p.healing.toFixed(1)+'s';$('heal-fill').style.width=(1-p.healing/RULES.healTime)*100+'%';$('heal-hint').hidden=p.hp>60||p.hp<=0||p.medkits<1||!!p.healing;
@@ -465,7 +475,7 @@ function updateHud(){
  $('smoke-status').textContent=activeSmoke?`${activeSmoke.life<1.6?'FADING':'COVER'} · ${Math.ceil(activeSmoke.life)}s`:'SMOKE';$('smoke-status').classList.toggle('active',!!activeSmoke);
  $('round').innerHTML=game.practice?'∞':`${String(game.missionIndex+1).padStart(2,'0')} <small>/ ${String(MISSIONS.length).padStart(2,'0')}</small>`;$('remaining').textContent=game.practice?'FREE':`${game.missionKills} / ${m.target}`;$('target-label').textContent=game.practice?'TRAINING':'KILL TARGET';$('objective').textContent=game.practice?'Explore / test your weapons':m.name;
  $('objective-fill').style.width=(game.practice?0:Math.min(1,(game.missionKills/m.target+game.objectives.index/m.tasks.length+Number(game.objectives.extracted))/3)*100)+'%';$('enemy-pressure').textContent=game.practice?MAP.name.toUpperCase()+' · ALL SIX WEAPONS':game.phase==='ready'?'MOVE OUT TO BEGIN':['missionComplete','won'].includes(game.phase)?'EXTRACTION CONFIRMED':`${remaining} ACTIVE · ${game.objectives.index}/${m.tasks.length} OBJECTIVES · ${game.objectives.stage==='extract'?'EXTRACT NOW':'THREAT '+m.threat+'/5'}`;
- $('weapon-name').textContent=w.name;$('weapon-mode').textContent=p.switching>0?'DRAWING':w.mode+(w.extended?' · EXT':'');for(const button of $('weapon-slots').children){button.classList.toggle('selected',button.dataset.weapon===w.id);button.setAttribute('aria-pressed',button.dataset.weapon===w.id);}
+ $('weapon-name').textContent=w.name;$('weapon-mode').textContent=p.switching>0?'DRAWING':w.mode+(w.extended?' · EXT':'');for(const button of $('weapon-slots').children){button.hidden=inDuel&&button.dataset.weapon!==game.duel.primary&&button.dataset.weapon!=='sidearm';button.classList.toggle('selected',button.dataset.weapon===w.id);button.setAttribute('aria-pressed',button.dataset.weapon===w.id);}
  const recovering=p.hp>0&&p.hp<RULES.regenCap&&!p.healing&&p.damageAgo>=RULES.regenDelay;
  $('recovery-state').textContent=game.duel?'NO REGEN · NO MEDKITS':p.healing?'MEDKIT IN PROGRESS':p.hp<=0?'DOWN':p.hp<RULES.regenCap?(recovering?'RECOVERING TO 70':`RECOVERY IN ${Math.max(0,Math.ceil(RULES.regenDelay-p.damageAgo))}s · FIND COVER`):p.hp<100?'H · MEDKIT TO FULL':'HEALTH READY';
  $('recovery-state').classList.toggle('recovering',recovering);

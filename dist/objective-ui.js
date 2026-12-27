@@ -1,5 +1,5 @@
-import {objectiveGoal,objectiveInRange} from './objectives.js?v=35.9';
-import {missionAt} from './operations.js?v=35.9';
+import {objectiveGoal,objectiveInRange} from './objectives.js?v=36.0';
+import {missionAt} from './operations.js?v=36.0';
 const $=id=>document.getElementById(id);
 export function updateObjectiveUI(g,mode,camera,THREE){
  const s=g.objectives,m=g.duel?.plan||g.story?.plan||g.frontline?.plan||missionAt(g.missionIndex),goal=objectiveGoal(g),playing=mode==='play';
@@ -30,6 +30,6 @@ export function drawObjectiveMap(c,g,sx,sz,full){
   const task=m.tasks[i],done=i<s.index,active=i===s.index,x=sx(task.x),y=sz(task.z),r=full?8:4;c.save();c.translate(x,y);c.rotate(Math.PI/4);c.fillStyle=done?'#83c6a3':active?'#ffd190':'#9d9481';c.fillRect(-r,-r,r*2,r*2);c.restore();
   if(full){c.textAlign='center';c.font='bold 11px monospace';c.fillStyle='#16252a';c.fillText(done?'✓':String(i+1),x,y+4);}
  }
- if(g.frontline)return;
- const ex=m.extraction;c.fillStyle=(g.story?.stage===3||s.index===m.tasks.length&&g.missionKills>=m.target)?'#89f0b8':'#89f0b866';c.font=`bold ${full?22:12}px monospace`;c.textAlign='center';c.fillText('×',sx(ex.x),sz(ex.z)+5);
+ if(g.frontline||g.duel)return; // duel: centre zone is the objective, no extraction cross
+ const ex=m.extraction;if(!ex)return;c.fillStyle=(g.story?.stage===3||s.index===m.tasks.length&&g.missionKills>=m.target)?'#89f0b8':'#89f0b866';c.font=`bold ${full?22:12}px monospace`;c.textAlign='center';c.fillText('×',sx(ex.x),sz(ex.z)+5);
 }

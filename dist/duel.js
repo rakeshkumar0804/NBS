@@ -1,8 +1,8 @@
 // Duel mode rules (Phase 1): 1v1 against one AI on Green Hollow.
 // Pure round logic lives here so it is testable without the engine;
 // engine.js wires it to the simulation (spawn, reset, AI, HUD events).
-import {WEAPONS,weaponById} from './operations.js?v=35.9';
-import {DUEL_SPAWNS,DUEL_ZONE,DUEL_SEARCH} from './world-duel.js?v=35.9';
+import {WEAPONS,weaponById} from './operations.js?v=36.0';
+import {DUEL_SPAWNS,DUEL_ZONE,DUEL_SEARCH} from './world-duel.js?v=36.0';
 
 export const DUEL=Object.freeze({
  winRounds:5,roundCap:120,zoneAt:60,zoneHold:5,zoneRadius:DUEL_ZONE.radius,
@@ -41,9 +41,14 @@ export function createDuel(primary='rifle'){
   primary:DUEL_PRIMARIES.includes(primary)?primary:'rifle',
   timer:0,countdown:0,pause:0,zoneOpen:false,holdYou:0,holdAi:0,
   lastRound:null,result:null,
-  plan:{name:'Duel — Green Hollow',target:Infinity,cap:1,roles:['rifleman'],
+  // Plan mirrors the mission-plan shape the shared HUD/radar code reads:
+  // every numeric field must be finite and extraction must exist, or the
+  // radar draw throws and the whole frame (3D view included) never renders.
+  plan:{name:'Duel — Green Hollow',area:'1v1 vs AI',target:DUEL.winRounds,threat:3,cap:1,roles:['rifleman'],
    focus:{x:DUEL_ZONE.x,z:DUEL_ZONE.z},
    tasks:[{kind:'hold',label:'Centre zone',x:DUEL_ZONE.x,z:DUEL_ZONE.z,y:0,seconds:DUEL.zoneHold,radius:DUEL.zoneRadius}],
+   extraction:{x:DUEL_ZONE.x,z:DUEL_ZONE.z,label:'Centre zone'},
+   brief:'First to 5 rounds. Same kit both sides.',intel:'No medkits, no regen. At 60s the centre zone opens.',
    spawn:DUEL_SPAWNS[0]}
  };
 }

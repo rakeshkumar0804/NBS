@@ -119,3 +119,25 @@ test('duel wiring: lobby button, direct link, no pickups/regen, honest AI search
  assert.match(engine,/duelSearchPoints\(\)/,'AI actively searches likely spots');
  assert.match(game,/game\.duel\|\|smokeObscures/,'AI hidden from radar in duel');
 });
+
+test('duel HUD regression: plan finite, radar draw safe, mission/dash panels hidden',async()=>{
+ const d=createDuel();
+ // The black-screen bug: plan.target was Infinity, threat/extraction missing,
+ // so drawObjectiveMap threw inside updateHud and renderFrame never ran.
+ assert.ok(Number.isFinite(d.plan.target),'plan target finite, no 0 / Infinity');
+ assert.ok(Number.isFinite(d.plan.threat),'plan threat finite, no undefined/5');
+ assert.ok(d.plan.extraction&&Number.isFinite(d.plan.extraction.x),'plan extraction exists');
+ const {drawObjectiveMap}=await import('../dist/objective-ui.js');
+ const ctx=new Proxy({},{get:(t,k)=>k==='measureText'?()=>({width:10}):()=>{},set:()=>true});
+ const g={duel:d,objectives:{index:0},missionKills:0,player:{x:0,z:26}};
+ assert.doesNotThrow(()=>drawObjectiveMap(ctx,g,x=>x,z=>z,false),'radar objective draw must not throw in duel');
+ assert.doesNotThrow(()=>drawObjectiveMap(ctx,g,x=>x,z=>z,true),'tactical objective draw must not throw in duel');
+ const game=readFileSync(new URL('../dist/game.js',import.meta.url),'utf8');
+ assert.match(game,/combatTop\.hidden=inDuel/,'mission panel hidden in duel');
+ assert.match(game,/abilityPanel\.hidden=inDuel/,'dash panel hidden in duel');
+ assert.match(game,/equipmentPanel\.hidden=inDuel/,'medkit/smoke/frag panel hidden in duel');
+ assert.match(game,/button\.hidden=inDuel&&button\.dataset\.weapon!==game\.duel\.primary&&button\.dataset\.weapon!=='sidearm'/,'weapon bar shows primary + P-9 only');
+ const level=readFileSync(new URL('../dist/level.js',import.meta.url),'utf8');
+ assert.match(level,/if\(MAP\.duel\)return buildDuel\(args\)/,'duel map renderer registered');
+ for(const spawn of DUEL_SPAWNS)assert.ok(floor(spawn.x,spawn.z)+1.64>floor(spawn.x,spawn.z),'spawn camera above ground');
+});
