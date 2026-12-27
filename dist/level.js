@@ -1,15 +1,15 @@
-import {buildCitadel} from './citadel-view.js?v=36.4';
+import {buildCitadel} from './citadel-view.js?v=36.5';
 import {buildSubstation} from './substation-view.js?v=33.5';
 import {buildTrainingGround} from './training-view.js?v=33.5';
 import {buildCombatAcademy} from './combat-training-view.js?v=33.5';
-import {buildDuel} from './duel-view.js?v=36.4';
+import {buildDuel} from './duel-view.js?v=36.5';
 import {batchMeshSiblings} from './render-budget.js?v=31.6';
 import {buildRamp} from './terrain-view.js?v=31.6';
-import {ARENA as G_ARENA,COVER as G_COVER,PLATFORMS as G_PLATFORMS,RAMPS as G_RAMPS,ROOFS as G_ROOFS} from './world.js?v=36.4';
-import {buildFoundry} from './foundry.js?v=36.4';
-import {buildEnvironment} from './environment.js?v=36.4';
-import {MAP} from './world.js?v=36.4';
-import {buildExpedition} from './expedition-view.js?v=36.4';
+import {ARENA as G_ARENA,COVER as G_COVER,PLATFORMS as G_PLATFORMS,RAMPS as G_RAMPS,ROOFS as G_ROOFS} from './world.js?v=36.5';
+import {buildFoundry} from './foundry.js?v=36.5';
+import {buildEnvironment} from './environment.js?v=36.5';
+import {MAP} from './world.js?v=36.5';
+import {buildExpedition} from './expedition-view.js?v=36.5';
 export function buildLevel(args){
  if(MAP.duel)return buildDuel(args);
  if(MAP.combatTraining)return buildCombatAcademy(args);

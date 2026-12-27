@@ -2,7 +2,8 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {DUEL,DUEL_PRIMARIES,DUEL_DAMAGE_SCALE,createDuel,duelSpawns,duelZoneStep,duelDeathWinner,duelCapWinner,duelApplyRound,duelWeaponProfile} from '../dist/duel.js';
-import {DUEL_WORLD,DUEL_SPAWNS,DUEL_ZONE} from '../dist/world-duel.js';
+import {duelBushBlocks,duelBushChord,DUEL_PERF,duelGrassCount} from '../dist/duel.js';
+import {DUEL_WORLD,DUEL_SPAWNS,DUEL_ZONE,DUEL_BUSHES} from '../dist/world-duel.js';
 import {WEAPONS,weaponById} from '../dist/operations.js';
 
 const floor=(x,z)=>{let y=0;for(const p of DUEL_WORLD.PLATFORMS)if(x>=p.x0&&x<=p.x1&&z>=p.z0&&z<=p.z1)y=Math.max(y,p.h);
@@ -301,4 +302,57 @@ test('duel phase3 AI utility: honest triggers only',()=>{
  const engine=readSrc(new URL('../dist/engine.js',import.meta.url),'utf8');
  assert.match(engine,/Escape the burning area first/,'AI escapes fire');
  assert.match(engine,/push through it, do not wait/,'AI pushes through smoke');
+});
+
+
+test('duel phase4 bushes hide both sides equally (symmetric concealment)',()=>{
+ assert.ok(DUEL_BUSHES.length>=10&&DUEL_BUSHES.every(b=>b.r>1&&b.h>1.6),'bush volumes sized to hide a crouched/standing fighter');
+ for(const b of DUEL_BUSHES){
+  // Player inside bush, AI outside looking in — and the reverse.
+  const inside={x:b.x,y:1.2,z:b.z},outside={x:b.x+9,y:1.62,z:b.z};
+  assert.equal(duelBushBlocks(outside,inside),true,'AI cannot see player in bush');
+  assert.equal(duelBushBlocks(inside,outside),true,'player cannot see AI through bush (same test)');
+  assert.equal(duelBushBlocks(outside,inside),duelBushBlocks(inside,outside),'symmetry');
+ }
+ // Clear sightline away from bushes is not blocked, either direction.
+ const a={x:0,y:1.62,z:20},c={x:0,y:1.62,z:8};
+ assert.equal(duelBushBlocks(a,c),duelBushBlocks(c,a));
+ // Looking over the top from the hill is not blocked.
+ const bush=DUEL_BUSHES[0];
+ assert.equal(duelBushChord({x:bush.x-8,y:4.5,z:bush.z},{x:bush.x+8,y:4.5,z:bush.z},bush),0,'over the top');
+ // Point blank rustling gives you away.
+ assert.equal(duelBushBlocks({x:bush.x,y:1.62,z:bush.z},{x:bush.x+1.5,y:1.62,z:bush.z}),false,'close range');
+ const engine=readSrc(new URL('../dist/engine.js',import.meta.url),'utf8');
+ assert.match(engine,/duelBushBlocks\(origin,body\)/,'AI perception uses bush concealment');
+});
+
+test('duel phase4 performance budget: instanced grass, quality counts, draw calls',()=>{
+ assert.equal(duelGrassCount('high'),9000);
+ assert.equal(duelGrassCount('balanced'),4500);
+ assert.equal(duelGrassCount('low'),1500);
+ assert.equal(duelGrassCount('nonsense'),4500,'unknown quality falls back to balanced');
+ assert.ok(DUEL_PERF.grass.high*DUEL_PERF.grassTriangles<=DUEL_PERF.maxGrassTriangles,'grass triangle budget');
+ const view=readSrc(new URL('../dist/duel-view.js',import.meta.url),'utf8');
+ assert.match(view,/new THREE\.InstancedMesh\(tuftGeometry/,'grass is one InstancedMesh');
+ assert.match(view,/duel-bushes/,'bushes instanced');
+ assert.match(view,/duel-canopy/,'tree canopy instanced');
+ assert.match(view,/batchMeshSiblings\(THREE,root\)/,'static boxes batched');
+ assert.match(view,/setQuality\(q\)/,'quality changes drawn grass count');
+ assert.doesNotMatch(view,/update\(time\)\{[^}]*new /,'no per-frame allocation in environment update');
+ const game=readSrc(new URL('../dist/game.js',import.meta.url),'utf8');
+ assert.match(game,/quality:settings\.quality/,'quality passed to level build');
+ assert.match(game,/environment\.setQuality\?\.\(settings\.quality\)/,'quality change reaches grass');
+});
+
+test('duel phase4 website and README tell the truth about modes',()=>{
+ const site=readSrc(new URL('../dist/site/index.html',import.meta.url),'utf8');
+ assert.match(site,/Seven ways in/,'seven modes heading');
+ assert.match(site,/Mode 06<\/span><h3>Duel — 1v1 vs AI/,'duel mode row');
+ assert.match(site,/Green Hollow — grassland, duel-only/,'duel-only arena note in maps');
+ assert.match(site,/Duel is here: 1v1 against the AI/,'news card');
+ assert.match(site,/multiplayer with friends is being worked on/,'multiplayer FAQ wording unchanged');
+ assert.doesNotMatch(site,/Six ways in|6 modes/,'no stale six-mode claim');
+ const readme=readSrc(new URL('../README.md',import.meta.url),'utf8');
+ assert.match(readme,/Green Hollow duel arena/,'README mentions duel arena');
+ assert.match(readme,/dist\/duel\.js/,'README architecture lists duel');
 });

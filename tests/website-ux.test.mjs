@@ -128,7 +128,7 @@ test('website: how-to-play accordion at controls location, collapsed with + togg
   assert.match(site, /Keyboard \+ mouse\.<br><em>That's the game\.<\/em>/);
   // unique how-to-play info carried over: summary + meta, no invented release date
   assert.match(site, /free tactical FPS in your browser, solo against AI/);
-  assert.match(site, /4-chapter Black Signal story across 5 maps with 6 weapons and 6 modes/);
+  assert.match(site, /4-chapter Black Signal story across 5 maps with 6 weapons and 7 modes/);
   assert.match(site, /start with Story, Chapter 01 in District 09/);
   assert.match(site, /<span>Platforms<\/span><b>Computer \(keyboard \+ mouse\)<\/b>/);
   assert.match(site, /<span>Developer<\/span><b>Rakesh Kumar<\/b>/);

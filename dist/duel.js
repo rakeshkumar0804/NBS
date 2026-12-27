@@ -1,8 +1,8 @@
 // Duel mode rules (Phase 1): 1v1 against one AI on Green Hollow.
 // Pure round logic lives here so it is testable without the engine;
 // engine.js wires it to the simulation (spawn, reset, AI, HUD events).
-import {WEAPONS,weaponById} from './operations.js?v=36.4';
-import {DUEL_SPAWNS,DUEL_ZONE,DUEL_SEARCH,DUEL_WORLD} from './world-duel.js?v=36.4';
+import {WEAPONS,weaponById} from './operations.js?v=36.5';
+import {DUEL_SPAWNS,DUEL_ZONE,DUEL_SEARCH,DUEL_WORLD,DUEL_BUSHES} from './world-duel.js?v=36.5';
 
 export const DUEL=Object.freeze({
  winRounds:5,roundCap:120,zoneAt:60,zoneHold:5,zoneRadius:DUEL_ZONE.radius,
@@ -208,3 +208,36 @@ export function duelUtilityDecision({kit={},lastSeen=null,contactAge=99,canSee=f
  if(kit.smoke>0&&zoneOpen&&!inZone&&canSee&&distance>=12)return'smoke';
  return null;
 }
+
+// ---- Phase 4: bush concealment, symmetric both ways ----
+// A bush is a foliage cylinder (radius r, height h). Sight between two eye
+// points is blocked when the segment passes through enough foliage below the
+// bush top. The test is pure segment geometry, so bushBlocks(a,b) always
+// equals bushBlocks(b,a): the AI cannot see the player through a bush, and
+// the opaque rendered foliage means the player cannot see the AI either.
+// Bullets still pass (foliage is not solid cover) for both sides.
+export const DUEL_BUSH=Object.freeze({chord:1.15,closeRange:2.6});
+export function duelBushChord(a,b,bush){
+ const dx=b.x-a.x,dz=b.z-a.z,len2=dx*dx+dz*dz;
+ if(len2<1e-9)return 0;
+ const t=Math.max(0,Math.min(1,((bush.x-a.x)*dx+(bush.z-a.z)*dz)/len2));
+ const px=a.x+dx*t,pz=a.z+dz*t,py=(a.y??1.62)+((b.y??1.62)-(a.y??1.62))*t;
+ if(py>bush.h)return 0; // looking over the top (hill / standing tall line)
+ const d2=(bush.x-px)**2+(bush.z-pz)**2;
+ if(d2>=bush.r*bush.r)return 0;
+ return 2*Math.sqrt(bush.r*bush.r-d2);
+}
+export function duelBushBlocks(a,b,bushes=DUEL_BUSHES){
+ if(Math.hypot(b.x-a.x,b.z-a.z)<DUEL_BUSH.closeRange)return false; // point blank: rustling gives you away
+ let total=0;
+ for(const bush of bushes){total+=duelBushChord(a,b,bush);if(total>=DUEL_BUSH.chord)return true;}
+ return false;
+}
+// Render budget for Green Hollow polish (Phase 4). Grass is one
+// InstancedMesh; quality only changes how many instances draw.
+export const DUEL_PERF=Object.freeze({
+ grass:{high:9000,balanced:4500,low:1500},
+ grassTriangles:4, // one crossed-quad tuft = 4 triangles
+ maxGrassTriangles:36000,maxDrawCalls:140
+});
+export const duelGrassCount=q=>DUEL_PERF.grass[q]??DUEL_PERF.grass.balanced;

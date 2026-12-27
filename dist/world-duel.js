@@ -8,9 +8,11 @@ const c=(x,z,w,d,h=1.2,kind='barrier',y=0)=>({x,z,w,d,h,kind,y});
 const pair=(x,z,w,d,h,kind)=>[c(x,z,w,d,h,kind),c(-x,-z,w,d,h,kind)];
 export const DUEL_SPAWNS=[{x:0,z:26,yaw:0},{x:0,z:-26,yaw:Math.PI}];
 export const DUEL_ZONE={x:0,z:0,radius:5,label:'Centre zone'};
-// Bushes are view-only markers in Phase 1 (no collision, no LOS blocking).
-// Phase 4 makes them hide both sides equally.
-export const DUEL_BUSHES=[[-27,-6],[-27,4],[-25,10],[27,6],[27,-4],[25,-10],[-9,24],[9,-24],[22,-24],[-22,24],[-24,-4],[24,4]].map(([x,z])=>({x,z}));
+// Bushes (Phase 4): no collision (you can walk through), but the foliage
+// volume hides both sides equally — duelBushBlocks() in duel.js runs the
+// same segment test whichever direction you look, and the rendered foliage
+// is opaque, so the player cannot see the AI through a bush either.
+export const DUEL_BUSHES=[[-27,-6],[-27,4],[-25,10],[27,6],[27,-4],[25,-10],[-9,24],[9,-24],[22,-24],[-22,24],[-24,-4],[24,4]].map(([x,z])=>({x,z,r:1.35,h:1.8}));
 export const DUEL_SEARCH=[{x:-18,z:-16},{x:18,z:16},{x:6,z:-6},{x:-6,z:6},{x:-27,z:0},{x:27,z:0},{x:-14,z:8},{x:14,z:-8},{x:0,z:-14},{x:0,z:14}];
 export const DUEL_WORLD={
  ARENA:{x0:-30,x1:30,z0:-30,z1:30},PLAYER_SPAWN:{x:0,z:26},

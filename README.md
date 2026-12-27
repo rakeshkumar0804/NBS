@@ -2,7 +2,7 @@
 
 <p align="center"><img src="dist/site/media/logo.png.png" alt="NBS: Nine Blocks Silent logo" width="180"></p>
 
-A single-player tactical FPS that runs entirely in the browser — custom combat simulation, five battlegrounds, a four-chapter story campaign, and endless modes. No download, no sign-up.
+A single-player tactical FPS that runs entirely in the browser — custom combat simulation, five battlegrounds plus the Green Hollow duel arena, a four-chapter story campaign, endless modes, and a 1v1 Duel mode against an elite AI. No download, no sign-up.
 
 ▶️ [Play the game](https://rakeshkumar0804.github.io/NBS/) · 🌐 [Website](https://rakeshkumar0804.github.io/NBS/site/)
 
@@ -30,7 +30,7 @@ Gameplay rules are separated from browser rendering, so navigation, combat, obje
 | --- | --- | --- |
 | Simulation | `dist/engine.js`, `dist/operations.js`, `dist/combat-feel.js` | Movement, collision, enemy behavior, weapon state, damage, difficulty, mission progression |
 | World data | `dist/world.js`, `dist/map-catalog.js`, `dist/world-*.js` | Map geometry, spawns, ramps, supply caches, routes |
-| Game modes | `dist/objectives.js`, `dist/story.js`, `dist/frontline.js`, `dist/training.js` | Objective rules, checkpoints, endless encounters, drills |
+| Game modes | `dist/objectives.js`, `dist/story.js`, `dist/frontline.js`, `dist/training.js`, `dist/duel.js`, `dist/molotov.js` | Objective rules, checkpoints, endless encounters, drills, 1v1 duel rounds/zone/utility AI |
 | Rendering | `dist/level.js`, `dist/weapons-view.js`, `dist/agents-view.js` | Procedural environments, animated weapons and opponents, effects |
 | Interface | `dist/game.js`, `dist/lobby.js`, `dist/opening.js` | Input, lifecycle, lobby, HUD, menus, local persistence |
 | Audio | `dist/audio.js` | Synthesized gun sounds, music, positional effects, cover muffling |
@@ -61,7 +61,7 @@ npm run check
 npm test
 ```
 
-No dependency installation needed. The suite has **312 passing automated tests** plus a source check (module syntax, relative imports, interface IDs, duplicate HTML IDs). Coverage includes weapon cadence and reload interruption, enemy perception and cover behavior, reachable spawns and full campaign progression, story checkpoints, lobby routing, and bounded render resources.
+No dependency installation needed. The suite has **315 passing automated tests** plus a source check (module syntax, relative imports, interface IDs, duplicate HTML IDs). Coverage includes weapon cadence and reload interruption, enemy perception and cover behavior, reachable spawns and full campaign progression, story checkpoints, lobby routing, and bounded render resources.
 
 Focused traversal checks:
 
@@ -72,7 +72,7 @@ node scripts/verify-story.mjs standard
 
 ## Controls (short version)
 
-WASD move · mouse aim · click fire · right-click ADS · R reload · Shift sprint · Space jump · C crouch · Q/E peek · 1–6 weapons · G smoke · V frag · F interact · U hide HUD (for recording; or open with `?hud=0`). Full controls and custom keybinds are in-game.
+WASD move · mouse aim · click fire · right-click ADS · R reload · Shift sprint · Space jump · C crouch · Q/E peek · 1–6 weapons · G smoke · V frag · B molotov (Duel) · F interact · U hide HUD (for recording; or open with `?hud=0`). Full controls and custom keybinds are in-game.
 
 ## Scope and saves
 
