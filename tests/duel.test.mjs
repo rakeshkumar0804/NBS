@@ -376,3 +376,16 @@ test('duel clouds are white, soft, high and slow',()=>{
  assert.match(view,/cy=62\+rand\(\)\*22/,'clouds high');
  assert.match(view,/Math\.sin\(time\*\.003\)\*9/,'slow drift');
 });
+
+test('molotov flames are layered orange-red with a fading scorch mark',()=>{
+ const view=readSrc(new URL('../dist/objective-view.js',import.meta.url),'utf8');
+ assert.match(view,/flameOuterMat=new THREE\.MeshBasicMaterial\(\{color:'#c9330d'/,'deep red outer flame');
+ assert.match(view,/flameMat=new THREE\.MeshBasicMaterial\(\{color:'#f46a12'/,'orange flame body');
+ assert.match(view,/flameCoreMat=new THREE\.MeshBasicMaterial\(\{color:'#ffc93c'/,'small yellow core only');
+ assert.doesNotMatch(view,/#fff0b0/,'no white-yellow flame triangles');
+ assert.match(view,/ConeGeometry\(\.13,h\*\.42/,'core cone is small');
+ assert.match(view,/color:'#17100b',transparent:true,opacity:\.78/,'dark scorch disc on ground');
+ assert.match(view,/scorches\.set\(f\.id/,'scorch tracked per fire');
+ assert.match(view,/\(time-sc\.deadAt\)\/12/,'scorch fades after fire ends');
+ assert.match(view,/smokeWispMat/,'smoke wisps above flames');
+});
