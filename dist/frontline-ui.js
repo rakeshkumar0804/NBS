@@ -1,5 +1,5 @@
-import {utcDay} from './frontline.js?v=35.8';
-import {formatCombatTime} from './combat-training.js?v=35.8';
+import {utcDay} from './frontline.js?v=35.9';
+import {formatCombatTime} from './combat-training.js?v=35.9';
 import {FRONTLINE_RECORDS_KEY,frontlineRecordKey,cleanFrontlineRecords,recordFrontlineRun} from './frontline-records.js?v=31.6';
 const $=id=>document.getElementById(id);
 export const LOBBY_MODE_KEY='kinetic-lobby-mode-v1';
@@ -12,9 +12,11 @@ export function resolveInitialMode({requestedMode,mapId,savedMode,returning}){
  if(requestedMode==='campaign')return{mode:'campaign',startHere:false};
  if(requestedMode==='story'&&storyOk)return{mode:'story',startHere:false};
  if(requestedMode==='frontline')return{mode:'frontline',startHere:false};
+ if(requestedMode==='duel')return{mode:'duel',startHere:false};
  if(savedMode==='campaign')return{mode:'campaign',startHere:false};
  if(savedMode==='story')return{mode:storyOk?'story':'frontline',startHere:false};
  if(savedMode==='frontline')return{mode:'frontline',startHere:false};
+ if(savedMode==='duel'&&mapId==='duel')return{mode:'duel',startHere:false};
  if(!returning)return{mode:storyOk?'story':'frontline',startHere:true};
  return{mode:'frontline',startHere:false};
 }
@@ -52,13 +54,13 @@ export function createFrontlineUI({map,getGame,getMode,onOpen,onResume,onBank,on
  }
  let selectedMode=initial.mode,startHere=initial.startHere,daily=challenge==='daily',wave=challenge==='wave',records=cleanFrontlineRecords(null),newBest=false;
  if(!fresh)try{records=cleanFrontlineRecords(JSON.parse(localStorage.getItem(FRONTLINE_RECORDS_KEY)||'null'));}catch{}
- const supported=!map.training&&!map.combatTraining;
+ const supported=!map.training&&!map.combatTraining;if(map.duel&&selectedMode!=='duel')selectedMode='duel';
  const rememberMode=()=>{startHere=false;if(fresh)return;try{localStorage.setItem(LOBBY_MODE_KEY,selectedMode);}catch{}};
  const choose=mode=>{selectedMode=mode;rememberMode();const u=new URL(location.href);u.searchParams.set('mode',mode);history.replaceState(null,'',u);onModeChange();};
  // Story selects in place even on Substation (no chapter there): the
  // panel says so and its button plays Endless on Substation.
  $('mode-story').onclick=()=>choose('story');
- $('mode-frontline').onclick=()=>choose('frontline');$('mode-campaign').onclick=()=>choose('campaign');
+ $('mode-frontline').onclick=()=>choose('frontline');$('mode-campaign').onclick=()=>choose('campaign');$('mode-duel').onclick=()=>choose('duel'); // selects in place; Play loads Green Hollow
  $('frontline-fresh').onclick=()=>{daily=false;wave=false;onModeChange();};$('frontline-daily').onclick=()=>{daily=true;wave=false;onModeChange();};$('frontline-wave').onclick=()=>{daily=false;wave=true;onModeChange();};
  $('frontline-menu-button').onclick=onOpen;$('frontline-resume').onclick=onResume;$('frontline-bank').onclick=onBank;$('frontline-retry').onclick=onRestart;$('frontline-title').onclick=onTitle;
  $('result-frontline').onclick=()=>{selectedMode='frontline';rememberMode();onTitle();};
@@ -87,9 +89,9 @@ export function createFrontlineUI({map,getGame,getMode,onOpen,onResume,onBank,on
   menu(difficulty){
    $('game-mode-switch').hidden=!supported;if(!supported)return;
    const active=selectedMode==='frontline';const url=new URL(location.href);if(startHere)url.searchParams.delete('mode');else url.searchParams.set('mode',selectedMode);if(daily)url.searchParams.set('challenge','daily');else if(wave)url.searchParams.set('challenge','wave');else url.searchParams.delete('challenge');history.replaceState(null,'',url);document.body.classList.toggle('frontline-menu',active);
-   $('mode-frontline').setAttribute('aria-pressed',String(active));$('mode-campaign').setAttribute('aria-pressed',String(selectedMode==='campaign'));$('mode-story').setAttribute('aria-pressed',String(selectedMode==='story'));
+   $('mode-frontline').setAttribute('aria-pressed',String(active));$('mode-campaign').setAttribute('aria-pressed',String(selectedMode==='campaign'));$('mode-story').setAttribute('aria-pressed',String(selectedMode==='story'));$('mode-duel').setAttribute('aria-pressed',String(selectedMode==='duel'));
    const startTag=$('mode-story-tag');if(startTag)startTag.hidden=!startHere;
-   $('campaign-board').hidden=selectedMode==='story';$('campaign-missions').hidden=selectedMode!=='campaign';$('frontline-brief').hidden=!active;
+   $('campaign-board').hidden=selectedMode==='story'||selectedMode==='duel';$('campaign-missions').hidden=selectedMode!=='campaign';$('frontline-brief').hidden=!active;
    for(const a of $('map-options').querySelectorAll('a')){const u=new URL(a.href);if(startHere)u.searchParams.delete('mode');else u.searchParams.set('mode',selectedMode);if(daily)u.searchParams.set('challenge','daily');else if(wave)u.searchParams.set('challenge','wave');else u.searchParams.delete('challenge');a.href=u.href;}
    document.querySelector('.round-chip > span').textContent=active?(wave?'WAVE':'PRESSURE'):'MISSION';
    document.querySelector('.tagline').textContent=active?'One life. Another reason to drop in.':'Plan your route. Earn your exit.';

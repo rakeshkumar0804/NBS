@@ -1,8 +1,8 @@
 // Story chapters live on District 09, Dry Dock, Redstone and Citadel; Substation has no chapter (its Story button plays Endless there).
 export const STORY_MAPS=['district','harbor','quarry','citadel'];
 export function mapDestination(mapId,mode='frontline',daily=false,omitMode=false){
- const selected=['story','campaign','frontline'].includes(mode)?mode:'frontline';
- const query=new URLSearchParams({map:selected==='story'&&!STORY_MAPS.includes(mapId)?'district':mapId});
+ const selected=['story','campaign','frontline','duel'].includes(mode)?mode:'frontline';
+ const query=new URLSearchParams({map:selected==='duel'?'duel':selected==='story'&&!STORY_MAPS.includes(mapId)?'district':mapId});
  if(!omitMode)query.set('mode',selected);
  if(daily&&selected==='frontline')query.set('challenge','daily');
  return '?'+query.toString();
@@ -12,8 +12,8 @@ export function mapDestination(mapId,mode='frontline',daily=false,omitMode=false
 // navigates, and it lands straight in the run (play=1 skips title + lobby)
 // instead of flashing the title screen and re-rendering the lobby.
 export function playDestination(mapId,mode='frontline',{daily=false,wave=false,practice=false,fresh=false,debug=false,hud=false}={}){
- const selected=['story','campaign','frontline'].includes(mode)?mode:'frontline';
- const query=new URLSearchParams({map:selected==='story'&&!STORY_MAPS.includes(mapId)?'district':mapId,mode:selected});
+ const selected=['story','campaign','frontline','duel'].includes(mode)?mode:'frontline';
+ const query=new URLSearchParams({map:selected==='duel'?'duel':selected==='story'&&!STORY_MAPS.includes(mapId)?'district':mapId,mode:selected});
  if(daily&&selected==='frontline')query.set('challenge','daily');
  else if(wave&&selected==='frontline')query.set('challenge','wave');
  query.set(practice?'practice':'play','1');

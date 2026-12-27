@@ -48,11 +48,12 @@ test('website feedback section: stars, text, device, name, permission, direct Fo
 
 test('game feedback links on chapter end, run end and mission result', () => {
   const link = 'href="https://rakeshkumar0804.github.io/NBS/site/#feedback" target="_blank" rel="noopener"';
-  assert.equal(game.split(link).length - 1, 3);
+  assert.equal(game.split(link).length - 1, 4); // + duel result panel
   assert.match(game, /id="story-feedback"[^>]*hidden>Tell us how it felt/);
   assert.match(game, /id="frontline-feedback"[^>]*hidden>Tell us how it felt/);
   assert.match(storyUI, /\$\('story-feedback'\)\.hidden=!r;/);
   assert.match(frontlineUI, /\$\('frontline-feedback'\)\.hidden=!r;/);
   // result panel only shows at mission end (death or final extraction), link always visible there
   assert.match(game, /id="result-feedback"[^>]*>Tell us how it felt/);
+  assert.match(game, /id="duel-feedback"[^>]*hidden>Tell us how it felt/);
 });

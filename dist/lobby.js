@@ -1,12 +1,13 @@
 import {createArmoryPreview} from './armory-preview.js?v=33.6';
-import {mapDestination,trainingDestination,STORY_MAPS} from './lobby-navigation.js?v=35.0';
-import {MAPS,progressStorageKey} from './map-catalog.js?v=31.6';
-import {STORY_CHAPTERS,STORY_ORDER,storyChapterAccess,cleanStorySave} from './story.js?v=35.8';
+import {mapDestination,trainingDestination,STORY_MAPS} from './lobby-navigation.js?v=35.9';
+import {MAPS,progressStorageKey} from './map-catalog.js?v=35.9';
+import {STORY_CHAPTERS,STORY_ORDER,storyChapterAccess,cleanStorySave} from './story.js?v=35.9';
 const $=id=>document.getElementById(id);
 // Banner line follows the selected mode so it never describes story flow
 // while Endless/Missions is selected.
 export function bannerLine(map,runMode){
- if(map.training||map.combatTraining)return map.route||map.description;
+ if(map.training||map.combatTraining||map.duel)return map.route||map.description;
+ if(runMode==='duel')return 'Pick a primary → win 5 rounds → centre zone at 60s';
  if(runMode==='story')return map.route||map.description;
  if(runMode==='campaign')return 'Eight operations → clear objectives → earn your exit';
  return 'Survive → hold zones → bank your score';
@@ -119,7 +120,7 @@ export function createLobbyUI({map,settings,getRunMode,getStartHere,sound,onWeap
  }
  function render(weapon){
   document.body.classList.toggle('lobby-reduced',settings.reducedMotion);
-  const run=getRunMode(),training=map.training||map.combatTraining,story=!training&&run==='story',frontline=!training&&run==='frontline',missions=!training&&run==='campaign';
+  const run=getRunMode(),training=map.training||map.combatTraining,duel=!training&&run==='duel',story=!training&&run==='story',frontline=!training&&run==='frontline',missions=!training&&run==='campaign';
   const sel=training?map:selectedMap(),previewing=!training&&sel.id!==map.id;
   // Story: the picked map is the chapter the button plays. Later chapters
   // stay locked until the previous one is cleared (any difficulty).
@@ -147,9 +148,9 @@ export function createLobbyUI({map,settings,getRunMode,getStartHere,sound,onWeap
   $('lobby-combat-link').href=trainingDestination('combat',returnMap);
   $('drawer-training-range').href=trainingDestination('range',returnMap);$('drawer-training-combat').href=trainingDestination('combat',returnMap);
   $('training-link').classList.toggle('selected',!!map.training);$('lobby-combat-link').classList.toggle('selected',!!map.combatTraining);
-  $('lobby-selection-tag').textContent=training?'TRAINING':story?(access?CHAPTER_LABEL[sel.id][0]+(access.locked?' · LOCKED':''):'NO STORY CHAPTER'):frontline?'NO KILL LIMIT':previewing?`${clearedCount(sel.id)} / 8 CLEARED`:$('campaign-progress').textContent;
-  $('lobby-selection-name').textContent=training?(map.training?'Choose a drill':'Live combat practice'):story?(access?CHAPTER_LABEL[sel.id][1]:'Endless on Substation'):frontline?'Endless combat':$('deployment-name').textContent.toLowerCase().replace(/(^|\s)\S/g,c=>c.toUpperCase());
-  $('lobby-selection-detail').textContent=training?(map.training?'Practice with unlimited ammo. No incoming damage.':'Armed enemies, automatic respawns. Leave whenever you want.'):story?(access?(access.locked?`Clear Chapter ${access.clearFirst} first to unlock Chapter ${access.chapter.number} on ${sel.name}.`:`Chapter ${access.chapter.number} on ${sel.name}: ${access.chapter.route.map(r=>r[0]).join(' → ')}. Checkpoints save your progress.`):'Substation has no story chapter. Play Endless here, or pick a chapter map.'):frontline?'One life. Hold zones, earn supplies, beat your best score.':previewing?`Eight operations on ${sel.name}. Progress saves per map.`:$('deployment-detail').textContent;
+  $('lobby-selection-tag').textContent=duel?'1V1 VS AI':training?'TRAINING':story?(access?CHAPTER_LABEL[sel.id][0]+(access.locked?' · LOCKED':''):'NO STORY CHAPTER'):frontline?'NO KILL LIMIT':previewing?`${clearedCount(sel.id)} / 8 CLEARED`:$('campaign-progress').textContent;
+  $('lobby-selection-name').textContent=duel?'Duel — Green Hollow':training?(map.training?'Choose a drill':'Live combat practice'):story?(access?CHAPTER_LABEL[sel.id][1]:'Endless on Substation'):frontline?'Endless combat':$('deployment-name').textContent.toLowerCase().replace(/(^|\s)\S/g,c=>c.toUpperCase());
+  $('lobby-selection-detail').textContent=duel?'First to 5 rounds. Same kit both sides, spawns swap every round. Centre zone opens at 60 seconds.':training?(map.training?'Practice with unlimited ammo. No incoming damage.':'Armed enemies, automatic respawns. Leave whenever you want.'):story?(access?(access.locked?`Clear Chapter ${access.clearFirst} first to unlock Chapter ${access.chapter.number} on ${sel.name}.`:`Chapter ${access.chapter.number} on ${sel.name}: ${access.chapter.route.map(r=>r[0]).join(' → ')}. Checkpoints save your progress.`):'Substation has no story chapter. Play Endless here, or pick a chapter map.'):frontline?'One life. Hold zones, earn supplies, beat your best score.':previewing?`Eight operations on ${sel.name}. Progress saves per map.`:$('deployment-detail').textContent;
   $('lobby-explore-map').hidden=!!training;
   $('lobby-run-slot').hidden=!frontline;$('lobby-mission-row').hidden=!missions;$('lobby-drill-slot').hidden=!map.training;
   $('lobby-mission-select').replaceChildren(...[...$('mission-list').querySelectorAll('button')].map(b=>{
@@ -185,7 +186,8 @@ export function createLobbyUI({map,settings,getRunMode,getStartHere,sound,onWeap
    for(const [i,step] of Array.from($('story-route').children).entries()){const [title,sub]=chapter.route[i];step.querySelector('b').textContent=title;step.querySelector('small').textContent=sub;step.classList.toggle('done',!!chapterCheckpoint&&i<chapterCheckpoint.stage);step.classList.toggle('current',i===(chapterCheckpoint?.stage||0));}
   }
   const start=$('start').querySelector('span');
-  if(training)start.textContent=map.training?'START TRAINING':'START COMBAT TRAINING';
+  if(duel){$('start').disabled=false;start.textContent='PLAY DUEL';}
+  else if(training)start.textContent=map.training?'START TRAINING':'START COMBAT TRAINING';
   else if(frontline){$('start').disabled=false;start.textContent=$('frontline-daily').getAttribute('aria-pressed')==='true'?'PLAY DAILY CHALLENGE':$('frontline-wave')?.getAttribute('aria-pressed')==='true'?'PLAY WAVE DEFENSE' :'PLAY ENDLESS';}
   else if(story){
    if(!access){$('start').disabled=false;start.textContent='PLAY ENDLESS';}

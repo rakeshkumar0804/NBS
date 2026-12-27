@@ -1,9 +1,9 @@
-import {objectiveGoal,objectiveInRange} from './objectives.js?v=35.8';
-import {missionAt} from './operations.js?v=35.8';
+import {objectiveGoal,objectiveInRange} from './objectives.js?v=35.9';
+import {missionAt} from './operations.js?v=35.9';
 const $=id=>document.getElementById(id);
 export function updateObjectiveUI(g,mode,camera,THREE){
- const s=g.objectives,m=g.story?.plan||g.frontline?.plan||missionAt(g.missionIndex),goal=objectiveGoal(g),playing=mode==='play';
- $('assignment-panel').hidden=g.practice;$('objective-waypoint').hidden=!playing||!goal||g.practice;
+ const s=g.objectives,m=g.duel?.plan||g.story?.plan||g.frontline?.plan||missionAt(g.missionIndex),goal=objectiveGoal(g),playing=mode==='play';
+ $('assignment-panel').hidden=g.practice||!!g.duel;$('objective-waypoint').hidden=!playing||!goal||g.practice;
  if(g.practice)return;
  const kind=goal?.kind,extract=kind==='extract';
  $('assignment-panel').classList.toggle('extracting',extract);
@@ -25,7 +25,7 @@ export function updateObjectiveUI(g,mode,camera,THREE){
  }
 }
 export function drawObjectiveMap(c,g,sx,sz,full){
- if(g.practice)return;const m=g.story?.plan||g.frontline?.plan||missionAt(g.missionIndex),s=g.objectives;
+ if(g.practice)return;const m=g.duel?.plan||g.story?.plan||g.frontline?.plan||missionAt(g.missionIndex),s=g.objectives;
  for(let i=0;i<m.tasks.length;i++){
   const task=m.tasks[i],done=i<s.index,active=i===s.index,x=sx(task.x),y=sz(task.z),r=full?8:4;c.save();c.translate(x,y);c.rotate(Math.PI/4);c.fillStyle=done?'#83c6a3':active?'#ffd190':'#9d9481';c.fillRect(-r,-r,r*2,r*2);c.restore();
   if(full){c.textAlign='center';c.font='bold 11px monospace';c.fillStyle='#16252a';c.fillText(done?'✓':String(i+1),x,y+4);}

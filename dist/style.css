@@ -153,3 +153,18 @@ body.frontline-mode .combat-top,body.frontline-mode .run-clock{display:none}
    Pause/settings/map panels live outside #hud and stay usable. Screen
    effects (flash, smoke, vignette) stay: they are the scene, not readouts. */
 body.hud-hidden #hud,body.hud-hidden #damage-direction{opacity:0!important;visibility:hidden!important}
+
+/* Duel mode (Phase 1) */
+#duel-hud{position:absolute;top:18px;left:50%;transform:translateX(-50%);text-align:center;background:#101c14cc;border:1px solid #a8d58a55;border-radius:12px;padding:8px 22px 10px;pointer-events:none;z-index:5}
+.duel-score{display:flex;align-items:center;gap:12px;justify-content:center;font:700 13px monospace;letter-spacing:2px;color:#cfe6bd}
+.duel-score b{font-size:30px;color:#fff}.duel-score i{color:#a8d58a;font-style:normal}
+.duel-meta{display:flex;gap:16px;justify-content:center;font:11px monospace;color:#a9c39a;letter-spacing:1px}
+.duel-meta b{color:#fff}
+.duel-zone{margin-top:6px;font:10px monospace;color:#cfe6bd;letter-spacing:1px}
+.duel-zone-track{height:5px;background:#ffffff22;border-radius:3px;margin-top:4px;overflow:hidden}
+.duel-zone-track i{display:block;height:100%;width:0;background:#a8d58a;transition:width .15s linear}
+.duel-kit{display:grid;grid-template-columns:repeat(auto-fit,minmax(104px,1fr));gap:8px;margin:16px 0}
+.duel-kit button{background:#16241acc;border:1px solid #a8d58a44;border-radius:10px;color:#e6f2dc;padding:14px 8px;font:700 14px monospace;cursor:pointer;min-height:64px}
+.duel-kit button small{display:block;font:10px monospace;color:#a9c39a;margin-top:5px;letter-spacing:1px}
+.duel-kit button:hover,.duel-kit button:focus-visible{border-color:#a8d58a;background:#1d3322}
+@media(max-width:650px){#duel-hud{top:10px;padding:6px 14px 8px}.duel-score b{font-size:22px}}

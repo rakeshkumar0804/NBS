@@ -1,0 +1,121 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+import {DUEL,DUEL_PRIMARIES,DUEL_DAMAGE_SCALE,createDuel,duelSpawns,duelZoneStep,duelDeathWinner,duelCapWinner,duelApplyRound,duelWeaponProfile} from '../dist/duel.js';
+import {DUEL_WORLD,DUEL_SPAWNS,DUEL_ZONE} from '../dist/world-duel.js';
+import {WEAPONS,weaponById} from '../dist/operations.js';
+
+const floor=(x,z)=>{let y=0;for(const p of DUEL_WORLD.PLATFORMS)if(x>=p.x0&&x<=p.x1&&z>=p.z0&&z<=p.z1)y=Math.max(y,p.h);
+ for(const r of DUEL_WORLD.RAMPS)if(x>=r.x0&&x<=r.x1&&z>=r.z0&&z<=r.z1){const ax=r.axis||'z',t=((ax==='x'?x:z)-r[ax+'0'])/(r[ax+'1']-r[ax+'0']);y=Math.max(y,r.h*(r.high==='max'?t:1-t));}return y;};
+const blocked=(x,z)=>{const y=floor(x,z);return DUEL_WORLD.COVER.some(c=>y<(c.y||0)+c.h-.03&&y+1.8>(c.y||0)&&Math.abs(x-c.x)<c.w/2+.4&&Math.abs(z-c.z)<c.d/2+.4);};
+function walk(from,to){
+ const key=(x,z)=>x+','+z,q=[[Math.round(from.x),Math.round(from.z),0]],seen=new Set([key(q[0][0],q[0][1])]);
+ while(q.length){const [x,z,d]=q.shift();if(x===Math.round(to.x)&&z===Math.round(to.z))return d;
+  for(const [dx,dz] of [[0,1],[1,0],[0,-1],[-1,0]]){const nx=x+dx,nz=z+dz;
+   if(nx<-29||nx>29||nz<-29||nz>29||seen.has(key(nx,nz))||blocked(nx,nz)||Math.abs(floor(nx,nz)-floor(x,z))>.42)continue;
+   seen.add(key(nx,nz));q.push([nx,nz,d+1]);}}
+ return -1;
+}
+
+test('duel map: 60x60, zone at true centre, equal walking distance from both spawns',()=>{
+ assert.equal(DUEL_WORLD.ARENA.x1-DUEL_WORLD.ARENA.x0,60);
+ assert.equal(DUEL_WORLD.ARENA.z1-DUEL_WORLD.ARENA.z0,60);
+ assert.deepEqual({x:DUEL_ZONE.x,z:DUEL_ZONE.z},{x:0,z:0});
+ const south=walk(DUEL_SPAWNS[0],DUEL_ZONE),north=walk(DUEL_SPAWNS[1],DUEL_ZONE);
+ assert.ok(south>0&&north>0,'centre reachable from both spawns');
+ assert.equal(south,north,'walking distance to centre must be equal');
+ assert.equal(south,32);
+});
+
+test('duel map: no line of sight between spawns at round start',()=>{
+ const [a,b]=DUEL_SPAWNS;let clear=true;
+ for(let t=0;t<=1;t+=.004){const x=a.x+(b.x-a.x)*t,z=a.z+(b.z-a.z)*t;
+  for(const c of DUEL_WORLD.COVER)
+   if(Math.abs(x-c.x)<c.w/2&&Math.abs(z-c.z)<c.d/2&&(c.y||0)<1.64&&(c.y||0)+c.h>1.64)clear=false;}
+ assert.equal(clear,false,'centre crates must block spawn-to-spawn sight');
+});
+
+test('duel map: hill, house, ditches and centre all reachable from both spawns',()=>{
+ for(const target of [{x:-18,z:-16},{x:18,z:19},{x:-27,z:0},{x:27,z:0},{x:0,z:0}])
+  for(const spawn of DUEL_SPAWNS)
+   assert.ok(walk(spawn,target)>0,`reachable ${JSON.stringify(target)} from ${JSON.stringify(spawn)}`);
+ assert.deepEqual(DUEL_WORLD.SUPPLIES,[],'no supply pickups in duel');
+ assert.deepEqual(DUEL_WORLD.BARRELS,[]);
+});
+
+test('duel rounds: first to 5, spawns swap, draw replays same sides',()=>{
+ const d=createDuel();
+ assert.deepEqual(duelSpawns(1),{you:DUEL_SPAWNS[0],ai:DUEL_SPAWNS[1]});
+ assert.deepEqual(duelSpawns(2),{you:DUEL_SPAWNS[1],ai:DUEL_SPAWNS[0]});
+ assert.equal(duelApplyRound(d,'draw','cap'),'next');
+ assert.equal(d.round,1,'draw replays the round');
+ for(let i=0;i<4;i++)assert.equal(duelApplyRound(d,'you','elimination'),'next');
+ assert.equal(d.scoreYou,4);
+ assert.equal(duelApplyRound(d,'you','zone'),'match');
+ assert.equal(d.result.winner,'you');assert.equal(d.result.scoreYou,5);
+ const d2=createDuel();for(let i=0;i<5;i++)duelApplyRound(d2,'ai','elimination');
+ assert.equal(d2.result.winner,'ai');
+});
+
+test('duel zone: opens at 60s rules, leaving resets, both inside pauses',()=>{
+ const d=createDuel();
+ assert.equal(duelZoneStep(d,true,false,10),null,'closed zone cannot be held');
+ d.zoneOpen=true;
+ assert.equal(duelZoneStep(d,true,false,3),null);assert.equal(d.holdYou,3);
+ assert.equal(duelZoneStep(d,false,false,.1),null);assert.equal(d.holdYou,0,'leaving resets hold');
+ duelZoneStep(d,true,false,4);
+ assert.equal(duelZoneStep(d,true,true,10),null,'both inside pauses');
+ assert.equal(d.holdYou,4);assert.equal(d.holdAi,0);
+ assert.equal(duelZoneStep(d,true,false,1),'you');
+ const d2=createDuel();d2.zoneOpen=true;
+ assert.equal(duelZoneStep(d2,false,true,5),'ai');
+ assert.equal(DUEL.zoneAt,60);assert.equal(DUEL.zoneHold,5);assert.equal(DUEL.zoneRadius,5);
+});
+
+test('duel cap and deaths: 120s higher HP wins, equal HP and simultaneous death draw',()=>{
+ assert.equal(DUEL.roundCap,120);
+ assert.equal(duelCapWinner(60,40),'you');
+ assert.equal(duelCapWinner(40,60),'ai');
+ assert.equal(duelCapWinner(50,50),'draw');
+ assert.equal(duelDeathWinner(0,0),'draw');
+ assert.equal(duelDeathWinner(30,0),'you');
+ assert.equal(duelDeathWinner(0,30),'ai');
+ assert.equal(duelDeathWinner(30,30),null);
+});
+
+test('duel AI weapon: real interval/magazine/reload/pellets/range for every primary',()=>{
+ assert.deepEqual(DUEL_PRIMARIES,['rifle','smg','shotgun','marksman','lmg']);
+ for(const id of DUEL_PRIMARIES){
+  const w=weaponById(id),p=duelWeaponProfile(id);
+  assert.equal(p.weapon,id);
+  assert.equal(p.interval,w.interval,`${id} fire rate`);
+  assert.equal(p.magazine,w.magazine,`${id} magazine`);
+  assert.equal(p.reload,w.reload,`${id} reload`);
+  assert.equal(p.pellets,w.pellets,`${id} pellets`);
+  assert.equal(p.falloff,w.falloff,`${id} full-power range`);
+  assert.equal(p.minDamage,w.minDamage,`${id} minimum damage ratio`);
+  assert.equal(p.damage,w.damage*DUEL_DAMAGE_SCALE,`${id} damage scaled uniformly`);
+  assert.ok(p.range>w.falloff,`${id} effective range beyond falloff`);
+ }
+ // Relative damage order is preserved by the uniform scale.
+ const dmg=id=>duelWeaponProfile(id).damage;
+ assert.ok(dmg('marksman')>dmg('rifle')&&dmg('rifle')>dmg('smg'));
+ assert.equal(WEAPONS.length,6);
+});
+
+test('duel wiring: lobby button, direct link, no pickups/regen, honest AI search',()=>{
+ const index=readFileSync(new URL('../dist/index.html',import.meta.url),'utf8');
+ const engine=readFileSync(new URL('../dist/engine.js',import.meta.url),'utf8');
+ const nav=readFileSync(new URL('../dist/lobby-navigation.js',import.meta.url),'utf8');
+ const game=readFileSync(new URL('../dist/game.js',import.meta.url),'utf8');
+ assert.match(index,/id="mode-duel"/);
+ assert.match(index,/id="duel-hud"/);
+ assert.match(index,/id="duel-panel"/);
+ assert.match(nav,/'duel'/);
+ assert.match(engine,/if\(!g\.duel\)g\.pickups\.push/,'no pickup drops in duel');
+ assert.match(engine,/!g\.duel&&p\.damageAgo>=RULES\.regenDelay/,'no regen in duel');
+ assert.match(engine,/medkits:0,smokes:0,frags:0/,'phase 1 kit has no utility yet');
+ assert.match(engine,/lastSeen:null,contactAge:99/,'AI starts with no player knowledge');
+ assert.match(engine,/duelSearchPoints\(\)/,'AI actively searches likely spots');
+ assert.match(game,/game\.duel\|\|smokeObscures/,'AI hidden from radar in duel');
+});
