@@ -79,8 +79,8 @@ export const COVER=[
  {x:-30,z:-48,w:6,d:2,h:1.3,kind:'barrier'}, {x:30,z:50,w:4,d:3,h:2.5,kind:'machine'},
  // East service deck gives the open pump approach a second vertical route.
  {x:31,z:-11,y:2.8,w:.35,d:8,h:.95,kind:'barrier'}, {x:40,z:-11,y:2.8,w:.35,d:8,h:.95,kind:'barrier'},
- {x:35.5,z:-15,y:2.8,w:9,d:.35,h:.95,kind:'barrier'}, {x:35.8,z:-7,y:2.8,w:1.1,d:.35,h:.95,kind:'barrier'},
- {x:35.5,z:-11.5,y:2.8,w:2,d:1.3,h:1.15,kind:'machine'},
+ {x:35.6,z:-15,y:2.8,w:9,d:.35,h:.95,kind:'barrier'}, {x:35.8,z:-7,y:2.8,w:1.1,d:.35,h:.95,kind:'barrier'},
+ {x:35.6,z:-11.5,y:2.8,w:2,d:1.3,h:1.15,kind:'machine'},
  // Covered west passage and staggered workshop cover break long sightlines.
  {x:-46.5,z:-6,w:.45,d:11,h:3.8,kind:'wall'}, {x:-38.8,z:-7,w:.45,d:4,h:3.8,kind:'wall'},
  {x:-31,z:-17,w:3,d:1.5,h:1.15,kind:'barrier'},

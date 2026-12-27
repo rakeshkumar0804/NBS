@@ -64,12 +64,12 @@ test('Redstone fields a little more enemies in story, missions and frontline',()
  assert.equal(d.frontline.plan.cap,5,'district cap unchanged');
 });
 
-test('Redstone palette, signs and route paint are in the view at cache 35.5',()=>{
+test('Redstone palette, signs and route paint are in the view at cache 35.6',()=>{
  const view=readFileSync(new URL('../dist/expedition-view.js',import.meta.url),'utf8');
  for(const token of ["mat('rust'","mat('cream'","mat('slate'","ARCH / CRUSHER >","MESA RAMP","DRILL CAMP >","chevrons"])
   assert.ok(view.includes(token),token+' present');
  const html=readFileSync(new URL('../dist/index.html',import.meta.url),'utf8');
  for(const asset of ['game.js','world-expeditions.js','expedition-view.js','story.js','frontline.js'])
-  assert.ok(html.includes(`./${asset}?v=35.5`),asset+' at 35.5');
+  assert.ok(html.includes(`./${asset}?v=35.6`),asset+' at 35.6');
  assert.ok(!html.includes('?v=35.4'),'no stale 35.4 preloads');
 });

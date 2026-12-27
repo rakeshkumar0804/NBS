@@ -26,7 +26,7 @@ const MAPS=[
    ...CAMPAIGN_EXPANSION.quarry.flatMap(m=>[m.spawn,...m.tasks,m.extraction])],
   start:{x:-48,z:45},
   targets:[{x:26,z:27},{x:41,z:17},{x:40,z:-35},{x:-7,z:-40},{x:44,z:22}]},
- {name:'Citadel',data:CITADEL,count:64,added:[
+ {name:'Citadel',data:CITADEL,count:68,added:[
    {x:-18,z:30,kind:'crate'},{x:18,z:32,kind:'crate'},{x:-14,z:-44,kind:'barrier'},
    {x:38,z:-12,kind:'crate'},{x:-38,z:-14,kind:'barrier'},{x:-11,z:-20,kind:'crate',y:3}],
   points:[CITADEL.PLAYER_SPAWN,...CITADEL.SPAWNS,...CITADEL.PATROLS,...CITADEL.SUPPLIES,...CITADEL.BARRELS,
@@ -91,9 +91,9 @@ for(const map of MAPS){
  });
 }
 
-test('map detail pass is cache-busted at 35.5 with no stale module versions',()=>{
+test('map detail pass is cache-busted at 35.6 with no stale module versions',()=>{
  const html=readFileSync(new URL('../dist/index.html',import.meta.url),'utf8');
  for(const asset of ['game.js','level.js','world.js','world-district.js','world-expeditions.js','world-citadel.js','citadel-view.js','expedition-view.js'])
-  assert.ok(html.includes(`./${asset}?v=35.5`),asset+' at 35.5 in index');
+  assert.ok(html.includes(`./${asset}?v=35.6`),asset+' at 35.6 in index');
  assert.ok(!html.includes('?v=35.3'),'no stale 35.3 preloads');
 });

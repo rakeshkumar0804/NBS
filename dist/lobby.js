@@ -1,7 +1,7 @@
 import {createArmoryPreview} from './armory-preview.js?v=33.6';
 import {mapDestination,trainingDestination,STORY_MAPS} from './lobby-navigation.js?v=35.0';
 import {MAPS,progressStorageKey} from './map-catalog.js?v=31.6';
-import {STORY_CHAPTERS,STORY_ORDER,storyChapterAccess,cleanStorySave} from './story.js?v=35.5';
+import {STORY_CHAPTERS,STORY_ORDER,storyChapterAccess,cleanStorySave} from './story.js?v=35.6';
 const $=id=>document.getElementById(id);
 // Banner line follows the selected mode so it never describes story flow
 // while Endless/Missions is selected.

@@ -7,9 +7,15 @@ export const CITADEL={
  ARENA:{x0:-60,x1:60,z0:-52,z1:52},PLAYER_SPAWN:{x:0,z:44},
  ZONES:[{name:'SOUTH CHECKPOINT',x:0,z:40},{name:'BARRACKS',x:-40,z:17},{name:'WEST APPROACH',x:-38,z:-21},{name:'FORT COURT',x:0,z:-14},{name:'NORTH PERIMETER',x:0,z:-44},{name:'RELAY DECK',x:43,z:-30},{name:'MOTOR POOL',x:42,z:18}],
  COVER:[
-  c(-60,0,.8,104,3.5,'perimeter'),c(60,0,.8,104,3.5,'perimeter'),c(0,-52,120,.8,3.5,'perimeter'),c(0,52,120,.8,3.5,'perimeter'),
-  c(-54,-44,6,6,10,'tower'),c(54,44,6,6,10,'tower'),c(-54,44,6,6,7,'tower'),c(54,-44,6,6,7,'tower'),
-  c(-13,34,14,.7,2.8,'wall'),c(13,34,14,.7,2.8,'wall'),c(0,26,7,1.4,1.2),c(-13,20,3,2,1.1),c(17,23,4,2,1.2),
+  c(-60,0,.8,104,5,'perimeter'),c(60,0,.8,104,5,'perimeter'),c(0,-52,120,.8,5,'perimeter'),c(0,52,120,.8,5,'perimeter'),
+  c(-54,-44,6,6,12,'tower'),c(54,44,6,6,12,'tower'),c(-54,44,6,6,9,'tower'),c(54,-44,6,6,9,'tower'),
+  // Fort identity: gate pillars flank the south entrance (arch dressing in
+  // the view spans them above head height, the lane between stays open) and
+  // twin towers guard the north perimeter. Tower tops are unreachable
+  // decoration — no ramps, no enemy or player spots up there.
+  c(-7,36.5,2.6,2.6,7.5,'tower'),c(7,36.5,2.6,2.6,7.5,'tower'),
+  c(-12,-48,4.5,4.5,9,'tower'),c(12,-48,4.5,4.5,9,'tower'),
+  c(-13,34,14,.7,4,'wall'),c(13,34,14,.7,4,'wall'),c(0,26,7,1.4,1.2),c(-13,20,3,2,1.1),c(17,23,4,2,1.2),
   c(-48,14,.6,28,4.5,'wall'),c(-32,4,.6,8,4.5,'wall'),c(-32,23,.6,10,4.5,'wall'),
   c(-45,28,6,.6,4.5,'wall'),c(-35,28,6,.6,4.5,'wall'),c(-45,0,6,.6,4.5,'wall'),c(-35,0,6,.6,4.5,'wall'),c(-45,14,6,.6,4.5,'wall'),c(-35,14,6,.6,4.5,'wall'),
   c(-44,7,2,3,1.1,'crate'),c(-36,22,2,4,1.1,'crate'),
