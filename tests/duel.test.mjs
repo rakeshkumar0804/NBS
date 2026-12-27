@@ -141,3 +141,36 @@ test('duel HUD regression: plan finite, radar draw safe, mission/dash panels hid
  assert.match(level,/if\(MAP\.duel\)return buildDuel\(args\)/,'duel map renderer registered');
  for(const spawn of DUEL_SPAWNS)assert.ok(floor(spawn.x,spawn.z)+1.64>floor(spawn.x,spawn.z),'spawn camera above ground');
 });
+
+test('duel AI strength: exposed stationary player dies in a real fight, difficulty ladder holds',()=>{
+ // Expected sustained-fire TTK mirroring engine.js enemyFire: uniform aim
+ // spread vs body box at the weapon's preferred distance, burst + recovery
+ // cycle, difficulty damage/accuracy/reaction multipliers.
+ const DIFF={recruit:{damage:.7,accuracy:1.5,reaction:1.35},standard:{damage:1,accuracy:1,reaction:1},veteran:{damage:1.3,accuracy:.78,reaction:.8}};
+ const ttk=(id,diff)=>{
+  const p=duelWeaponProfile(id),t=DIFF[diff],d=p.preferred;
+  const spread=.042*t.accuracy*p.accuracy*(p.pellets>1?2.6:1);
+  const hit=Math.min(1,Math.atan(.34/d)/spread)*Math.min(1,Math.atan(.65/d)/(spread*.7));
+  const perShot=Math.max(1,Math.round(p.damage*t.damage))*p.pellets*hit;
+  const cycle=p.burst*p.interval+Math.max(.25,p.recovery)*t.reaction;
+  return p.windup*t.reaction+100/(p.burst*perShot/cycle);
+ };
+ const std=ttk('rifle','standard');
+ assert.ok(std>=1.4&&std<=2.6,`standard rifle TTK ${std.toFixed(2)}s must be a real fight, not a melt or a joke`);
+ assert.ok(ttk('rifle','recruit')>std+.8,'recruit clearly slower');
+ assert.ok(ttk('rifle','veteran')<std-.3,'veteran clearly faster');
+ for(const id of DUEL_PRIMARIES){
+  const t=ttk(id,'standard');
+  assert.ok(t>.9&&t<4,`${id} standard TTK ${t.toFixed(2)}s in sane band`);
+ }
+ assert.equal(DUEL_DAMAGE_SCALE,.30);
+});
+
+test('duel AI strength: duel-only reaction, strafe, search speed and late retreat in engine',()=>{
+ const engine=readFileSync(new URL('../dist/engine.js',import.meta.url),'utf8');
+ assert.match(engine,/\(g\.duel\?1\.7:1\)\/tuning\.reaction/,'faster detection in duel');
+ assert.match(engine,/const speed=g\.duel\?\.95:/,'duelist strafes while firing');
+ assert.match(engine,/\(g\.duel\?1\.3:0\)\+g\.missionIndex/,'faster search movement in duel');
+ assert.match(engine,/g\.duel\?\.18:awareMap\(\)/,'duelist retreats only when nearly dead');
+ assert.match(engine,/Math\.max\(g\.duel\?\.18:\.35,profile\.windup/,'shorter windup floor in duel');
+});

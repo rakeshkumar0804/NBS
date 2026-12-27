@@ -1,8 +1,8 @@
 // Duel mode rules (Phase 1): 1v1 against one AI on Green Hollow.
 // Pure round logic lives here so it is testable without the engine;
 // engine.js wires it to the simulation (spawn, reset, AI, HUD events).
-import {WEAPONS,weaponById} from './operations.js?v=36.0';
-import {DUEL_SPAWNS,DUEL_ZONE,DUEL_SEARCH} from './world-duel.js?v=36.0';
+import {WEAPONS,weaponById} from './operations.js?v=36.1';
+import {DUEL_SPAWNS,DUEL_ZONE,DUEL_SEARCH} from './world-duel.js?v=36.1';
 
 export const DUEL=Object.freeze({
  winRounds:5,roundCap:120,zoneAt:60,zoneHold:5,zoneRadius:DUEL_ZONE.radius,
@@ -17,10 +17,10 @@ export const DUEL_PRIMARIES=WEAPONS.filter(w=>w.id!=='sidearm').map(w=>w.id);
 // factor so relative damage between weapons stays true while a single
 // AI burst cannot melt 100 HP before the player can react; difficulty
 // then multiplies damage/reaction/aim as in every other mode.
-export const DUEL_DAMAGE_SCALE=.16;
+export const DUEL_DAMAGE_SCALE=.30;
 const ROLE_BY_WEAPON={rifle:'rifleman',smg:'rusher',shotgun:'breacher',marksman:'marksman',lmg:'heavy',sidearm:'rifleman'};
-const BURST_BY_WEAPON={rifle:4,smg:7,shotgun:1,marksman:1,lmg:8,sidearm:2};
-const PREFERRED_BY_WEAPON={rifle:13,smg:8,shotgun:6,marksman:24,lmg:15,sidearm:10};
+const BURST_BY_WEAPON={rifle:5,smg:9,shotgun:1,marksman:1,lmg:10,sidearm:3};
+const PREFERRED_BY_WEAPON={rifle:11,smg:7,shotgun:6,marksman:20,lmg:12,sidearm:9};
 export function duelWeaponProfile(weaponId){
  const w=weaponById(weaponId);
  return{
@@ -28,8 +28,8 @@ export function duelWeaponProfile(weaponId){
   damage:w.damage*DUEL_DAMAGE_SCALE,headDamage:w.headDamage*DUEL_DAMAGE_SCALE,
   pellets:w.pellets,interval:w.interval,magazine:w.magazine,reload:w.reload,
   falloff:w.falloff,minDamage:w.minDamage,range:Math.max(34,Math.min(128,w.falloff+28)),
-  burst:BURST_BY_WEAPON[w.id]||3,windup:w.id==='marksman'?.8:w.id==='shotgun'?.5:.45,
-  recovery:w.mode==='SEMI'?.9:.65,accuracy:w.id==='marksman'?.45:w.id==='shotgun'?1.25:w.id==='smg'?1.15:.9,
+  burst:BURST_BY_WEAPON[w.id]||3,windup:w.id==='marksman'?.35:w.id==='shotgun'?.3:.22,
+  recovery:w.mode==='SEMI'?.35:.4,accuracy:w.id==='marksman'?.28:w.id==='shotgun'?.7:w.id==='smg'?.7:w.id==='lmg'?.6:.55,
   preferred:PREFERRED_BY_WEAPON[w.id]||12,muzzle:.8,
   jacket:'#5c6e46',trousers:'#3d4438',armour:'#2f362c',accent:'#d8e6a0'
  };
