@@ -5,6 +5,8 @@ import {DUEL,DUEL_PRIMARIES,DUEL_DAMAGE_SCALE,createDuel,duelSpawns,duelZoneStep
 import {duelBushBlocks,duelBushChord,DUEL_PERF,duelGrassCount} from '../dist/duel.js';
 import {DUEL_WORLD,DUEL_SPAWNS,DUEL_ZONE,DUEL_BUSHES} from '../dist/world-duel.js';
 import {WEAPONS,weaponById} from '../dist/operations.js';
+import * as THREE from '../dist/vendor/three.module.js';
+import {buildObjectiveView,makeMolotovFlameTexture,MOLOTOV_FIRE_BUDGET} from '../dist/objective-view.js';
 
 const floor=(x,z)=>{let y=0;for(const p of DUEL_WORLD.PLATFORMS)if(x>=p.x0&&x<=p.x1&&z>=p.z0&&z<=p.z1)y=Math.max(y,p.h);
  for(const r of DUEL_WORLD.RAMPS)if(x>=r.x0&&x<=r.x1&&z>=r.z0&&z<=r.z1){const ax=r.axis||'z',t=((ax==='x'?x:z)-r[ax+'0'])/(r[ax+'1']-r[ax+'0']);y=Math.max(y,r.h*(r.high==='max'?t:1-t));}return y;};
@@ -377,17 +379,52 @@ test('duel clouds are white, soft, high and slow',()=>{
  assert.match(view,/Math\.sin\(time\*\.003\)\*9/,'slow drift');
 });
 
-test('molotov flames are layered orange-red with a fading scorch mark',()=>{
+test('molotov fire is billboarded flame sprites, no cone triangles',()=>{
  const view=readSrc(new URL('../dist/objective-view.js',import.meta.url),'utf8');
- assert.match(view,/flameOuterMat=new THREE\.MeshBasicMaterial\(\{color:'#c9330d'/,'deep red outer flame');
- assert.match(view,/flameMat=new THREE\.MeshBasicMaterial\(\{color:'#f46a12'/,'orange flame body');
- assert.match(view,/flameCoreMat=new THREE\.MeshBasicMaterial\(\{color:'#ffc93c'/,'small yellow core only');
- assert.doesNotMatch(view,/#fff0b0/,'no white-yellow flame triangles');
- assert.match(view,/ConeGeometry\(\.13,h\*\.42/,'core cone is small');
- assert.match(view,/color:'#17100b',transparent:true,opacity:\.78/,'dark scorch disc on ground');
- assert.match(view,/scorches\.set\(f\.id/,'scorch tracked per fire');
+ assert.doesNotMatch(view,/ConeGeometry/,'no cone geometry anywhere in the fire');
+ assert.match(view,/createLinearGradient/,'procedural canvas gradient flame texture');
+ assert.match(view,/rgba\(201,51,13/,'deep red in flame gradient');
+ assert.match(view,/rgba\(244,106,18/,'orange in flame gradient');
+ assert.doesNotMatch(view,/#fff0b0/,'no white-yellow triangles');
+ assert.match(view,/molotov-scorch/,'scorch disc on ground');
  assert.match(view,/\(time-sc\.deadAt\)\/12/,'scorch fades after fire ends');
- assert.match(view,/smokeWispMat/,'smoke wisps above flames');
+ assert.deepEqual({...MOLOTOV_FIRE_BUDGET},{flames:44,embers:36,smoke:7,drawCalls:6},'perf budget per fire');
+ // Canvas path: layered teardrop tongues painted with orange-red gradients.
+ const stops=[];const fakeCtx={clearRect(){},beginPath(){},moveTo(){},bezierCurveTo(){},quadraticCurveTo(){},closePath(){},fill(){},createLinearGradient(){return{addColorStop(at,c){stops.push(c);}};}};
+ const fakeDoc={createElement(){return{width:0,height:0,getContext(){return fakeCtx;}};}};
+ const canvasTex=makeMolotovFlameTexture(THREE,fakeDoc);
+ assert.ok(canvasTex.isCanvasTexture,'canvas texture in browser');
+ assert.ok(stops.some(c=>c.includes('201,51,13')),'canvas gradient has deep red');
+ assert.ok(stops.some(c=>c.includes('244,106,18')),'canvas gradient has orange');
+ // Fallback pixels (no DOM): orange-red centre, transparent edges and tip.
+ const tex=makeMolotovFlameTexture(THREE,null),{data,width,height}=tex.image;
+ const px=(x,y)=>{const k=(y*width+x)*4;return[data[k],data[k+1],data[k+2],data[k+3]];};
+ const base=px(64,6),mid=px(64,110),corner=px(2,2),tip=px(64,height-3);
+ assert.ok(base[3]>180&&base[0]>200&&base[0]>base[1]&&base[1]>base[2],'hot orange base: '+base);
+ assert.ok(mid[3]>60&&mid[0]>mid[1]&&mid[1]>=mid[2],'orange-red body: '+mid);
+ assert.equal(corner[3],0,'transparent edge');
+ assert.ok(tip[3]<90,'transparent tip: '+tip);
+ // Runtime: one instanced billboard mesh, embers, glow, scorch, zero cones.
+ const scene=new THREE.Scene(),camera=new THREE.PerspectiveCamera();camera.position.set(0,2,12);
+ const ring=(x,y,z)=>{const m=new THREE.Mesh(new THREE.RingGeometry(2.4,2.5,24),new THREE.MeshBasicMaterial());m.position.set(x,y,z);return m;};
+ const ov=buildObjectiveView({THREE,scene,box(){},cylinder(){},ring,materials:{dark:new THREE.MeshBasicMaterial(),edge:new THREE.MeshBasicMaterial()}});
+ const g={practice:true,grenades:[],fires:[{id:7,x:0,y:0,z:0,age:1,life:5}]};
+ ov.update(g,1.25,true,camera);
+ let cones=0,flames=null,embers=null,scorch=null,glow=null;
+ scene.traverse(o=>{if(o.geometry&&o.geometry.type==='ConeGeometry')cones++;if(o.name==='molotov-flames')flames=o;if(o.name==='molotov-embers')embers=o;if(o.name==='molotov-scorch')scorch=o;if(o.name==='molotov-glow')glow=o;});
+ assert.equal(cones,0,'zero cone meshes in scene');
+ assert.ok(flames&&flames.isInstancedMesh&&flames.count===44,'44 instanced flame billboards');
+ assert.equal(flames.geometry.type,'PlaneGeometry','flames are planes');
+ assert.ok(flames.material.map,'flames use the procedural texture');
+ assert.ok(flames.instanceMatrix.array.every(Number.isFinite),'flame matrices finite');
+ assert.ok(embers&&embers.isPoints&&embers.geometry.attributes.position.count===36,'36 ember points');
+ assert.ok(scorch,'scorch disc present');
+ assert.ok(glow&&glow.isSprite,'glow sprite present');
+ // Billboard yaw follows the camera around the fire.
+ const m0=new THREE.Matrix4();flames.getMatrixAt(0,m0);
+ camera.position.set(12,2,0);ov.update(g,1.25,true,camera);
+ const m1=new THREE.Matrix4();flames.getMatrixAt(0,m1);
+ assert.notDeepEqual([...m1.elements],[...m0.elements],'flames re-billboard when camera moves');
 });
 
 test('lobby Duel preview shows Green Hollow immediately, not District 09',()=>{
