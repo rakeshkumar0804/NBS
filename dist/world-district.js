@@ -96,3 +96,10 @@ export const BARRELS=[{x:-9,z:18},{x:25,z:13},{x:-30,z:-19},{x:32,z:-31},{x:-19,
 export const SPAWNS=[{x:-41,z:38},{x:0,z:24},{x:-18,z:20},{x:18,z:20},{x:-11,z:-8},{x:11,z:-9},{x:0,z:-24},{x:-33,z:-17},{x:36,z:-32},{x:22,z:-24},{x:-23,z:-22},{x:0,z:-41},{x:-40,z:6},{x:40,z:29},{x:-28,z:45},{x:38,z:-10},{x:43,z:-22},{x:-40,z:-29},{x:3,z:-8},{x:-20,z:-34},{x:15,z:5},{x:-3,z:44}];
 
 COVER.push({x:-9,z:49,w:3,d:1.2,h:1.1,kind:'barrier'},{x:9,z:-50,w:3,d:1.2,h:1.25,kind:'barrier'});
+// City dressing pass: crate/barrier cover breaks the open east lane, the
+// relay west approach, the north approach and the deployment west lane.
+COVER.push(
+ {x:42,z:32,w:3,d:2,h:1.2,kind:'barrier'},{x:44,z:16,w:2,d:4,h:1.2,kind:'barrier'},
+ {x:-18,z:-6,w:4,d:2,h:1.2,kind:'barrier'},{x:12,z:-22,w:4,d:2,h:1.2,kind:'barrier'},
+ {x:-12,z:32,w:3,d:2,h:1.2,kind:'barrier'}
+);

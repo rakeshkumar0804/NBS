@@ -26,14 +26,14 @@ test('website scout link follows the selected map',()=>{
  assert.match(site,/mapScout\.href = "https:\/\/rakeshkumar0804\.github\.io\/NBS\/\?map=" \+ m\.id \+ "&mode=frontline";/);
 });
 
-test('changed game assets carry the 35.3 cache version everywhere they load',()=>{
+test('changed game assets carry the 35.4 cache version everywhere they load',()=>{
  for(const asset of ['level.js','expedition-view.js'])
-  assert.ok(html.includes(`./${asset}?v=35.3`),asset+' versioned in index');
- assert.ok(html.includes('./game.js?v=35.3'),'game.js feedback version in index');
- assert.ok(html.includes('./story-ui.js?v=35.3'),'story-ui feedback version in index');
- assert.ok(html.includes('./frontline-ui.js?v=35.3'),'frontline-ui feedback version in index');
- assert.match(game,/from '\.\/level\.js\?v=35\.3'/);
- assert.match(game,/from '\.\/expedition-view\.js\?v=35\.3'/);
- assert.match(level,/from '\.\/expedition-view\.js\?v=35\.3'/);
+  assert.ok(html.includes(`./${asset}?v=35.4`),asset+' versioned in index');
+ assert.ok(html.includes('./game.js?v=35.4'),'game.js feedback version in index');
+ assert.ok(html.includes('./story-ui.js?v=35.4'),'story-ui feedback version in index');
+ assert.ok(html.includes('./frontline-ui.js?v=35.4'),'frontline-ui feedback version in index');
+ assert.match(game,/from '\.\/level\.js\?v=35\.4'/);
+ assert.match(game,/from '\.\/expedition-view\.js\?v=35\.4'/);
+ assert.match(level,/from '\.\/expedition-view\.js\?v=35\.4'/);
  assert.ok(!html.includes('expedition-view.js?v=34.8'),'no stale expedition version');
 });
