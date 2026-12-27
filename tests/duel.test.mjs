@@ -366,3 +366,13 @@ test('duel phase4 website and README tell the truth about modes',()=>{
  assert.match(readme,/Green Hollow duel arena/,'README mentions duel arena');
  assert.match(readme,/dist\/duel\.js/,'README architecture lists duel');
 });
+
+test('duel clouds are white, soft, high and slow',()=>{
+ const view=readSrc(new URL('../dist/duel-view.js',import.meta.url),'utf8');
+ assert.match(view,/MeshBasicMaterial\(\{color:'#ffffff',transparent:true,opacity:\.62,depthWrite:false,fog:false\}\)/,'unlit white translucent cloud material, no dark underside');
+ assert.doesNotMatch(view,/duel-clouds[\s\S]{0,400}MeshStandardMaterial/,'clouds not lit standard material');
+ assert.match(view,/SphereGeometry\(1,18,12\)/,'rounded cloud puffs');
+ assert.match(view,/clusters=14,per=6/,'puffs grouped in clusters');
+ assert.match(view,/cy=62\+rand\(\)\*22/,'clouds high');
+ assert.match(view,/Math\.sin\(time\*\.003\)\*9/,'slow drift');
+});

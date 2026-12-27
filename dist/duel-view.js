@@ -3,9 +3,9 @@
 // foliage is visual + concealment only (duelBushBlocks in duel.js), never
 // solid. Everything repeated is instanced or batched: grass is ONE
 // InstancedMesh whose drawn count follows the render quality setting.
-import {DUEL_WORLD,DUEL_BUSHES,DUEL_ZONE} from './world-duel.js?v=36.6';
-import {duelGrassCount,DUEL_PERF} from './duel.js?v=36.6';
-import {buildRamp} from './terrain-view.js?v=36.6';
+import {DUEL_WORLD,DUEL_BUSHES,DUEL_ZONE} from './world-duel.js?v=36.7';
+import {duelGrassCount,DUEL_PERF} from './duel.js?v=36.7';
+import {buildRamp} from './terrain-view.js?v=36.7';
 import {batchMeshSiblings} from './render-budget.js?v=31.6';
 
 // Deterministic scatter so every load (and every screenshot) looks the same.
@@ -98,12 +98,21 @@ export function buildDuel({THREE,scene,box,cylinder,ring,mat,materials,quality='
  }
  const clouds=new THREE.Group();clouds.name='duel-clouds';scene.add(clouds);
  {
-  const cm=new THREE.MeshStandardMaterial({color:'#f4f7f2',roughness:1,transparent:true,opacity:.85});
-  const puff=new THREE.InstancedMesh(new THREE.IcosahedronGeometry(1,1),cm,42),d=new THREE.Object3D();
-  for(let i=0;i<42;i++){const cx=(rand()-.5)*220,cz=(rand()-.5)*220;
-   d.position.set(cx,42+rand()*16,cz);d.scale.set(7+rand()*10,1.6+rand()*1.4,4+rand()*5);
-   d.rotation.y=rand()*Math.PI;d.updateMatrix();puff.setMatrixAt(i,d.matrix);}
-  clouds.add(puff);
+  // White soft clouds: unlit basic material (no dark shaded underside),
+  // rounded overlapping puffs in clusters, translucent, high and slow.
+  const cm=new THREE.MeshBasicMaterial({color:'#ffffff',transparent:true,opacity:.62,depthWrite:false,fog:false});
+  const clusters=14,per=6,puff=new THREE.InstancedMesh(new THREE.SphereGeometry(1,18,12),cm,clusters*per),d=new THREE.Object3D();
+  let n=0;
+  for(let i=0;i<clusters;i++){
+   const cx=(rand()-.5)*260,cz=(rand()-.5)*260,cy=62+rand()*22,spread=7+rand()*7;
+   for(let j=0;j<per;j++){
+    const t=j/(per-1)-.5,r=spread*(.55-Math.abs(t)*.55)*(0.85+rand()*.3);
+    d.position.set(cx+t*spread*1.7,cy+(rand()-.5)*2.2-Math.abs(t)*1.6,cz+(rand()-.5)*spread*.55);
+    d.scale.set(r,r*.48,r*.72);d.rotation.set(0,rand()*Math.PI,0);d.updateMatrix();
+    puff.setMatrixAt(n++,d.matrix);
+   }
+  }
+  puff.name='duel-cloud-puffs';puff.renderOrder=-1;clouds.add(puff);
  }
  // Cover pieces. Foliage (tree canopies) is collected for one instanced draw.
  const canopySpots=[];
@@ -216,7 +225,7 @@ export function buildDuel({THREE,scene,box,cylinder,ring,mat,materials,quality='
  const environment={
   grass,
   setQuality(q){grass.count=Math.min(grass.userData.placed,duelGrassCount(q));},
-  update(time){clouds.position.x=Math.sin(time*.008)*6;} // no allocation
+  update(time){clouds.position.x=Math.sin(time*.003)*9;} // no allocation
  };
  return{sun,dust,environment};
 }
