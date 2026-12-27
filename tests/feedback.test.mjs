@@ -32,6 +32,10 @@ test('website feedback section: stars, text, device, name, permission, direct Fo
   assert.match(site, /Could not send\. Check your connection\./);
   assert.match(site, /send\.disabled=true/);
   assert.match(site, /send\.disabled=false/);
+  // success keeps Send disabled ("Sent ✓") so a second tap cannot duplicate the mail;
+  // only failure re-enables it, and no finally() re-enables unconditionally
+  assert.match(site, /if\(r\.ok\)\{[^}]*send\.disabled=true;[^}]*send\.textContent="Sent ✓";/);
+  assert.doesNotMatch(site, /\.finally\(function\(\)\{\s*send\.disabled=false/);
   assert.match(site, /Give a star rating or write a line first/);
   assert.doesNotMatch(site, /tally\.so|docs\.google\.com\/forms/i);
   // feedback no longer opens Gmail; only the contact email button still does

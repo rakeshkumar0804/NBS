@@ -1400,12 +1400,19 @@ footer{background:#04070b;padding:clamp(44px,6vw,64px) 0 0}
         body: JSON.stringify({ rating: rating, device: device, name: name, show: show ? "yes" : "no", text: text,
           _subject: "NBS feedback" + (rating ? " — " + rating + "/5" : "") })
       }).then(function(r){
-        msg.textContent = r.ok ? "Thanks! Feedback sent." : "Could not send. Try again.";
+        if(r.ok){
+          msg.textContent="Thanks! Feedback sent.";
+          send.disabled=true;
+          send.textContent="Sent ✓";
+        } else {
+          msg.textContent="Could not send. Try again.";
+          send.disabled=false;
+          send.textContent=label;
+        }
         msg.hidden=false;
       }).catch(function(){
         msg.textContent="Could not send. Check your connection.";
         msg.hidden=false;
-      }).finally(function(){
         send.disabled=false;
         send.textContent=label;
       });
