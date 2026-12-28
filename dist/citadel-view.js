@@ -1,4 +1,4 @@
-import {CITADEL} from './world-citadel.js?v=38.2';
+import {CITADEL} from './world-citadel.js?v=38.3';
 import {batchMeshSiblings} from './render-budget.js?v=31.6';
 import {buildRamp} from './terrain-view.js?v=31.6';
 export function buildCitadel({THREE,scene,box,cylinder,ring,label:makeLabel,mat,materials}){

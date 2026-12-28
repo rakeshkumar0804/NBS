@@ -18,29 +18,77 @@ export function orientationYawPitch(alpha,beta,gamma){
  const fz=-(Math.cos(b)*Math.cos(g));
  return{yaw:Math.atan2(fx,fy),pitch:Math.asin(Math.max(-1,Math.min(1,fz)))};
 }
-// Stateful delta tracker: smoothing (EMA with wrap), deadzone, calibration.
-// feed() returns {dYaw,dPitch} to apply, or null while calibrating/paused.
-export function createGyroTracker({smoothing=.65,deadzone=.0003,maxStep=.35}={}){
- let last=null,calibrating=true;
+// Smoothing tuning, per axis. One-Euro style adaptive low-pass: cutoff rises
+// with (smoothed) angular velocity, so slow precise aim is heavily filtered
+// (hand tremor dies) while a fast turn is barely filtered (no laggy float).
+// Pitch gets a higher floor cutoff than yaw: pitch travel is short and
+// tremor there is smaller, so it can stay tighter to the phone.
+// drainRate is the render-loop interpolation rate (1/s): pending filtered
+// motion is spread over frames instead of landing in one sensor-event step,
+// and the rate grows with the pending amount so big turns catch up fast.
+export const GYRO_TUNING={
+ yaw:{minCutoff:2.2,beta:2.0,drainRate:32},
+ pitch:{minCutoff:2.9,beta:1.5,drainRate:36},
+ derivativeCutoff:1.6, // Hz, velocity estimate smoothing
+ deadzone:.00008, // rad (~0.005 deg): only kills true standstill noise
+ glitchStep:1.25 // rad per event: beyond this it is a sensor jump, resnap
+};
+const alphaFor=(cutoff,dt)=>1/(1+1/(2*Math.PI*cutoff*dt));
+// One axis of the tracker: raw cumulative (unwrapped) -> adaptive filter ->
+// pending -> drained by the render loop.
+function createAxis(tune){
+ let raw=null,filtered=0,applied=0,velocity=0,lastTime=null;
  return{
-  recalibrate(){calibrating=true;last=null;},
+  snap(value,now){raw=value;filtered=value;applied=value;velocity=0;lastTime=now;},
+  get pending(){return filtered-applied;},
+  feed(value,now,wrap){
+   const dt=lastTime===null?1/60:Math.max(1/240,Math.min(.1,(now-lastTime)/1000));
+   lastTime=now;
+   const delta=wrap?wrapAngle(value-raw):value-raw;
+   if(Math.abs(delta)>GYRO_TUNING.glitchStep){this.snap(value,now);return;}
+   raw+=delta;
+   // Velocity estimate, itself low-passed so one noisy sample cannot open
+   // the filter up (that is what makes plain adaptive filters jitter).
+   velocity+=(delta/dt-velocity)*alphaFor(GYRO_TUNING.derivativeCutoff,dt);
+   const cutoff=tune.minCutoff+tune.beta*Math.abs(velocity);
+   filtered+=(raw-filtered)*alphaFor(cutoff,dt);
+  },
+  drain(dt){
+   const pending=filtered-applied;
+   if(Math.abs(pending)<GYRO_TUNING.deadzone){applied=filtered;return 0;}
+   // Exponential approach, faster when more motion is queued: a sensor step
+   // becomes a few shrinking frame steps, a fast turn stays glued.
+   const rate=Math.min(75,tune.drainRate+55*Math.abs(pending));
+   const step=pending*(1-Math.exp(-rate*Math.max(0,Math.min(.05,dt))));
+   applied+=step;
+   return step;
+  }
+ };
+}
+// Stateful tracker: feed() sensor events in, drain(dt) once per rendered
+// frame to get the {dYaw,dPitch} to apply. Separating the two is what makes
+// motion smooth at any display rate: sensor steps are interpolated across
+// frames instead of snapping the camera on each ~60Hz event.
+export function createGyroTracker(){
+ const yaw=createAxis(GYRO_TUNING.yaw),pitch=createAxis(GYRO_TUNING.pitch);
+ let calibrating=true;
+ const snapAll=(cur,now)=>{yaw.snap(cur.yaw,now);pitch.snap(cur.pitch,now);};
+ return{
+  recalibrate(){calibrating=true;},
   get calibrating(){return calibrating;},
-  feed(alpha,beta,gamma,{active=true}={}){
+  feed(alpha,beta,gamma,{active=true,now=Date.now()}={}){
    const cur=orientationYawPitch(alpha,beta,gamma);
    if(!cur)return null;
-   if(calibrating||!last){last=cur;calibrating=false;return null;}
-   if(!active){last=cur;return null;} // paused/portrait: snap, so resume has no catch-up jump
-   // Smooth the absolute angles (wrap-aware) so hand tremor does not jitter.
-   const sm={
-    yaw:last.yaw+wrapAngle(cur.yaw-last.yaw)*smoothing,
-    pitch:last.pitch+(cur.pitch-last.pitch)*smoothing
-   };
-   const dYaw=wrapAngle(sm.yaw-last.yaw),dPitch=sm.pitch-last.pitch;
-   last=sm;
-   const clampStep=v=>Math.max(-maxStep,Math.min(maxStep,v));
-   const dz=v=>Math.abs(v)<deadzone?0:clampStep(v);
-   const out={dYaw:dz(dYaw),dPitch:dz(dPitch)};
-   return(out.dYaw||out.dPitch)?out:null;
+   if(calibrating){snapAll(cur,now);calibrating=false;return null;}
+   if(!active){snapAll(cur,now);return null;} // paused/portrait: snap, so resume has no catch-up jump
+   yaw.feed(cur.yaw,now,true);
+   pitch.feed(cur.pitch,now,false);
+   return null; // motion comes out through drain(), once per frame
+  },
+  drain(dt=1/60){
+   if(calibrating)return null;
+   const dYaw=yaw.drain(dt),dPitch=pitch.drain(dt);
+   return(dYaw||dPitch)?{dYaw,dPitch}:null;
   }
  };
 }

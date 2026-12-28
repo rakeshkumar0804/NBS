@@ -1,4 +1,4 @@
-import {createGyroTracker,requestGyroPermission} from './gyro.js?v=38.2';
+import {createGyroTracker,requestGyroPermission} from './gyro.js?v=38.3';
 const $=id=>document.getElementById(id);
 export const isTouchDevice=()=>typeof matchMedia==='function'&&matchMedia('(pointer:coarse)').matches;
 export function createTouchControls({onLook,onShoot,onAim,onReload,onJump,onHeal,onSmoke,onFrag,onMolotov,onDash,onSwitchWeapon,onPause,onGyro,onGyroMessage}){
@@ -93,8 +93,10 @@ export function createTouchControls({onLook,onShoot,onAim,onReload,onJump,onHeal
    if(!gyroEventSeen&&state.gyro)onGyroMessage?.('GYRO SENSOR LIVE — MOVE PHONE');
    gyroEventSeen=true;gyroEvents++;
   }
-  const d=state.gyro?gyroTracker.feed(e.alpha,e.beta,e.gamma,{active:gyroActive}):null;
-  if(d){gyroAppliedYaw+=d.dYaw;gyroAppliedPitch+=d.dPitch;onGyro?.(d.dYaw,d.dPitch);}
+  // Sensor events only feed the filter; motion is applied once per rendered
+  // frame in updateGyro(), interpolated between events, so the camera does
+  // not step at the sensor's ~60Hz cadence.
+  if(state.gyro)gyroTracker.feed(e.alpha,e.beta,e.gamma,{active:gyroActive});
   gyroDiag(e);
  };
  const toggleGyro=()=>{
@@ -119,6 +121,11 @@ export function createTouchControls({onLook,onShoot,onAim,onReload,onJump,onHeal
  return{
   state,
   recalibrateGyro:()=>gyroTracker.recalibrate(),
+  updateGyro(dt){
+   if(!state.gyro||!gyroActive)return;
+   const d=gyroTracker.drain(dt);
+   if(d){gyroAppliedYaw+=d.dYaw;gyroAppliedPitch+=d.dPitch;onGyro?.(d.dYaw,d.dPitch);}
+  },
   reset,
   update(enabled){
    if(!root)return;
