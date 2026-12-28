@@ -38,7 +38,7 @@ test('crouch button toggles, shows state, feeds engine input, resets clean',asyn
   assert.equal(touch.state.crouch,false);
   assert.ok(!els['touch-crouch'].classList.contains('active'));
   // multi-touch: joystick (id1) + look drag right half (id2) + fire (id3) at once
-  els['touch-crouch'].fire('touchstart',[T(9,150,200)]); // crouch on again
+  els['touch-crouch'].fire('touchend',[T(9,150,200)]);els['touch-crouch'].fire('touchstart',[T(9,150,200)]); // crouch on again
   els['touch-stick'].fire('touchstart',[T(1,69,290)]);    // push stick up = forward
   els['touch-look'].fire('touchstart',[T(2,600,180)]);
   els['touch-fire'].fire('touchstart',[T(3,780,330)]);

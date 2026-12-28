@@ -458,7 +458,7 @@ export function buildPlayerView({THREE,scene,agents,muzzleMat,renderer,camera}){
   sidearm:{scale:.44,pos:[.12,.0,-.24]}
  };
  let active=guns.get('rifle'),fireUntil=0;
- const rigged={root:new THREE.Group(),ready:false,prewarmed:false,prewarmMs:0,mixer:null,lowerActions:{},upperActions:{},actionWeights:new Map(),weaponMount:null,body:null,leftHand:null,rightHand:null,handDriven:false,parts:[],animationSource:'none',loadError:null,debugMetrics:null};
+ const riggedLoadStarted=typeof performance!=='undefined'?performance.now():0;const rigged={root:new THREE.Group(),ready:false,prewarmed:false,prewarmMs:0,mixer:null,lowerActions:{},upperActions:{},actionWeights:new Map(),weaponMount:null,body:null,leftHand:null,rightHand:null,handDriven:false,parts:[],animationSource:'none',loadError:null,debugMetrics:null};
  rigged.root.name='player-rigged-operator';rigged.root.visible=false;scene.add(rigged.root);
  const assetRoot=new URL('./assets/characters/',import.meta.url);
 
@@ -619,7 +619,7 @@ export function buildPlayerView({THREE,scene,agents,muzzleMat,renderer,camera}){
  }
  return{
   agent,
-  isAvailable(){return rigged.ready||!!rigged.loadError;},
+  isAvailable(){if(!rigged.ready&&!rigged.loadError&&performance.now()-riggedLoadStarted>9000)rigged.loadError='operator load timeout';return rigged.ready||!!rigged.loadError;},
   isOperatorReady(){return rigged.ready&&rigged.prewarmed;},
   debugState(){return{
    ready:rigged.ready,prewarmed:rigged.prewarmed,prewarmMs:rigged.prewarmMs,rootVisible:rigged.root.visible,

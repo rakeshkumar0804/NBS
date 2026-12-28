@@ -1,7 +1,7 @@
-import {createGyroTracker,requestGyroPermission} from './gyro.js?v=38.3';
+import {createGyroTracker,requestGyroPermission} from './gyro.js?v=38.4';
 const $=id=>document.getElementById(id);
 export const isTouchDevice=()=>typeof matchMedia==='function'&&matchMedia('(pointer:coarse)').matches;
-export function createTouchControls({onLook,onShoot,onAim,onReload,onJump,onHeal,onSmoke,onFrag,onMolotov,onDash,onSwitchWeapon,onPause,onGyro,onGyroMessage}){
+export function createTouchControls({onLook,onShoot,onAim,onReload,onJump,onHeal,onSmoke,onFrag,onMolotov,onDash,onSwitchWeapon,onPause,onInteractTap,onGyro,onGyroMessage}){
  const root=$('touch-hud'),stick=$('touch-stick'),knob=$('touch-knob'),look=$('touch-look');
  const state={forward:0,strafe:0,interact:false,sprint:false,ads:false,shoot:false,crouch:false,gyro:false};
  const gyroTracker=createGyroTracker();let gyroListening=false,gyroActive=false,gyroEventSeen=false,gyroWatchdog=null;
@@ -55,19 +55,24 @@ export function createTouchControls({onLook,onShoot,onAim,onReload,onJump,onHeal
  }
  const hold=(id,down,up)=>{
   const el=$(id);if(!el)return;
-  el.addEventListener('touchstart',e=>{e.preventDefault();e.stopPropagation();down();},{passive:false});
-  const end=e=>{e.preventDefault();e.stopPropagation();up?.();};
+  const fingers=new Set();let lastTouch=0;
+  el.addEventListener('touchstart',e=>{e.preventDefault();e.stopPropagation();lastTouch=Date.now();const wasEmpty=!fingers.size;for(const t of e.changedTouches)fingers.add(t.identifier);if(wasEmpty)down();},{passive:false});
+  const end=e=>{e.preventDefault();e.stopPropagation();lastTouch=Date.now();for(const t of e.changedTouches)fingers.delete(t.identifier);if(!fingers.size)up?.();};
   el.addEventListener('touchend',end,{passive:false});
   el.addEventListener('touchcancel',end,{passive:false});
+  // Mouse / VoiceOver / Switch Control send click, not touchstart. Real
+  // touches preventDefault above, so this never double-fires on a phone.
+  el.addEventListener('click',e=>{if(Date.now()-lastTouch<700)return;e.stopPropagation();down();if(up)setTimeout(up,140);});
  };
+ const clearSprint=()=>{if(!state.sprint)return;state.sprint=false;const el=$('touch-sprint');el?.classList.remove('active');el?.setAttribute('aria-pressed','false');};
  hold('touch-fire',()=>{state.shoot=true;onShoot(true);},()=>{state.shoot=false;onShoot(false);});
- hold('touch-interact',()=>{state.interact=true;},()=>{state.interact=false;});
+ hold('touch-interact',()=>{clearSprint();state.interact=true;onInteractTap?.();},()=>{state.interact=false;});
  hold('touch-ads',()=>{state.ads=!state.ads;onAim(state.ads);const el=$('touch-ads');el?.classList.toggle('active',state.ads);el?.setAttribute('aria-pressed',String(state.ads));});
  hold('touch-sprint',()=>{state.sprint=!state.sprint;const el=$('touch-sprint');el?.classList.toggle('active',state.sprint);el?.setAttribute('aria-pressed',String(state.sprint));});
  hold('touch-crouch',()=>{state.crouch=!state.crouch;const el=$('touch-crouch');el?.classList.toggle('active',state.crouch);el?.setAttribute('aria-pressed',String(state.crouch));});
  hold('touch-reload',onReload);
  hold('touch-jump',onJump);
- hold('touch-heal',onHeal);
+ hold('touch-heal',()=>{clearSprint();onHeal();});
  hold('touch-smoke',onSmoke);
  hold('touch-frag',onFrag);
  hold('touch-molotov',onMolotov);
