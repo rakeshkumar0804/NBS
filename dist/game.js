@@ -39,7 +39,7 @@ import {buildBallistics} from './ballistics-view.js?v=38.9';
 import { CombatAudio,acousticSpace } from './audio.js?v=38.9';
 import { cleanProgress, unlockedMission, recordMission, DIFFICULTIES, configuredWeapon } from './operations.js?v=38.9';
 import { buildWeaponModels } from './weapons-view.js?v=38.9';
-import { MovementInput, keyCode, DEFAULT_BINDS, BIND_LABELS, formatBind, cleanBinds, isBindableCode } from './input.js?v=38.9';
+import { MovementInput, keyCode, DEFAULT_BINDS, BIND_LABELS, formatBind, cleanBinds, isBindableCode, adsFovForWeapon, lookSensitivityFactor } from './input.js?v=38.9';
 import {MAP,ROOFS} from './world.js?v=38.9';
 import {handlingFor} from './combat-feel.js?v=38.9';
 import {rockOutline} from './rock-shape.js?v=38.9';
@@ -577,9 +577,13 @@ $('hud-toggle').checked=hudHidden;$('hud-toggle').onchange=e=>{hudHidden=e.targe
 $('quality').value=settings.quality;$('quality').onchange=e=>setQuality(e.target.value);$('reduced-motion').checked=settings.reducedMotion;$('reduced-motion').onchange=e=>{settings.reducedMotion=e.target.checked;saveSettings();lobby.render();};$('audio-enabled').checked=settings.sound;$('audio-enabled').onchange=e=>setAudio(e.target.checked);$('sound').classList.toggle('sound-on',settings.sound);$('sound').setAttribute('aria-label',settings.sound?'Mute sound':'Enable sound');
 $('mobile-dismiss').onclick=()=>{$('mobile-note').hidden=true;};$('mobile-note').hidden=true; // no second ENTER gate over title/lobby/game
 const touchEnabled=()=>settings.touchControls==='on'||(settings.touchControls==='auto'&&isTouchDevice());
+// One zoom factor for mouse, touch drag, gyro and IJKL look: derived from the
+// same base/ads FOV the renderer uses below, blended by aimBlend so the
+// slowdown arrives with the sight picture instead of snapping on right-click.
+const lookZoomFactor=()=>{const w=currentWeapon(game);const baseFov=Math.min(100,(thirdPersonActive?Math.max(58,(settings.fov||76)-12):(settings.fov||76))+(touchEnabled()?6:0));const adsFov=adsFovForWeapon({baseFov,weaponZoom:w.zoom,reflexZoom,scopeZoom:scopeZoomDisplay,scoped:!thirdPersonActive&&w.id==='marksman'});return lookSensitivityFactor({baseFov,adsFov,aimBlend:aimHeld?Math.max(aimBlend,.35):aimBlend});};
 $('touch-controls').value=settings.touchControls||'auto';$('touch-controls').onchange=e=>{settings.touchControls=e.target.value;saveSettings();touch.update(mode==='play'&&touchEnabled());};
 const touch=createTouchControls({
- onLook:(dx,dy)=>{if(mode!=='play'||endAt)return;const zoomFactor=aimHeld&&game.player.weapon==='marksman'?Math.min(.64,1.2/scopeZoom):(aimHeld?.64:1);const scale=.0045*settings.sensitivity*zoomFactor;game.player.yaw-=dx*scale;game.player.pitch=THREE.MathUtils.clamp(game.player.pitch-dy*scale,-1.35,1.35);},
+ onLook:(dx,dy)=>{if(mode!=='play'||endAt)return;const zoomFactor=lookZoomFactor();const scale=.0045*settings.sensitivity*zoomFactor;game.player.yaw-=dx*scale;game.player.pitch=THREE.MathUtils.clamp(game.player.pitch-dy*scale,-1.35,1.35);},
  onShoot:active=>{if(mode!=='play'||endAt)return;sound.start();fireHeld=active;game.triggerHeld=active;if(active){if(game.player.weapon==='marksman'&&game.player.sprintRecovery>0)game.triggerQueued=true;shoot(game,{ads:aimHeld,moving:Math.hypot(game.player.vx,game.player.vz)>1});consumeEvents();}},
  onAim:active=>{aimHeld=active;},
  onReload:()=>{if(mode==='play'&&!endAt){reload(game);consumeEvents();}},
@@ -592,7 +596,7 @@ const touch=createTouchControls({
  onSwitchWeapon:()=>{if(mode==='play'&&!endAt){const allowed=game.duel?WEAPONS.filter(w=>w.id===game.duel.primary||w.id==='sidearm'):WEAPONS;const idx=allowed.findIndex(w=>w.id===game.player.weapon);switchWeapon(game,allowed[(idx+1)%allowed.length].id);consumeEvents();}},
  onPause:()=>{if(mode==='play')pause();},
  onInteractTap:()=>{if(mode!=='play'||endAt)return;if(nearCombatExit(game)){finishCombatTraining(game);consumeEvents();updateHud();return;}const station=nearbyTrainingStation(game);if(station)openRange(station.id);else if(!nearbyObjective(game))resupply(game);consumeEvents();},
- onGyro:(dYaw,dPitch)=>{if(mode!=='play'||endAt)return;const zoomFactor=aimHeld&&game.player.weapon==='marksman'?Math.min(.64,1.2/scopeZoom):(aimHeld?.64:1);game.player.yaw+=dYaw*2*settings.sensitivity*zoomFactor;game.player.pitch=THREE.MathUtils.clamp(game.player.pitch+dPitch*1.6*settings.sensitivity*zoomFactor,-1.35,1.35);},
+ onGyro:(dYaw,dPitch)=>{if(mode!=='play'||endAt)return;const zoomFactor=lookZoomFactor();game.player.yaw+=dYaw*2*settings.sensitivity*zoomFactor;game.player.pitch=THREE.MathUtils.clamp(game.player.pitch+dPitch*1.6*settings.sensitivity*zoomFactor,-1.35,1.35);},
  onGyroMessage:message=>say(message,2.6)
 });
 const movement=()=>{const m=keys.movement();return{forward:Math.max(-1,Math.min(1,m.forward+touch.state.forward)),strafe:Math.max(-1,Math.min(1,m.strafe+touch.state.strafe))};};
@@ -600,7 +604,7 @@ canvas.addEventListener('contextmenu',e=>e.preventDefault());
 canvas.addEventListener('mousedown',e=>{if(mode!=='play'||endAt)return;sound.start();if(document.pointerLockElement!==canvas){lookDragging=true;lock();}if(e.button===0){fireHeld=true;game.triggerHeld=true;if(game.player.weapon==='marksman'&&game.player.sprintRecovery>0)game.triggerQueued=true;shoot(game,{ads:aimHeld,moving:Math.hypot(game.player.vx,game.player.vz)>1});consumeEvents();}if(e.button===2)aimHeld=true;});
 addEventListener('mouseup',e=>{if(e.button===0){fireHeld=false;game.triggerHeld=false;}if(e.button===2)aimHeld=false;lookDragging=false;});
 addEventListener('wheel',e=>{if(mode!=='play'||endAt||!aimHeld)return;const weapon=game.player.weapon;if(weapon==='marksman'){e.preventDefault();stepScopeZoom(e.deltaY<0?1:-1);return;}if(!['rifle','smg','lmg'].includes(weapon))return;e.preventDefault();const levels=[1,1.5,2],i=levels.indexOf(reflexZoom),next=levels[Math.max(0,Math.min(levels.length-1,(i<0?0:i)+(e.deltaY<0?1:-1)))];if(next!==reflexZoom){reflexZoom=next;say(`REFLEX ${reflexZoom}×`,1.1);}} ,{passive:false});
-addEventListener('mousemove',e=>{if(mode!=='play')return;if(document.pointerLockElement===canvas||lookDragging){const zoomFactor=aimHeld&&game.player.weapon==='marksman'?Math.min(.64,1.2/scopeZoom):(aimHeld?.64:1);const scale=.002*settings.sensitivity*zoomFactor;game.player.yaw-=e.movementX*scale;game.player.pitch=THREE.MathUtils.clamp(game.player.pitch-e.movementY*scale,-1.35,1.35);}});
+addEventListener('mousemove',e=>{if(mode!=='play')return;if(document.pointerLockElement===canvas||lookDragging){const zoomFactor=lookZoomFactor();const scale=.002*settings.sensitivity*zoomFactor;game.player.yaw-=e.movementX*scale;game.player.pitch=THREE.MathUtils.clamp(game.player.pitch-e.movementY*scale,-1.35,1.35);}});
 document.addEventListener('pointerlockchange',()=>{const locked=document.pointerLockElement===canvas;if(locked&&mode==='play')canvas.focus({preventScroll:true});$('pointer-hint').hidden=locked||mode!=='play';if(!locked&&lockWasActive&&mode==='play'&&!endAt)pause();lockWasActive=locked;});
 document.addEventListener('pointerlockerror',()=>{if(mode==='play')$('pointer-hint').hidden=false;});
 // Capture keyboard input before embedding-page shortcuts can consume it.
@@ -643,7 +647,7 @@ function frame(){
  if(mode==='play'){
   touch.update(!endAt&&touchEnabled());
   if(!endAt)touch.updateGyro(dt); // gyro motion interpolated per frame
-  if(!endAt){if(game.combat&&!game.combat.result)game.combat.elapsed+=Math.max(0,elapsed/1000-dt);if(keys.has('KeyJ'))game.player.yaw+=dt*1.5;if(keys.has('KeyL'))game.player.yaw-=dt*1.5;if(keys.has('KeyI'))game.player.pitch=Math.min(1.35,game.player.pitch+dt);if(keys.has('KeyK'))game.player.pitch=Math.max(-1.35,game.player.pitch-dt);
+  if(!endAt){if(game.combat&&!game.combat.result)game.combat.elapsed+=Math.max(0,elapsed/1000-dt);{const lookRate=lookZoomFactor();if(keys.has('KeyJ'))game.player.yaw+=dt*1.5*lookRate;if(keys.has('KeyL'))game.player.yaw-=dt*1.5*lookRate;if(keys.has('KeyI'))game.player.pitch=Math.min(1.35,game.player.pitch+dt*lookRate);if(keys.has('KeyK'))game.player.pitch=Math.max(-1.35,game.player.pitch-dt*lookRate);}
    if(keys.has(bind('sprint'))||keys.has('ShiftRight'))peekToggle=0;
    step(game,{...movement(),interact:keys.has(bind('interact'))||touch.state.interact,peek:settings.peekMode==='hold'?Number(keys.has(bind('peekRight')))-Number(keys.has(bind('peekLeft'))):peekToggle,jump:keys.has(bind('jump'))||touchJumpQueued,sprint:keys.has(bind('sprint'))||keys.has('ShiftRight')||touch.state.sprint,crouch:keys.has(bind('crouch'))||keys.has('ControlLeft')||touch.state.crouch,ads:aimHeld,shoot:fireHeld},dt);touchJumpQueued=false;consumeEvents();}stampDebugPhase('simulation');
   const p=game.player,w=currentWeapon(game),moving=Math.hypot(p.vx,p.vz),bob=settings.reducedMotion?0:Math.sin(time*(moving>6?14:10))*Math.min(moving/6,1)*.018*(p.grounded?1:0)*(aimHeld?.25:1);

@@ -36,3 +36,22 @@ export function cleanBinds(raw){
  }
  return binds;
 }
+
+// ADS look sensitivity scales with the zoom actually on screen. The factor is
+// the tan(FOV/2) ratio between the current (aim-blended) FOV and hip FOV, so
+// the same mouse travel crosses the same fraction of the screen at any zoom:
+// reflex 2x and an 8x scope slow down far more than a plain iron-sight ADS,
+// instead of every weapon sharing one flat factor.
+export function adsFovForWeapon({baseFov=76,weaponZoom=0,reflexZoom=1,scopeZoom=4,scoped=false}={}){
+ const base=Math.min(120,Math.max(30,Number(baseFov)||76));
+ if(scoped)return Math.max(10,base/Math.max(1,Number(scopeZoom)||1));
+ return Math.max(10,(base-(Number(weaponZoom)||0))/Math.max(1,Number(reflexZoom)||1));
+}
+export function lookSensitivityFactor({baseFov=76,adsFov=76,aimBlend=0}={}){
+ const base=Math.min(120,Math.max(30,Number(baseFov)||76));
+ const ads=Math.min(base,Math.max(5,Number(adsFov)||base));
+ const blend=Math.min(1,Math.max(0,Number(aimBlend)||0));
+ const current=base+(ads-base)*blend;
+ const ratio=Math.tan(current*Math.PI/360)/Math.tan(base*Math.PI/360);
+ return Math.min(1,Math.max(.05,ratio));
+}
