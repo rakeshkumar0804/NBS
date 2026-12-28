@@ -1,4 +1,4 @@
-import {STORY_ID,STORY_SAVE_KEY,STORY_STAGES,STORY_CHAPTERS,storyChapter,cleanStorySave,STORY_ID_CH04} from './story.js?v=37.7';
+import {STORY_ID,STORY_SAVE_KEY,STORY_STAGES,STORY_CHAPTERS,storyChapter,cleanStorySave,STORY_ID_CH04} from './story.js?v=37.8';
 const $=id=>document.getElementById(id);
 const clock=t=>`${String(Math.floor(t/60)).padStart(2,'0')}:${String(Math.floor(t%60)).padStart(2,'0')}`;
 export function createStoryUI({map,getGame,getMode,getDifficulty,onStart,onResume,onTitle,onOpen,onFrontline,sound}){
@@ -26,7 +26,7 @@ export function createStoryUI({map,getGame,getMode,getDifficulty,onStart,onResum
   },
   event(e){
    if(e.type==='storyCheckpoint'){save.checkpoints[e.checkpoint.difficulty]=e.checkpoint;persist();$('story-checkpoint-flash').textContent=storageOK?'CHECKPOINT SAVED · FIELD SUPPLIES ADDED':'CHECKPOINT READY · THIS SESSION ONLY';if(e.checkpoint.stage===0||e.restoring)$('story-checkpoint-flash').textContent=storageOK?'CHECKPOINT READY · FULL SUPPLIES':'CHECKPOINT READY · THIS SESSION ONLY';$('story-checkpoint-flash').dataset.until=String(getGame().story.elapsed+5);}
-   if(e.type==='storyRadio'){log.push({speaker:e.speaker,line:e.line});log=log.slice(-6);$('story-radio-speaker').textContent=e.speaker;$('story-radio-line').textContent=e.line;radioUntil=getGame().story.elapsed+12;sound.sound('radio');}
+   if(e.type==='storyRadio'){log.push({speaker:e.speaker,line:e.line});log=log.slice(-6);$('story-radio-speaker').textContent=e.speaker;$('story-radio-line').textContent=e.line;radioUntil=getGame().story.elapsed+(document.body.classList.contains('touch-active')?5:12);sound.sound('radio');}
    if(e.type==='storyComplete'&&e.result.reason==='extracted'){const r=e.result,old=save.completed[r.difficulty];save.completed[r.difficulty]={score:Math.max(old?.score||0,r.score),seconds:old?Math.min(old.seconds,r.seconds):r.seconds,kills:r.kills};delete save.checkpoints[r.difficulty];persist();}
   },
   show(){const g=getGame(),s=g.story,r=s.result,won=r?.reason==='extracted';

@@ -1,5 +1,5 @@
 // A readable combat landmark, built around the same solid bounds as the simulation.
-import {COVER as G_COVER} from './world.js?v=37.7';
+import {COVER as G_COVER} from './world.js?v=37.8';
 export function buildFoundry({THREE,scene,box,cylinder,ring,label,mat,materials,hazardMat,cover=G_COVER}){
  const furnace=cover.find(c=>c.kind==='furnace'),{x,z,w,d,h}=furnace;
  mat('firebrick','#80624d',.04,.96);mat('furnaceSteel','#353c3e',.3,.65);mat('furnaceGlow','#ff9c43',.05,.7,'#ff741e',3.2);mat('servicePaint','#3f777c',.12,.8);
@@ -32,7 +32,7 @@ export function buildFoundry({THREE,scene,box,cylinder,ring,label,mat,materials,
  label('NORTH EXIT',-34,4.8,-33.17,4.7,.6,'#d6ebe8','#31575b',83);
  label('FOUNDRY / REAR ACCESS',-34,4.8,-33.87,5.8,.65,'#e6d6bd','#404342',76).rotation.y=Math.PI;
  // Floor bays mark useful lanes and keep the furnace footprint legible.
- for(const xx of [-37.7,-29.5])box(xx,.035,-24,.10,.018,16,materials.yellow);
+ for(const xx of [-37.8,-29.5])box(xx,.035,-24,.10,.018,16,materials.yellow);
  for(let zz=-30;zz<-17;zz+=1.6){box(-36.5,.04,zz,.55,.015,.15,materials.yellow);box(-28.3,.04,zz,.55,.015,.15,materials.yellow);}
  for(const zz of [-26,-20.8])box(x,.045,zz,5.6,.018,.35,hazardMat);
  label('HOT ZONE',x,.06,-20.4,3.4,.5,'#dfb782',null,96).rotation.x=-Math.PI/2;
