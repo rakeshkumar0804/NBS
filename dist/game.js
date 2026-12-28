@@ -1,5 +1,5 @@
 import {buildAfterActionReport,renderAfterActionReport} from './after-action.js?v=38.9';
-import {ShoulderCamera,thirdPersonLookTarget,thirdPersonClearanceSafe} from './perspective.js?v=38.9';
+import {ShoulderCamera,thirdPersonLookTarget,thirdPersonClearanceSafe,cameraTerrainY} from './perspective.js?v=38.9';
 import {buildPlayerView} from './player-view.js?v=38.9';
 import {drawMapCard,drawMapBanner} from './map-preview.js?v=38.9';
 import {createLobbyUI} from './lobby.js?v=38.9';
@@ -655,12 +655,14 @@ function frame(){
   const view=eye(p),wantsThirdPerson=settings.perspective==='tpp'&&!(aimHeld&&scopedWeapon);
   const traceCamera=(o,d,max)=>{let limit=worldDistance(o,d,max);for(let t=.08;t<limit;t+=.08){if(o.y+d.y*t<floorHeight(o.x+d.x*t,o.z+d.z*t)+.2){limit=t;break;}}return limit;};
   const cameraProbeStarted=debugFrameStart?performance.now():0;
-  const orbit=wantsThirdPerson?shoulderCamera.update(view,p.yaw,p.pitch,traceCamera,{dt,shoulder:settings.shoulder,aim:aimHeld,sprint:p.sprinting,reducedMotion:settings.reducedMotion}):null;
+  const orbit=wantsThirdPerson?shoulderCamera.update(view,p.yaw,p.pitch,traceCamera,{dt,shoulder:settings.shoulder,aim:aimHeld,sprint:p.sprinting,reducedMotion:settings.reducedMotion,floorHeight}):null;
   const cameraProbeMs=debugFrameStart?performance.now()-cameraProbeStarted:0;
   thirdPersonActive=!!(wantsThirdPerson&&orbit&&thirdPersonClearanceSafe(orbit.distance,thirdPersonAutoFallback));
   thirdPersonAutoFallback=!!(wantsThirdPerson&&!thirdPersonActive);
   if(!thirdPersonActive)shoulderCamera.reset();
   camera.position.set(thirdPersonActive?orbit.x:view.x,thirdPersonActive?orbit.y:view.y+bob,thirdPersonActive?orbit.z:view.z);
+  // Final terrain guard for both views: peek/bob/smoothing must never put the eye inside a ramp or platform edge.
+  camera.position.y=cameraTerrainY(camera.position,floorHeight);
   const playerViewStarted=debugFrameStart?performance.now():0;
   playerView.update(p,w,{dt,time,camera,reducedMotion:settings.reducedMotion,visible:thirdPersonActive,distance:thirdPersonActive?orbit.distance:0});
   const playerViewMs=debugFrameStart?performance.now()-playerViewStarted:0;

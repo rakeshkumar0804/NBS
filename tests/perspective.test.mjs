@@ -65,3 +65,23 @@ test('blocked TPP camera falls back safely and uses hysteresis before restoring 
  assert.equal(thirdPersonClearanceSafe(1.35,true),true);
  assert.equal(thirdPersonClearanceSafe(NaN),false);
 });
+
+import {cameraTerrainY,CAMERA_TERRAIN_MARGIN} from '../dist/perspective.js';
+test('camera never settles inside rising terrain behind the player',()=>{
+ // Ground rises to 3m where the boom ends (ramp/platform edge at the back).
+ const floor=(x,z)=>z>2?3:0;
+ const p=thirdPersonPosition({x:0,y:1.64,z:0},0,.65,open,{floorHeight:floor});
+ assert.ok(p.y>=3+CAMERA_TERRAIN_MARGIN,'boom end clamped above terrain: '+JSON.stringify(p));
+ // Flat ground: clamp is a no-op, framing unchanged.
+ const flat=thirdPersonPosition(origin,0,0,open,{floorHeight:()=>0});
+ assert.deepEqual(flat,thirdPersonPosition(origin,0,0,open));
+ // Smoothed recovery over rising ground stays above the floor every frame.
+ const camera=new ShoulderCamera();
+ for(let i=0;i<90;i++){
+  const q=camera.update({x:0,y:1.64,z:0},0,.65,open,{floorHeight:floor});
+  assert.ok(q.y>=floor(q.x,q.z)+CAMERA_TERRAIN_MARGIN-.001,'frame '+i+' above terrain: '+JSON.stringify(q));
+ }
+ assert.equal(cameraTerrainY({x:0,y:.1,z:0},()=>2),2+CAMERA_TERRAIN_MARGIN);
+ assert.equal(cameraTerrainY({x:0,y:5,z:0},()=>2),5,'above terrain untouched');
+ assert.equal(cameraTerrainY({x:0,y:1,z:0},null),1,'no floor fn: unchanged');
+});
