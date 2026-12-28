@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {createGame,step,shoot,switchWeapon,AWARENESS} from '../dist/engine.js';
+import {createGame,step,shoot,switchWeapon,AWARENESS,footstepHearing} from '../dist/engine.js';
 
 const advance=(g,seconds,input={})=>{for(let t=0;t<seconds;t+=1/60)step(g,input,1/60);};
 const base=createGame().enemies[0];
@@ -90,4 +90,37 @@ test('movement: taking damage sends enemy to a new angle, not the same spot',()=
  const e=g.enemies[0];assert.ok(e.hp<500);
  advance(g,.4);
  assert.ok(e.tacticGoal&&Math.hypot(e.tacticGoal.x-40,e.tacticGoal.z-32)>2.5,'reposition goal is away from the spot where it was shot');
+});
+
+test('footsteps: radii by movement, crouch quiet, landing loud',()=>{
+ assert.equal(footstepHearing({speed:9.6}),15,'sprint heard 15m');
+ assert.equal(footstepHearing({speed:6.9}),10,'walk heard 10m');
+ assert.equal(footstepHearing({speed:3.6}),7,'slow/ADS walk heard 7m');
+ assert.equal(footstepHearing({speed:3.5,crouching:true}),5,'crouch heard only 5m');
+ assert.equal(footstepHearing({speed:0}),0,'standing still is silent');
+ assert.equal(footstepHearing({speed:6,grounded:false}),0,'airborne makes no steps');
+ assert.equal(footstepHearing({landNoise:.5}),14,'landing thud heard 14m');
+});
+test('footsteps: walking behind an enemy is heard and investigated',()=>{
+ const g=encounter(40,38,40,30,0); // player behind, enemy faces north
+ advance(g,.7,{forward:1}); // walk toward/past the enemy
+ const e=g.enemies[0];
+ assert.ok(e.alert>.5,`walk behind should alert, got ${e.alert}`);
+ assert.ok(e.lastSeen,'enemy investigates footstep direction');
+});
+test('footsteps: heard through smoke/cover without line of sight',()=>{
+ const g=encounter(40,40,40,30,0);
+ g.smokes=[{id:9,x:40,y:0,z:35,life:10}]; // sight blocked, sound is not
+ advance(g,.8,{forward:1});
+ assert.ok(g.enemies[0].alert>.4,'footsteps through smoke alert the enemy');
+});
+test('footsteps: crouching far stays quiet, crouching close is heard',()=>{
+ const far=encounter(40,44,40,30,0);advance(far,.8,{forward:1,crouch:true});
+ assert.ok(far.enemies[0].alert<.35,'crouch at ~7m+ stays quiet');
+ const near=encounter(40,34,40,30,0);advance(near,.8,{forward:1,crouch:true});
+ assert.ok(near.enemies[0].alert>.5,'crouch point-blank is heard');
+});
+test('footsteps: sprinting alerts from farther than walking',()=>{
+ const g=encounter(40,46,40,30,0);advance(g,.5,{forward:1,sprint:true});
+ assert.ok(g.enemies[0].alert>.25,'sprint at ~13m is heard');
 });

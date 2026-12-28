@@ -1,29 +1,40 @@
-import {startStory,updateStory,finishStory,storyChapter,STORY_CHAPTERS} from './story.js?v=37.3';
+import {startStory,updateStory,finishStory,storyChapter,STORY_CHAPTERS} from './story.js?v=37.4';
 import {FRAG,fragDamage} from './frag.js?v=31.6';
-import {startFrontline,updateFrontline,recordFrontlineKill,finishFrontline,FRONTLINE_LIMITS} from './frontline.js?v=37.3';
-import {startTraining,updateTraining,trainingCanShoot,recordTrainingShot,trainingTargetDown,trainingBlast} from './training.js?v=37.3';
-import {startCombatTraining,updateCombatTraining,downCombatPlayer,recordCombatKill,COMBAT_LIMITS,combatCanFight} from './combat-training.js?v=37.3';
+import {startFrontline,updateFrontline,recordFrontlineKill,finishFrontline,FRONTLINE_LIMITS} from './frontline.js?v=37.4';
+import {startTraining,updateTraining,trainingCanShoot,recordTrainingShot,trainingTargetDown,trainingBlast} from './training.js?v=37.4';
+import {startCombatTraining,updateCombatTraining,downCombatPlayer,recordCombatKill,COMBAT_LIMITS,combatCanFight} from './combat-training.js?v=37.4';
 // Fixed-step combat simulation. Metres; yaw 0 faces north (-Z).
-import {MAP,ARENA,PLAYER_SPAWN,ZONES,zoneAt,COVER,PLATFORMS,RAMPS,ROOFS,SUPPLIES,BARRELS,SPAWNS,floorHeight} from './world.js?v=37.3';
+import {MAP,ARENA,PLAYER_SPAWN,ZONES,zoneAt,COVER,PLATFORMS,RAMPS,ROOFS,SUPPLIES,BARRELS,SPAWNS,floorHeight} from './world.js?v=37.4';
 export {ARENA,PLAYER_SPAWN,ZONES,zoneAt,COVER,PLATFORMS,RAMPS,ROOFS,SUPPLIES,BARRELS,SPAWNS,floorHeight};
-import { MISSIONS, WEAPONS, weaponById, configuredWeapon, missionAt, DIFFICULTIES } from './operations.js?v=37.3';
+import { MISSIONS, WEAPONS, weaponById, configuredWeapon, missionAt, DIFFICULTIES } from './operations.js?v=37.4';
 import {recoilKick,handlingFor,settleWeapon,playerBulletDamage,stoppingTime} from './combat-feel.js?v=31.9';
 import {polygonPlanes,overlapsSolid,rayPrism} from './rock-shape.js?v=31.6';
 import {enemyProfile} from './enemy-profiles.js?v=31.6';
-import {DUEL,createDuel,duelSpawns,duelInZone,duelZoneStep,duelDeathWinner,duelCapWinner,duelApplyRound,duelWeaponProfile,duelSearchPoints,duelChooseCover,duelFlankRoute,duelCampStep,duelTactic,DUEL_KIT,duelUtilityDecision,duelBushBlocks} from './duel.js?v=37.3';
+import {DUEL,createDuel,duelSpawns,duelInZone,duelZoneStep,duelDeathWinner,duelCapWinner,duelApplyRound,duelWeaponProfile,duelSearchPoints,duelChooseCover,duelFlankRoute,duelCampStep,duelTactic,DUEL_KIT,duelUtilityDecision,duelBushBlocks} from './duel.js?v=37.4';
 export {DUEL,duelWeaponProfile,MOLOTOV};
-import {SMOKE,smokeObscures,smokeExposure} from './smoke.js?v=37.3';
-import {MOLOTOV,molotovDamage,molotovSmokeOut} from './molotov.js?v=37.3';
-import {PATROLS} from './world.js?v=37.3';
+import {SMOKE,smokeObscures,smokeExposure} from './smoke.js?v=37.4';
+import {MOLOTOV,molotovDamage,molotovSmokeOut} from './molotov.js?v=37.4';
+import {PATROLS} from './world.js?v=37.4';
 import {rampPlane,coverVolumes} from './terrain.js?v=31.6';
-import {createObjectives,objectiveGoal,objectiveInRange,updateObjectives} from './objectives.js?v=37.3';
+import {createObjectives,objectiveGoal,objectiveInRange,updateObjectives} from './objectives.js?v=37.4';
 export {objectiveGoal,objectiveInRange};
 export { MISSIONS, WEAPONS, weaponById, missionAt, DIFFICULTIES };
 export const RULES=Object.freeze({speed:6.9,sprint:9.6,crouchSpeed:3.5,radius:.32,eye:1.64,crouchEye:1.08,gravity:23,jump:7.8,magazine:30,reserve:150,fireInterval:.105,reload:1.85,damage:34,headDamage:100,dashCooldown:6,dashTime:.17,dashSpeed:23,rounds:8,healTime:2.6,healAmount:55,maxMedkits:3,regenDelay:6,regenCap:55,regenRate:8,peekDistance:.62,smokeTime:SMOKE.duration,smokeRadius:SMOKE.radius});
 // Awareness overhaul (4 working maps): wider peripheral vision, proximity and
 // footstep sensing, loud gunfire investigation, spread guard posts, aggression.
 // Substation is deliberately left as-is (separate Duel plans); training stays gentle.
-export const AWARENESS=Object.freeze({visionDot:.16,proximity:9,presence:3.2,sprintHear:15,walkHear:10,crouchHear:4,gunshotHear:46,suppressedHear:18,radioRadius:32,retreatHp:.35});
+export const AWARENESS=Object.freeze({visionDot:.16,proximity:9,presence:3.5,sprintHear:15,walkHear:10,slowHear:7,crouchHear:5,landHear:14,gunshotHear:46,suppressedHear:18,radioRadius:32,retreatHp:.35});
+// Footsteps are sound, not vision: heard through cover/walls, direction
+// investigated. Sprint loudest, walk medium, crouch quiet but point-blank heard.
+export function footstepHearing({speed=0,crouching=false,grounded=true,landNoise=0,dash=false}={}){
+ if(landNoise>0)return AWARENESS.landHear;
+ if(!grounded)return 0;
+ if(dash||speed>8)return AWARENESS.sprintHear;
+ if(crouching)return speed>1?AWARENESS.crouchHear:0;
+ if(speed>4)return AWARENESS.walkHear;
+ if(speed>1)return AWARENESS.slowHear;
+ return 0;
+}
 const awareMap=()=>!['substation'].includes(MAP.id)&&!MAP.training&&!MAP.combatTraining;
 const canFight=g=>combatCanFight(g)&&(!g.frontline||g.frontline.state==='fighting')&&(!g.story||g.story.state==='fighting')&&(!g.duel||g.duel.state==='fighting');
 const profileOf=e=>e.profile||enemyProfile(e.role);
@@ -238,7 +249,7 @@ export function findPath(from,to,{maxVisited=Infinity,maxSteps=Infinity}={}){let
  if(!came.has(goal))return[];const path=[];let k=goal;while(k!==start){path.push(NODES.get(k));k=came.get(k);}path.reverse();if(len(from,a)>.18)path.unshift(a);return path;}
 function supportHeight(x,z){return Math.max(floorHeight(x,z),floorHeight(x-.18,z),floorHeight(x+.18,z),floorHeight(x,z-.18),floorHeight(x,z+.18));}
 function moveBody(p,dx,dz,r){const moveAxis=(axis,delta)=>{const old=p[axis],oldY=p.y;p[axis]+=delta;p.x=clamp(p.x,ARENA.x0+r,ARENA.x1-r);p.z=clamp(p.z,ARENA.z0+r,ARENA.z1-r);const floor=supportHeight(p.x,p.z);if(floor>p.y+.42){p[axis]=old;return;}if(p.grounded!==false&&floor>p.y)p.y=floor;for(const b of SOLIDS){if(p.y>=b.y1-(b.terrain?.42:.03)||p.y+(p.eye||1.64)+.16<=b.y0)continue;if(overlapsSolid(b,p.x,p.z,r)){if(b.planes){const end=p[axis];let lo=0,hi=1;for(let i=0;i<12;i++){const t=(lo+hi)/2,x=axis==='x'?old+(end-old)*t:p.x,z=axis==='z'?old+(end-old)*t:p.z;if(overlapsSolid(b,x,z,r))hi=t;else lo=t;}p[axis]=old+(end-old)*lo;}else if(axis==='x')p.x=delta>0?b.x0-r:b.x1+r;else p.z=delta>0?b.z0-r:b.z1+r;p.y=oldY;}}};if(dx)moveAxis('x',dx);if(dz)moveAxis('z',dz);}
-function updatePlayer(g,input,dt){const p=g.player;p.fire=Math.max(0,p.fire-dt);p.switching=Math.max(0,p.switching-dt);p.dashCooldown=Math.max(0,p.dashCooldown-dt);p.throwCooldown=Math.max(0,p.throwCooldown-dt);p.damageAgo+=dt;settleWeapon(p,currentWeapon(g),g.time,dt);if(p.pumpCue>0){p.pumpCue=Math.max(0,p.pumpCue-dt);if(!p.pumpCue&&p.weapon==='shotgun'&&!p.reload)g.events.push({type:'shotgunPump'});}
+function updatePlayer(g,input,dt){const p=g.player;p.landNoise=Math.max(0,(p.landNoise||0)-dt);p.fire=Math.max(0,p.fire-dt);p.switching=Math.max(0,p.switching-dt);p.dashCooldown=Math.max(0,p.dashCooldown-dt);p.throwCooldown=Math.max(0,p.throwCooldown-dt);p.damageAgo+=dt;settleWeapon(p,currentWeapon(g),g.time,dt);if(p.pumpCue>0){p.pumpCue=Math.max(0,p.pumpCue-dt);if(!p.pumpCue&&p.weapon==='shotgun'&&!p.reload)g.events.push({type:'shotgunPump'});}
  if(p.healing&&(input.shoot||input.sprint||input.jump||p.dash>0))cancelHeal(g,'Action interrupted healing');
  if(p.healing){p.healing=Math.max(0,p.healing-dt);if(!p.healing){const amount=Math.min(RULES.healAmount,100-p.hp);p.hp+=amount;p.medkits--;g.stats.healed+=amount;g.stats.medkitsUsed++;g.events.push({type:'healed',amount});}}
  if(p.reload>0){const w=currentWeapon(g);p.reload=Math.max(0,p.reload-dt);
@@ -255,7 +266,7 @@ function updatePlayer(g,input,dt){const p=g.player;p.fire=Math.max(0,p.fire-dt);
  if(p.dash>0){vx=p.dashVX;vz=p.dashVZ;p.dash=Math.max(0,p.dash-dt);}const bx=p.x,bz=p.z;moveBody(p,vx*dt,vz*dt,RULES.radius);p.vx=(p.x-bx)/dt;p.vz=(p.z-bz)/dt;g.stats.distance+=Math.hypot(p.x-bx,p.z-bz);
  const wasGrounded=p.grounded;
  if(input.jump&&!g.jumpHeld&&p.grounded){p.vy=RULES.jump;p.grounded=false;g.events.push({type:'jump'});}g.jumpHeld=!!input.jump;
- const prevY=p.y;p.vy-=RULES.gravity*dt;p.y+=p.vy*dt;let floor=supportHeight(p.x,p.z);for(const b of SOLIDS)if(overlapsSolid(b,p.x,p.z,.2)&&prevY>=b.y1-.04)floor=Math.max(floor,b.y1);if(p.y<=floor||(wasGrounded&&p.grounded&&p.vy<=0&&p.y-floor<=.65)){if(!p.grounded&&p.vy<-5)g.events.push({type:'land'});p.y=floor;p.vy=0;p.grounded=true;}else p.grounded=false;
+ const prevY=p.y;p.vy-=RULES.gravity*dt;p.y+=p.vy*dt;let floor=supportHeight(p.x,p.z);for(const b of SOLIDS)if(overlapsSolid(b,p.x,p.z,.2)&&prevY>=b.y1-.04)floor=Math.max(floor,b.y1);if(p.y<=floor||(wasGrounded&&p.grounded&&p.vy<=0&&p.y-floor<=.65)){if(!p.grounded&&p.vy<-5){g.events.push({type:'land'});p.landNoise=.6;}p.y=floor;p.vy=0;p.grounded=true;}else p.grounded=false;
  const amount=Math.abs(p.lean)*RULES.peekDistance,sign=Math.sign(p.lean),side={x:Math.cos(p.yaw)*sign,y:0,z:-Math.sin(p.yaw)*sign};p.peek=sign*Math.max(0,Math.min(amount,worldDistance({x:p.x,y:p.y+p.eye,z:p.z},side,amount+.12)-.12));
  const pressed=!!input.shoot&&!g.triggerHeld,semi=currentWeapon(g).mode==='SEMI';if(!input.shoot)g.triggerQueued=false;else if(semi&&pressed&&p.sprintRecovery>0)g.triggerQueued=true;
  if(input.shoot&&(!semi||pressed||g.triggerQueued&&!p.sprintRecovery)){if(shoot(g,{ads:p.ads,moving:Math.hypot(vx,vz)>1}))g.triggerQueued=false;}g.triggerHeld=!!input.shoot;
@@ -276,7 +287,7 @@ function enemyTarget(g,e){const p=g.player,origin={x:e.x,y:e.y+(e.eye||1.62)-.17
 export function enemyBulletDamage(g,e,distance=0){
  const profile=profileOf(e),base=profile.damage;
  const falloff=e.profile?clamp(1-Math.max(0,distance-profile.falloff)/(profile.falloff*2),profile.minDamage,1):clamp(1-Math.max(0,distance-profile.falloff)/100,.65,1);
- return Math.max(1,Math.round(base*DIFFICULTIES[g.difficulty].damage*falloff));
+ return Math.max(1,Math.round(base*DIFFICULTIES[g.difficulty].damage*(1)*falloff));
 }
 function enemyFire(g,e,target){
  const p=g.player,profile=profileOf(e),forward=direction(e.yaw),origin={x:e.x+forward.x*profile.muzzle+Math.cos(e.yaw)*.18,y:e.y+(e.eye||1.62)-.39,z:e.z+forward.z*profile.muzzle-Math.sin(e.yaw)*.18};
@@ -492,12 +503,16 @@ function updateEnemies(g,dt){
   e.cooldown=Math.max(0,e.cooldown-dt);e.pathTimer-=dt;e.decision-=dt;e.radio=Math.max(0,(e.radio||0)-dt);e.contactAge=(e.contactAge??99)+dt;e.tacticTime=Math.max(0,(e.tacticTime||0)-dt);e.vx=e.vz=0;
   if(canSee){const centre=.45+.55*Math.max(0,e.seenDot??1),distRate=distance<8?2.8:distance<18?1.85:distance<32?1.3:.9;
    e.alert=Math.min(1,e.alert+dt*(awareMap()?distRate*centre:1.8)*(g.duel?2.4:1)/tuning.reaction);e.lastSeen={x:p.x,z:p.z};e.contactAge=0;if(!e.radio)shareContact(g,e);}
-  else if(awareMap()&&(()=>{const speed=Math.hypot(p.vx||0,p.vz||0),hear=p.crouching?AWARENESS.crouchHear:speed>8?AWARENESS.sprintHear:speed>4?AWARENESS.walkHear:speed>1?6:0;
-   return distance<AWARENESS.presence||distance<hear;})()){
-   // Beside/behind at close range, or loud movement: turn and engage.
-   e.alert=Math.min(1,e.alert+dt*(distance<5?2.4:1.15)/tuning.reaction);
-   if(e.alert>.35){e.lastSeen={x:Math.round(p.x/2)*2,z:Math.round(p.z/2)*2};e.contactAge=0;e.investigate=1;}}
-  else{e.alert=Math.max(0,e.alert-dt*(awareMap()&&e.alert>=.55?.06:.12));if(e.contactAge>(awareMap()?14:10))e.lastSeen=null;}
+  else if(awareMap()&&(()=>{const hear=footstepHearing({speed:Math.hypot(p.vx||0,p.vz||0),crouching:p.crouching,grounded:p.grounded,landNoise:p.landNoise||0,dash:p.dash>0});
+   e.hearRadius=hear;return distance<AWARENESS.presence||distance<hear;})()){
+   // Footsteps beside/behind/through a wall: turn toward the sound and
+   // investigate its direction. Closer steps alert much faster.
+   const closeness=clamp(1-distance/Math.max(1,e.hearRadius||AWARENESS.presence),0,1);
+   e.alert=Math.min(1,e.alert+dt*(.7+2.2*closeness)/tuning.reaction);
+   e.heardAt={x:Math.round(p.x/2)*2,z:Math.round(p.z/2)*2};
+   if(e.alert>.22){e.lastSeen={...e.heardAt};e.contactAge=0;e.investigate=1;
+    e.yaw=Math.atan2(-(e.heardAt.x-e.x),-(e.heardAt.z-e.z));}}
+  else{e.alert=Math.max(0,e.alert-dt*(awareMap()&&e.alert>=.55?.06:.12));if(e.contactAge>(awareMap()?14:10)){e.lastSeen=null;}}
   const contact=e.lastSeen||e.searchGoal||currentMission(g).focus;
   if(canSee||e.alert>=.55&&e.lastSeen||!awareMap())e.yaw=Math.atan2(-(contact.x-e.x),-(contact.z-e.z));
   else if(e.searchGoal&&len(e,e.searchGoal)>1.3)e.yaw=Math.atan2(-(e.searchGoal.x-e.x),-(e.searchGoal.z-e.z));
