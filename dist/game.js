@@ -25,6 +25,7 @@ import {buildAgentModels} from './agents-view.js?v=38.9';
 import {enemyProfile} from './enemy-profiles.js?v=38.9';
 import {buildExplosionView} from './explosion-view.js?v=38.9';
 import {guardedFlash,flashScale} from './flash-guard.js?v=38.9';
+import {FIRST_CONTACT_HINT_KEY,firstContactMessage,shouldShowFirstContact} from './onboarding.js?v=38.9';
 import {buildSmokeView} from './smoke-view.js?v=38.9';
 import {smokeVolume,smokeExposure,smokeObscures} from './smoke.js?v=38.9';
 import {buildObjectiveView} from './objective-view.js?v=38.9';
@@ -87,7 +88,8 @@ let profile=loadProfile(FRESH_SIM?null:localStorage),pendingKills={count:0,heads
 function awardDailyOnPlay(){if(dailyAwarded)return;dailyAwarded=true;const daily=awardXp(profile,{type:'dailyVisit'});profile=daily.profile;if(!FRESH_SIM&&daily.xpGained)saveProfile(localStorage,profile);if(daily.xpGained)say(`DAILY REWARD +${daily.xpGained} XP · DAY ${daily.streak} STREAK`,3);}
 const saveSettings=()=>{if(FRESH_SIM)return;try{localStorage.setItem('kinetic-combat-settings',JSON.stringify(settings));}catch{}};
 const sound=new CombatAudio(settings);sound.setMap(MAP.id);
-let game=createGame(),mode='menu',panelFrom='menu',time=0,lastUi=0,toastUntil=0,zonePromptUntil=0,hintsShownAt=0,recoil=0,wallPull=0,footsteps=0,lookDragging=false,fireHeld=false,aimHeld=false,aimBlend=0,hitUntil=0,killUntil=0,damageUntil=0,lockWasActive=false,endAt=0,peekToggle=0,healUntil=0,sprintBlend=0,missionTelemetry={weapons:{}},scopeZoom=4,scopeZoomDisplay=4,scopeClear=false,reflexZoom=1;
+let game=createGame(),mode='menu',panelFrom='menu',time=0,lastUi=0,toastUntil=0,zonePromptUntil=0,hintsShownAt=0,recoil=0,wallPull=0,footsteps=0,lookDragging=false,fireHeld=false,aimHeld=false,aimBlend=0,hitUntil=0,killUntil=0,damageUntil=0,lockWasActive=false,endAt=0,peekToggle=0,healUntil=0,sprintBlend=0,missionTelemetry={weapons:{}},scopeZoom=4,scopeZoomDisplay=4,scopeClear=false,reflexZoom=1,firstContactPending=false,firstContactSeen=false;
+try{firstContactSeen=!FRESH_SIM&&localStorage.getItem(FIRST_CONTACT_HINT_KEY)==='1';}catch{firstContactSeen=true;}
 const SCOPE_ZOOMS=[1.5,2,4,6,8];
 const stepScopeZoom=dir=>{const i=SCOPE_ZOOMS.indexOf(scopeZoom);const next=SCOPE_ZOOMS[Math.max(0,Math.min(SCOPE_ZOOMS.length-1,(i<0?1:i)+dir))];if(next!==scopeZoom){scopeZoom=next;say(`SCOPE ${scopeZoom}×`,1.1);}};
 if(typeof window!=='undefined'&&window.__kineticDebugEnabled){
@@ -651,7 +653,14 @@ function frame(){
   if(!endAt)touch.updateGyro(dt); // gyro motion interpolated per frame
   if(!endAt){if(game.combat&&!game.combat.result)game.combat.elapsed+=Math.max(0,elapsed/1000-dt);{const lookRate=lookZoomFactor();if(keys.has('KeyJ'))game.player.yaw+=dt*1.5*lookRate;if(keys.has('KeyL'))game.player.yaw-=dt*1.5*lookRate;if(keys.has('KeyI'))game.player.pitch=Math.min(1.35,game.player.pitch+dt*lookRate);if(keys.has('KeyK'))game.player.pitch=Math.max(-1.35,game.player.pitch-dt*lookRate);}
    if(keys.has(bind('sprint'))||keys.has('ShiftRight')||touch.state.sprint)peekToggle=0;
-   step(game,{...movement(),interact:keys.has(bind('interact'))||touch.state.interact,peek:settings.peekMode==='hold'?(Number(keys.has(bind('peekRight')))-Number(keys.has(bind('peekLeft'))))||touch.state.peek:peekToggle,jump:keys.has(bind('jump'))||touchJumpQueued,sprint:keys.has(bind('sprint'))||keys.has('ShiftRight')||touch.state.sprint,crouch:keys.has(bind('crouch'))||keys.has('ControlLeft')||touch.state.crouch,ads:aimHeld,shoot:fireHeld},dt);touchJumpQueued=false;consumeEvents();}stampDebugPhase('simulation');
+   step(game,{...movement(),interact:keys.has(bind('interact'))||touch.state.interact,peek:settings.peekMode==='hold'?(Number(keys.has(bind('peekRight')))-Number(keys.has(bind('peekLeft'))))||touch.state.peek:peekToggle,jump:keys.has(bind('jump'))||touchJumpQueued,sprint:keys.has(bind('sprint'))||keys.has('ShiftRight')||touch.state.sprint,crouch:keys.has(bind('crouch'))||keys.has('ControlLeft')||touch.state.crouch,ads:aimHeld,shoot:fireHeld},dt);touchJumpQueued=false;consumeEvents();
+   // Onboarding: first full alert (or first damage) for a brand-new player.
+   if(!firstContactSeen&&!firstContactPending&&!game.practice&&!game.duel&&!game.combat&&!MAP.training){
+    const contact=time<damageUntil||game.enemies.some(e=>e.hp>0&&!e.trainingTarget&&(e.alert||0)>=1);
+    if(shouldShowFirstContact({seen:firstContactSeen,returning:window.__nbsInitialMode?.returning,contact,eligibleMode:true}))firstContactPending=true;
+   }
+   if(firstContactPending&&time>toastUntil){firstContactPending=false;firstContactSeen=true;if(!FRESH_SIM)try{localStorage.setItem(FIRST_CONTACT_HINT_KEY,'1');}catch{}say(firstContactMessage({touch:touchEnabled()}),4.5);}
+  }stampDebugPhase('simulation');
   const p=game.player,w=currentWeapon(game),moving=Math.hypot(p.vx,p.vz),bob=settings.reducedMotion?0:Math.sin(time*(moving>6?14:10))*Math.min(moving/6,1)*.018*(p.grounded?1:0)*(aimHeld?.25:1);
   const scopedWeapon=w.id==='marksman'||w.id==='rifle'||w.id==='lmg';
   const view=eye(p),wantsThirdPerson=settings.perspective==='tpp'&&!(aimHeld&&scopedWeapon);
