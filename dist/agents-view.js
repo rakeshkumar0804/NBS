@@ -1,4 +1,5 @@
 import {enemyProfile,ENEMY_PROFILES} from './enemy-profiles.js?v=38.9';
+import {guardedFlash} from './flash-guard.js?v=38.9';
 
 // Original stylized human agents. Templates share their geometry and materials
 // across reinforcements; articulated limbs remain separate for live posing.
@@ -200,7 +201,7 @@ export function buildAgentModels({THREE,scene}){
    b.head.rotation.y=(loading?-.10:e.ads?.12:0)+idle.scan-flinch.headRoll*.4;
    b.head.rotation.x=(loading?.10:e.ads?.16-(e.aimPitch||0)*.25:-(e.aimPitch||0)*.25)+flinch.headPitch+(staggered?.16:0);
    b.head.rotation.z=idle.headTilt+flinch.headRoll;
-   b.fire.visible=time<b.fireUntil;b.indicator.visible=e.state==='aiming'||e.deploy>0;b.indicator.lookAt(camera.position);b.indicator.scale.setScalar(.80+Math.min(1,e.aim||0)*.45);
+   flashMat.opacity=guardedFlash('muzzle',.92,reducedMotion);b.fire.visible=time<b.fireUntil;b.indicator.visible=e.state==='aiming'||e.deploy>0;b.indicator.lookAt(camera.position);b.indicator.scale.setScalar(.80+Math.min(1,e.aim||0)*.45);
   },
   prepare(renderer,camera){for(const root of templates.values())scene.add(root);const ready=renderer.compileAsync(scene,camera);for(const root of templates.values())scene.remove(root);return ready;},
   dispose(){for(const root of live)scene.remove(root);live.clear();for(const g of geometries)g.dispose();for(const m of materials)m.dispose();}

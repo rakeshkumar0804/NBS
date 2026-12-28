@@ -1,4 +1,5 @@
 // Pooled layered blasts: fireball, glowing embers, ground wave, debris, and lingering dust.
+import {guardedFlash,flashScale} from './flash-guard.js?v=38.9';
 export function buildExplosionView({THREE,scene,floorHeight}){
  const poolSize=4,fragmentCount=36,cloudCount=32,lifetime=3.8,slots=[],root=new THREE.Group();root.name='explosion-pool';scene.add(root);
  const flashGeo=new THREE.SphereGeometry(1,14,8),cloudGeo=new THREE.PlaneGeometry(1,1),fragmentGeo=new THREE.IcosahedronGeometry(1,0),fireGeo=new THREE.PlaneGeometry(1,1),waveGeo=new THREE.TorusGeometry(1,.055,6,48),outerWaveGeo=new THREE.TorusGeometry(1,.028,5,48);
@@ -40,10 +41,10 @@ export function buildExplosionView({THREE,scene,floorHeight}){
  }
  function updateSlot(s){
   const t=s.age;s.group.visible=t<8;if(!s.group.visible)return;
-  s.flash.visible=t<.12;s.flash.scale.set(.18+t*12,.18+t*10,.18+t*12);s.flash.material.opacity=Math.max(0,1-t/.12);
+  s.flash.visible=t<.12;s.flash.scale.set(.18+t*12,.18+t*10,.18+t*12);s.flash.material.opacity=guardedFlash('blast',Math.max(0,1-t/.12),s.reducedMotion);
   s.fireGroup.visible=t<1.05;
   if(s.fireGroup.visible){const growth=t<.15?.35+(t/.15)*3.6:3.95*Math.max(.04,1-(t-.15)/1.12),fade=t<.12?1:Math.max(0,1-(t-.12)/.82);s.fireGroup.position.y=.05+Math.min(t,.22)*.85;
-   for(let n=0;n<s.firePlanes.length;n++){const f=[1,.82,.73][n],plane=s.firePlanes[n];plane.scale.set(growth*f,growth*f*1.13,1);plane.rotation.z=[0,.42,-.36][n]+t*[0,.75,-.58][n];s.fireMaterials[n].opacity=s.fireBases[n]*fade;}
+   for(let n=0;n<s.firePlanes.length;n++){const f=[1,.82,.73][n],plane=s.firePlanes[n];plane.scale.set(growth*f,growth*f*1.13,1);plane.rotation.z=[0,.42,-.36][n]+t*[0,.75,-.58][n];s.fireMaterials[n].opacity=s.fireBases[n]*fade*flashScale('fire',s.reducedMotion);}
   }
   const grounded=s.point.y-s.ground<1.6;
   s.shockwave.visible=t<.9&&grounded;s.shockwave.position.y=s.ground-s.point.y+.035;s.shockwave.scale.setScalar(.18+t*7.2);s.shockwave.material.opacity=Math.max(0,.9*(1-t/.9));
@@ -68,13 +69,13 @@ export function buildExplosionView({THREE,scene,floorHeight}){
   if(s.clouds.visible)s.clouds.instanceMatrix.needsUpdate=true;
  }
  return{
-  burst(point){
-   const s=slots.find(s=>s.age>=8)||slots.reduce((a,b)=>a.age>b.age?a:b);s.age=0;Object.assign(s.point,point);s.ground=floorHeight(point.x,point.z);s.group.position.set(point.x,point.y,point.z);
+  burst(point,{reducedMotion=false}={}){
+   const s=slots.find(s=>s.age>=8)||slots.reduce((a,b)=>a.age>b.age?a:b);s.age=0;s.reducedMotion=!!reducedMotion;Object.assign(s.point,point);s.ground=floorHeight(point.x,point.z);s.group.position.set(point.x,point.y,point.z);
    let seed=++s.seed*197;const random=()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296;};
    for(let n=0;n<fragmentCount+22+cloudCount;n++){const angle=random()*Math.PI*2,fragment=n<fragmentCount,ember=n>=fragmentCount&&n<fragmentCount+22,ground=n>=fragmentCount+22&&n<fragmentCount+34,speed=fragment?7+random()*11:ember?10+random()*11:ground?5+random()*5:1.3+random()*3.5;s.velocities[n*3]=Math.cos(angle)*speed;s.velocities[n*3+1]=fragment?2+random()*7:ember?2+random()*8:ground?.05+random()*.25:.6+random()*1.6;s.velocities[n*3+2]=Math.sin(angle)*speed;}
    updateSlot(s);
   },
-  update(dt,camera){if(camera)billboard.copy(camera.quaternion);let brightest=null;for(const s of slots){s.age+=dt;updateSlot(s);s.fireGroup.quaternion.copy(billboard);if(s.age<.32&&(!brightest||s.age<brightest.age))brightest=s;}light.intensity=brightest?80*Math.exp(-brightest.age*10):0;if(brightest)light.position.set(brightest.point.x,brightest.point.y,brightest.point.z);},
+  update(dt,camera){if(camera)billboard.copy(camera.quaternion);let brightest=null;for(const s of slots){s.age+=dt;updateSlot(s);s.fireGroup.quaternion.copy(billboard);if(s.age<.32&&(!brightest||s.age<brightest.age))brightest=s;}light.intensity=brightest?80*Math.exp(-brightest.age*10)*flashScale('light',brightest.reducedMotion):0;if(brightest)light.position.set(brightest.point.x,brightest.point.y,brightest.point.z);},
   clear(){for(const s of slots){s.age=10;s.group.visible=false;}light.intensity=0;},
   prepare(renderer,camera){for(const s of slots){s.group.visible=true;s.flash.visible=s.fireGroup.visible=s.shockwave.visible=s.outerWave.visible=s.embers.visible=s.clouds.visible=s.debris.visible=s.scorch.visible=true;}const ready=renderer.compileAsync(scene,camera);for(const s of slots)s.group.visible=false;return ready;},
   dispose(){scene.remove(root,light);for(const s of slots){for(const mesh of [s.flash,s.debris,s.embers,s.clouds,s.scorch,s.shockwave,s.outerWave])mesh.material.dispose();for(const m of s.fireMaterials)m.dispose();s.debris.dispose();s.embers.dispose();s.clouds.dispose();}cloudMap.dispose();fireMap.dispose();flashGeo.dispose();cloudGeo.dispose();fragmentGeo.dispose();fireGeo.dispose();waveGeo.dispose();outerWaveGeo.dispose();}
