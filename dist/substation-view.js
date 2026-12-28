@@ -1,6 +1,6 @@
-import {SUBSTATION} from './world-substation.js?v=31.6';
-import {batchMeshSiblings} from './render-budget.js?v=38.8';
-import {buildRamp} from './terrain-view.js?v=31.6';
+import {SUBSTATION} from './world-substation.js?v=38.9';
+import {batchMeshSiblings} from './render-budget.js?v=38.9';
+import {buildRamp} from './terrain-view.js?v=38.9';
 export function buildSubstation({THREE,scene,box,cylinder,ring,label:makeLabel,mat,materials,hazardMat}){
  const root=new THREE.Group();root.name='substation-grid';scene.add(root);
  const label=(...args)=>{const sign=makeLabel(...args);sign.traverse(o=>{if(o.isMesh)o.material.side=THREE.FrontSide;});return sign;};

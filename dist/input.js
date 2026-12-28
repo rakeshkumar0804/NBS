@@ -15,3 +15,24 @@ export class MovementInput{
  clear(){this.downKeys.clear();this.taps.clear();}
  movement(){return{forward:Number(this.has('KeyW')||this.has('ArrowUp'))-Number(this.has('KeyS')||this.has('ArrowDown')),strafe:Number(this.has('KeyD')||this.has('ArrowRight'))-Number(this.has('KeyA')||this.has('ArrowLeft'))};}
 }
+
+// Reserved keys drive fixed systems (pause/map/HUD/weapons/movement/look);
+// binding an action to one makes that action dead or double-fires, so the
+// settings UI rejects them and saved dead binds fall back to defaults.
+export const RESERVED_BIND_CODES=Object.freeze(new Set(['Escape','F3','KeyT','KeyM','KeyU','KeyW','KeyA','KeyS','KeyD','KeyI','KeyJ','KeyK','KeyL','ArrowUp','ArrowDown','ArrowLeft','ArrowRight','Digit1','Digit2','Digit3','Digit4','Digit5','Digit6']));
+export const isBindableCode=code=>typeof code==='string'&&code.length>0&&!RESERVED_BIND_CODES.has(code);
+export function cleanBinds(raw){
+ const binds={...DEFAULT_BINDS};
+ if(raw&&typeof raw==='object')for(const action of Object.keys(DEFAULT_BINDS)){
+  const code=raw[action];
+  if(isBindableCode(code))binds[action]=code;
+ }
+ // Duplicates: first action (in DEFAULT_BINDS order) keeps the key, later
+ // ones revert to their default unless that collides too.
+ const seen=new Set();
+ for(const action of Object.keys(DEFAULT_BINDS)){
+  if(seen.has(binds[action]))binds[action]=isBindableCode(DEFAULT_BINDS[action])&&!seen.has(DEFAULT_BINDS[action])?DEFAULT_BINDS[action]:binds[action];
+  seen.add(binds[action]);
+ }
+ return binds;
+}

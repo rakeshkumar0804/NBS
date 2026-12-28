@@ -1,6 +1,6 @@
-import {TRAINING_DRILLS,RANGE_SPEEDS,cleanRangeRecords,saveRangeRecord,rangeRecordKey,nearbyTrainingStation} from './training.js?v=38.8';
-import {MAPS} from './map-catalog.js?v=38.8';
-import {weaponById} from './operations.js?v=38.8';
+import {TRAINING_DRILLS,RANGE_SPEEDS,cleanRangeRecords,saveRangeRecord,rangeRecordKey,nearbyTrainingStation} from './training.js?v=38.9';
+import {MAPS} from './map-catalog.js?v=38.9';
+import {weaponById} from './operations.js?v=38.9';
 const $=id=>document.getElementById(id),recordStorage='kinetic-training-records-v1';
 export function createTrainingUI({map,getGame,getMode,onOpen,onLaunch,onResume,onClear,onRefill}){
  const fresh=new URLSearchParams(location.search).get('fresh')==='1'; // brand-new player simulation: ignore + never write records
@@ -12,7 +12,7 @@ export function createTrainingUI({map,getGame,getMode,onOpen,onLaunch,onResume,o
  function options(){return{...choice,distance:Number($('range-distance').value),speed:$('range-speed').value,infiniteAmmo:$('range-unlimited').checked};}
  function controls(){cards('range-options');$('range-distance-label').hidden=choice.drill!=='precision';$('range-speed-label').hidden=!['tracking','reflex'].includes(choice.drill);$('range-drill-detail').textContent=drill().description+(choice.drill==='reflex'?' 3-second countdown. Bullets only; weapon locked during the drill. Pausing also pauses the timer.':'');$('range-launch').firstChild.textContent=choice.drill==='reflex'?'START 30-SECOND DRILL ':'BEGIN SESSION ';}
  function menu(){
-  $('training-link').href='?map=training&return='+map.id;
+  $('training-link').href='?map=training&return='+map.id+(fresh?'&fresh=1':'');
   if(!map.training)return;
   document.querySelector('.round-chip > span').textContent='RANGE';
   $('campaign-board').hidden=true;$('training-menu').hidden=false;$('training-link').hidden=true;$('practice').hidden=true;

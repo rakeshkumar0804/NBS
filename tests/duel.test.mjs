@@ -358,7 +358,7 @@ test('duel phase4 performance budget: instanced grass, quality counts, draw call
 
 test('duel phase4 website and README tell the truth about modes',()=>{
  const site=readSrc(new URL('../dist/site/index.html',import.meta.url),'utf8');
- assert.match(site,/Seven ways in/,'seven modes heading');
+ assert.match(site,/Eight ways in/,'eight modes heading');
  assert.match(site,/Mode 06<\/span><h3>Duel — 1v1 vs AI/,'duel mode row');
  assert.match(site,/Green Hollow — grassland, duel-only/,'duel-only arena note in maps');
  assert.match(site,/Duel is here: 1v1 against the AI/,'news card');

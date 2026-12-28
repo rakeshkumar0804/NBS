@@ -1,7 +1,7 @@
 // Duel HUD + kit/result/pause panel. The panel opens between rounds
 // (kit choice), on pause, and at match end; the score HUD stays in play.
-import {WEAPONS} from './operations.js?v=38.8';
-import {DUEL,DUEL_PRIMARIES} from './duel.js?v=38.8';
+import {WEAPONS} from './operations.js?v=38.9';
+import {DUEL,DUEL_PRIMARIES} from './duel.js?v=38.9';
 const $=id=>document.getElementById(id);
 const clock=s=>{s=Math.max(0,Math.ceil(s));return Math.floor(s/60)+':'+String(s%60).padStart(2,'0');};
 
@@ -10,7 +10,7 @@ export function createDuelUI({getGame,getMode,onChoose,onResume,onRematch,onTitl
  kit.replaceChildren(...DUEL_PRIMARIES.map(id=>{
   const w=WEAPONS.find(x=>x.id===id),b=document.createElement('button');
   b.dataset.weapon=id;
-  b.innerHTML=`${w.name}<small>${w.type} · ${w.magazine} RDS</small>`;
+  b.innerHTML=`${w.name}<small>${w.type} · ${w.magazine} RDS · STANDARD MAG</small>`;
   b.setAttribute('aria-label',`Choose ${w.name} ${w.type}`);
   b.onclick=()=>onChoose(id);
   return b;

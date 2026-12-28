@@ -94,6 +94,6 @@ for(const map of MAPS){
 test('map detail pass is cache-busted at 35.6 with no stale module versions',()=>{
  const html=readFileSync(new URL('../dist/index.html',import.meta.url),'utf8');
  for(const asset of ['game.js','level.js','world.js','world-district.js','world-expeditions.js','world-citadel.js','citadel-view.js','expedition-view.js'])
-  assert.ok(html.includes(`./${asset}?v=38.8`),asset+' at 35.6 in index');
+  assert.ok(html.includes(`./${asset}?v=38.9`),asset+' at 35.6 in index');
  assert.ok(!html.includes('?v=35.3'),'no stale 35.3 preloads');
 });

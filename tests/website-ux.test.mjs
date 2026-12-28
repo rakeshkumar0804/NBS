@@ -128,7 +128,7 @@ test('website: how-to-play accordion at controls location, collapsed with + togg
   assert.match(site, /Keyboard \+ mouse\.<br><em>That's the game\.<\/em>/);
   // unique how-to-play info carried over: summary + meta, no invented release date
   assert.match(site, /free tactical FPS in your browser, solo against AI/);
-  assert.match(site, /4-chapter Black Signal story across 5 maps with 6 weapons and 7 modes/);
+  assert.match(site, /4-chapter Black Signal story across 5 maps with 6 weapons and 8 ways to play/);
   assert.match(site, /start with Story, Chapter 01 in District 09/);
   assert.match(site, /<span>Platforms<\/span><b>Computer \(keyboard \+ mouse\)<\/b>/);
   assert.match(site, /<span>Developer<\/span><b>Rakesh Kumar<\/b>/);
@@ -137,7 +137,7 @@ test('website: how-to-play accordion at controls location, collapsed with + togg
   assert.doesNotMatch(site, /<span>Released<\/span>/);
   assert.match(site, /"@type":"VideoGame"/);
   // touch honesty card kept
-  assert.match(site, /crouch and peek are keyboard-only for now/);
+  assert.match(site, /crouch and gyro aim/);assert.doesNotMatch(site,/crouch and peek are keyboard-only/);
   assert.match(site, /Open the game/);
   // all 12 verified keys, one presentation only (keycaps, no table)
   for (const kbd of ['W','A','S','D','Mouse','Click','Right-click','Shift','R','C','Q','E','F','1–6','U','Esc']) {

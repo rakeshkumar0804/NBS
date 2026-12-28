@@ -1,6 +1,6 @@
-import {utcDay} from './frontline.js?v=38.8';
-import {formatCombatTime} from './combat-training.js?v=38.8';
-import {FRONTLINE_RECORDS_KEY,frontlineRecordKey,cleanFrontlineRecords,recordFrontlineRun} from './frontline-records.js?v=31.6';
+import {utcDay} from './frontline.js?v=38.9';
+import {formatCombatTime} from './combat-training.js?v=38.9';
+import {FRONTLINE_RECORDS_KEY,frontlineRecordKey,cleanFrontlineRecords,recordFrontlineRun} from './frontline-records.js?v=38.9';
 const $=id=>document.getElementById(id);
 export const LOBBY_MODE_KEY='kinetic-lobby-mode-v1';
 const STORY_MAPS=['district','harbor','quarry','citadel'];
@@ -16,7 +16,7 @@ export function resolveInitialMode({requestedMode,mapId,savedMode,returning}){
  if(savedMode==='campaign')return{mode:'campaign',startHere:false};
  if(savedMode==='story')return{mode:storyOk?'story':'frontline',startHere:false};
  if(savedMode==='frontline')return{mode:'frontline',startHere:false};
- if(savedMode==='duel'&&mapId==='duel')return{mode:'duel',startHere:false};
+ if(savedMode==='duel')return{mode:'duel',startHere:false}; // Play loads Green Hollow from any map
  if(!returning)return{mode:storyOk?'story':'frontline',startHere:true};
  return{mode:'frontline',startHere:false};
 }
@@ -43,20 +43,22 @@ export function createFrontlineUI({map,getGame,getMode,onOpen,onResume,onBank,on
  const initial=resolveInitialMode({requestedMode,mapId:map.id,savedMode,returning});
  // Debug aid: lets a fresh-browser retest prove which branch fired.
  const reason=fresh?'fresh simulation':requestedMode?'explicit ?mode= link':savedMode?'remembered choice':returning?'returning progress':'first visit';
- if(typeof window!=='undefined')window.__nbsInitialMode={...initial,requestedMode,savedMode,returning,fresh,reason,version:'38.8'};
+ if(typeof window!=='undefined')window.__nbsInitialMode={...initial,requestedMode,savedMode,returning,fresh,reason,version:'38.9'};
  console.info('[NBS] initial mode',initial.mode,'startHere',initial.startHere,'reason:',reason);
  if(params.get('debug')==='1'&&typeof document!=='undefined'&&document.body){
   const badge=document.createElement('div');
   badge.className='nbs-debug-badge';
-  badge.textContent=`DEBUG v38.8 initial=${initial.mode} startHere=${initial.startHere} reason=${reason} saved=${savedMode} returning=${returning} requested=${requestedMode} fresh=${fresh}`;
+  badge.textContent=`DEBUG v38.9 initial=${initial.mode} startHere=${initial.startHere} reason=${reason} saved=${savedMode} returning=${returning} requested=${requestedMode} fresh=${fresh}`;
   badge.style.cssText='position:fixed;left:8px;bottom:8px;z-index:9999;background:#000c;color:#ffd9b8;font:12px monospace;padding:6px 8px;border:1px solid #f3b27e;pointer-events:none';
   document.body.appendChild(badge);
  }
- let selectedMode=initial.mode,startHere=initial.startHere,daily=challenge==='daily',wave=challenge==='wave',records=cleanFrontlineRecords(null),newBest=false;
+ let selectedMode=initial.mode,startHere=initial.startHere;
+ const challengeOk=selectedMode==='frontline'&&!map.training&&!map.combatTraining&&!map.duel;
+ let daily=challengeOk&&challenge==='daily',wave=challengeOk&&challenge==='wave',records=cleanFrontlineRecords(null),newBest=false;
  if(!fresh)try{records=cleanFrontlineRecords(JSON.parse(localStorage.getItem(FRONTLINE_RECORDS_KEY)||'null'));}catch{}
  const supported=!map.training&&!map.combatTraining;if(map.duel&&selectedMode!=='duel')selectedMode='duel';
  const rememberMode=()=>{startHere=false;if(fresh)return;try{localStorage.setItem(LOBBY_MODE_KEY,selectedMode);}catch{}};
- const choose=mode=>{selectedMode=mode;rememberMode();const u=new URL(location.href);u.searchParams.set('mode',mode);history.replaceState(null,'',u);onModeChange();};
+ const choose=mode=>{selectedMode=mode;if(mode!=='frontline'){daily=false;wave=false;}rememberMode();const u=new URL(location.href);u.searchParams.set('mode',mode);history.replaceState(null,'',u);onModeChange();};
  // Story selects in place even on Substation (no chapter there): the
  // panel says so and its button plays Endless on Substation.
  $('mode-story').onclick=()=>choose('story');
@@ -91,7 +93,7 @@ export function createFrontlineUI({map,getGame,getMode,onOpen,onResume,onBank,on
    const active=selectedMode==='frontline';const url=new URL(location.href);if(startHere)url.searchParams.delete('mode');else url.searchParams.set('mode',selectedMode);if(daily)url.searchParams.set('challenge','daily');else if(wave)url.searchParams.set('challenge','wave');else url.searchParams.delete('challenge');history.replaceState(null,'',url);document.body.classList.toggle('frontline-menu',active);
    $('mode-frontline').setAttribute('aria-pressed',String(active));$('mode-campaign').setAttribute('aria-pressed',String(selectedMode==='campaign'));$('mode-story').setAttribute('aria-pressed',String(selectedMode==='story'));$('mode-duel').setAttribute('aria-pressed',String(selectedMode==='duel'));
    const startTag=$('mode-story-tag');if(startTag)startTag.hidden=!startHere;
-   $('campaign-board').hidden=selectedMode==='story'||selectedMode==='duel';$('campaign-missions').hidden=selectedMode!=='campaign';$('frontline-brief').hidden=!active;
+   $('campaign-board').hidden=selectedMode==='story'||selectedMode==='duel';const duelBoard=$('duel-board');if(duelBoard)duelBoard.hidden=selectedMode!=='duel';$('campaign-missions').hidden=selectedMode!=='campaign';$('frontline-brief').hidden=!active;
    for(const a of $('map-options').querySelectorAll('a')){const u=new URL(a.href);if(startHere)u.searchParams.delete('mode');else u.searchParams.set('mode',selectedMode);if(daily)u.searchParams.set('challenge','daily');else if(wave)u.searchParams.set('challenge','wave');else u.searchParams.delete('challenge');a.href=u.href;}
    document.querySelector('.round-chip > span').textContent=active?(wave?'WAVE':'PRESSURE'):'MISSION';
    document.querySelector('.tagline').textContent=active?'One life. Another reason to drop in.':'Plan your route. Earn your exit.';
@@ -110,19 +112,20 @@ export function createFrontlineUI({map,getGame,getMode,onOpen,onResume,onBank,on
    $('frontline-panel-status').textContent=r?`${map.name.toUpperCase()} / RUN ${r.reason==='defeated'?'ENDED':'BANKED'}`:'FRONTLINE / PAUSED';
    $('frontline-panel-title').textContent=r?newBest?'Your new benchmark.':'Another run awaits.':'Take a breath.';
    $('frontline-panel-score').textContent=Math.floor(g.stats.score).toLocaleString();$('frontline-panel-time').textContent=formatCombatTime(f.elapsed);$('frontline-panel-kills').textContent=g.stats.kills;$('frontline-panel-zones').textContent=f.zones;
-   $('frontline-panel-detail').textContent=`Pressure ${f.tier} · best streak ${f.bestStreak} · ${g.stats.headshots} headshot eliminations · ${r?.accuracy??(g.stats.shots?Math.round(g.stats.hits/g.stats.shots*100):0)}% accuracy`;
+   $('frontline-panel-zones-label').textContent=f.wave?'WAVES CLEARED':'ZONES SECURED';
+   $('frontline-panel-detail').textContent=`${f.wave?'Wave '+f.waveNumber:'Pressure '+f.tier} · best streak ${f.bestStreak} · ${g.stats.headshots} headshot eliminations · ${r?.accuracy??(g.stats.shots?Math.round(g.stats.hits/g.stats.shots*100):0)}% accuracy`;
    const best=records.runs[frontlineRecordKey({map:map.id,difficulty:g.difficulty,daily:f.daily,wave:f.wave,day:f.day})];
    $('frontline-panel-note').textContent=r?`${newBest?'NEW PERSONAL BEST · ':''}Best score ${(best?.score||0).toLocaleString()} · longest run ${formatCombatTime(best?.seconds||0)}. ${f.daily?'Retry today’s seed or return to change the map.':'Fresh run = new zone order and squads.'}`:'The clock and enemies are paused. Bank this run to save your score, or resume the fight.';
    $('frontline-feedback').hidden=!r;$('frontline-resume').hidden=!!r;$('frontline-bank').hidden=!!r;$('frontline-retry').hidden=!r;$('frontline-title').hidden=!r;
-   $('frontline-retry').textContent=f.daily?'RETRY DAILY CHALLENGE ↗':'START A FRESH RUN ↗';
+   $('frontline-retry').textContent=f.daily?'RETRY DAILY CHALLENGE ↗':f.wave?'RETRY WAVE DEFENSE ↗':'START A FRESH RUN ↗';
   },
   update(){const g=getGame(),f=g.frontline;$('frontline-hud').hidden=!f||getMode()!=='play';const panel=$('assignment-panel');if(f&&panel.parentElement!==$('frontline-hud'))$('frontline-hud').appendChild(panel);else if(!f&&panel.parentElement===$('frontline-hud'))$('hud').appendChild(panel);if(!f)return;
-   $('practice-badge').hidden=true;$('round').textContent=String(f.tier).padStart(2,'0');$('objective').textContent=f.zone.label;$('remaining').textContent=Math.floor(g.stats.score).toLocaleString();$('target-label').textContent='RUN SCORE';$('objective-fill').style.width=(1-f.zoneLeft/75)*100+'%';
+   $('practice-badge').hidden=true;$('round').textContent=String(f.wave?f.waveNumber:f.tier).padStart(2,'0');$('objective').textContent=f.wave?`Wave ${f.waveNumber} — clear ${f.waveTarget} hostiles`:f.zone.label;$('remaining').textContent=Math.floor(g.stats.score).toLocaleString();$('target-label').textContent='RUN SCORE';$('objective-fill').style.width=(1-f.zoneLeft/75)*100+'%';
    $('enemy-pressure').textContent=`${g.enemies.filter(e=>e.hp>0).length} / ${f.plan.cap} ACTIVE · ${f.squad.name.toUpperCase()}`;
-   $('frontline-clock').textContent=formatCombatTime(f.elapsed);$('frontline-live-streak').textContent=`×${f.multiplier}`;$('frontline-live-zones').textContent=f.zones;$('frontline-live-next').textContent=`${Math.ceil(f.zoneLeft)}s`;$('frontline-live-kills').textContent=g.stats.kills;$('frontline-live-score').textContent=Math.floor(g.stats.score).toLocaleString();
+   $('frontline-clock').textContent=formatCombatTime(f.elapsed);$('frontline-live-streak').textContent=`×${f.multiplier}`;$('frontline-live-zones').textContent=f.zones;$('frontline-live-zones-label').textContent=f.wave?'WAVES CLEARED':'ZONES HELD';$('frontline-live-next-label').textContent=f.wave?'HOSTILES LEFT':'NEXT ZONE';$('frontline-live-next').textContent=f.wave?String(Math.max(0,f.waveTarget-f.waveKilled)):`${Math.ceil(f.zoneLeft)}s`;$('frontline-live-kills').textContent=g.stats.kills;$('frontline-live-score').textContent=Math.floor(g.stats.score).toLocaleString();
    $('frontline-streak-note').textContent=f.streak?`${f.streak} KILL STREAK · ${Math.ceil(f.streakLeft)}s TO CHAIN`:'CHAIN KILLS FOR UP TO ×3 SCORE';
    $('timer').textContent=formatCombatTime(f.elapsed);const waiting=f.state==='countdown';$('round-banner').hidden=!waiting;
-   if(waiting){$('banner-label').textContent=(f.daily?'DAILY CHALLENGE':'FRONTLINE')+' / GET READY';$('banner-main').textContent=Math.ceil(f.timer);$('banner-detail').textContent='One life. Hold the amber zone for supplies. T pauses or banks the run.';}
+   if(waiting){$('banner-label').textContent=(f.daily?'DAILY CHALLENGE':f.wave?'WAVE DEFENSE':'FRONTLINE')+' / GET READY';$('banner-main').textContent=Math.ceil(f.timer);$('banner-detail').textContent=f.wave?'One life. Clear each wave; breather resupply between waves.':'One life. Hold the amber zone for supplies. T pauses or banks the run.';}
   }
  };
 }

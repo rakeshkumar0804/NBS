@@ -20,7 +20,7 @@
 {"@context":"https://schema.org","@type":"VideoGame","name":"NBS: Nine Blocks Silent","url":"https://rakeshkumar0804.github.io/NBS/","genre":"Tactical first-person shooter","gamePlatform":"Web browser","operatingSystem":"Any (web browser)","author":{"@type":"Person","name":"Rakesh Kumar"},"offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}
 </script>
 <script type="application/ld+json">
-{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Is NBS free to play?","acceptedAnswer":{"@type":"Answer","text":"Yes. NBS is free to play in your browser. There is no payment, and nothing to buy."}},{"@type":"Question","name":"Do I need to download NBS?","acceptedAnswer":{"@type":"Answer","text":"No download and no account. Open the game link, click Enter Lobby, and you are in."}},{"@type":"Question","name":"Can I play NBS on my phone?","acceptedAnswer":{"@type":"Answer","text":"Basic touch controls work on a phone or tablet, but crouch and peek are keyboard-only for now. For the real fight, a computer with keyboard and mouse is best."}},{"@type":"Question","name":"Can I play NBS with friends?","acceptedAnswer":{"@type":"Answer","text":"Not yet. NBS is solo against AI right now, but multiplayer with friends is being worked on."}},{"@type":"Question","name":"Is NBS safe to play?","acceptedAnswer":{"@type":"Answer","text":"Yes. The game runs in your browser with no download or install, and your progress is saved on your own device, in your browser."}},{"@type":"Question","name":"Will my progress be saved?","acceptedAnswer":{"@type":"Answer","text":"Yes. Your story progress, records and settings are saved in the same browser on the same device. If you clear your browser data, or switch to another browser or device, that saved progress will not carry over."}},{"@type":"Question","name":"What computer do I need?","acceptedAnswer":{"@type":"Answer","text":"A normal modern computer with an up-to-date browser that supports WebGL, plus a keyboard and mouse. You do not need a powerful gaming PC to try it — if the game feels slow, set Render quality to Performance in Settings."}},{"@type":"Question","name":"Can I play offline?","acceptedAnswer":{"@type":"Answer","text":"No. NBS loads in your browser, so you need internet to open the game."}},{"@type":"Question","name":"I have never played a shooter. Is it hard to start?","acceptedAnswer":{"@type":"Answer","text":"No. Start with Story Chapter 01 in District 09, or practise first in Combat Academy, where you respawn and can leave any time. The controls are the usual WASD and mouse."}},{"@type":"Question","name":"How long is the story?","acceptedAnswer":{"@type":"Answer","text":"The Black Signal story has 4 chapters, one on each of four maps, and every chapter has 4 checkpoints. After the story there are 40 missions and other modes to keep playing."}},{"@type":"Question","name":"Who made NBS?","acceptedAnswer":{"@type":"Answer","text":"Rakesh Kumar made NBS as a solo developer."}},{"@type":"Question","name":"I found a bug. Where do I report it?","acceptedAnswer":{"@type":"Answer","text":"Mail rakeshchauhan6651@gmail.com, or use the contact section below. Say what happened and which map or mode you were in — that helps a lot."}}]}
+{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Is NBS free to play?","acceptedAnswer":{"@type":"Answer","text":"Yes. NBS is free to play in your browser. There is no payment, and nothing to buy."}},{"@type":"Question","name":"Do I need to download NBS?","acceptedAnswer":{"@type":"Answer","text":"No download and no account. Open the game link, click Enter Lobby, and you are in."}},{"@type":"Question","name":"Can I play NBS on my phone?","acceptedAnswer":{"@type":"Answer","text":"Touch controls work on a phone or tablet — stick, drag-look, FIRE/AIM, crouch and gyro aim; peek is keyboard-only. For the real fight, a computer with keyboard and mouse is best."}},{"@type":"Question","name":"Can I play NBS with friends?","acceptedAnswer":{"@type":"Answer","text":"Not yet. NBS is solo against AI right now, but multiplayer with friends is being worked on."}},{"@type":"Question","name":"Is NBS safe to play?","acceptedAnswer":{"@type":"Answer","text":"Yes. The game runs in your browser with no download or install, and your progress is saved on your own device, in your browser."}},{"@type":"Question","name":"Will my progress be saved?","acceptedAnswer":{"@type":"Answer","text":"Yes. Your story progress, records and settings are saved in the same browser on the same device. If you clear your browser data, or switch to another browser or device, that saved progress will not carry over."}},{"@type":"Question","name":"What computer do I need?","acceptedAnswer":{"@type":"Answer","text":"A normal modern computer with an up-to-date browser that supports WebGL, plus a keyboard and mouse. You do not need a powerful gaming PC to try it — if the game feels slow, set Render quality to Performance in Settings."}},{"@type":"Question","name":"Can I play offline?","acceptedAnswer":{"@type":"Answer","text":"No. NBS loads in your browser, so you need internet to open the game."}},{"@type":"Question","name":"I have never played a shooter. Is it hard to start?","acceptedAnswer":{"@type":"Answer","text":"No. Start with Story Chapter 01 in District 09, or practise first in Combat Academy, where you respawn and can leave any time. The controls are the usual WASD and mouse."}},{"@type":"Question","name":"How long is the story?","acceptedAnswer":{"@type":"Answer","text":"The Black Signal story has 4 chapters, one on each of four maps, and every chapter has 4 checkpoints. After the story there are 40 missions and other modes to keep playing."}},{"@type":"Question","name":"Who made NBS?","acceptedAnswer":{"@type":"Answer","text":"Rakesh Kumar made NBS as a solo developer."}},{"@type":"Question","name":"I found a bug. Where do I report it?","acceptedAnswer":{"@type":"Answer","text":"Mail rakeshchauhan6651@gmail.com, or use the contact section below. Say what happened and which map or mode you were in — that helps a lot."}}]}
 </script>
 
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -171,6 +171,7 @@ section{position:relative}
 .chapter p{margin:0;color:var(--muted);line-height:1.6;font-size:.94rem;position:relative}
 a.chapter{text-decoration:none;display:flex;flex-direction:column;height:100%;transition:border-color .18s ease,transform .18s ease}
 a.chapter:hover{border-color:var(--orange);transform:translateY(-3px)}
+.chapter-locked{opacity:.72;cursor:not-allowed}.chapter-locked .chapter-go{color:var(--muted)}
 .chapter-go{display:inline-block;margin-top:auto;padding-top:18px;font-weight:600;letter-spacing:0;text-transform:none;font-size:.92rem;color:var(--orange);position:relative}
 
 /* ---------- maps ---------- */
@@ -243,10 +244,10 @@ a.chapter:hover{border-color:var(--orange);transform:translateY(-3px)}
   text-transform:uppercase;color:var(--orange);margin:.7rem 0 1rem}
 .weapon-panel p{margin:0;color:var(--muted);line-height:1.68;max-width:52ch}
 .weapon-stats{margin-top:22px;display:grid;gap:10px}
-.wstat{display:grid;grid-template-columns:92px 1fr 64px;gap:12px;align-items:center;font-family:var(--font);font-size:.68rem;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--faint)}
+.wstat{display:grid;grid-template-columns:92px 1fr 76px;gap:12px;align-items:center;font-family:var(--font);font-size:.68rem;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--faint)}
 .wstat .track{height:8px;background:rgba(255,255,255,.08);overflow:hidden}
 .wstat .fill{display:block;height:100%;background:linear-gradient(90deg,var(--orange-deep),var(--orange))}
-.wstat b{color:#cfe0ea;text-align:right;letter-spacing:.05em}
+.wstat b{color:#cfe0ea;text-align:right;letter-spacing:.05em;white-space:nowrap}
 .weapon-facts{display:flex;flex-wrap:wrap;gap:8px;margin-top:20px}
 .weapon-facts span{border:1px solid var(--line);border-radius:999px;padding:.5rem .8rem;font-family:var(--font);
   font-size:.68rem;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:#cfe0ea}
@@ -706,22 +707,22 @@ footer{background:#04070b;padding:clamp(44px,6vw,64px) 0 0}
       </div>
       <div class="radio reveal" aria-label="Radio message from Mira">
         <div class="who"><span>Radio · Mira — your handler</span><i aria-hidden="true"></i></div>
-        <p>“Pickup is hot — hostiles closing on the beacon. Hold your ground, I'm bringing you home.”</p>
+        <p>“Pickup is hot — hostiles closing on the beacon. Hold your ground or move fast.”</p>
       </div>
     </div>
     <div class="chapters">
       <a class="chapter reveal" data-n="01" href="https://rakeshkumar0804.github.io/NBS/?map=district&mode=story" aria-label="Play Chapter 01 in the game">
         <span class="no">Chapter 01</span><h3>District 09</h3>
         <p>The blackout starts here. Fight through silent streets to the relay terminal and find out who pulled the plug.</p><span class="chapter-go">Play chapter →</span></a>
-      <a class="chapter reveal" data-n="02" href="https://rakeshkumar0804.github.io/NBS/?map=harbor&mode=story" aria-label="Chapter 02 unlocks after Chapter 01">
+      <article class="chapter reveal chapter-locked" data-n="02" aria-label="Chapter 02 unlocks after Chapter 01">
         <span class="no">Chapter 02</span><h3>Dry Dock</h3>
-        <p>A ship that never sailed, containers stacked like walls, and patrols that know every corner. The signal is moving cargo.</p><span class="chapter-go">Unlocks after Chapter 01</span></a>
-      <a class="chapter reveal" data-n="03" href="https://rakeshkumar0804.github.io/NBS/?map=quarry&mode=story" aria-label="Chapter 03 unlocks after Chapter 02">
+        <p>A ship that never sailed, containers stacked like walls, and patrols that know every corner. The signal is moving cargo.</p><span class="chapter-go">Unlocks after Chapter 01</span></article>
+      <article class="chapter reveal chapter-locked" data-n="03" aria-label="Chapter 03 unlocks after Chapter 02">
         <span class="no">Chapter 03</span><h3>Redstone</h3>
-        <p>Red rock, long sightlines and nowhere to hide. If you can see the Citadel, the Citadel can see you.</p><span class="chapter-go">Unlocks after Chapter 02</span></a>
-      <a class="chapter reveal" data-n="04" href="https://rakeshkumar0804.github.io/NBS/?map=citadel&mode=story" aria-label="Chapter 04 unlocks after Chapter 03">
+        <p>Red rock, long sightlines and nowhere to hide. If you can see the Citadel, the Citadel can see you.</p><span class="chapter-go">Unlocks after Chapter 02</span></article>
+      <article class="chapter reveal chapter-locked" data-n="04" aria-label="Chapter 04 unlocks after Chapter 03">
         <span class="no">Chapter 04</span><h3>Citadel</h3>
-        <p>The source of the Black Signal. One fortress, one beacon, one last extraction. Finish it loud.</p><span class="chapter-go">Unlocks after Chapter 03</span></a>
+        <p>The source of the Black Signal. One fortress, one beacon, one last extraction. Finish it loud.</p><span class="chapter-go">Unlocks after Chapter 03</span></article>
     </div>
   </div>
 </section>
@@ -784,16 +785,17 @@ footer{background:#04070b;padding:clamp(44px,6vw,64px) 0 0}
   <div class="wrap">
     <div class="sec-head reveal">
       <span class="kicker">Ways to play</span>
-      <h2>One game.<br><em>Seven ways in.</em></h2>
+      <h2>One game.<br><em>Eight ways in.</em></h2>
     </div>
     <div class="mode-grid">
       <article class="mode reveal"><span class="no">Mode 01</span><h3>Story Campaign</h3><p>Four chapters, four checkpoints each. Mira on the radio, progress saved. Later chapters unlock as you clear them. <a class="mode-go" href="https://rakeshkumar0804.github.io/NBS/?map=district&mode=story">Play →</a></p></article>
       <article class="mode reveal"><span class="no">Mode 02</span><h3>Endless Frontline</h3><p>One life, no kill limit. Capture zones, earn supplies, beat your best score. <a class="mode-go" href="https://rakeshkumar0804.github.io/NBS/?map=district&mode=frontline">Play →</a></p></article>
       <article class="mode reveal"><span class="no">Mode 03</span><h3>Wave Defense</h3><p>Guard one point against growing waves. How many waves can you hold? <a class="mode-go" href="https://rakeshkumar0804.github.io/NBS/?map=district&mode=frontline&challenge=wave">Play →</a></p></article>
-      <article class="mode reveal"><span class="no">Mode 04</span><h3>Daily Challenge</h3><p>The same fight for everyone, fresh every day. Beat your best and come back tomorrow. <a class="mode-go" href="https://rakeshkumar0804.github.io/NBS/?map=district&mode=frontline&challenge=daily">Play →</a></p></article>
+      <article class="mode reveal"><span class="no">Mode 04</span><h3>Daily Challenge</h3><p>The same seeded fight on the same map and difficulty, fresh every day. Beat your best and come back tomorrow. <a class="mode-go" href="https://rakeshkumar0804.github.io/NBS/?map=district&mode=frontline&challenge=daily">Play →</a></p></article>
       <article class="mode reveal"><span class="no">Mode 05</span><h3>40 Missions</h3><p>Eight short missions on each of the five maps. Clear one to unlock the next. <a class="mode-go" href="https://rakeshkumar0804.github.io/NBS/?map=district&mode=campaign">Play →</a></p></article>
       <article class="mode reveal"><span class="no">Mode 06</span><h3>Duel — 1v1 vs AI</h3><p>First to 5 rounds on Green Hollow, a grassland arena with a hill, a broken house and a centre zone. Same kit both sides: your primary, a pistol, frag, smoke and molotov. No medkits, no regen. <a class="mode-go" href="https://rakeshkumar0804.github.io/NBS/?map=duel&amp;mode=duel&amp;play=1">Play →</a></p></article>
       <article class="mode reveal"><span class="no">Mode 07</span><h3>Combat Academy</h3><p>Live-fire practice with respawns. Movement, aim and cover — learn fast, leave any time. <a class="mode-go" href="https://rakeshkumar0804.github.io/NBS/?map=combat&return=district">Play →</a></p></article>
+      <article class="mode reveal"><span class="no">Mode 08</span><h3>Target Range</h3><p>Aim, recoil and grenade drills at 10/25/50 metres. No incoming damage, unlimited ammo. <a class="mode-go" href="https://rakeshkumar0804.github.io/NBS/?map=training&return=district">Play →</a></p></article>
     </div>
     <div class="systems reveal">
       <h3>Serious systems</h3>
@@ -804,6 +806,7 @@ footer{background:#04070b;padding:clamp(44px,6vw,64px) 0 0}
         <li><b>Extraction fights back</b> — the last seconds are loudest</li>
         <li><b>Spatial audio</b> — subtitled radio too</li>
         <li><b>Reduced motion</b> — shake can be turned down</li>
+        <li><b>XP, levels &amp; badges</b> — progression and a daily streak, saved on your device</li>
       </ul>
     </div>
   </div>
@@ -828,12 +831,12 @@ footer{background:#04070b;padding:clamp(44px,6vw,64px) 0 0}
         <span class="kicker">Controls</span>
         <h2 class="ctrl-h2">Keyboard + mouse.<br><em>That's the game.</em></h2>
         <p class="lede">NBS is built for keyboard and mouse first. If you have played any PC shooter, you already know how to play.</p>
-        <p class="ctrl-summary"><b>NBS: Nine Blocks Silent</b> is a free tactical FPS in your browser, solo against AI. Fight through the 4-chapter Black Signal story across 5 maps with 6 weapons and 7 modes — Story, Endless Frontline, Wave Defense, Daily Challenge, Missions, Duel (1v1 vs AI on the Green Hollow grassland arena) and Combat Academy. New players should start with Story, Chapter 01 in District 09.</p>
+        <p class="ctrl-summary"><b>NBS: Nine Blocks Silent</b> is a free tactical FPS in your browser, solo against AI. Fight through the 4-chapter Black Signal story across 5 maps with 6 weapons and 8 ways to play — Story, Endless Frontline, Wave Defense, Daily Challenge, Missions, Duel (1v1 vs AI on the Green Hollow grassland arena), Combat Academy and the Target Range. New players should start with Story, Chapter 01 in District 09.</p>
       </div>
       <div class="honest reveal">
         <h3>The honest bit about touch</h3>
         <p>Basic touch controls exist, so you can try NBS on a phone or tablet.</p>
-        <p>But <b>crouch and peek are keyboard-only for now</b>, and the full game is designed around a mouse. For the real fight, play on a computer.</p>
+        <p>Touch has a stick, drag-look, FIRE/AIM, <b>crouch and gyro aim</b> — peek is keyboard-only, and the full game is designed around a mouse. For the real fight, play on a computer.</p>
         <p>No download, no account, no payment. Open the link, click <b>Enter Lobby</b>, and you are in.</p>
         <a class="btn btn-orange" href="https://rakeshkumar0804.github.io/NBS/">Open the game →</a>
       </div>
@@ -866,7 +869,7 @@ footer{background:#04070b;padding:clamp(44px,6vw,64px) 0 0}
       <div class="faq-grid">
         <div class="faq-item"><h3><button class="faq-q" aria-expanded="false" aria-controls="faqPanel1"><span>Is NBS free to play?</span><span class="faq-icon" aria-hidden="true">+</span></button></h3><div class="faq-panel" id="faqPanel1" role="region" hidden><div class="faq-inner"><p class="faq-a">Yes. NBS is free to play in your browser. There is no payment, and nothing to buy.</p></div></div></div>
         <div class="faq-item"><h3><button class="faq-q" aria-expanded="false" aria-controls="faqPanel2"><span>Do I need to download NBS?</span><span class="faq-icon" aria-hidden="true">+</span></button></h3><div class="faq-panel" id="faqPanel2" role="region" hidden><div class="faq-inner"><p class="faq-a">No download and no account. Open the game link, click Enter Lobby, and you are in.</p></div></div></div>
-        <div class="faq-item"><h3><button class="faq-q" aria-expanded="false" aria-controls="faqPanel3"><span>Can I play NBS on my phone?</span><span class="faq-icon" aria-hidden="true">+</span></button></h3><div class="faq-panel" id="faqPanel3" role="region" hidden><div class="faq-inner"><p class="faq-a">Basic touch controls work on a phone or tablet, but crouch and peek are keyboard-only for now. For the real fight, a computer with keyboard and mouse is best.</p></div></div></div>
+        <div class="faq-item"><h3><button class="faq-q" aria-expanded="false" aria-controls="faqPanel3"><span>Can I play NBS on my phone?</span><span class="faq-icon" aria-hidden="true">+</span></button></h3><div class="faq-panel" id="faqPanel3" role="region" hidden><div class="faq-inner"><p class="faq-a">Touch controls work on a phone or tablet — stick, drag-look, FIRE/AIM, crouch and gyro aim; peek is keyboard-only. For the real fight, a computer with keyboard and mouse is best.</p></div></div></div>
         <div class="faq-item"><h3><button class="faq-q" aria-expanded="false" aria-controls="faqPanel4"><span>Can I play NBS with friends?</span><span class="faq-icon" aria-hidden="true">+</span></button></h3><div class="faq-panel" id="faqPanel4" role="region" hidden><div class="faq-inner"><p class="faq-a">Not yet. NBS is solo against AI right now, but multiplayer with friends is being worked on.</p></div></div></div>
         <div class="faq-item"><h3><button class="faq-q" aria-expanded="false" aria-controls="faqPanel5"><span>Is NBS safe to play?</span><span class="faq-icon" aria-hidden="true">+</span></button></h3><div class="faq-panel" id="faqPanel5" role="region" hidden><div class="faq-inner"><p class="faq-a">Yes. The game runs in your browser with no download or install, and your progress is saved on your own device, in your browser.</p></div></div></div>
         <div class="faq-item"><h3><button class="faq-q" aria-expanded="false" aria-controls="faqPanel6"><span>Will my progress be saved?</span><span class="faq-icon" aria-hidden="true">+</span></button></h3><div class="faq-panel" id="faqPanel6" role="region" hidden><div class="faq-inner"><p class="faq-a">Yes. Your story progress, records and settings are saved in the same browser on the same device. If you clear your browser data, or switch to another browser or device, that saved progress will not carry over.</p></div></div></div>
@@ -921,9 +924,9 @@ footer{background:#04070b;padding:clamp(44px,6vw,64px) 0 0}
     <div class="news-grid">
       <a class="news-card reveal" href="https://rakeshkumar0804.github.io/NBS/">
         <img src="media/district09.jpg?v=hud1" alt="District 09 combat in NBS" loading="lazy">
-        <time>24 Dec 2026 · Lobby</time>
-        <h3>New players now start with Story</h3>
-        <p>New here? The game now starts you on the story, so your first fight is one click away. Played before? It remembers where you left off.</p><span class="more">Play it now <i>→</i></span></a>
+        <time>28 Dec 2026 · Progression</time>
+        <h3>XP, levels, badges and a daily streak</h3>
+        <p>Missions, chapters, duels and runs now earn XP. Level up, unlock badges and keep a daily streak — shown in the lobby, saved on your device.</p><span class="more">Play it now <i>→</i></span></a>
       <a class="news-card reveal" href="https://rakeshkumar0804.github.io/NBS/">
         <img src="media/citadel.jpg?v=hud1" alt="Citadel combat in NBS" loading="lazy">
         <time>24 Dec 2026 · Maps</time>
@@ -1036,7 +1039,7 @@ footer{background:#04070b;padding:clamp(44px,6vw,64px) 0 0}
     var spy = new IntersectionObserver(function(entries){
       entries.forEach(function(e){
         if (!e.isIntersecting) return;
-        Object.keys(spyLinks).forEach(function(k){ spyLinks[k].classList.toggle("active", k === e.target.id); });
+        Object.keys(spyLinks).forEach(function(k){ var on=k===e.target.id; spyLinks[k].classList.toggle("active", on); if(on)spyLinks[k].setAttribute("aria-current","true"); else spyLinks[k].removeAttribute("aria-current"); });
       });
     }, {rootMargin:"-40% 0px -55% 0px"});
     ["game","maps","weapons","modes","news","contact"].forEach(function(id){
@@ -1175,7 +1178,7 @@ footer{background:#04070b;padding:clamp(44px,6vw,64px) 0 0}
      kicker:"Battlefield 05 · Power grid",
      desc:"Transformers, insulators and steel towers in orange dust. Every lane is a sightline, every box of cover hums with power.",
      tags:["Open lanes","Hard cover","Dusk light"],
-     clip:"media/substation.mp4", poster:"media/substation.jpg"}
+     clip:"media/substation.mp4?v=hud1", poster:"media/substation.jpg?v=hud1"}
   ];
   var mapList = document.getElementById("mapList");
   var mapKicker = document.getElementById("mapKicker"),
@@ -1483,7 +1486,7 @@ footer{background:#04070b;padding:clamp(44px,6vw,64px) 0 0}
   var started=false;
   function start(){
     if(started) return; started=true;
-    Promise.all([import('../vendor/three.module.js'), import('../weapons-view.js?v=32.4')]).then(function(mods){
+    Promise.all([import('../vendor/three.module.js'), import('../weapons-view.js?v=38.9')]).then(function(mods){
       var THREE=mods[0], build=mods[1].buildWeaponModels;
       var art=document.getElementById('weaponArt'); if(!art) return;
       var canvas=document.createElement('canvas');

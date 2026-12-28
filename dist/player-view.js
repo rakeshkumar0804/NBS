@@ -1,5 +1,5 @@
 import * as THREE from './vendor/three.module.js';
-import {buildWeaponModels} from './weapons-view.js?v=32.4';
+import {buildWeaponModels} from './weapons-view.js?v=38.9';
 // GLTFLoader + MeshoptDecoder are dynamically imported inside
 // loadRiggedOperator() so ~190KB of loader code stays off the
 // title-screen critical path; the model itself is already deferred.
@@ -441,7 +441,7 @@ export function buildPlayerView({THREE,scene,agents,muzzleMat,renderer,camera}){
  const guns=buildWeaponModels({THREE,camera:holder,muzzleMat,displayOnly:true});
  for(const model of guns.values()){
   model.root.position.set(.16,.02,-.23);model.root.scale.setScalar(.72);
-  model.root.traverse(o=>{if(o.isMesh){o.castShadow=o.receiveShadow=true;}});
+  model.root.traverse(o=>{if(o.isMesh){o.castShadow=o.receiveShadow=true;o.frustumCulled=false;}});
  }
  const medkit=new THREE.Group();agent.pose.add(medkit);medkit.position.set(.08,-.13,-.35);
  add(medkit,box,new THREE.MeshStandardMaterial({color:'#dbe3d8',roughness:.85}),'player-medkit-body',[0,0,0],[.23,.15,.12]);
@@ -450,12 +450,12 @@ export function buildPlayerView({THREE,scene,agents,muzzleMat,renderer,camera}){
  medkit.visible=false;
 
  const TPP_WEAPON_POSE={
-  rifle:{scale:.41,pos:[.13,.0,-.30]},
-  smg:{scale:.43,pos:[.12,.0,-.27]},
-  shotgun:{scale:.38,pos:[.13,.0,-.30]},
-  marksman:{scale:.38,pos:[.13,.0,-.31]},
-  lmg:{scale:.36,pos:[.14,-.01,-.31]},
-  sidearm:{scale:.44,pos:[.12,.0,-.24]}
+  rifle:{scale:.62,pos:[.20,-.02,-.44]},
+  smg:{scale:.64,pos:[.19,-.02,-.40]},
+  shotgun:{scale:.58,pos:[.20,-.02,-.44]},
+  marksman:{scale:.58,pos:[.20,-.02,-.46]},
+  lmg:{scale:.54,pos:[.21,-.03,-.46]},
+  sidearm:{scale:.58,pos:[.18,-.02,-.34]}
  };
  let active=guns.get('rifle'),fireUntil=0;
  const riggedLoadStarted=typeof performance!=='undefined'?performance.now():0;const rigged={root:new THREE.Group(),ready:false,prewarmed:false,prewarmMs:0,mixer:null,lowerActions:{},upperActions:{},actionWeights:new Map(),weaponMount:null,body:null,leftHand:null,rightHand:null,handDriven:false,parts:[],animationSource:'none',loadError:null,debugMetrics:null};
@@ -512,8 +512,8 @@ export function buildPlayerView({THREE,scene,agents,muzzleMat,renderer,camera}){
   let source=null,bodyScene=null;
   try{
    const [{GLTFLoader},{MeshoptDecoder}]=await Promise.all([
-    import('./vendor/GLTFLoader.js?v=31.6'),
-    import('./vendor/meshopt_decoder.module.js?v=31.6')
+    import('./vendor/GLTFLoader.js?v=38.9'),
+    import('./vendor/meshopt_decoder.module.js?v=38.9')
    ]);
    const loader=new GLTFLoader();loader.setMeshoptDecoder(MeshoptDecoder);
    // Use the complete soldier with its own native animation rig. The separate
@@ -561,7 +561,7 @@ export function buildPlayerView({THREE,scene,agents,muzzleMat,renderer,camera}){
     const pose=TPP_WEAPON_POSE[id]||TPP_WEAPON_POSE.rifle;
     model.root.position.set(...pose.pos);
     model.root.scale.setScalar(pose.scale);
-    model.root.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true;}});
+    model.root.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true;o.frustumCulled=false;}});
     rigged.weaponMount.add(model.root);
    }
    const warmStarted=performance.now();

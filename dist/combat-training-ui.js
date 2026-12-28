@@ -1,12 +1,13 @@
-import {COMBAT_PRESSURE,formatCombatTime,nearCombatExit} from './combat-training.js?v=38.8';
-import {COMBAT_WORLD} from './world-combat.js?v=31.6';
-import {MAPS} from './map-catalog.js?v=38.8';
+import {COMBAT_PRESSURE,formatCombatTime,nearCombatExit} from './combat-training.js?v=38.9';
+import {COMBAT_WORLD} from './world-combat.js?v=38.9';
+import {MAPS} from './map-catalog.js?v=38.9';
 const $=id=>document.getElementById(id);
 export function createCombatTrainingUI({map,getGame,getMode,onOpen,onRestart,onResume,onTitle,onLeave,onRefill}){
  const returnId=MAPS.find(m=>m.id===new URLSearchParams(location.search).get('return'))?.id||'district';
- const rangeUrl='?map=training&return='+returnId,combatUrl='?map=combat&return='+returnId;
+ const freshSuffix=new URLSearchParams(location.search).get('fresh')==='1'?'&fresh=1':'';
+ const rangeUrl='?map=training&return='+returnId+freshSuffix,combatUrl='?map=combat&return='+returnId+freshSuffix;
  $('combat-training-link').href=combatUrl;$('range-combat-link').href=combatUrl;
- $('combat-back-range').href=rangeUrl;$('combat-panel-range').href=rangeUrl;$('combat-back-missions').href='?map='+returnId;
+ $('combat-back-range').href=rangeUrl;$('combat-panel-range').href=rangeUrl;$('combat-back-missions').href='?map='+returnId+freshSuffix;
  $('combat-menu-button').onclick=onOpen;$('combat-retry').onclick=()=>onRestart($('combat-difficulty').value);$('combat-resume').onclick=onResume;$('combat-title').onclick=onTitle;$('combat-leave').onclick=onLeave;$('combat-refill').onclick=onRefill;
  function drawLayout(){
   const c=$('academy-layout').getContext('2d'),s=3.15,ox=134,oz=135;c.clearRect(0,0,520,270);c.fillStyle='#0c202a';c.fillRect(0,0,520,270);c.strokeStyle='#91b3bc28';c.strokeRect(ox-32*s,oz-36*s,64*s,72*s);

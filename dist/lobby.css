@@ -316,6 +316,16 @@ body:has(#opening[data-state=playing]:not([hidden])) #menu{opacity:0;pointer-eve
 .profile-streak span{font:11px Arial;color:#c8d4da}
 .profile-streak small{font:10px Arial;color:#9eb0b9}
 .profile-badges{display:flex;align-items:center;flex-wrap:wrap;gap:6px;margin-left:auto}
-.profile-badge{display:grid;place-items:center;width:24px;height:24px;border:1px solid #e4ad7d66;color:var(--lobby-amber);font:11px Arial;background:#d99b6414}
+.profile-badge{display:inline-flex;align-items:center;gap:4px;min-height:24px;padding:2px 7px;border:1px solid #e4ad7d66;color:var(--lobby-amber);font:11px Arial;background:#d99b6414}
 .profile-badges small{font:10px Arial;color:#9eb0b9;margin-left:4px}
 @media(max-width:560px){.lobby-profile{gap:8px 14px;padding:10px 12px}.profile-level b,.profile-streak b{font-size:17px}.profile-xp{flex-basis:100%;order:3}.profile-badges{margin-left:0;order:4}.profile-streak small{display:none}}
+
+/* Desktop deep-check lobby/title polish. */
+#opening[data-state=title]{background-position:62% center}
+#opening .cinema-title-art{background:linear-gradient(90deg,#05090ee6 0,#05090e99 34%,#05090e33 62%,#05090e14 100%),linear-gradient(180deg,#05090e99 0,transparent 18%,transparent 82%,#05090eb3 100%)}
+#lobby-map-slot .map-choice.duel-disabled{opacity:.48;filter:grayscale(.55);pointer-events:none;cursor:not-allowed}
+#lobby-map-slot .map-choice.duel-disabled small::after{content:' · DUEL USES GREEN HOLLOW';color:#a8d58a;font-weight:700}
+.map-hero img,#lobby-map-preview{filter:brightness(1.16) saturate(1.07)}
+.armory-display canvas{filter:brightness(1.18) saturate(1.05)}
+.armory-selected b{font-size:18px}.armory-selected span{font-size:12px}
+.drawer-header h2{line-height:1.15;padding-bottom:2px}

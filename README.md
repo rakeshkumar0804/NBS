@@ -53,7 +53,7 @@ Serve `dist/` over HTTP (opening `index.html` as a `file://` URL will not work):
 python3 -m http.server 8000 --directory dist
 ```
 
-Then open http://localhost:8000 — desktop browser with WebGL 2, keyboard and mouse recommended. Basic touch controls are included (crouch and peek are keyboard-only for now).
+Then open http://localhost:8000 — desktop browser with WebGL 2, keyboard and mouse recommended. Touch controls are included (stick, drag-look, FIRE/AIM, crouch, gyro aim and pause buttons; peek is keyboard-only).
 
 ## Tests
 
@@ -62,7 +62,7 @@ npm run check
 npm test
 ```
 
-No dependency installation needed. The suite has **377 passing automated tests** plus a source check (module syntax, relative imports, interface IDs, duplicate HTML IDs). Coverage includes weapon cadence and reload interruption, enemy perception and cover behavior, reachable spawns and full campaign progression, story checkpoints, lobby routing, and bounded render resources.
+No dependency installation needed. The suite has **397 passing automated tests** plus a source check (module syntax, relative imports, interface IDs, duplicate HTML IDs). Coverage includes weapon cadence and reload interruption, enemy perception and cover behavior, reachable spawns and full campaign progression, story checkpoints, lobby routing, and bounded render resources.
 
 Focused traversal checks:
 

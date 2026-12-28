@@ -1,4 +1,4 @@
-import {OpeningFlow,OPENING_DURATION,OPENING_SHOTS} from './opening-flow.js?v=31.6';
+import {OpeningFlow,OPENING_DURATION,OPENING_SHOTS} from './opening-flow.js?v=38.9';
 const $=id=>document.getElementById(id);
 const CAPTIONS=[
  ['04:17 · DISTRICT 09','Nine blocks went silent.'],
@@ -8,7 +8,8 @@ const CAPTIONS=[
 ];
 const safeStorage=name=>{try{return window[name];}catch{return null;}};
 export function createOpening({settings,sound,onBegin,onEnd,onEnableAudio}){
- const flow=new OpeningFlow(safeStorage('localStorage'),safeStorage('sessionStorage'));
+ const fresh=new URLSearchParams(location.search).get('fresh')==='1';
+ const flow=new OpeningFlow(safeStorage('localStorage'),safeStorage('sessionStorage'),fresh);
  const root=$('opening'),shots=[...root.querySelectorAll('.cinema-shot')];
  let lastShot=-1,wasHidden=false,ready=true;
  const reduced=()=>{root.classList.toggle('cinema-reduced',settings.reducedMotion);};
@@ -56,6 +57,8 @@ export function createOpening({settings,sound,onBegin,onEnd,onEnableAudio}){
    $('opening-loading').textContent='WASD MOVE · MOUSE AIM · CLICK FIRE';
    // Execute a click queued by the inline title-boot script while the
    // engine modules were still downloading.
+   if(boot&&typeof boot.sound==='boolean'&&boot.sound!==settings.sound)onEnableAudio(boot.sound);
+   audioLabel();
    const intent=boot?.intent;if(boot)boot.intent=null;
    if(intent==='enter')$('opening-enter').click();
    else if(intent==='watch')replay();

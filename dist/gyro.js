@@ -84,14 +84,22 @@ export function gyroRateYawPitch(beta,gamma,screenAngle=90){
 }
 export function createGyroTracker(){
  const yaw=createAxis(GYRO_TUNING.yaw),pitch=createAxis(GYRO_TUNING.pitch);
- let calibrating=true,rateTime=null,biasYaw=0,biasPitch=0,rateYaw=0,ratePitch=0;
+ let calibrating=true,rateTime=null,biasYaw=0,biasPitch=0,rateYaw=0,ratePitch=0,biasSamples=0;
+ // Bias is learned ONLY from near-still samples. Seeding it from a moving
+ // phone (the old first-sample seed) baked that motion in as a permanent
+ // spin. Until enough still samples arrive, bias stays 0 and the tremor
+ // deadband below absorbs standstill drift.
+ const learnBias=r=>{
+  if(Math.hypot(r.yawRate,r.pitchRate)>3)return false; // moving: never learn
+  const k=biasSamples<30?.25:.02; // wider/faster re-learn while young
+  biasYaw+=(r.yawRate-biasYaw)*k;biasPitch+=(r.pitchRate-biasPitch)*k;
+  biasSamples++;return true;
+ };
  const feedRate=(beta,gamma,screenAngle=90,{active=true,now=Date.now()}={})=>{
   const r=gyroRateYawPitch(beta,gamma,screenAngle);if(!r)return null;
-  if(calibrating||!active||rateTime===null){rateTime=now;rateYaw=0;ratePitch=0;if(calibrating){biasYaw=r.yawRate;biasPitch=r.pitchRate;}calibrating=false;return null;}
+  if(calibrating||!active||rateTime===null){rateTime=now;rateYaw=0;ratePitch=0;if(calibrating){biasYaw=0;biasPitch=0;biasSamples=0;learnBias(r);}calibrating=false;return null;}
   const dt=Math.max(1/240,Math.min(.05,(now-rateTime)/1000));rateTime=now;
-  // Slow bias learning while near-still kills standstill drift.
-  if(Math.abs(r.yawRate-biasYaw)<2)biasYaw+=(r.yawRate-biasYaw)*.02;
-  if(Math.abs(r.pitchRate-biasPitch)<2)biasPitch+=(r.pitchRate-biasPitch)*.02;
+  learnBias(r);
   let yr=r.yawRate-biasYaw,pr=r.pitchRate-biasPitch;
   if(Math.abs(yr)<.35)yr=0;if(Math.abs(pr)<.35)pr=0; // tremor deadband deg/s
   // Adaptive smoothing on the rate: heavy when slow, light when fast.
@@ -103,7 +111,8 @@ export function createGyroTracker(){
  };
  const snapAll=(cur,now)=>{yaw.snap(cur.yaw,now);pitch.snap(cur.pitch,now);};
  return{
-  recalibrate(){calibrating=true;rateTime=null;rateYaw=0;ratePitch=0;},
+  recalibrate(){calibrating=true;rateTime=null;rateYaw=0;ratePitch=0;biasYaw=0;biasPitch=0;biasSamples=0;},
+  get bias(){return{yaw:biasYaw,pitch:biasPitch,samples:biasSamples};},
   feedRate,
   get calibrating(){return calibrating;},
   feed(alpha,beta,gamma,{active=true,now=Date.now()}={}){

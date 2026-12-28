@@ -42,7 +42,9 @@ void main(){
  // Horizon haze band keeps distant geometry seated in the sky colour.
  col=mix(col,uHorizon,exp(-abs(h)*7.0)*.45);
  vec2 p=d.xz/(.24+max(h,0.0))*2.6+vec2(uTime*.006,uTime*.0022);
- float n=noise(p)*.58+noise(p*2.13+7.0)*.27*uCloudDetail+noise(p*4.31+13.0)*.15*uCloudDetail;
+ float n=noise(p)*.58;
+ if(uCloudDetail>.25)n+=noise(p*2.13+7.0)*.27; // balanced+: 2nd octave
+ if(uCloudDetail>.75)n+=noise(p*4.31+13.0)*.15; // high only: 3rd octave; low skips both
  float clouds=smoothstep(.46,.72,n)*smoothstep(.015,.2,h)*uCloudAmount;
  col=mix(col,uCloudColor,clouds*.82);
  float sunAmount=max(dot(d,normalize(uSunDir)),0.0);
@@ -92,7 +94,7 @@ export function buildSky(THREE,scene,palette){
    // Low drops image-based fill (one shader recompile on a settings
    // change) and the finer cloud octaves; the dome itself stays.
    scene.environment=quality==='low'?null:env;
-   uniforms.uCloudDetail.value=quality==='low'?.55:1;
+   uniforms.uCloudDetail.value=quality==='low'?0:quality==='balanced'?.5:1;
   }};
 }
 

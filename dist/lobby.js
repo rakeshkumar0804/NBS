@@ -1,8 +1,8 @@
-import {createArmoryPreview} from './armory-preview.js?v=33.6';
-import {mapDestination,trainingDestination,STORY_MAPS} from './lobby-navigation.js?v=38.8';
-import {MAPS,DUEL_MAP,progressStorageKey} from './map-catalog.js?v=38.8';
-import {STORY_CHAPTERS,STORY_ORDER,storyChapterAccess,cleanStorySave} from './story.js?v=38.8';
-import {loadProfile,profileSummary} from './progression.js?v=38.8';
+import {createArmoryPreview} from './armory-preview.js?v=38.9';
+import {mapDestination,trainingDestination,STORY_MAPS} from './lobby-navigation.js?v=38.9';
+import {MAPS,DUEL_MAP,progressStorageKey} from './map-catalog.js?v=38.9';
+import {STORY_CHAPTERS,STORY_ORDER,storyChapterAccess,cleanStorySave} from './story.js?v=38.9';
+import {loadProfile,profileSummary} from './progression.js?v=38.9';
 const $=id=>document.getElementById(id);
 // Banner line follows the selected mode so it never describes story flow
 // while Endless/Missions is selected.
@@ -30,7 +30,7 @@ export function createLobbyUI({map,settings,getRunMode,getStartHere,sound,onWeap
  move('loadout-options','lobby-weapons-slot');$('lobby-magazine-slot').append(document.querySelector('.magazine-row'));
  move('lobby-loadout','lobby-armory-slot');$('lobby-loadout').open=true;
  $('lobby-run-slot').append(document.querySelector('.frontline-run-choice'));move('training-menu-options','lobby-drill-slot');
- for(const id of ['story-board','campaign-board','training-menu','combat-training-menu'])move(id,'lobby-deployment-pane');
+ for(const id of ['story-board','campaign-board','duel-board','training-menu','combat-training-menu'])move(id,'lobby-deployment-pane');
  move('training-link','lobby-range-slot');move('practice','lobby-explore-slot');move('foundry-tour','lobby-explore-slot');
  $('training-link').querySelector('span').textContent='Target range';$('training-link').querySelector('small').textContent='Aim, recoil & grenade drills';
  move('opening-replay','lobby-replay-slot');move('controls-button','lobby-guide-slot');
@@ -53,14 +53,14 @@ export function createLobbyUI({map,settings,getRunMode,getStartHere,sound,onWeap
   bar.setAttribute('aria-valuemin','0');bar.setAttribute('aria-valuemax','100');
   bar.setAttribute('aria-label',`Level ${summary.level} progress`);
   add(xp,xpRow,bar);
-  if(summary.lastGain)xp.appendChild(el('small','profile-last',`Last: +${summary.lastGain.xp} XP · ${summary.lastGain.label}`));
+  if(summary.lastGain)xp.appendChild(el('small','profile-last',`Last: +${summary.lastGain.xp} XP · ${summary.lastGain.label} · ${summary.lastGain.day}`));
   const streak=el('div','profile-streak');
   add(streak,el('b',null,String(summary.streak)),el('span',null,'day streak'),
    el('small',null,summary.dailyClaimed?'Daily reward claimed ✓':summary.streakAtRisk?'Play today to keep it':'Daily reward waiting'));
   const badges=el('div','profile-badges');
   if(summary.badges.length){
    for(const badge of summary.badges.slice(-8)){
-    const chip=el('span','profile-badge',badge.icon);chip.title=`${badge.label} — ${badge.desc}`;badges.appendChild(chip);
+    const chip=el('span','profile-badge',`${badge.icon} ${badge.label}`);chip.title=`${badge.label} — ${badge.desc}`;chip.setAttribute('aria-label',`${badge.label}: ${badge.desc}`);badges.appendChild(chip);
    }
    badges.appendChild(el('small',null,`${summary.badges.length}/${summary.badgeTotal} badges`));
   }else badges.appendChild(el('small',null,'No badges yet — clear a mission'));
@@ -77,8 +77,9 @@ export function createLobbyUI({map,settings,getRunMode,getStartHere,sound,onWeap
   returnFocus=document.activeElement;pane=which;sound.start();sound.sound('weapon');
   $('lobby-drawer').hidden=false;$('lobby-shell').inert=true;$('masthead').inert=true;
   for(const name of ['armory','training','deployment'])$('lobby-'+name+'-pane').hidden=name!==which;
-  const titles={armory:'Weapon details',training:'Training',deployment:map.training?'Target range':map.combatTraining?'Combat academy':getRunMode()==='story'?'Black Signal':getRunMode()==='frontline'?'Endless: rules & records':'Mission briefing'};
-  $('lobby-drawer-title').textContent=titles[which];$('lobby-drawer-eyebrow').textContent='NBS / '+map.name.toUpperCase();
+  const runMode=getRunMode(),headerMap=runMode==='duel'?DUEL_MAP:selectedMap();
+  const titles={armory:'Weapon details',training:'Training',deployment:map.training?'Target range':map.combatTraining?'Combat academy':runMode==='duel'?'Duel briefing':runMode==='story'?'Black Signal':runMode==='frontline'?'Endless: rules & records':'Mission briefing'};
+  $('lobby-drawer-title').textContent=titles[which];$('lobby-drawer-eyebrow').textContent='NBS / '+(map.training||map.combatTraining?map.name:headerMap.name).toUpperCase();
   $('lobby-drawer-summary').textContent=which==='armory'?'Choose your weapon in the lobby. Switch with 1–6 in a match.':which==='training'?'Choose a dedicated aim range, live-fire arena or free-roam route.':'Your progress is saved on this browser.';
   $('lobby-armory').setAttribute('aria-expanded',String(which==='armory'));$('lobby-training').setAttribute('aria-expanded',String(which==='training'));
   $('lobby-drawer-close').focus();$('lobby-drawer').querySelector('.drawer-scroll').scrollTop=0;
@@ -101,6 +102,7 @@ export function createLobbyUI({map,settings,getRunMode,getStartHere,sound,onWeap
  // range for a battlefield is a different world, not a selection change.
  $('map-options').addEventListener('click',e=>{
   if(map.training||map.combatTraining)return;
+  if(getRunMode()==='duel'){e.preventDefault();return;}
   if(e.defaultPrevented||e.button>0||e.metaKey||e.ctrlKey||e.shiftKey||e.altKey)return;
   const link=e.target.closest?.('a.map-choice');if(!link)return;
   const id=link.dataset.map||new URL(link.href).searchParams.get('map');
@@ -180,9 +182,9 @@ export function createLobbyUI({map,settings,getRunMode,getStartHere,sound,onWeap
    setBanner({src:hero.dataset.capturedSrc,alt:map.name+' arena, captured from the game',badge:hero.dataset.capturedBadge||'IN-GAME VIEW',...bannerText});
   }else setBanner({src:null,...bannerText});
   const returnMap=training?(new URLSearchParams(location.search).get('return')||'district'):sel.id;
-  $('training-link').hidden=false;$('training-link').href=trainingDestination('range',returnMap);
-  $('lobby-combat-link').href=trainingDestination('combat',returnMap);
-  $('drawer-training-range').href=trainingDestination('range',returnMap);$('drawer-training-combat').href=trainingDestination('combat',returnMap);
+  $('training-link').hidden=false;$('training-link').href=trainingDestination('range',returnMap,freshSim);
+  $('lobby-combat-link').href=trainingDestination('combat',returnMap,freshSim);
+  $('drawer-training-range').href=trainingDestination('range',returnMap,freshSim);$('drawer-training-combat').href=trainingDestination('combat',returnMap,freshSim);
   $('training-link').classList.toggle('selected',!!map.training);$('lobby-combat-link').classList.toggle('selected',!!map.combatTraining);
   $('lobby-selection-tag').textContent=duel?'1V1 VS AI':training?'TRAINING':story?(access?CHAPTER_LABEL[sel.id][0]+(access.locked?' · LOCKED':''):'NO STORY CHAPTER'):frontline?'NO KILL LIMIT':previewing?`${clearedCount(sel.id)} / 8 CLEARED`:$('campaign-progress').textContent;
   $('lobby-selection-name').textContent=duel?'Duel — Green Hollow':training?(map.training?'Choose a drill':'Live combat practice'):story?(access?CHAPTER_LABEL[sel.id][1]:'Endless on Substation'):frontline?'Endless combat':$('deployment-name').textContent.toLowerCase().replace(/(^|\s)\S/g,c=>c.toUpperCase());
@@ -197,15 +199,31 @@ export function createLobbyUI({map,settings,getRunMode,getStartHere,sound,onWeap
   $('lobby-mission-select').disabled=previewing;
   for(const link of $('map-options').querySelectorAll('a')){
    const id=link.dataset.map||new URL(link.href).searchParams.get('map');
-   link.href=mapDestination(id,training?'frontline':run,$('frontline-daily').getAttribute('aria-pressed')==='true',!!getStartHere?.());
+   link.href=mapDestination(id,training?'frontline':run,$('frontline-daily').getAttribute('aria-pressed')==='true',!!getStartHere?.(),$('frontline-wave')?.getAttribute('aria-pressed')==='true');
    const active=duel?false:training?id===map.id:id===sel.id;
    link.classList.toggle('selected',active);
    link.classList.toggle('chapter-locked',story&&!!storyChapterAccess(id,storySaves())?.locked);
+   link.classList.toggle('duel-disabled',duel);if(duel){link.setAttribute('aria-disabled','true');link.tabIndex=-1;}else{link.removeAttribute?.('aria-disabled');link.tabIndex=0;}
    if(active)link.setAttribute('aria-current','true');else link.removeAttribute?.('aria-current');
   }
   $('lobby-map-note').textContent=duel?'Green Hollow selected — Play starts the 1v1 duel. Battlefield maps return in Story, Endless and Missions.':story?(access?(access.locked?`Chapter ${access.chapter.number} is locked — clear Chapter ${access.clearFirst} first. Story: District 09 (Ch. 01) → Dry Dock (Ch. 02) → Redstone (Ch. 03) → Citadel (Ch. 04).`:`${CHAPTER_LABEL[sel.id][0]} on ${sel.name} selected — Play starts this chapter. Progress saves on this browser.`):'Substation has no story chapter — Play starts Endless on Substation.'):training?'Choose any battlefield above to return to the game.':previewing?`${sel.name} selected — it loads when you press Play.`:'Every map supports Endless and Missions.';
-  $('lobby-configure-label').textContent=training?'Training guide':story?(access?'Chapter details & checkpoint':'Rules & personal records'):frontline?'Rules & personal records':'Mission briefing & objectives';
+  $('lobby-configure-label').textContent=training?'Training guide':duel?'Duel briefing & rules':story?(access?'Chapter details & checkpoint':'Rules & personal records'):frontline?'Rules & personal records':'Mission briefing & objectives';
   $('lobby-deployment-note').textContent=story?(access?(access.locked?`LOCKED · CLEAR CHAPTER ${access.clearFirst} FIRST`:chapterCheckpoint?`CHECKPOINT SAVED · ${access.chapter.stages[chapterCheckpoint.stage].name.toUpperCase()}`:access.completed?'CHAPTER COMPLETE · REPLAY AVAILABLE':'FOUR CHECKPOINTS · PROGRESS SAVES ON THIS BROWSER'):'NO STORY CHAPTER ON SUBSTATION'):'';
+  if(story&&!access){
+   // Substation drawer must not show another map's chapter.
+   const board=$('story-board');
+   board.querySelector('.chapter-number').textContent='—';
+   board.querySelector('.chapter-art-caption span').textContent='SUBSTATION';
+   board.querySelector('.chapter-art-caption b').textContent='No story chapter';
+   board.querySelector('.chapter-coordinate').textContent='BLACK SIGNAL / NO CHAPTER HERE';
+   board.querySelector('.chapter-brief p').textContent='Substation has no Black Signal chapter. Play starts Endless here, or pick District 09, Dry Dock, Redstone or Citadel for the story.';
+   $('story-chapter-status').textContent='NO STORY CHAPTER';
+   $('story-save-status').textContent='NO STORY CHAPTER ON SUBSTATION';
+   $('story-new').hidden=true;
+   const future=board.querySelector('.story-future');
+   if(future){future.querySelector('b').textContent='01 / DISTRICT 09';future.querySelector('small').textContent='Story starts there';}
+   for(const step of Array.from($('story-route').children)){step.querySelector('b').textContent='—';step.querySelector('small').textContent='No chapter on Substation';step.classList.remove('done','current');}
+  }
   if(story&&access){
    // Chapter-details drawer follows the picked chapter, not the loaded map.
    const board=$('story-board'),chapter=access.chapter;
@@ -221,6 +239,7 @@ export function createLobbyUI({map,settings,getRunMode,getStartHere,sound,onWeap
    if(future){if(nextId){const next=STORY_CHAPTERS[nextId];future.querySelector('b').textContent=`${next.number} / ${next.mapName}`;future.querySelector('small').textContent=access.completed?'Next chapter · unlocked':'Next chapter · clear this chapter to unlock';}else{future.querySelector('b').textContent='CAMPAIGN COMPLETE';future.querySelector('small').textContent='The signal ends here';}}
    for(const [i,step] of Array.from($('story-route').children).entries()){const [title,sub]=chapter.route[i];step.querySelector('b').textContent=title;step.querySelector('small').textContent=sub;step.classList.toggle('done',!!chapterCheckpoint&&i<chapterCheckpoint.stage);step.classList.toggle('current',i===(chapterCheckpoint?.stage||0));}
   }
+  if(!training){const headerMap=duel?DUEL_MAP:sel;$('menu-location').textContent=headerMap.name.toUpperCase()+(duel?' / DUEL':story?' / BLACK SIGNAL':frontline?' / FRONTLINE':' / SOLO CAMPAIGN');$('operation-map').textContent='OPERATION / '+headerMap.name.toUpperCase();$('map-name').textContent=headerMap.name;$('map-description').textContent=headerMap.description;$('map-size').textContent=headerMap.tag+' · '+headerMap.size;$('map-playstyle').textContent=headerMap.style+' · '+headerMap.route;}
   const start=$('start').querySelector('span');
   if(duel){$('start').disabled=false;start.textContent='PLAY DUEL';}
   else if(training)start.textContent=map.training?'START TRAINING':'START COMBAT TRAINING';
@@ -228,11 +247,11 @@ export function createLobbyUI({map,settings,getRunMode,getStartHere,sound,onWeap
   else if(story){
    if(!access){$('start').disabled=false;start.textContent='PLAY ENDLESS';}
    else if(access.locked){$('start').disabled=true;start.textContent=`CLEAR CHAPTER ${access.clearFirst} FIRST`;}
-   else{$('start').disabled=false;start.textContent=(chapterCheckpoint?'CONTINUE':access.completed?'REPLAY':'PLAY')+` CH. ${access.chapter.number}`;}
+   else{$('start').disabled=false;start.textContent=((chapterCheckpoint&&!freshSim)?'CONTINUE':access.completed?'REPLAY':'PLAY')+` CH. ${access.chapter.number}`;}
   }
   else if(previewing){$('start').disabled=false;start.textContent='PLAY MISSIONS';}
   else if(!$('start').disabled)start.textContent='PLAY MISSION '+String(+$('lobby-mission-select').value+1).padStart(2,'0');
-  if(weapon){$('lobby-armory-name').textContent=weapon.name;$('lobby-armory-type').textContent=weapon.type+' / '+weapon.magazine+' ROUNDS';if(pane==='armory')preview?.show(weapon.id,settings.extendedMags);}
+  if(weapon){$('lobby-armory-name').textContent=weapon.name;$('lobby-armory-type').textContent=weapon.type+' / '+weapon.magazine+' ROUNDS'+(weapon.extended?' · EXTENDED':'');if(pane==='armory')preview?.show(weapon.id,settings.extendedMags);}
   for(const button of $('armory-weapon-options').querySelectorAll('button[data-weapon]')){const selected=button.dataset.weapon===(weapon?.id||settings.weapon);button.classList.toggle('selected',selected);button.setAttribute('aria-pressed',String(selected));}
  }
  return {render,close,open,selectMap,get active(){return !!pane;},get selectedMapId(){return selectedMapId;}};

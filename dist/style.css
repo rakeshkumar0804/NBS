@@ -169,6 +169,40 @@ body.hud-hidden #hud,body.hud-hidden #damage-direction{opacity:0!important;visib
 .duel-kit button:hover,.duel-kit button:focus-visible{border-color:#a8d58a;background:#1d3322}
 @media(max-width:650px){#duel-hud{top:10px;padding:6px 14px 8px}.duel-score b{font-size:22px}}
 
+/* Audit fixes: masthead never covers radar/GYRO/PAUSE in touch play;
+   training/story panels compact + non-blocking on touch; 44px PAUSE/GYRO. */
+body.touch-active.playing #masthead{display:none!important}
+body.touch-active #map-button{display:none!important}
+body.touch-active #touch-pause,body.touch-active #touch-gyro{height:44px;min-height:44px}
+body.touch-active #range-hud,body.touch-active #combat-training-hud{top:calc(56px + env(safe-area-inset-top));width:168px;padding:8px;pointer-events:none}
+body.touch-active #range-hud .range-stats,body.touch-active #combat-training-hud .range-stats{gap:4px}
+body.touch-active #range-hud small,body.touch-active #combat-training-hud small,body.touch-active #combat-tip-text{display:none!important}
+body.touch-active .range-hud-actions{display:none!important}
+body.touch-active #story-hud{top:calc(56px + env(safe-area-inset-top));right:calc(8px + env(safe-area-inset-right));width:auto;max-width:46vw;padding:6px 8px;pointer-events:none}
+body.touch-active #story-menu-button{display:none!important}
+@media(prefers-reduced-motion:reduce){#rotate-overlay .rotate-phone{animation:none}}
+body.lobby-reduced #rotate-overlay .rotate-phone{animation:none}
+
+/* Desktop deep-check: hidden must beat display:flex classes (Watch/Replay
+   intro entry), centre prompts must not stack, HUD edges stay on screen. */
+[hidden]{display:none!important}
+#toast{top:14%;max-width:min(92vw,720px);white-space:normal;text-align:center;line-height:1.5}
+#zone-prompt{top:42%;max-width:min(92vw,760px)}
+#round-banner{max-width:min(92vw,760px)}
+.compass{padding:6px 12px;border-radius:999px;background:#0d1b26cc;border:1px solid #c8dce633;text-shadow:0 1px 4px #000}
+.compass span{opacity:1;color:#cfe0ea}.compass b{color:#fff}
+.run-clock{max-width:min(240px,32vw)}
+#kill-feed{max-width:min(320px,38vw)}#kill-feed>div{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#frontline-hud{max-width:calc(100vw - 56px)}
+#duel-hud{max-width:min(92vw,560px);box-sizing:border-box}
+.duel-meta{flex-wrap:wrap;gap:6px 14px}
+.panel{box-sizing:border-box;scroll-padding-top:18px}
+#settings-panel h2,#help-panel h2{margin-top:10px;line-height:1.15}
+#help-panel,#settings-panel{max-height:calc(100dvh - 48px)}
+.loadout-option small,.armory-selected span{font-size:11px}
+#weapon-power,#loadout-description{font-size:12px;line-height:1.55}
+.map-choice canvas,.map-hero img{filter:brightness(1.14) saturate(1.06)}
+
 /* Touch/phone HUD: every rule below is scoped to touch-active or a coarse
    pointer, so the desktop HUD is byte-for-byte the same layout as before.
    Landscape phones get a compact HUD that clears the stick/buttons;

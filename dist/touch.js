@@ -1,4 +1,4 @@
-import {createGyroTracker,createGyroSensorRace,orientationYawPitch,requestGyroPermissions} from './gyro.js?v=38.8';
+import {createGyroTracker,createGyroSensorRace,orientationYawPitch,requestGyroPermissions} from './gyro.js?v=38.9';
 const $=id=>document.getElementById(id);
 export const isTouchDevice=()=>typeof matchMedia==='function'&&matchMedia('(pointer:coarse)').matches;
 export function createTouchControls({onLook,onShoot,onAim,onReload,onJump,onHeal,onSmoke,onFrag,onMolotov,onDash,onSwitchWeapon,onPause,onInteractTap,onGyro,onGyroMessage}){
@@ -88,8 +88,8 @@ export function createTouchControls({onLook,onShoot,onAim,onReload,onJump,onHeal
  // event lock orientation out forever, so a motion API that only reported
  // null/zero killed gyro completely. Orientation is the proven fallback.
  const gyroRace=createGyroSensorRace({windowMs:800});
- let gyroPending=false,gyroFirstSample=null,gyroToasted=null;
- const gyroOff=(message)=>{state.gyro=false;gyroPending=false;gyroRace.stop();gyroFirstSample=null;gyroToasted=null;gyroTracker.recalibrate();if(gyroWatchdog){clearTimeout(gyroWatchdog);gyroWatchdog=null;}setGyroButton();if(message)onGyroMessage?.(message);};
+ let gyroPending=false,gyroFirstSample=null,gyroToasted=null,gyroGeneration=0;
+ const gyroOff=(message)=>{gyroGeneration++;state.gyro=false;gyroPending=false;gyroRace.stop();gyroFirstSample=null;gyroToasted=null;gyroTracker.recalibrate();if(gyroWatchdog){clearTimeout(gyroWatchdog);gyroWatchdog=null;}setGyroButton();if(message)onGyroMessage?.(message);};
  const gyroDecided=(decision)=>{
   if(!decision)return;
   gyroTracker.recalibrate(); // switch/start from here: no jump
@@ -126,7 +126,9 @@ export function createTouchControls({onLook,onShoot,onAim,onReload,onJump,onHeal
   if(!gyroListening&&typeof addEventListener==='function'){addEventListener('deviceorientation',onOrientation);addEventListener('devicemotion',onMotion);gyroListening=true;}
   gyroPending=true;gyroEventSeen=false;gyroFirstSample=null;gyroToasted=null;
   gyroRace.start(Date.now());
+  const generation=++gyroGeneration;
   requestGyroPermissions().then(result=>{
+   if(generation!==gyroGeneration)return; // toggled off while prompt was open: stay off
    gyroPending=false;
    if(result.motion!=='granted'&&result.orientation!=='granted'){
     gyroRace.stop();
@@ -152,12 +154,14 @@ export function createTouchControls({onLook,onShoot,onAim,onReload,onJump,onHeal
    if(d)onGyro?.(d.dYaw,d.dPitch);
   },
   reset,
-  update(enabled){
+  update(enabled,keepClass=false){
    if(!root)return;
    if(enabled&&!gyroActive)gyroTracker.recalibrate(); // resume/round start: no jump
    gyroActive=!!enabled;
    root.hidden=!enabled;
-   document.body.classList.toggle('touch-active',!!enabled);
+   // Paused panels keep the touch HUD layout (no desktop-layout flash /
+   // masthead return) while the buttons themselves stay hidden.
+   document.body.classList.toggle('touch-active',!!enabled||!!keepClass);
    if(!enabled)reset();
   }
  };

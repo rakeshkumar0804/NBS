@@ -11,7 +11,7 @@ export const OPENING_SHOTS=[
 const read=(storage,key)=>{try{return storage?.getItem(key)==='1';}catch{return false;}};
 const write=(storage,key)=>{try{storage?.setItem(key,'1');}catch{}};
 export class OpeningFlow{
- constructor(storage,session){this.storage=storage;this.session=session;this.state='closed';this.elapsed=0;this.seen=read(storage,OPENING_SEEN_KEY);this.entered=read(session,OPENING_SESSION_KEY);}
+ constructor(storage,session,fresh=false){this.fresh=!!fresh;this.storage=fresh?null:storage;this.session=fresh?null:session;this.state='closed';this.elapsed=0;this.seen=fresh?false:read(storage,OPENING_SEEN_KEY);this.entered=fresh?false:read(session,OPENING_SESSION_KEY);}
  auto(direct=false){if(direct||this.entered)return false;this.state='title';return true;}
  play(){this.state='playing';this.elapsed=0;}
  enter(){if(this.seen){this.finish();return false;}this.play();return true;}
