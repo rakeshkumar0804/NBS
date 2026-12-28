@@ -53,7 +53,7 @@ Serve `dist/` over HTTP (opening `index.html` as a `file://` URL will not work):
 python3 -m http.server 8000 --directory dist
 ```
 
-Then open http://localhost:8000 — desktop browser with WebGL 2, keyboard and mouse recommended. Touch controls are included (stick, drag-look, FIRE/AIM, crouch, gyro aim and pause buttons; peek is keyboard-only).
+Then open http://localhost:8000 — desktop browser with WebGL 2, keyboard and mouse recommended. Touch controls are included (stick, drag-look, FIRE/AIM, crouch, peek, gyro aim and pause buttons).
 
 ## Tests
 

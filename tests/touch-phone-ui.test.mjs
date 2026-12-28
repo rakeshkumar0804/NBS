@@ -64,7 +64,7 @@ test('equipment counts live on touch buttons as badges, incl duel molotov',()=>{
 });
 
 test('thumb layout: no overlaps, centre clear, at phone landscape sizes',()=>{
-  const ids=['touch-fire','touch-ads','touch-interact','touch-jump','touch-reload','touch-weapon','touch-heal','touch-frag','touch-smoke','touch-molotov','touch-sprint','touch-dash','touch-pause','touch-crouch','touch-gyro'];
+  const ids=['touch-fire','touch-ads','touch-interact','touch-jump','touch-reload','touch-weapon','touch-heal','touch-frag','touch-smoke','touch-molotov','touch-sprint','touch-dash','touch-pause','touch-crouch','touch-gyro','touch-peek-left','touch-peek-right'];
   const geom={};
   for(const id of ids){
     const m=touchBlock.match(new RegExp('body\\.touch-active #'+id+'\\{([^}]*)\\}'));

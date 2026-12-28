@@ -1,17 +1,17 @@
 import {createGyroTracker,createGyroSensorRace,orientationYawPitch,requestGyroPermissions} from './gyro.js?v=38.9';
 const $=id=>document.getElementById(id);
 export const isTouchDevice=()=>typeof matchMedia==='function'&&matchMedia('(pointer:coarse)').matches;
-export function createTouchControls({onLook,onShoot,onAim,onReload,onJump,onHeal,onSmoke,onFrag,onMolotov,onDash,onSwitchWeapon,onPause,onInteractTap,onGyro,onGyroMessage}){
+export function createTouchControls({onLook,onShoot,onAim,onReload,onJump,onHeal,onSmoke,onFrag,onMolotov,onDash,onSwitchWeapon,onPause,onInteractTap,onGyro,onGyroMessage,onPeek}){
  const root=$('touch-hud'),stick=$('touch-stick'),knob=$('touch-knob'),look=$('touch-look');
- const state={forward:0,strafe:0,interact:false,sprint:false,ads:false,shoot:false,crouch:false,gyro:false};
+ const state={forward:0,strafe:0,interact:false,sprint:false,ads:false,shoot:false,crouch:false,gyro:false,peek:0};
  const gyroTracker=createGyroTracker();let gyroListening=false,gyroActive=false,gyroEventSeen=false,gyroWatchdog=null;
  let stickId=null,stickCenter={x:0,y:0},lookId=null,lookLast={x:0,y:0};
  const reset=()=>{
   stickId=null;lookId=null;state.forward=0;state.strafe=0;state.interact=false;
   if(state.shoot){state.shoot=false;onShoot(false);}
   if(state.ads){state.ads=false;onAim(false);}
-  state.sprint=false;state.crouch=false;
-  for(const id of['touch-ads','touch-sprint','touch-crouch']){const el=$(id);el?.classList.remove('active');el?.setAttribute('aria-pressed','false');}
+  state.sprint=false;state.crouch=false;state.peek=0;
+  for(const id of['touch-ads','touch-sprint','touch-crouch','touch-peek-left','touch-peek-right']){const el=$(id);el?.classList.remove('active');el?.setAttribute('aria-pressed','false');}
   if(knob)knob.style.transform='translate(0px,0px)';
  };
  const updateStick=t=>{
@@ -71,6 +71,10 @@ export function createTouchControls({onLook,onShoot,onAim,onReload,onJump,onHeal
  hold('touch-interact',()=>{clearSprint();state.interact=true;onInteractTap?.();},()=>{state.interact=false;});
  hold('touch-ads',()=>{state.ads=!state.ads;onAim(state.ads);const el=$('touch-ads');el?.classList.toggle('active',state.ads);el?.setAttribute('aria-pressed',String(state.ads));});
  hold('touch-sprint',()=>{state.sprint=!state.sprint;const el=$('touch-sprint');el?.classList.toggle('active',state.sprint);el?.setAttribute('aria-pressed',String(state.sprint));});
+ // Peek mirrors Q/E: game decides toggle vs hold from settings.peekMode;
+ // state.peek carries the held side for hold mode.
+ const peekHold=(id,side)=>hold(id,()=>{state.peek=side;onPeek?.(side,'down');},()=>{if(state.peek===side)state.peek=0;onPeek?.(side,'up');});
+ peekHold('touch-peek-left',-1);peekHold('touch-peek-right',1);
  hold('touch-crouch',()=>{state.crouch=!state.crouch;const el=$('touch-crouch');el?.classList.toggle('active',state.crouch);el?.setAttribute('aria-pressed',String(state.crouch));});
  hold('touch-reload',onReload);
  hold('touch-jump',onJump);
