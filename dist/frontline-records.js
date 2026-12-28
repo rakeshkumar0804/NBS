@@ -17,3 +17,10 @@ export function recordFrontlineRun(raw,run){
  result.runs[key]={map:run.map,difficulty:run.difficulty,daily:!!run.daily,wave:!!run.wave,day:run.day||'',score:Math.floor(best.score),seconds:best.seconds,kills:Math.floor(best.kills),zones:Math.floor(best.zones),attempts:(old?.attempts||0)+1};
  return cleanFrontlineRecords(result);
 }
+// One shareable line per record: daily runs carry their date and wave runs
+// say so, so a pasted scoreboard never mixes modes up.
+export const recordModeLabel=r=>r.daily?`daily ${r.day}`:r.wave?'wave defense':'fresh run';
+export function formatRecordLine(r,rank,formatTime){
+ const zones=r.wave?`${r.zones} waves cleared`:`${r.zones} zones`;
+ return `#${rank} ${r.map.toUpperCase()} (${r.difficulty} · ${recordModeLabel(r)}): ${Math.floor(r.score).toLocaleString()} pts | ${formatTime(r.seconds)} | ${r.kills} kills | ${zones} | attempt ${r.attempts||1}`;
+}

@@ -1,6 +1,6 @@
 import {utcDay} from './frontline.js?v=39.0';
 import {formatCombatTime} from './combat-training.js?v=39.0';
-import {FRONTLINE_RECORDS_KEY,frontlineRecordKey,cleanFrontlineRecords,recordFrontlineRun} from './frontline-records.js?v=39.0';
+import {FRONTLINE_RECORDS_KEY,frontlineRecordKey,cleanFrontlineRecords,recordFrontlineRun,formatRecordLine,recordModeLabel} from './frontline-records.js?v=39.0';
 const $=id=>document.getElementById(id);
 export const LOBBY_MODE_KEY='kinetic-lobby-mode-v1';
 const STORY_MAPS=['district','harbor','quarry','citadel'];
@@ -74,7 +74,7 @@ export function createFrontlineUI({map,getGame,getMode,onOpen,onResume,onBank,on
   box.hidden=!top.length;
   list.replaceChildren(...top.map((r,i)=>{
    const row=document.createElement('div');row.className='scoreboard-row';
-   const left=document.createElement('span');left.textContent=`#${i+1} ${r.map.toUpperCase()} · ${r.difficulty.toUpperCase()}${r.daily?' · DAILY':''}`;
+   const left=document.createElement('span');left.textContent=`#${i+1} ${r.map.toUpperCase()} · ${r.difficulty.toUpperCase()} · ${recordModeLabel(r).toUpperCase()}`;
    const right=document.createElement('b');right.textContent=`${r.score.toLocaleString()} pts · ${formatCombatTime(r.seconds)} · ${r.kills}K`;
    row.append(left,right);return row;
   }));
@@ -82,7 +82,7 @@ export function createFrontlineUI({map,getGame,getMode,onOpen,onResume,onBank,on
  const copyBtn=$('copy-scoreboard');
  if(copyBtn)copyBtn.onclick=async()=>{
   const top=Object.values(records.runs).filter(r=>r.score>0).sort((a,b)=>b.score-a.score).slice(0,5);
-  const text=['NBS: Nine Blocks Silent — Career Scoreboard',...top.map((r,i)=>`#${i+1} ${r.map.toUpperCase()} (${r.difficulty}${r.daily?' daily':''}): ${r.score.toLocaleString()} pts | ${formatCombatTime(r.seconds)} | ${r.kills} kills`)].join('\n');
+  const text=['NBS: Nine Blocks Silent — Career Scoreboard',...top.map((r,i)=>formatRecordLine(r,i+1,formatCombatTime)),'Play: https://rakeshkumar0804.github.io/NBS/?mode=frontline'].join('\n');
   try{await navigator.clipboard.writeText(text);copyBtn.textContent='COPIED ✓';setTimeout(()=>{copyBtn.textContent='COPY SUMMARY';},2000);}catch{copyBtn.textContent='COPY FAILED';}
  };
  return {
