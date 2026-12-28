@@ -7,6 +7,10 @@ const BASE_CAP={recruit:4,standard:5,veteran:6};
 const mapCapBonus=mapId=>mapId==='quarry'?1:0;
 // Wave size grows early, then ceilings: late waves test endurance and
 // composition (boss every 5th), not an ever-longer kill quota.
+// Pressure ceilings: active cap and reinforcement pace both flatten, so a
+// long run stays readable instead of spawning faster forever.
+export const pressureCapFor=(difficulty,mapId,step)=>Math.min(FRONTLINE_LIMITS.maxEnemies,(BASE_CAP[difficulty]??5)+mapCapBonus(mapId)+Math.max(0,step-1));
+export const reinforceDelayFor=(step,wave=false)=>wave?Math.max(.8,1.5-step*.08):Math.max(1,1.8-step*.1);
 export const waveTargetFor=(wave,mapId)=>Math.min(FRONTLINE_LIMITS.maxWaveTarget,(wave<=1?9:6+wave*3)+mapCapBonus(mapId)*2);
 const SQUADS=[{name:'Mixed squad',roles:['rifleman','rusher','rifleman','marksman','heavy']},{name:'Assault squad',roles:['rusher','breacher','grenadier','heavy','rifleman']},{name:'Long-range squad',roles:['rifleman','marksman','grenadier','heavy','marksman']}];
 export const utcDay=(date=new Date())=>date.toISOString().slice(0,10);
@@ -25,7 +29,7 @@ export function startFrontline(g,{daily=false,wave=false,day=utcDay(),seed=g.see
  if(!FRONTLINE_ZONES[g.mapId])return false;
  if(daily)seed=dailySeed(g.mapId,g.difficulty,day);
  g.seed=seed>>>0;g.practice=false;g.phase='active';g.missionIndex=0;g.missionKills=0;g.missionSpawned=0;g.missionTime=0;g.results=[];g.events=[];g.enemies=[];g.pickups=[];g.grenades=[];g.smokes=[];g.nextAttackAt=g.time+5;
- g.frontline={state:'countdown',timer:4,elapsed:0,tier:1,round:0,zoneIndex:-1,order:[],seed:g.seed,daily,wave:!!wave,waveNumber:1,waveTarget:waveTargetFor(1,g.mapId),waveKilled:0,waveSpawned:0,waveBreak:0,bossSpawned:false,day,initialSeed:g.seed,held:0,zones:0,streak:0,bestStreak:0,streakLeft:0,multiplier:1,reinforce:0,zoneScore:0,result:null,plan:{name:wave?'Wave Defense':'Frontline',target:Infinity,cap:BASE_CAP[g.difficulty]+mapCapBonus(g.mapId),roles:wave?['rifleman','rusher','rifleman']:SQUADS[0].roles,focus:{x:0,z:0},tasks:[],spawn:PLAYER_SPAWN}};
+ g.frontline={state:'countdown',timer:4,elapsed:0,tier:1,round:0,zoneIndex:-1,order:[],seed:g.seed,daily,wave:!!wave,waveNumber:1,waveTarget:waveTargetFor(1,g.mapId),waveKilled:0,waveSpawned:0,waveBreak:0,bossSpawned:false,day,initialSeed:g.seed,held:0,zones:0,streak:0,bestStreak:0,streakLeft:0,multiplier:1,reinforce:0,zoneScore:0,result:null,plan:{name:wave?'Wave Defense':'Frontline',target:Infinity,cap:pressureCapFor(g.difficulty,g.mapId,1),roles:wave?['rifleman','rusher','rifleman']:SQUADS[0].roles,focus:{x:0,z:0},tasks:[],spawn:PLAYER_SPAWN}};
  Object.assign(g.player,{...PLAYER_SPAWN,y:floorHeight(PLAYER_SPAWN.x,PLAYER_SPAWN.z),yaw:0,pitch:0,hp:100,medkits:3,frags:2,smokes:2});
  for(const base of WEAPONS){const w=configuredWeapon(base.id,g.player.extendedMags);g.player.inventory[w.id]={ammo:w.magazine,reserve:w.maxReserve};}
  for(const key of Object.keys(g.stats))g.stats[key]=0;
@@ -64,7 +68,7 @@ export function updateFrontline(g,dt,spawn,updateEnemies,sight){
    f.waveBreak=Math.max(0,f.waveBreak-dt);updateEnemies(g,dt);
    if(f.waveBreak===0){
     f.waveNumber++;f.tier=f.waveNumber;f.waveKilled=0;f.waveSpawned=0;f.bossSpawned=false;f.waveTarget=waveTargetFor(f.waveNumber,g.mapId);
-    f.plan.cap=Math.min(FRONTLINE_LIMITS.maxEnemies,BASE_CAP[g.difficulty]+mapCapBonus(g.mapId)+f.waveNumber-1);
+    f.plan.cap=pressureCapFor(g.difficulty,g.mapId,f.waveNumber);
     f.plan.roles=f.waveNumber>=3?['rifleman','breacher','grenadier','heavy','marksman']:['rifleman','rusher','breacher','grenadier'];
     g.player.hp=Math.min(100,g.player.hp+35);
     for(const base of WEAPONS){const w=configuredWeapon(base.id,g.player.extendedMags),a=g.player.inventory[w.id];a.reserve=Math.min(w.maxReserve,a.reserve+w.magazine);}
@@ -75,11 +79,11 @@ export function updateFrontline(g,dt,spawn,updateEnemies,sight){
   updateEnemies(g,dt);if(f.result)return;
   const alive=g.enemies.filter(e=>e.hp>0).length;
   if(f.waveKilled>=f.waveTarget&&alive===0){f.waveBreak=5;f.zones++;g.stats.score+=300;g.events.push({type:'frontlineWaveClear',wave:f.waveNumber});return;}
-  f.reinforce-=dt;if(f.reinforce<=0&&alive<f.plan.cap&&f.waveSpawned<f.waveTarget){if(spawn(g)){f.waveSpawned++;f.reinforce=Math.max(.8,1.5-f.waveNumber*.08);}else f.reinforce=.6;}
+  f.reinforce-=dt;if(f.reinforce<=0&&alive<f.plan.cap&&f.waveSpawned<f.waveTarget){if(spawn(g)){f.waveSpawned++;f.reinforce=reinforceDelayFor(f.waveNumber,true);}else f.reinforce=.6;}
   g.enemies=g.enemies.filter(e=>e.hp>0||e.deadFor<3);g.pickups=g.pickups.filter(p=>p.active&&g.time-(p.createdAt??g.time)<FRONTLINE_LIMITS.pickupLife).slice(-FRONTLINE_LIMITS.pickups);
   return;
  }
- const tier=1+Math.floor(f.elapsed/FRONTLINE_LIMITS.pressureTime);if(tier!==f.tier){f.tier=tier;f.plan.cap=Math.min(FRONTLINE_LIMITS.maxEnemies,BASE_CAP[g.difficulty]+mapCapBonus(g.mapId)+tier-1);g.events.push({type:'frontlinePressure',tier,cap:f.plan.cap});}
+ const tier=1+Math.floor(f.elapsed/FRONTLINE_LIMITS.pressureTime);if(tier!==f.tier){f.tier=tier;f.plan.cap=pressureCapFor(g.difficulty,g.mapId,tier);g.events.push({type:'frontlinePressure',tier,cap:f.plan.cap});}
  f.zoneLeft-=dt;if(f.zoneLeft<=0)rotateZone(g);
  for(const s of g.supplies)if(s.used){s.cooldown=Math.max(0,(s.cooldown||0)-dt);if(!s.cooldown)s.used=false;}
  updateEnemies(g,dt);if(f.result)return;
@@ -90,5 +94,5 @@ export function updateFrontline(g,dt,spawn,updateEnemies,sight){
  if(inside&&!contested){f.held+=dt;f.zoneScore+=dt*10;const points=Math.floor(f.zoneScore+1e-8);if(points){g.stats.score+=points;f.zoneScore-=points;}if(f.held>=FRONTLINE_LIMITS.hold&&!f.rewarded)fieldReward(g);}
  g.objectives.progress=Math.min(FRONTLINE_LIMITS.hold,f.held);
  g.enemies=g.enemies.filter(e=>e.hp>0||e.deadFor<3);g.pickups=g.pickups.filter(p=>p.active&&g.time-(p.createdAt??g.time)<FRONTLINE_LIMITS.pickupLife).slice(-FRONTLINE_LIMITS.pickups);
- f.reinforce-=dt;if(f.reinforce<=0&&g.enemies.filter(e=>e.hp>0).length<f.plan.cap)f.reinforce=spawn(g)?Math.max(1,1.8-f.tier*.1):.8;
+ f.reinforce-=dt;if(f.reinforce<=0&&g.enemies.filter(e=>e.hp>0).length<f.plan.cap)f.reinforce=spawn(g)?reinforceDelayFor(f.tier):.8;
 }
