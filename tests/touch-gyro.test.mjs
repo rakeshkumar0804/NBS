@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
-import {orientationYawPitch,createGyroTracker,requestGyroPermission,wrapAngle,GYRO_TUNING,gyroRateYawPitch} from '../dist/gyro.js';
+import {orientationYawPitch,createGyroTracker,createGyroSensorRace,requestGyroPermission,requestGyroPermissions,wrapAngle,GYRO_TUNING,gyroRateYawPitch} from '../dist/gyro.js';
 const html=readFileSync(new URL('../dist/index.html',import.meta.url),'utf8');
 const game=readFileSync(new URL('../dist/game.js',import.meta.url),'utf8');
 const css=readFileSync(new URL('../dist/style.css',import.meta.url),'utf8');
@@ -86,7 +86,7 @@ test('gyro wiring: button, sensitivity+ADS reuse, drag look untouched, desktop s
   assert.match(game,/onGyro:\(dYaw,dPitch\)=>\{[^}]*game\.player\.yaw\+=dYaw\*2\*settings\.sensitivity\*zoomFactor;game\.player\.pitch=THREE\.MathUtils\.clamp\(game\.player\.pitch\+dPitch\*1\.6\*settings\.sensitivity\*zoomFactor/);
   assert.match(game,/onLook:\(dx,dy\)=>/,'drag look still wired alongside gyro');
   const touch=readFileSync(new URL('../dist/touch.js',import.meta.url),'utf8');
-  assert.match(touch,/requestGyroPermission\(\)/);
+  assert.match(touch,/requestGyroPermissions\(\)/);
   assert.match(touch,/GYRO PERMISSION DENIED/);
   assert.match(touch,/GYRO NEEDS HTTPS/);
   assert.match(touch,/addEventListener\('deviceorientation',onOrientation\)/);
@@ -98,7 +98,7 @@ test('gyro regression: click gesture, alpha sign, no readout overlay',()=>{
   assert.match(touch,/gyroBtn\.addEventListener\('click'/);
   assert.doesNotMatch(touch,/hold\('touch-gyro'/);
   // Listener registered before permission is requested, inside the click.
-  assert.ok(touch.indexOf("addEventListener('deviceorientation'")<touch.indexOf('requestGyroPermission()'));
+  assert.ok(touch.indexOf("addEventListener('deviceorientation'")<touch.indexOf('requestGyroPermissions()'));
   // Alpha falls turning right (counter-clockwise convention): dYaw negative,
   // and game yaw += dYaw turns right (yaw decrease = right in direction()).
   assert.ok(orientationYawPitch(170,90,0).yaw<orientationYawPitch(180,90,0).yaw,'right turn lowers alpha/yaw');
@@ -106,7 +106,7 @@ test('gyro regression: click gesture, alpha sign, no readout overlay',()=>{
   assert.doesNotMatch(html,/gyro-diag/);
   assert.doesNotMatch(touch,/gyroDiag|gyro-diag/);
   assert.doesNotMatch(css,/gyro-diag/);
-  assert.match(touch,/GYRO ON — FINGER \+ GYRO AIM/);
+  assert.match(touch,/GYRO ON — MOTION SENSOR/);assert.match(touch,/GYRO ON — ORIENTATION SENSOR/);
   assert.match(touch,/addEventListener\('devicemotion',onMotion\)/,'true gyro sensor wired');
 });
 
@@ -136,4 +136,49 @@ test('gyro rate: both landscape sides natural, no drift, drag+gyro additive',asy
   assert.ok(Math.abs(pitch-(dragOnly.pitch+.08))<1e-9,'pitch adds too');
   assert.match(game,/onLook:\(dx,dy\)=>\{[^}]*game\.player\.yaw-=dx\*scale/,'drag path unconditional');
   assert.doesNotMatch(game,/onLook:[^}]*state\.gyro/,'drag never gated on gyro');
+});
+
+test('gyro sensor race: dead motion never locks out orientation, 800ms fallback',()=>{
+  // The 38.6 bug: motion events with null/zero rotationRate arrived first
+  // and orientation was ignored forever. Now orientation must win.
+  const dead=createGyroSensorRace({windowMs:800});dead.start(0);
+  assert.equal(dead.noteMotion(null,null,10),null,'null rate not usable');
+  assert.equal(dead.noteMotion(0,0,20),null,'zero rate does not win');
+  assert.equal(dead.noteOrientation(false,30),null,'still orientation waits');
+  assert.equal(dead.noteOrientation(true,100),null,'brief grace for motion');
+  assert.equal(dead.noteOrientation(true,200)?.source,'orientation','moving orientation wins over dead motion');
+  // Nothing moves: proven orientation is the default after the window.
+  const still=createGyroSensorRace({windowMs:800});still.start(0);
+  still.noteMotion(0,0,10);still.noteOrientation(false,10);
+  assert.equal(still.tick(799),null);
+  assert.equal(still.tick(800)?.source,'orientation','800ms fallback to orientation');
+  // Real motion first wins immediately.
+  const motion=createGyroSensorRace({windowMs:800});motion.start(0);
+  assert.equal(motion.noteMotion(-40,2,50)?.source,'motion','moving rotationRate wins');
+  assert.equal(motion.noteOrientation(true,60),null,'loser stays out');
+  // Motion winner stalls (events stop) while orientation alive: fall back.
+  motion.noteOrientation(false,900);
+  assert.equal(motion.tick(900)?.source,'orientation','stall fallback within window check');
+  // Motion-only phone, held still: motion after window, no orientation needed.
+  const only=createGyroSensorRace({windowMs:800});only.start(0);
+  only.noteMotion(0,0,10);
+  assert.equal(only.tick(800)?.source,'motion');
+  // Neither usable: no decision, watchdog reports it.
+  const none=createGyroSensorRace({windowMs:800});none.start(0);
+  none.noteMotion(null,null,10);
+  assert.equal(none.tick(5000),null);
+  const touch=readFileSync(new URL('../dist/touch.js',import.meta.url),'utf8');
+  assert.doesNotMatch(touch,/gyroMotionSeen/,'old lock-out flag gone');
+  assert.match(touch,/gyroRace\.tick\(Date\.now\(\)\)/,'per-frame fallback tick');
+  assert.doesNotMatch(touch,/gyro-diag/,'no readout overlay');
+});
+
+test('gyro permission: both asked in tap, one grant is enough',async()=>{
+  const ctor=v=>Object.assign(function(){},{requestPermission:async()=>v});
+  // Motion denied, orientation granted (and vice versa): gyro still works.
+  assert.equal(await requestGyroPermission({DeviceMotionEvent:ctor('denied'),DeviceOrientationEvent:ctor('granted')}),'granted');
+  assert.equal(await requestGyroPermission({DeviceMotionEvent:ctor('granted'),DeviceOrientationEvent:ctor('denied')}),'granted');
+  assert.equal(await requestGyroPermission({DeviceMotionEvent:ctor('denied'),DeviceOrientationEvent:ctor('denied')}),'denied');
+  const both=await requestGyroPermissions({DeviceMotionEvent:ctor('denied'),DeviceOrientationEvent:ctor('granted')});
+  assert.deepEqual(both,{motion:'denied',orientation:'granted'});
 });

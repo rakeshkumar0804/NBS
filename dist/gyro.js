@@ -122,15 +122,81 @@ export function createGyroTracker(){
   }
  };
 }
+// Dual-sensor race: motion (rotationRate) and orientation (alpha/beta/gamma)
+// both listen; whichever first delivers *usable, actually-moving* data wins.
+// A sensor that only ever reports null/zero (permission granted for one API
+// but not the other is the classic iOS case) must never lock the other out:
+// if nothing has moved within the window, the proven orientation path wins
+// by default, and if the winning motion sensor later stalls while
+// orientation keeps arriving, we fall back to orientation. Pure logic with
+// injected timestamps so tests can drive every branch.
+export function createGyroSensorRace({windowMs=800}={}){
+ let source=null,startedAt=null;
+ let motionUsableAt=null,motionMovedAt=null,orientationUsableAt=null,orientationMovedAt=null;
+ const decide=(next,now)=>{if(source===next)return null;source=next;return{source:next,at:now};};
+ return{
+  get source(){return source;},
+  start(now){source=null;startedAt=now;motionUsableAt=motionMovedAt=orientationUsableAt=orientationMovedAt=null;},
+  stop(){source=null;startedAt=null;},
+  // rotationRate beta/gamma in deg/s. Null/non-finite = not usable at all;
+  // finite but ~zero forever = present but dead, never wins the race alone.
+  noteMotion(beta,gamma,now){
+   if(!Number.isFinite(beta)||!Number.isFinite(gamma))return null;
+   motionUsableAt=now;
+   if(Math.hypot(beta,gamma)>1)motionMovedAt=now;
+   if(!source&&motionMovedAt!==null)return decide('motion',now);
+   return null;
+  },
+  // moved: caller compared yaw/pitch against the first sample this window.
+  noteOrientation(moved,now){
+   orientationUsableAt=now;
+   if(moved)orientationMovedAt=now;
+   if(!source&&orientationMovedAt!==null&&motionMovedAt===null){
+    // Orientation moving and motion has shown nothing real: orientation is
+    // the reliable base, take it now instead of waiting out the window.
+    // (If motion already moved it would have won in noteMotion.)
+    if(startedAt!==null&&now-startedAt>=150)return decide('orientation',now);
+   }
+   return null;
+  },
+  // Called per frame. Window expiry picks the fallback; a stalled motion
+  // winner hands over to orientation if orientation is still alive.
+  tick(now){
+   if(startedAt===null)return null;
+   if(!source){
+    if(now-startedAt<windowMs)return null;
+    if(orientationUsableAt!==null)return decide('orientation',now);
+    if(motionUsableAt!==null)return decide('motion',now);
+    return null; // nothing usable yet; watchdog in touch.js reports it
+   }
+   if(source==='motion'&&orientationUsableAt!==null&&now-orientationUsableAt<windowMs){
+    const lastMotion=motionUsableAt; // events stopping, not holding still
+    if(lastMotion!==null&&now-lastMotion>windowMs)return decide('orientation',now);
+   }
+   return null;
+  }
+ };
+}
 // iOS 13+ needs requestPermission() from a user gesture; other browsers just
-// fire events. Returns 'granted' | 'denied' | 'unavailable'.
+// fire events. Motion and orientation are separate APIs with separate
+// grants: ask BOTH synchronously inside the tap, and one grant is enough --
+// requiring both is how gyro died completely when only one was granted.
+// Returns {motion,orientation} each 'granted'|'denied'|'unavailable'.
+export async function requestGyroPermissions(env=globalThis){
+ const ask=ctor=>{
+  if(typeof ctor!=='function')return Promise.resolve('unavailable');
+  if(typeof ctor.requestPermission!=='function')return Promise.resolve('granted');
+  try{return Promise.resolve(ctor.requestPermission()).then(r=>r==='granted'?'granted':'denied',()=>'denied');}
+  catch{return Promise.resolve('denied');}
+ };
+ // Both requestPermission calls happen synchronously, before any await,
+ // so iOS still sees the tap gesture for each prompt.
+ const motion=ask(env.DeviceMotionEvent),orientation=ask(env.DeviceOrientationEvent);
+ return{motion:await motion,orientation:await orientation};
+}
 export async function requestGyroPermission(env=globalThis){
- const ctors=[env.DeviceMotionEvent,env.DeviceOrientationEvent].filter(c=>typeof c==='function');
- if(!ctors.length)return'unavailable';
- // Call every requestPermission synchronously inside the tap gesture
- // (iOS drops the prompt if the first await eats the activation), then wait.
- const pending=ctors.filter(c=>typeof c.requestPermission==='function').map(c=>{try{return c.requestPermission();}catch{return Promise.resolve('denied');}});
- if(!pending.length)return'granted';
- try{const results=await Promise.all(pending);return results.every(r=>r==='granted')?'granted':'denied';}
- catch{return'denied';}
+ const r=await requestGyroPermissions(env);
+ if(r.motion==='granted'||r.orientation==='granted')return'granted';
+ if(r.motion==='unavailable'&&r.orientation==='unavailable')return'unavailable';
+ return'denied';
 }

@@ -1,4 +1,4 @@
-import {createGyroTracker,requestGyroPermission} from './gyro.js?v=38.5';
+import {createGyroTracker,createGyroSensorRace,orientationYawPitch,requestGyroPermissions} from './gyro.js?v=38.6';
 const $=id=>document.getElementById(id);
 export const isTouchDevice=()=>typeof matchMedia==='function'&&matchMedia('(pointer:coarse)').matches;
 export function createTouchControls({onLook,onShoot,onAim,onReload,onJump,onHeal,onSmoke,onFrag,onMolotov,onDash,onSwitchWeapon,onPause,onInteractTap,onGyro,onGyroMessage}){
@@ -83,39 +83,59 @@ export function createTouchControls({onLook,onShoot,onAim,onReload,onJump,onHeal
  hold('touch-pause',onPause);
 
  const setGyroButton=()=>{const el=$('touch-gyro');el?.classList.toggle('active',state.gyro);el?.setAttribute('aria-pressed',String(state.gyro));};
- let gyroPending=false,gyroMotionSeen=false;
- const gyroOff=(message)=>{state.gyro=false;gyroPending=false;gyroTracker.recalibrate();if(gyroWatchdog){clearTimeout(gyroWatchdog);gyroWatchdog=null;}setGyroButton();if(message)onGyroMessage?.(message);};
+ // Dual-sensor race (see gyro.js): both APIs listen, whichever first gives
+ // usable moving data feeds the tracker. The old code let the first motion
+ // event lock orientation out forever, so a motion API that only reported
+ // null/zero killed gyro completely. Orientation is the proven fallback.
+ const gyroRace=createGyroSensorRace({windowMs:800});
+ let gyroPending=false,gyroFirstSample=null,gyroToasted=null;
+ const gyroOff=(message)=>{state.gyro=false;gyroPending=false;gyroRace.stop();gyroFirstSample=null;gyroToasted=null;gyroTracker.recalibrate();if(gyroWatchdog){clearTimeout(gyroWatchdog);gyroWatchdog=null;}setGyroButton();if(message)onGyroMessage?.(message);};
+ const gyroDecided=(decision)=>{
+  if(!decision)return;
+  gyroTracker.recalibrate(); // switch/start from here: no jump
+  if(gyroToasted!==decision.source){gyroToasted=decision.source;onGyroMessage?.(decision.source==='motion'?'GYRO ON — MOTION SENSOR':'GYRO ON — ORIENTATION SENSOR');}
+ };
  const onOrientation=e=>{
   if(!state.gyro&&!gyroPending)return;
-  if(e.alpha!==null&&e.beta!==null&&e.gamma!==null){
-      gyroEventSeen=true;
-  }
-  // Sensor events only feed the filter; motion is applied once per rendered
-  // frame in updateGyro(), interpolated between events, so the camera does
-  // not step at the sensor's ~60Hz cadence.
-  if(state.gyro&&!gyroMotionSeen)gyroTracker.feed(e.alpha,e.beta,e.gamma,{active:gyroActive});
+  const cur=orientationYawPitch(e.alpha,e.beta,e.gamma);
+  if(!cur)return; // null sensor values: not usable, never locks motion out
+  gyroEventSeen=true;
+  if(!gyroFirstSample)gyroFirstSample=cur;
+  const moved=Math.abs(cur.yaw-gyroFirstSample.yaw)>.005||Math.abs(cur.pitch-gyroFirstSample.pitch)>.005;
+  gyroDecided(gyroRace.noteOrientation(moved,Date.now()));
+  if(state.gyro&&gyroRace.source==='orientation')gyroTracker.feed(e.alpha,e.beta,e.gamma,{active:gyroActive});
  };
  const screenAngle=()=>{const a=(typeof screen!=='undefined'&&screen.orientation&&Number.isFinite(screen.orientation.angle))?screen.orientation.angle:(typeof orientation!=='undefined'&&Number.isFinite(orientation)?orientation:(typeof innerWidth!=='undefined'&&innerWidth>=innerHeight?90:0));return a;};
  const onMotion=e=>{
   if(!state.gyro&&!gyroPending)return;
-  const r=e.rotationRate;if(!r||r.beta===null||r.gamma===null)return;
-  gyroEventSeen=true;gyroMotionSeen=true;
-  if(state.gyro)gyroTracker.feedRate(r.beta,r.gamma,screenAngle(),{active:gyroActive});
+  const r=e.rotationRate;
+  if(!r)return;
+  // Only real rotationRate counts. Null beta/gamma = no usable motion data,
+  // and zero-forever never wins the race (see createGyroSensorRace).
+  const decision=gyroRace.noteMotion(r.beta,r.gamma,Date.now());
+  if(Number.isFinite(r.beta)&&Number.isFinite(r.gamma))gyroEventSeen=true;
+  gyroDecided(decision);
+  if(state.gyro&&gyroRace.source==='motion')gyroTracker.feedRate(r.beta,r.gamma,screenAngle(),{active:gyroActive});
  };
  const toggleGyro=()=>{
   if(state.gyro||gyroPending){gyroOff('GYRO OFF');return;}
   if(typeof isSecureContext!=='undefined'&&!isSecureContext){onGyroMessage?.('GYRO NEEDS HTTPS');return;}
-  // Register the listener first, then request permission synchronously inside
-  // this click. iOS only shows the motion prompt for a real click gesture:
-  // the old touchstart+preventDefault path suppressed the click, so
-  // requestPermission ran without user activation and silently failed.
+  // Register both listeners first, then request both permissions
+  // synchronously inside this click (iOS needs the real click gesture).
+  // One grant is enough; the race uses whichever sensor actually delivers.
   if(!gyroListening&&typeof addEventListener==='function'){addEventListener('deviceorientation',onOrientation);addEventListener('devicemotion',onMotion);gyroListening=true;}
-  gyroPending=true;gyroEventSeen=false;gyroMotionSeen=false;
-  requestGyroPermission().then(result=>{
+  gyroPending=true;gyroEventSeen=false;gyroFirstSample=null;gyroToasted=null;
+  gyroRace.start(Date.now());
+  requestGyroPermissions().then(result=>{
    gyroPending=false;
-   if(result!=='granted'){onGyroMessage?.(result==='denied'?'GYRO PERMISSION DENIED — ALLOW MOTION IN SAFARI SETTINGS':'GYRO NOT AVAILABLE ON THIS PHONE');return;}
+   if(result.motion!=='granted'&&result.orientation!=='granted'){
+    gyroRace.stop();
+    onGyroMessage?.(result.motion==='unavailable'&&result.orientation==='unavailable'?'GYRO NOT AVAILABLE ON THIS PHONE':'GYRO PERMISSION DENIED — ALLOW MOTION IN SAFARI SETTINGS');
+    return;
+   }
    state.gyro=true;gyroTracker.recalibrate();setGyroButton();
-   onGyroMessage?.('GYRO ON — FINGER + GYRO AIM');
+   // Race may already have decided from events during the prompt.
+   if(gyroRace.source)gyroDecided({source:gyroRace.source});
    gyroWatchdog=setTimeout(()=>{if(state.gyro&&!gyroEventSeen)gyroOff('GYRO NO SENSOR EVENTS — CHECK MOTION ACCESS');},3000);
   });
  };
@@ -125,7 +145,9 @@ export function createTouchControls({onLook,onShoot,onAim,onReload,onJump,onHeal
   state,
   recalibrateGyro:()=>gyroTracker.recalibrate(),
   updateGyro(dt){
-   if(!state.gyro||!gyroActive)return;
+   if(!state.gyro)return;
+   gyroDecided(gyroRace.tick(Date.now())); // 800ms fallback / stall switch
+   if(!gyroActive)return;
    const d=gyroTracker.drain(dt);
    if(d)onGyro?.(d.dYaw,d.dPitch);
   },
