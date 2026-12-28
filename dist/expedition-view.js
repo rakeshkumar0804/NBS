@@ -1,8 +1,9 @@
-import {batchMeshSiblings} from './render-budget.js?v=31.6';
+import {batchMeshSiblings} from './render-budget.js?v=38.8';
+import {buildSky,buildMotes,buildFlag,ambienceClock,lampFlicker,beaconPulse} from './ambience.js?v=38.8';
 import {buildRamp} from './terrain-view.js?v=31.6';
 import {coverVolumes} from './terrain.js?v=31.6';
 import {buildRockMesh} from './rock-view.js?v=31.6';
-import {MAP,ARENA as G_ARENA,COVER as G_COVER,PLATFORMS as G_PLATFORMS,RAMPS as G_RAMPS,ROOFS as G_ROOFS,ZONES as G_ZONES} from './world.js?v=38.7';
+import {MAP,ARENA as G_ARENA,COVER as G_COVER,PLATFORMS as G_PLATFORMS,RAMPS as G_RAMPS,ROOFS as G_ROOFS,ZONES as G_ZONES} from './world.js?v=38.8';
 
 export function buildExpedition({THREE,scene,box,cylinder,ring,label,mat,materials,hazardMat,layout,mapId}){
  // layout/mapId let the lobby render a real preview of a non-loaded map;
@@ -11,10 +12,17 @@ export function buildExpedition({THREE,scene,box,cylinder,ring,label,mat,materia
  const existing=new Set(scene.children);
  const harbor=(mapId||MAP.id)==='harbor',w=ARENA.x1-ARENA.x0,d=ARENA.z1-ARENA.z0;
  let seed=1947;const rand=()=>{seed=Math.imul(seed,1664525)+1013904223|0;return(seed>>>0)/4294967296;};
- const fog=harbor?'#3f6177':'#cbb18d';scene.background=new THREE.Color(fog);scene.fog=new THREE.FogExp2(fog,harbor?.006:.0045);
- scene.add(new THREE.HemisphereLight(harbor?'#c2dcef':'#e4eff2',harbor?'#415260':'#9f7754',1.65));
- const sun=new THREE.DirectionalLight(harbor?'#c0dcff':'#ffe3b5',harbor?2.4:3.2);sun.position.set(-38,56,22);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);Object.assign(sun.shadow.camera,{left:-74,right:74,top:78,bottom:-78,near:1,far:180});sun.shadow.bias=-.0003;sun.shadow.normalBias=.055;scene.add(sun,sun.target);
+ // Harbor is blue-hour (cool key, warm practicals, early stars); Quarry is
+ // hard desert daylight. Both get the shared sky dome + image-based bounce,
+ // so hemisphere drops and the sun carries the contrast.
+ const fog=harbor?'#46687e':'#cbb18d';scene.background=new THREE.Color(fog);scene.fog=new THREE.FogExp2(fog,harbor?.0058:.0045);
+ const sky=buildSky(THREE,scene,harbor
+  ?{top:'#16324f',horizon:'#7d9db0',ground:'#2e3d47',sunColor:'#ffb37c',cloudColor:'#39566b',sunDir:[-.55,.30,.32],cloudAmount:.5,stars:.5,envIntensity:.4}
+  :{top:'#6f9db8',horizon:'#e8c491',ground:'#8a6a4c',sunColor:'#ffe3b5',cloudColor:'#f2e3c8',sunDir:[-.52,.62,.3],cloudAmount:.3,envIntensity:.45});
+ scene.add(new THREE.HemisphereLight(harbor?'#c2dcef':'#e4eff2',harbor?'#415260':'#9f7754',harbor?1.25:1.3));
+ const sun=new THREE.DirectionalLight(harbor?'#c0dcff':'#ffe3b5',harbor?2.9:3.6);sun.position.set(-38,56,22);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);Object.assign(sun.shadow.camera,{left:-68,right:68,top:66,bottom:-66,near:1,far:180});sun.shadow.bias=-.0002;sun.shadow.normalBias=.045;sun.shadow.radius=2.5;scene.add(sun,sun.target);
  const fill=new THREE.DirectionalLight(harbor?'#efb17c':'#a5bdce',.65);fill.position.set(25,15,-32);scene.add(fill);
+ mat('expLamp','#ffd9a0',.08,.5,'#ffc98a',2.2);mat('expBeacon','#ff5a3c',.1,.5,'#ff4a2a',2);
  mat('cargoBlue',harbor?'#355f7e':'#5f7263',.18,.85);mat('cargoOrange',harbor?'#ba6748':'#b45a32',.14,.85);mat('cargoWhite',harbor?'#a7afa7':'#c9b896',.12,.88);
  mat('roof',harbor?'#527385':'#a9977c',.2,.85);mat('yellow',harbor?'#e3ba6a':'#e0a83e',.1,.85);mat('glass','#517c89',.5,.35);mat('rock',harbor?'#c5a27b':'#c08a5e',.01,1);mat('stoneBand',harbor?'#8e745a':'#7c4f36',.01,1);mat('mark',harbor?'#afc3bc':'#f0dcb4',.02,.95);mat('rust','#a34d2a',.15,.9);mat('cream','#e8d3a8',.02,.95);mat('slate','#5d6a68',.1,.9);
  materials.wall.color.set(harbor?'#8f9d9e':'#b08a68');materials.floor.color.set(harbor?'#61777d':'#c99a68');
@@ -23,7 +31,6 @@ export function buildExpedition({THREE,scene,box,cylinder,ring,label,mat,materia
  const wallTex=textured(harbor?'#ded7c9':'#dfc39a'),rockTex=textured(harbor?'#d6c7b2':'#e0b98a',true);materials.wall.map=wallTex;materials.rock.map=rockTex;materials.rock.bumpMap=rockTex;materials.rock.bumpScale=.08;
  const metal=textured('#bcbfb8');for(const n of ['cargoBlue','cargoOrange','cargoWhite','roof'])materials[n].map=metal;
  box(0,-.25,0,w,.5,d,materials.floor).castShadow=false;
- const sky=new THREE.Mesh(new THREE.SphereGeometry(210,32,16),new THREE.ShaderMaterial({side:THREE.BackSide,depthWrite:false,uniforms:{top:{value:new THREE.Color(harbor?'#112d50':'#527c94')},bottom:{value:new THREE.Color(harbor?'#668997':'#e4c49a')}},vertexShader:'varying vec3 v;void main(){v=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0);}',fragmentShader:'uniform vec3 top;uniform vec3 bottom;varying vec3 v;void main(){float h=max(normalize(v).y,0.0);gl_FragColor=vec4(mix(bottom,top,smoothstep(0.0,.7,h)),1.0);}'}));sky.renderOrder=-10;scene.add(sky);
  // Rock silhouettes and bullet/movement collision share the same convex prisms.
  const rockVolumes=COVER.filter(c=>c.kind==='rock').flatMap(coverVolumes);
  if(rockVolumes.length)scene.add(buildRockMesh(THREE,rockVolumes,materials.rock));
@@ -42,7 +49,7 @@ export function buildExpedition({THREE,scene,box,cylinder,ring,label,mat,materia
   else if(c.kind==='wall'){box(0,.32,0,c.w+.025,.64,c.d+.025,materials.dark,g);}
   else{for(let i=0;i<6;i++)box(-c.w*.35+i*c.w*.14,c.h*.6,c.d/2+.02,.05,c.h*.5,.035,materials.edge,g);box(0,c.h*.85,c.d/2+.03,c.w*.65,.05,.035,materials.teal,g);}
  }
- for(const r of ROOFS){const rock=r.kind==='rock';box(r.x,r.y,r.z,r.w,r.thickness||.3,r.d,rock?materials.rock:materials.roof);if(!rock)for(let x=r.x-r.w/2+1;x<r.x+r.w/2;x+=2)box(x,r.y+.18,r.z,.05,.08,r.d,materials.edge);else box(r.x,r.y+(r.thickness||.3)/2+.2,r.z,r.w*.8,.4,r.d*.8,materials.rock);box(r.x,r.y-(r.thickness||.3)/2-.12,r.z,1.6,.07,.2,materials.light);const light=new THREE.PointLight(harbor?'#ffd4a2':'#dfc195',14,14,2);light.position.set(r.x,r.y-(r.thickness||.3)/2-.7,r.z);scene.add(light);}
+ for(const r of ROOFS){const rock=r.kind==='rock';box(r.x,r.y,r.z,r.w,r.thickness||.3,r.d,rock?materials.rock:materials.roof);if(!rock)for(let x=r.x-r.w/2+1;x<r.x+r.w/2;x+=2)box(x,r.y+.18,r.z,.05,.08,r.d,materials.edge);else box(r.x,r.y+(r.thickness||.3)/2+.2,r.z,r.w*.8,.4,r.d*.8,materials.rock);box(r.x,r.y-(r.thickness||.3)/2-.12,r.z,1.6,.07,.2,materials.expLamp);const light=new THREE.PointLight(harbor?'#ffd4a2':'#dfc195',14,14,2);light.position.set(r.x,r.y-(r.thickness||.3)/2-.7,r.z);scene.add(light);}
  for(const p of PLATFORMS){box((p.x0+p.x1)/2,p.h/2,(p.z0+p.z1)/2,p.x1-p.x0,p.h,p.z1-p.z0,harbor?materials.wall:materials.rock);if(harbor){for(let z=p.z0+.3;z<p.z1;z+=.6)box((p.x0+p.x1)/2,p.h+.008,z,p.x1-p.x0-.2,.016,.03,materials.edge);}else for(let y=.4;y<p.h;y+=.7)box(p.x1+.01,y,(p.z0+p.z1)/2,.02,.04,p.z1-p.z0,materials.stoneBand);}
  for(const r of RAMPS)buildRamp({THREE,scene,box},r,harbor?materials.wall:materials.rock,harbor?materials.yellow:materials.mark);
  if((mapId||MAP.id)==='quarry')label('CRUSHER LOOKOUT',51.5,3.8,5.05,7,.6,'#eadebf','#594e3e',78);
@@ -50,8 +57,8 @@ export function buildExpedition({THREE,scene,box,cylinder,ring,label,mat,materia
  if(harbor){
   for(const x of [ARENA.x0-.4,ARENA.x1+.4])box(x,1.15,0,.8,2.3,d+.8,materials.wall);
   for(const z of [ARENA.z0-.4,ARENA.z1+.4])box(0,1.15,z,w+.8,2.3,.8,materials.wall);
-  for(let x=-54;x<60;x+=18)for(const z of [-32.4,32.4]){box(x,4,z,.12,8,.12,materials.dark);box(x,8,z,2,.12,.55,materials.light);}
-  mat('water','#214a5d',.5,.23);box(0,-.65,-96,260,.15,126,materials.water).castShadow=false;
+  for(let x=-54;x<60;x+=18)for(const z of [-32.4,32.4]){box(x,4,z,.12,8,.12,materials.dark);box(x,8,z,2,.12,.55,materials.expLamp);}
+  mat('water','#214a5d',.5,.18,'#0d2c3d',.35);box(0,-.65,-96,260,.15,126,materials.water).castShadow=false;
   for(let z=-150;z<-34;z+=5)box(0,-.56,z,245,.015,.08,materials.cargoBlue).castShadow=false;
   // The ship stretches alongside the playable dock, marking the long map axis.
   mat('hull','#273d4b',.25,.85);box(17,1,-47,65,6,13,materials.hull);box(17,4.1,-47,63,.3,12,materials.edge);
@@ -134,7 +141,7 @@ export function buildExpedition({THREE,scene,box,cylinder,ring,label,mat,materia
   box(45,5,9,6,.3,7,materials.cargoOrange);for(const x of [43,47]){const pipe=cylinder(x,4.5,9,.2,6,materials.dark);pipe.rotation.x=Math.PI/2;}
   label('CRUSHER / 07',45,4.6,12.6,5,.6,'#eee0c3','#52473c',83);
   label('CAVE STATION',39,4.9,-20.4,10,.7,'#dfd7be','#5d5548',85);
-  for(const x of [35,43]){box(x,2.1,-21,.1,4.2,.1,materials.dark);box(x,4.2,-21,.5,.13,.4,materials.light);}
+  for(const x of [35,43]){box(x,2.1,-21,.1,4.2,.1,materials.dark);box(x,4.2,-21,.5,.13,.4,materials.expLamp);}
   const lamp=new THREE.PointLight('#bcd9df',20,15,2);lamp.position.set(39,4.6,-28);scene.add(lamp);
   for(const [name,x,z] of [['CANYON',-21,18],['NORTH PASS',-6,-49],['STONE ARCH',26,37]]){const sign=label(name,x,.04,z,7,.65,'#e8d3af',null,83);sign.rotation.x=-Math.PI/2;}
   // Junction signs name the way onward at every route decision point.
@@ -152,11 +159,32 @@ export function buildExpedition({THREE,scene,box,cylinder,ring,label,mat,materia
   const archLamp=new THREE.PointLight('#ffb36b',16,16,2);archLamp.position.set(26,4.5,27);scene.add(archLamp);
  }
  if(harbor)label('PIER / CHECKPOINT',37,2.5,27.56,6,.5,'#dbe9ed','#36576c',80);else label('SURVEY OUTPOST',43,1.8,42.08,5,.45,'#ead7b6','#6c5946',80);
+ const flags=harbor?[
+  buildFlag(THREE,scene,{x:44,y:18.6,z:-47,w:2.2,h:.65,color:'#c65a28',stripe:'#dbe9ed',seed:5}),
+  buildFlag(THREE,scene,{x:-51,y:3.4,z:26,w:1.8,h:.55,color:'#3c6b74',stripe:'#dbe9ed',seed:6,pole:3.4}),
+ ]:[
+  buildFlag(THREE,scene,{x:-53,y:3.3,z:39,w:2,h:.6,color:'#b4552d',stripe:'#f0dcb4',seed:7}),
+  buildFlag(THREE,scene,{x:-45,y:3.3,z:39,w:2,h:.6,color:'#7c4f36',stripe:'#f0dcb4',seed:8}),
+ ];
+ box(harbor?44:-35,harbor?19.2:13.4,harbor?-47:-25,.2,.2,.2,materials.expBeacon);
  // Batch static boxes. The scene contains no player models at build time.
  scene.traverse(o=>{if(o.isMesh&&o.geometry.type==='BoxGeometry'&&o.position.y<.1&&o.scale.y<.6)o.castShadow=false;});scene.updateMatrixWorld(true);
  const groups=new Map(),remove=[];scene.traverse(o=>{if(o.isMesh&&!o.isInstancedMesh&&o.geometry.type==='BoxGeometry'){const key=o.material.uuid+':'+o.castShadow;if(!groups.has(key))groups.set(key,[]);groups.get(key).push(o);}});
  for(const list of groups.values()){const mesh=new THREE.InstancedMesh(list[0].geometry,list[0].material,list.length);mesh.castShadow=list[0].castShadow;mesh.receiveShadow=true;list.forEach((o,i)=>{mesh.setMatrixAt(i,o.matrixWorld);remove.push(o);});mesh.computeBoundingSphere();scene.add(mesh);}for(const o of remove)o.removeFromParent();
  const staticParents=[scene];for(const root of scene.children)if(!existing.has(root))root.traverse(o=>{if(o.children.length)staticParents.push(o);});for(const parent of staticParents.reverse())batchMeshSiblings(THREE,parent);
- const geo=new THREE.BufferGeometry(),points=new Float32Array(100*3);for(let i=0;i<100;i++){points[i*3]=(rand()-.5)*w;points[i*3+1]=rand()*8;points[i*3+2]=(rand()-.5)*d;}geo.setAttribute('position',new THREE.BufferAttribute(points,3));const dust=new THREE.Points(geo,new THREE.PointsMaterial({color:harbor?'#a4cddd':'#efd3a4',size:.025,transparent:true,opacity:.2,depthWrite:false}));scene.add(dust);
- return{sun,dust,environment:{update(_time,camera){sky.position.copy(camera.position);}}};
+ // Harbor mist hangs low and slow; quarry dust is denser, warmer, faster.
+ const motes=buildMotes(THREE,scene,harbor
+  ?{count:380,bounds:{x:60,z:32,y0:.2,y1:6},color:'#bcd6e2',size:2.6,opacity:.10,wind:[.45,.01,.18],seed:1947}
+  :{count:480,bounds:{x:62,z:56,y0:.2,y1:8},color:'#f0d3a0',size:2.1,opacity:.17,wind:[.85,.02,.3],seed:1947});
+ const clock=ambienceClock(),dust=new THREE.Group();scene.add(dust);
+ return{sun,dust,environment:{
+  setQuality(quality){sky.setQuality(quality);motes.setQuality(quality);},
+  update(time,camera,motion=true){
+   const t=clock.tick(time,motion);
+   sky.update(t,camera);motes.update(t);
+   for(const flag of flags)flag.update(t);
+   materials.expLamp.emissiveIntensity=2.2*lampFlicker(t,harbor?4:6);
+   materials.expBeacon.emissiveIntensity=.25+beaconPulse(t,2.1)*3.2;
+   if(harbor&&materials.water)materials.water.emissiveIntensity=.35+.16*Math.sin(t*1.4)+.07*Math.sin(t*3.7);
+  }}};
 }

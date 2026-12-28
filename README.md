@@ -31,8 +31,9 @@ Gameplay rules are separated from browser rendering, so navigation, combat, obje
 | Simulation | `dist/engine.js`, `dist/operations.js`, `dist/combat-feel.js` | Movement, collision, enemy behavior, weapon state, damage, difficulty, mission progression |
 | World data | `dist/world.js`, `dist/map-catalog.js`, `dist/world-*.js` | Map geometry, spawns, ramps, supply caches, routes |
 | Game modes | `dist/objectives.js`, `dist/story.js`, `dist/frontline.js`, `dist/training.js`, `dist/duel.js`, `dist/molotov.js` | Objective rules, checkpoints, endless encounters, drills, 1v1 duel rounds/zone/utility AI |
-| Rendering | `dist/level.js`, `dist/weapons-view.js`, `dist/agents-view.js` | Procedural environments, animated weapons and opponents, effects |
+| Rendering | `dist/level.js`, `dist/weapons-view.js`, `dist/agents-view.js`, `dist/ambience.js` | Procedural environments, animated weapons and opponents, effects |
 | Interface | `dist/game.js`, `dist/lobby.js`, `dist/opening.js` | Input, lifecycle, lobby, HUD, menus, local persistence |
+| Progression | `dist/progression.js` | XP/levels, cosmetic badges, daily streak/reward, local profile |
 | Audio | `dist/audio.js` | Synthesized gun sounds, music, positional effects, cover muffling |
 | Performance | `dist/render-budget.js`, `dist/frame-meter.js` | Adaptive resolution, shadow scheduling, mesh batching, frame diagnostics |
 
@@ -61,7 +62,7 @@ npm run check
 npm test
 ```
 
-No dependency installation needed. The suite has **349 passing automated tests** plus a source check (module syntax, relative imports, interface IDs, duplicate HTML IDs). Coverage includes weapon cadence and reload interruption, enemy perception and cover behavior, reachable spawns and full campaign progression, story checkpoints, lobby routing, and bounded render resources.
+No dependency installation needed. The suite has **377 passing automated tests** plus a source check (module syntax, relative imports, interface IDs, duplicate HTML IDs). Coverage includes weapon cadence and reload interruption, enemy perception and cover behavior, reachable spawns and full campaign progression, story checkpoints, lobby routing, and bounded render resources.
 
 Focused traversal checks:
 

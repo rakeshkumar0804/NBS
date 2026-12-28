@@ -2,6 +2,38 @@ import {enemyProfile,ENEMY_PROFILES} from './enemy-profiles.js?v=31.6';
 
 // Original stylized human agents. Templates share their geometry and materials
 // across reinforcements; articulated limbs remain separate for live posing.
+
+// Pure pose curves for enemy life. Kept allocation-free at the call site by
+// writing into a caller-owned object; exported so tests can bound them.
+export function idlePose(time,id,alert,moving,out){
+ const calm=(1-Math.min(1,alert))*(1-moving);
+ out.breath=Math.sin(time*1.9+id*2.7)*.006*(0.4+calm);
+ out.sway=Math.sin(time*.62+id*1.9)*.022*calm;
+ out.weightShift=Math.sin(time*.62+id*1.9)*.028*calm;
+ // Unalerted agents scan their sector; alerted ones lock onto the fight.
+ out.scan=(Math.sin(time*.43+id*3.1)*.5+Math.sin(time*1.13+id)*.18)*calm;
+ out.headTilt=Math.sin(time*.81+id*1.3)*.045*calm;
+ return out;
+}
+export function flinchPose(amount,side,out){
+ const a=Math.max(0,Math.min(1,amount));
+ out.pitch=a*.30;out.roll=side*a*.20;out.headPitch=a*.42;out.headRoll=side*a*.30;
+ out.armDrop=a*.55;out.drop=a*.045;
+ return out;
+}
+export function deathPose(deadFor,id,out){
+ const t=Math.max(0,Math.min(1,deadFor*2.1)),fall=1-Math.pow(1-t,3);
+ // Overshoot-and-settle once the body lands, then sink away instead of
+ // popping out of existence at the old 4s cutoff.
+ const settle=t>=1?Math.sin(Math.min(1,(deadFor-.48)*5)*Math.PI)*.035*Math.exp(-Math.max(0,deadFor-.48)*3):0;
+ const sink=Math.max(0,Math.min(1,(deadFor-3.05)/.8));
+ const side=id%2?1:-1;
+ out.fall=fall;out.roll=side*(fall*1.44-settle);out.pitch=-fall*.34+settle*.6;
+ out.drop=fall*.17+sink*sink*.6;out.knee=fall*.95;out.armDrop=fall;
+ out.headLoll=side*fall*.55;out.visible=deadFor<3.9;
+ return out;
+}
+
 export function buildAgentModels({THREE,scene}){
  const geometries=new Set(),materials=new Set(),templates=new Map(),live=new Set();
  const own=g=>(geometries.add(g),g),material=(colour,roughness=.88,metalness=0)=>{const m=new THREE.MeshStandardMaterial({color:colour,roughness,metalness});materials.add(m);return m;};
@@ -12,13 +44,13 @@ export function buildAgentModels({THREE,scene}){
  const flashMat=new THREE.MeshBasicMaterial({color:'#ffcf86',transparent:true,opacity:.92,depthWrite:false});materials.add(flashMat);
  const warningMat=new THREE.MeshBasicMaterial({color:'#ffc784'});materials.add(warningMat);
  const flashGeo=own(new THREE.ConeGeometry(.08,.24,6));flashGeo.rotateX(-Math.PI/2);
- const up=new THREE.Vector3(0,1,0),from=new THREE.Vector3(),to=new THREE.Vector3(),delta=new THREE.Vector3();
+ const up=new THREE.Vector3(0,1,0),from=new THREE.Vector3(),to=new THREE.Vector3(),delta=new THREE.Vector3(),norm=new THREE.Vector3();
  function mesh(parent,g,m,x,y,z,w,h,d,name){const o=new THREE.Mesh(g,m);o.position.set(x,y,z);o.scale.set(w,h,d);o.castShadow=o.receiveShadow=true;if(name)o.name=name;parent.add(o);return o;}
  const oval=(p,m,x,y,z,w,h,d,name)=>mesh(p,sphere,m,x,y,z,w/2,h/2,d/2,name);
  const block=(p,m,x,y,z,w,h,d,name)=>mesh(p,box,m,x,y,z,w,h,d,name);
  const tube=(p,m,x,y,z,w,h,d,name)=>mesh(p,cylinder,m,x,y,z,w,h,d,name);
  function group(parent,name,x=0,y=0,z=0){const g=new THREE.Group();g.name=name;g.position.set(x,y,z);parent.add(g);return g;}
- function setLink(o,a,b,width,depth=width){from.set(...a);to.set(...b);delta.copy(to).sub(from);o.position.copy(from).add(to).multiplyScalar(.5);o.quaternion.setFromUnitVectors(up,delta.clone().normalize());o.scale.set(width,delta.length()/2,depth);}
+ function setLink(o,a,b,width,depth=width){from.set(a[0],a[1],a[2]);to.set(b[0],b[1],b[2]);delta.copy(to).sub(from);o.position.copy(from).add(to).multiplyScalar(.5);o.quaternion.setFromUnitVectors(up,norm.copy(delta).normalize());o.scale.set(width,delta.length()/2,depth);}
  function link(parent,m,a,b,width,depth,name){const o=mesh(parent,capsule,m,0,0,0,1,1,1,name);setLink(o,a,b,width,depth);return o;}
  // Merge static details by finish, keeping faces and pouches inexpensive to draw.
  function mergeParts(parent){
@@ -105,7 +137,7 @@ export function buildAgentModels({THREE,scene}){
    block(head,duelBandMat,0,.13,0,.34,.09,.34,'duel-helmet-band');
    block(hips,duelRimMat,0,.02,0,.46,.10,.36,'duel-belt-band');
   }
-  const get=name=>root.getObjectByName(name),agent={root,rig:get('rig'),upper:get('upper'),hips:get('hips'),head:get('head'),pose:get('pose'),weapon:get('weapon'),magazine:get('magazine'),fire:get('fire'),indicator:get('indicator'),leftHand:get('left-hand'),leftArm:get('left-forearm'),leftUpper:get('left-upper-arm'),legs:[get('left-thigh'),get('right-thigh')],knees:[get('left-knee'),get('right-knee')],fireUntil:0,yaw:e.yaw,gait:0,posePitch:0,poseRoll:0};
+  const get=name=>root.getObjectByName(name),agent={root,rig:get('rig'),upper:get('upper'),hips:get('hips'),head:get('head'),pose:get('pose'),weapon:get('weapon'),magazine:get('magazine'),fire:get('fire'),indicator:get('indicator'),leftHand:get('left-hand'),leftArm:get('left-forearm'),leftUpper:get('left-upper-arm'),legs:[get('left-thigh'),get('right-thigh')],knees:[get('left-knee'),get('right-knee')],fireUntil:0,yaw:e.yaw,gait:0,posePitch:0,poseRoll:0,flinch:0,flinchVel:0,prevHit:0,leanF:0,leanS:0,prevVx:0,prevVz:0,idle:{breath:0,sway:0,weightShift:0,scan:0,headTilt:0},flinchPose:{pitch:0,roll:0,headPitch:0,headRoll:0,armDrop:0,drop:0},death:{fall:0,roll:0,pitch:0,drop:0,knee:0,armDrop:0,headLoll:0,visible:true}};
   root.rotation.y=e.yaw;return agent;
  }
  return {
@@ -113,18 +145,61 @@ export function buildAgentModels({THREE,scene}){
   remove(agent){scene.remove(agent.root);live.delete(agent.root);},
   update(b,e,dt,time,camera,reducedMotion=false){
    b.root.position.set(e.x+Math.cos(e.yaw)*(e.peek||0),e.y,e.z-Math.sin(e.yaw)*(e.peek||0));const turn=Math.atan2(Math.sin(e.yaw-b.yaw),Math.cos(e.yaw-b.yaw));b.yaw+=turn*(1-Math.exp(-dt*14));b.root.rotation.y=b.yaw;
-   if(e.hp<=0){const fall=Math.min(1,e.deadFor*2.8);b.rig.rotation.z=fall*1.46;b.rig.rotation.x=-fall*.35;b.rig.position.y=-fall*.17;b.root.visible=e.deadFor<4;b.indicator.visible=b.fire.visible=false;return;}
-   b.root.visible=true;const speed=Math.hypot(e.vx,e.vz),moving=Math.min(1,speed/3),stance=e.stance||0,loading=e.reloadTime>0;
+   if(e.hp<=0){
+    const d=deathPose(e.deadFor,e.id,b.death);
+    b.rig.rotation.z=d.roll;b.rig.rotation.x=d.pitch;b.rig.position.y=-d.drop;
+    b.knees[0].rotation.x=d.knee;b.knees[1].rotation.x=d.knee*.82;
+    b.legs[0].rotation.x=-d.fall*.32;b.legs[1].rotation.x=d.fall*.18;
+    b.pose.rotation.x=d.armDrop*.85;b.pose.rotation.z=d.roll*.22;
+    b.head.rotation.z=d.headLoll;b.head.rotation.x=d.fall*.3;
+    b.root.visible=d.visible;b.indicator.visible=b.fire.visible=false;return;
+   }
+   // Alive again (duel respawn reuses the model): clear the death pose.
+   b.rig.rotation.set(0,0,0);b.rig.position.y=0;b.root.visible=true;
+   const speed=Math.hypot(e.vx,e.vz),moving=Math.min(1,speed/3),stance=e.stance||0,loading=e.reloadTime>0;
+   // Hit reaction: a spring kicked on the rising edge of the engine's hit
+   // timer, so bursts stack into a stagger instead of restarting a clip.
+   if(e.hit>b.prevHit+.01&&dt>0)b.flinchVel+=5.2+Math.min(3,e.hit*9);
+   b.prevHit=e.hit||0;
+   if(dt>0){b.flinchVel+=(-95*b.flinch-11*b.flinchVel)*dt;b.flinch+=b.flinchVel*dt;}
+   const flinch=flinchPose(reducedMotion?b.flinch*.45:b.flinch,e.id%2?1:-1,b.flinchPose);
+   const staggered=e.state==='staggered';
+   // Lean into acceleration (strafe changes read as weight, not sliding).
+   if(dt>0){
+    const ax=(e.vx-b.prevVx)/dt,az=(e.vz-b.prevVz)/dt;
+    const fwdA=(-Math.sin(e.yaw)*ax-Math.cos(e.yaw)*az),sideA=(Math.cos(e.yaw)*ax-Math.sin(e.yaw)*az);
+    const k=1-Math.exp(-dt*7);
+    b.leanF+=(Math.max(-.09,Math.min(.09,fwdA*.012))-b.leanF)*k;
+    b.leanS+=(Math.max(-.11,Math.min(.11,sideA*.014))-b.leanS)*k;
+   }
+   b.prevVx=e.vx;b.prevVz=e.vz;
+   const idle=reducedMotion?idlePose(0,e.id,1,1,b.idle):idlePose(time,e.id,e.alert||0,moving,b.idle);
    b.gait+=speed*dt*2.6;const stride=b.gait+e.id,forward=(-Math.sin(e.yaw)*e.vx-Math.cos(e.yaw)*e.vz)/Math.max(.01,speed),side=(Math.cos(e.yaw)*e.vx-Math.sin(e.yaw)*e.vz)/Math.max(.01,speed),walk=Math.sin(stride)*moving;
-   b.upper.position.y=-stance*.4+(reducedMotion?0:Math.sin(time*2.2+e.id)*.004);b.hips.position.y=.82-stance*.24;
-   b.upper.rotation.x=e.hit>0?.075:speed>4.5?-.10:0;b.upper.rotation.z=Math.sin(e.yaw)*e.vx*.006+Math.cos(e.yaw)*e.vz*.006;
+   b.upper.position.y=-stance*.4+idle.breath+Math.abs(Math.sin(stride))*.02*moving*(1-stance)-flinch.drop;
+   b.hips.position.y=.82-stance*.24;b.hips.position.x=idle.weightShift;
+   b.upper.rotation.x=(staggered?.17:0)+flinch.pitch-b.leanF+(speed>4.5?-.10:0);
+   b.upper.rotation.z=idle.sway+flinch.roll+b.leanS+Math.sin(e.yaw)*e.vx*.006+Math.cos(e.yaw)*e.vz*.006;
    for(let n=0;n<2;n++){const phase=n?-walk:walk;b.legs[n].rotation.x=phase*.46*forward-stance*.42;b.legs[n].rotation.z=phase*.24*side;b.knees[n].rotation.x=Math.max(0,-phase)*.65+stance*.82;}
    const profile=enemyProfile(e.role),reloadT=loading?1-e.reloadTime/(e.reloadTotal||profile.reload):0,reach=loading?Math.sin(Math.PI*Math.min(1,reloadT*1.15)):0;
-   const desiredPitch=loading?-.32:e.state==='evading'||e.state==='retreating'?-.25:(e.aimPitch||0);b.posePitch+=(desiredPitch-b.posePitch)*(1-Math.exp(-dt*14));b.poseRoll+=((loading?-.10:0)-b.poseRoll)*(1-Math.exp(-dt*14));b.pose.rotation.x=b.posePitch;b.pose.rotation.z=b.poseRoll;
-   b.weapon.position.z=-.25+(time<b.fireUntil?.045:0)+(e.ads?-.06:0);b.weapon.position.x=.18-(e.ads?.10:0);b.weapon.position.y=-.07+(e.ads?.16:0);b.magazine.position.y=-.13-reach*.10;
-   const hand=loading?[.13-reach*.10,-.12-reach*.25,-.30+reach*.20]:[.12,-.07,e.role==='rusher'?-.44:-.55];
-   b.leftHand.position.set(...hand);setLink(b.leftArm,[-.32,-.17,-.17],hand,.12,.13);
-   b.head.rotation.y=loading?-.10:e.ads?.12:0;b.head.rotation.x=loading?.10:e.ads?.16-(e.aimPitch||0)*.25:-(e.aimPitch||0)*.25;
+   // Aiming agents hold a near-steady sight picture; ADS is steadier still.
+   const aimSway=reducedMotion||loading?0:Math.sin(time*1.7+e.id*2.2)*.006*(e.ads?.35:1);
+   const desiredPitch=loading?-.32:e.state==='evading'||e.state==='retreating'?-.25:(e.aimPitch||0);
+   b.posePitch+=(desiredPitch-b.posePitch)*(1-Math.exp(-dt*14));b.poseRoll+=((loading?-.10:0)-b.poseRoll)*(1-Math.exp(-dt*14));
+   b.pose.rotation.x=b.posePitch+aimSway+flinch.armDrop*.6+(staggered?.22:0);
+   b.pose.rotation.z=b.poseRoll+idle.sway*.55+flinch.roll*.5;
+   b.weapon.position.z=-.25+(time<b.fireUntil?.045:0)+(e.ads?-.06:0);b.weapon.position.x=.18-(e.ads?.10:0);
+   b.weapon.position.y=-.07+(e.ads?.16:0)+Math.sin(stride*2)*.011*moving;
+   b.magazine.position.y=-.13-reach*.10;
+   const hx=loading?.13-reach*.10:.12,hy=loading?-.12-reach*.25:-.07,hz=loading?-.30+reach*.20:(e.role==='rusher'?-.44:-.55);
+   b.leftHand.position.set(hx,hy,hz);
+   // setLink takes array-likes; reuse the hand position components inline.
+   from.set(-.32,-.17,-.17);to.set(hx,hy,hz);delta.copy(to).sub(from);
+   b.leftArm.position.copy(from).add(to).multiplyScalar(.5);
+   b.leftArm.quaternion.setFromUnitVectors(up,norm.copy(delta).normalize());
+   b.leftArm.scale.set(.12,delta.length()/2,.13);
+   b.head.rotation.y=(loading?-.10:e.ads?.12:0)+idle.scan-flinch.headRoll*.4;
+   b.head.rotation.x=(loading?.10:e.ads?.16-(e.aimPitch||0)*.25:-(e.aimPitch||0)*.25)+flinch.headPitch+(staggered?.16:0);
+   b.head.rotation.z=idle.headTilt+flinch.headRoll;
    b.fire.visible=time<b.fireUntil;b.indicator.visible=e.state==='aiming'||e.deploy>0;b.indicator.lookAt(camera.position);b.indicator.scale.setScalar(.80+Math.min(1,e.aim||0)*.45);
   },
   prepare(renderer,camera){for(const root of templates.values())scene.add(root);const ready=renderer.compileAsync(scene,camera);for(const root of templates.values())scene.remove(root);return ready;},

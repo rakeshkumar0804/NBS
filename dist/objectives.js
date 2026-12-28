@@ -1,6 +1,6 @@
-import {storyGoal} from './story.js?v=38.7';
-import {missionAt} from './operations.js?v=38.7';
-import {floorHeight} from './world.js?v=38.7';
+import {storyGoal} from './story.js?v=38.8';
+import {missionAt} from './operations.js?v=38.8';
+import {floorHeight} from './world.js?v=38.8';
 export function createObjectives(){return{index:0,progress:0,extractionTime:0,extracted:false,contested:false,engaged:false,stage:'field'};}
 export function objectiveGoal(g){
  if(g.duel)return g.duel.zoneOpen?{kind:'hold',label:'Centre zone',x:0,z:0,y:0,seconds:5,radius:5,stage:'field'}:null;

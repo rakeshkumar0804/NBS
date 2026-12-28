@@ -3,10 +3,11 @@
 // foliage is visual + concealment only (duelBushBlocks in duel.js), never
 // solid. Everything repeated is instanced or batched: grass is ONE
 // InstancedMesh whose drawn count follows the render quality setting.
-import {DUEL_WORLD,DUEL_BUSHES,DUEL_ZONE} from './world-duel.js?v=38.7';
-import {duelGrassCount,DUEL_PERF} from './duel.js?v=38.7';
-import {buildRamp} from './terrain-view.js?v=38.7';
-import {batchMeshSiblings} from './render-budget.js?v=31.6';
+import {DUEL_WORLD,DUEL_BUSHES,DUEL_ZONE} from './world-duel.js?v=38.8';
+import {duelGrassCount,DUEL_PERF} from './duel.js?v=38.8';
+import {buildRamp} from './terrain-view.js?v=38.8';
+import {batchMeshSiblings} from './render-budget.js?v=38.8';
+import {buildSky,buildMotes,buildFlag,ambienceClock} from './ambience.js?v=38.8';
 
 // Deterministic scatter so every load (and every screenshot) looks the same.
 function rng(seed){let s=seed>>>0;return()=>{s=(Math.imul(s,1664525)+1013904223)>>>0;return s/4294967296;};}
@@ -53,9 +54,11 @@ export function buildDuel({THREE,scene,box,cylinder,ring,mat,materials,quality='
  const rand=rng(20261228);
  // Warm daylight: pale sky, soft fog, sun + hemisphere + cool fill.
  scene.background=new THREE.Color('#b7d3de');scene.fog=new THREE.Fog('#c3d8d2',70,175);
- scene.add(new THREE.HemisphereLight('#e8f3e4','#5d6b45',1.85));
- const sun=new THREE.DirectionalLight('#ffe3ae',3.4);sun.position.set(-34,52,26);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);
- Object.assign(sun.shadow.camera,{left:-42,right:42,top:42,bottom:-42,near:1,far:150});sun.shadow.bias=-.0003;sun.shadow.normalBias=.045;scene.add(sun,sun.target);
+ const sky=buildSky(THREE,scene,{top:'#7fb2d9',horizon:'#dcebd8',ground:'#5d6b45',
+  sunColor:'#ffe3ae',cloudColor:'#ffffff',sunDir:[-.5,.62,.38],cloudAmount:.22,envIntensity:.42});
+ scene.add(new THREE.HemisphereLight('#e8f3e4','#5d6b45',1.45));
+ const sun=new THREE.DirectionalLight('#ffe3ae',3.7);sun.position.set(-34,52,26);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);
+ Object.assign(sun.shadow.camera,{left:-40,right:40,top:40,bottom:-40,near:1,far:150});sun.shadow.bias=-.0002;sun.shadow.normalBias=.04;sun.shadow.radius=2.2;scene.add(sun,sun.target);
  const fill=new THREE.DirectionalLight('#9fc3d8',.5);fill.position.set(30,20,-34);scene.add(fill);
  mat('duelGrass','#82a75e',0,1);mat('duelGrassDark','#587c3e',0,1);mat('duelDirt','#8a7355',0,1);
  mat('duelDirtLight','#a08660',0,1);mat('duelWood','#8a6a48',0,.95);mat('duelWoodDark','#6d5236',0,.95);
@@ -199,8 +202,21 @@ export function buildDuel({THREE,scene,box,cylinder,ring,mat,materials,quality='
  // Instanced grass: allocated once at the high count, drawn count follows
  // quality. No per-frame work — static matrices, instance colours.
  const grassMax=DUEL_PERF.grass.high;
- const grass=new THREE.InstancedMesh(tuftGeometry(THREE),
-  new THREE.MeshStandardMaterial({roughness:1,side:THREE.DoubleSide}),grassMax);
+ const grassMat=new THREE.MeshStandardMaterial({roughness:1,side:THREE.DoubleSide});
+ const windUniform={value:0};
+ grassMat.onBeforeCompile=shader=>{
+  shader.uniforms.uWindTime=windUniform;
+  shader.vertexShader='uniform float uWindTime;\n'+shader.vertexShader.replace(
+   '#include <begin_vertex>',`#include <begin_vertex>
+   #ifdef USE_INSTANCING
+    {float phase=instanceMatrix[3].x*.35+instanceMatrix[3].z*.27;
+     float bend=transformed.y*transformed.y*2.4;
+     transformed.x+=sin(uWindTime*2.2+phase)*bend*.16;
+     transformed.z+=cos(uWindTime*1.7+phase*1.3)*bend*.10;}
+   #endif`);
+ };
+ grassMat.customProgramCacheKey=()=>'duel-grass-wind';
+ const grass=new THREE.InstancedMesh(tuftGeometry(THREE),grassMat,grassMax);
  grass.name='duel-grass';grass.castShadow=false;grass.receiveShadow=true;
  {
   const d=new THREE.Object3D(),col=new THREE.Color(),tones=['#9cbc74','#8fb268','#a9c67f','#84a862','#b5cf8d'];
@@ -210,7 +226,8 @@ export function buildDuel({THREE,scene,box,cylinder,ring,mat,materials,quality='
    if(!grassSpot(x,z))continue;
    const s=.7+rand()*.55;
    d.position.set(x,hillHeight(x,z),z);d.rotation.y=rand()*Math.PI;
-   d.scale.set(s,s*(0.55+rand()*.45),s); // max ~0.34m, half the old heightd.updateMatrix();
+   d.scale.set(s,s*(0.55+rand()*.45),s); // max ~0.34m tall
+d.updateMatrix();
    grass.setMatrixAt(placed,d.matrix);
    grass.setColorAt(placed,col.set(tones[(rand()*tones.length)|0]));
    placed++;
@@ -221,11 +238,24 @@ export function buildDuel({THREE,scene,box,cylinder,ring,mat,materials,quality='
  root.add(grass);
  // Batch the many static boxes into a few draws (instanced meshes skipped).
  root.updateMatrixWorld(true);batchMeshSiblings(THREE,root);
- const dust=new THREE.Group();scene.add(dust);
+ // Pollen motes, corner pennants on the perimeter fence, drifting clouds
+ // and grass wind — all driven from one frozen-when-reduced-motion clock.
+ const motes=buildMotes(THREE,scene,{count:300,bounds:{x:29,z:29,y0:.3,y1:4},
+  color:'#fff3c4',size:1.6,opacity:.32,wind:[.4,.03,.16],seed:99});
+ const flags=[
+  buildFlag(THREE,scene,{x:28.6,y:3.1,z:28.6,w:1.6,h:.5,color:'#c65a28',stripe:'#f2e8d0',ry:-.7,seed:11,pole:2}),
+  buildFlag(THREE,scene,{x:-28.6,y:3.1,z:-28.6,w:1.6,h:.5,color:'#3c6b74',stripe:'#f2e8d0',ry:2.4,seed:12,pole:2}),
+ ];
+ const clock=ambienceClock(),dust=new THREE.Group();scene.add(dust);
  const environment={
   grass,
-  setQuality(q){grass.count=Math.min(grass.userData.placed,duelGrassCount(q));},
-  update(time){clouds.position.x=Math.sin(time*.003)*9;} // no allocation
+  setQuality(q){grass.count=Math.min(grass.userData.placed,duelGrassCount(q));sky.setQuality(q);motes.setQuality(q);},
+  update(now,camera,motion=true){
+   const time=clock.tick(now,motion);
+   sky.update(time,camera);motes.update(time);windUniform.value=time;
+   for(const flag of flags)flag.update(time);
+   clouds.position.x=Math.sin(time*.003)*9;
+  }
  };
  return{sun,dust,environment};
 }

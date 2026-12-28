@@ -1,5 +1,6 @@
 // Authored industrial dressing. All textures are generated locally at startup.
-import {COVER as G_COVER,ROOFS as G_ROOFS} from './world.js?v=38.7';
+import {COVER as G_COVER,ROOFS as G_ROOFS} from './world.js?v=38.8';
+import {buildSky,buildMotes,buildFlag,ambienceClock,lampFlicker,beaconPulse} from './ambience.js?v=38.8';
 
 export function buildEnvironment({THREE,scene,box,cylinder,ring,label,mat,materials,cover:COVER=G_COVER,roofs:ROOFS=G_ROOFS}){
  let seed=9081;
@@ -20,27 +21,27 @@ export function buildEnvironment({THREE,scene,box,cylinder,ring,label,mat,materi
   if(kind==='road'||kind==='concrete'){
    for(let i=0;i<8;i++){let x=rand()*512,y=rand()*512;ctx.strokeStyle=kind==='road'?'#171f2170':'#333a374a';ctx.lineWidth=kind==='road'?1.7:1;ctx.beginPath();ctx.moveTo(x,y);for(let j=0;j<7;j++){x+=(rand()-.5)*50;y+=rand()*27;ctx.lineTo(x,y);}ctx.stroke();}
   }
-  const tex=new THREE.CanvasTexture(c);tex.colorSpace=THREE.SRGBColorSpace;tex.wrapS=tex.wrapT=THREE.RepeatWrapping;tex.anisotropy=4;return tex;
+  const tex=new THREE.CanvasTexture(c);tex.colorSpace=THREE.SRGBColorSpace;tex.wrapS=tex.wrapT=THREE.RepeatWrapping;tex.anisotropy=8;return tex;
  }
  const concrete=surface('concrete'),road=surface('road'),metal=surface('metal'),brick=surface('brick');
  for(const name of ['wall','floor','asphalt','cargoBlue','cargoOrange','cargoWhite','roof','brick']){
   const m=materials[name],t=(name==='asphalt'?road:name==='brick'?brick:name.startsWith('cargo')||name==='roof'?metal:concrete).clone();
   t.needsUpdate=true;if(name==='floor')t.repeat.set(30,35);if(name==='asphalt')t.repeat.set(4,14);if(name==='roof')t.repeat.set(3,3);
-  m.map=t;m.bumpMap=name==='floor'||name==='asphalt'?null:t;m.bumpScale=.035;m.roughness=.9;m.needsUpdate=true;
+  m.map=t;m.bumpMap=name==='floor'||name==='asphalt'?null:t;m.bumpScale=.035;
+  // Painted metal catches the sky fill; masonry and ground stay matte.
+  m.roughness=name.startsWith('cargo')?.68:name==='roof'?.78:name==='floor'||name==='asphalt'?.96:.93;
+  m.metalness=name.startsWith('cargo')?.32:name==='roof'?.28:.03;m.needsUpdate=true;
  }
  // Keep asphalt at a consistent six-metre texture scale on short and long roads.
  scene.traverse(o=>{if(!o.isMesh||o.material!==materials.asphalt)return;const m=o.material.clone(),t=road.clone();t.repeat.set(o.scale.x/6,o.scale.z/6);t.needsUpdate=true;m.map=t;m.bumpMap=null;m.color.set('#b1b9b8');o.material=m;});
  materials.floor.color.set('#b1afa0');materials.wall.color.set('#c4c0ac');materials.asphalt.color.set('#b1b9b8');
  materials.cargoBlue.color.set('#446d79');materials.cargoOrange.color.set('#a85a38');materials.cargoWhite.color.set('#9a9c82');materials.roof.color.set('#697675');materials.brick.color.set('#c0a58c');
  mat('soot','#222c2d',.12,.96);mat('rust','#70402a',.35,.94);mat('rubble','#77796c',.02,1);mat('sandbag','#74745b',0,1);
- mat('windows','#253b43',.55,.28);mat('amber','#f4bc69',.15,.55,'#e78539',2.2);mat('sectorBlue','#3c6b74',.15,.85);
- // A cloudy evening dome replaces the featureless background and cone mountains.
- const skyMat=new THREE.ShaderMaterial({side:THREE.BackSide,depthWrite:false,uniforms:{},vertexShader:`varying vec3 vDir;void main(){vDir=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0);}`,fragmentShader:`
-  varying vec3 vDir;
-  float hash(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
-  float noise(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.0-2.0*f);return mix(mix(hash(i),hash(i+vec2(1.,0.)),f.x),mix(hash(i+vec2(0.,1.)),hash(i+vec2(1.,1.)),f.x),f.y);}
-  void main(){vec3 d=normalize(vDir);float h=max(d.y,0.);vec3 col=mix(vec3(.57,.43,.31),vec3(.12,.21,.27),smoothstep(0.,.65,h));vec2 p=d.xz/(.22+h)*3.;float n=noise(p)*.6+noise(p*2.1)*.27+noise(p*4.2)*.13;float clouds=smoothstep(.42,.69,n)*smoothstep(.02,.22,h);col=mix(col,vec3(.18,.23,.26),clouds*.8);float sun=pow(max(dot(d,normalize(vec3(-.7,.29,.5))),0.),38.);col+=vec3(.5,.24,.08)*sun;gl_FragColor=vec4(col,1.);}`});
- const sky=new THREE.Mesh(new THREE.SphereGeometry(205,32,16),skyMat);sky.renderOrder=-10;scene.add(sky);
+ mat('windows','#253b43',.55,.24,'#274b57',.5);mat('amber','#f4bc69',.15,.55,'#e78539',2.2);mat('sectorBlue','#3c6b74',.15,.85);
+ // Cloudy dusk dome: drifting cloud layer, low sun glow, first stars,
+ // and matching image-based bounce for every standard material.
+ const sky=buildSky(THREE,scene,{top:'#274b63',horizon:'#d99a63',ground:'#3a3630',
+  sunColor:'#ffb066',cloudColor:'#46545e',sunDir:[-.72,.30,.48],cloudAmount:.55,stars:.35,envIntensity:.38});
  // Wrecked cargo trucks are real solid cover, using the shared collision bounds.
  for(const c of COVER.filter(c=>c.kind==='wreck')){
   const g=new THREE.Group();g.position.set(c.x,0,c.z);scene.add(g);
@@ -97,7 +98,7 @@ export function buildEnvironment({THREE,scene,box,cylinder,ring,label,mat,materi
  // Relay radio mast, antenna arms, suspended service cables.
  for(const x of [-1,1])for(const z of [-1,1])beam([x,5.5,z-10],[x*.34,18,z*.34-10],.13,materials.edge);
  for(let y=7;y<18;y+=2){beam([-1,y,-11],[1,y+2,-9],.075,materials.rust);box(0,y,-10,2,.09,2,materials.dark);}
- box(0,18.4,-10,.13,3,.13,materials.rust);box(0,19.7,-10,.2,.2,.2,materials.red);
+ mat('beacon','#ff5a3c',.1,.5,'#ff4a2a',2);box(0,18.4,-10,.13,3,.13,materials.rust);box(0,19.7,-10,.2,.2,.2,materials.beacon);
  for(const y of [14,16.5]){box(0,y,-10,5,.1,.1,materials.edge);box(-2.3,y,-10,.15,1.3,.15,materials.pale);box(2.3,y,-10,.15,1.3,.15,materials.pale);}
  function cable(a,b,sag){const pts=[];for(let i=0;i<=24;i++){const t=i/24;pts.push(new THREE.Vector3(a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t-Math.sin(t*Math.PI)*sag,a[2]+(b[2]-a[2])*t));}scene.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts),new THREE.LineBasicMaterial({color:'#151f22'})));}
  cable([-46,9.8,25],[-46,9.8,-10],2.2);cable([46,9.8,25],[46,9.8,-10],2.2);cable([-12,8.8,43],[12,8.8,14],2);cable([0,17,-10],[21,14,-34],2.8);
@@ -128,9 +129,36 @@ export function buildEnvironment({THREE,scene,box,cylinder,ring,label,mat,materi
   const t=i/10,sprite=new THREE.Sprite(new THREE.SpriteMaterial({map:smokeTexture,transparent:true,opacity:Math.sin(t*Math.PI)*.31,depthWrite:false,color:'#87918d',rotation:rand()*6.28}));sprite.position.set(x+t*8,y+t*17,z);sprite.scale.setScalar(2.2+t*9);scene.add(sprite);smoke.push({sprite,x,y,z,offset:t,drift:rand()*2});
  }
  // Warm practical lighting and cold relay indicators make sectors distinguishable.
- for(const [x,y,z,w,color] of [[-34,4.7,-12.1,11,'#e6a061'],[0,4.8,-3.66,12,'#79c9d0'],[36.5,5.3,-25.5,15,'#e3b379']]){
-  box(x,y,z,w,.07,.08,color==='#79c9d0'?materials.teal:materials.amber);
+ const lampMats=[];
+ for(const [i,[x,y,z,w,color]] of [[-34,4.7,-12.1,11,'#e6a061'],[0,4.8,-3.66,12,'#79c9d0'],[36.5,5.3,-25.5,15,'#e3b379']].entries()){
+  mat('sectorLamp'+i,color,.1,.5,color,2.4);lampMats.push(materials['sectorLamp'+i]);
+  box(x,y,z,w,.07,.08,materials['sectorLamp'+i]);
   const light=new THREE.PointLight(color,22,10,2);light.position.set(x,y-.5,z+1.5);scene.add(light);
  }
- return {update(time,camera,motion=true){sky.position.copy(camera.position);if(!motion)return;for(const p of smoke){const t=(time*.045+p.offset)%1;p.sprite.position.set(p.x+t*8,p.y+t*17,p.z+Math.sin(t*4+p.drift)*1.8);p.sprite.scale.setScalar(2.2+t*9);p.sprite.material.opacity=Math.sin(t*Math.PI)*.31;}}};
+ // Pennants on the relay mast and the two sector roofs, plus warm dust
+ // motes drifting through the lanes. Flags sit above head height and
+ // outside every route; motes are one shader-driven draw.
+ const flags=[
+  buildFlag(THREE,scene,{x:.1,y:19.9,z:-10,w:1.7,h:.5,color:'#c65a28',stripe:'#e8dcc0',seed:1}),
+  buildFlag(THREE,scene,{x:-33.5,y:9.15,z:-13,w:2.1,h:.62,color:'#b4552d',stripe:'#e8dcc0',seed:2,pole:2.6}),
+  buildFlag(THREE,scene,{x:36.5,y:9.65,z:-37,w:2.1,h:.62,color:'#3c6b74',stripe:'#dfe8dd',seed:3,pole:2.6}),
+ ];
+ const motes=buildMotes(THREE,scene,{count:420,bounds:{x:48,z:56,y0:.2,y1:7},
+  color:'#f2ddba',size:2,opacity:.15,wind:[.55,.015,.22],seed:103});
+ const clock=ambienceClock();
+ return {
+  setQuality(quality){
+   sky.setQuality(quality);motes.setQuality(quality);
+   const smokeShown=quality==='high'?smoke.length:quality==='low'?12:24;
+   smoke.forEach((p,i)=>p.sprite.visible=i<smokeShown);
+  },
+  update(time,camera,motion=true){
+   const t=clock.tick(time,motion);
+   sky.update(t,camera);motes.update(t);
+   for(const flag of flags)flag.update(t);
+   lampMats.forEach((m,i)=>m.emissiveIntensity=2.4*lampFlicker(t,i*2.1+1));
+   materials.beacon.emissiveIntensity=.25+beaconPulse(t)*3.2;
+   if(!motion)return;
+   for(const p of smoke){const k=(t*.045+p.offset)%1;p.sprite.position.set(p.x+k*8,p.y+k*17,p.z+Math.sin(k*4+p.drift)*1.8);p.sprite.scale.setScalar(2.2+k*9);p.sprite.material.opacity=Math.sin(k*Math.PI)*.31;}
+  }};
 }

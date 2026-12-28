@@ -1,7 +1,8 @@
 import {createArmoryPreview} from './armory-preview.js?v=33.6';
-import {mapDestination,trainingDestination,STORY_MAPS} from './lobby-navigation.js?v=38.7';
-import {MAPS,DUEL_MAP,progressStorageKey} from './map-catalog.js?v=38.7';
-import {STORY_CHAPTERS,STORY_ORDER,storyChapterAccess,cleanStorySave} from './story.js?v=38.7';
+import {mapDestination,trainingDestination,STORY_MAPS} from './lobby-navigation.js?v=38.8';
+import {MAPS,DUEL_MAP,progressStorageKey} from './map-catalog.js?v=38.8';
+import {STORY_CHAPTERS,STORY_ORDER,storyChapterAccess,cleanStorySave} from './story.js?v=38.8';
+import {loadProfile,profileSummary} from './progression.js?v=38.8';
 const $=id=>document.getElementById(id);
 // Banner line follows the selected mode so it never describes story flow
 // while Endless/Missions is selected.
@@ -34,6 +35,37 @@ export function createLobbyUI({map,settings,getRunMode,getStartHere,sound,onWeap
  $('training-link').querySelector('span').textContent='Target range';$('training-link').querySelector('small').textContent='Aim, recoil & grenade drills';
  move('opening-replay','lobby-replay-slot');move('controls-button','lobby-guide-slot');
  $('controls-button').textContent='CONTROLS';$('opening-replay').textContent='Replay intro ▷';
+ const profileEl=document.createElement('section');profileEl.className='lobby-profile';profileEl.setAttribute('aria-label','Operator profile');
+ const lobbyHeading=document.querySelector('.lobby-heading');
+ if(lobbyHeading?.parentNode)lobbyHeading.parentNode.insertBefore(profileEl,lobbyHeading.nextSibling);
+ else lobbyHeading?.after?.(profileEl);
+ function renderProfile(){
+  const summary=profileSummary(loadProfile(freshSim?null:localStorage));
+  profileEl.replaceChildren();
+  const el=(tag,className,text)=>{const node=document.createElement(tag);if(className)node.className=className;if(text!==undefined)node.textContent=text;return node;};
+  const add=(parent,...kids)=>{for(const kid of kids)parent.appendChild(kid);};
+  const level=el('div','profile-level');add(level,el('b',null,'LV '+summary.level),el('span',null,summary.title));
+  const xp=el('div','profile-xp'),xpRow=el('div','profile-xp-row');
+  add(xpRow,el('span',null,summary.xp.toLocaleString()+' XP'),
+   el('span',null,summary.need?summary.toNext.toLocaleString()+' to LV '+(summary.level+1):'MAX LEVEL'));
+  const bar=el('div','profile-bar'),fill=el('i');fill.style.width=summary.pct+'%';bar.appendChild(fill);
+  bar.setAttribute('role','progressbar');bar.setAttribute('aria-valuenow',String(summary.pct));
+  bar.setAttribute('aria-valuemin','0');bar.setAttribute('aria-valuemax','100');
+  bar.setAttribute('aria-label',`Level ${summary.level} progress`);
+  add(xp,xpRow,bar);
+  if(summary.lastGain)xp.appendChild(el('small','profile-last',`Last: +${summary.lastGain.xp} XP · ${summary.lastGain.label}`));
+  const streak=el('div','profile-streak');
+  add(streak,el('b',null,String(summary.streak)),el('span',null,'day streak'),
+   el('small',null,summary.dailyClaimed?'Daily reward claimed ✓':summary.streakAtRisk?'Play today to keep it':'Daily reward waiting'));
+  const badges=el('div','profile-badges');
+  if(summary.badges.length){
+   for(const badge of summary.badges.slice(-8)){
+    const chip=el('span','profile-badge',badge.icon);chip.title=`${badge.label} — ${badge.desc}`;badges.appendChild(chip);
+   }
+   badges.appendChild(el('small',null,`${summary.badges.length}/${summary.badgeTotal} badges`));
+  }else badges.appendChild(el('small',null,'No badges yet — clear a mission'));
+  add(profileEl,level,xp,streak,badges);
+ }
  $('lobby-map-name').textContent=map.name;$('lobby-map-description').textContent=map.route||map.description;
  $('lobby-map-tag').textContent=map.training?'TARGET RANGE':map.combatTraining?'COMBAT TRAINING':map.tag;
  const close=(restore=true)=>{
@@ -119,6 +151,7 @@ export function createLobbyUI({map,settings,getRunMode,getStartHere,sound,onWeap
   }else apply();
  }
  function render(weapon){
+  renderProfile();
   document.body.classList.toggle('lobby-reduced',settings.reducedMotion);
   const run=getRunMode(),training=map.training||map.combatTraining,duel=!training&&run==='duel',story=!training&&run==='story',frontline=!training&&run==='frontline',missions=!training&&run==='campaign';
   const sel=training?map:selectedMap(),previewing=!training&&sel.id!==map.id;

@@ -1,4 +1,5 @@
 // Fixed graphics work, independent of simulation difficulty or combat accuracy.
+import {lampFlicker} from './ambience.js?v=38.8';
 export class AdaptiveResolution{
  constructor(){this.reset();}
  reset(){this.scale=1;this.total=0;this.samples=[];this.slow=0;this.fast=0;this.warmup=2;}
@@ -15,7 +16,11 @@ export class AdaptiveResolution{
   return previous!==this.scale;
  }
 }
-const RENDER_PROFILES={high:{pixelRatio:1.5,shadowSize:2048,shadowHz:24},balanced:{pixelRatio:1,shadowSize:512,shadowHz:4},low:{pixelRatio:.9,shadowSize:0,shadowHz:0}};
+// ambience scales dust/pollen particle counts (see ambience.js). Balanced
+// shadows step up from 512px/4Hz — visibly blocky on every map — to
+// 768px/6Hz, paid for by the tighter per-map shadow cameras; low is
+// unchanged (no shadow map at all).
+const RENDER_PROFILES={high:{pixelRatio:1.5,shadowSize:2048,shadowHz:24,ambience:1},balanced:{pixelRatio:1,shadowSize:768,shadowHz:6,ambience:.55},low:{pixelRatio:.9,shadowSize:0,shadowHz:0,ambience:.22}};
 export const renderProfile=value=>RENDER_PROFILES[value]||RENDER_PROFILES.balanced;
 export class ShadowBudget{
  constructor(){this.next=0;this.dirty=true;}
@@ -52,18 +57,27 @@ export function batchMeshSiblings(THREE,parent,exclude=new Set()){
 // Authored lamp positions stay intact. Only two nearby lamps contribute to lit
 // shaders; a fixed light count prevents recompiles as the player crosses a map.
 export function buildLocalLighting(THREE,scene,authored){
- const sources=authored.map(light=>{light.updateWorldMatrix(true,false);const position=new THREE.Vector3();light.getWorldPosition(position);return{position,color:light.color.clone(),intensity:light.intensity,distance:light.distance,decay:light.decay};});
+ const sources=authored.map((light,i)=>{light.updateWorldMatrix(true,false);const position=new THREE.Vector3();light.getWorldPosition(position);return{position,color:light.color.clone(),intensity:light.intensity,distance:light.distance,decay:light.decay,seed:i*1.37+1};});
  for(const light of authored)light.removeFromParent();
  const slots=Array.from({length:Math.min(2,sources.length)},()=>{const light=new THREE.PointLight(0xffffff,0,14,2);light.name='local-map-light';scene.add(light);return{light,source:null};});let next=0;
+ // Preallocated ranking buffers: the 5Hz re-rank allocates nothing.
+ const scores=new Float64Array(sources.length),order=new Int32Array(sources.length);
+ for(let i=0;i<order.length;i++)order[i]=i;
+ const isSelected=source=>{for(let i=0;i<slots.length;i++)if(sources[order[i]]===source)return true;return false;};
  return {
   sourceCount:sources.length,lightCount:slots.length,
   update(position,dt,time){
    if(time>=next){next=time+.2;
-    const ranked=sources.map(source=>({source,score:source.position.distanceToSquared(position)/(source.distance*source.distance||1)})).sort((a,b)=>a.score-b.score);
-    const selected=ranked.slice(0,slots.length).map(r=>r.source),free=selected.filter(source=>!slots.some(slot=>slot.source===source));
-    for(const slot of slots)if(!selected.includes(slot.source)){slot.source=free.shift()||null;slot.light.intensity=0;}
+    for(let i=0;i<sources.length;i++){const source=sources[i];scores[i]=source.position.distanceToSquared(position)/(source.distance*source.distance||1);}
+    order.sort((a,b)=>scores[a]-scores[b]);
+    let free=0;const nextFree=()=>{while(free<slots.length&&slots.some(slot=>slot.source===sources[order[free]]))free++;return free<slots.length?sources[order[free++]]:null;};
+    for(const slot of slots)if(!slot.source||!isSelected(slot.source)){slot.source=nextFree();if(!slot.source)slot.light.intensity=0;}
    }
-   for(const {light,source}of slots){if(!source)continue;light.position.copy(source.position);light.color.copy(source.color);light.distance=source.distance;light.decay=source.decay;light.intensity+=(source.intensity-light.intensity)*(1-Math.exp(-dt*9));}
+   for(const {light,source}of slots){if(!source)continue;light.position.copy(source.position);light.color.copy(source.color);light.distance=source.distance;light.decay=source.decay;
+    // Practical lamps breathe with a faint mains flicker; the smoothing
+    // keeps slot hand-overs and dips from popping.
+    const target=source.intensity*lampFlicker(time,source.seed);
+    light.intensity+=(target-light.intensity)*(1-Math.exp(-dt*9));}
   }
  };
 }
