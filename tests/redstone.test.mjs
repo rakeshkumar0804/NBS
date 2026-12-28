@@ -59,7 +59,7 @@ test('Redstone fields a little more enemies in story, missions and frontline',()
  // (Map is page-global; verify-map.mjs exercises the live quarry cap.)
  const frontline=readFileSync(new URL('../dist/frontline.js',import.meta.url),'utf8');
  assert.ok(frontline.includes("mapCapBonus=mapId=>mapId==='quarry'?1:0"));
- assert.ok(frontline.includes('waveTarget:9+mapCapBonus(g.mapId)*2'));
+ assert.ok(frontline.includes('waveTarget:waveTargetFor(1,g.mapId)'),'wave 1 uses the capped helper (9, +2 on Redstone)');
  const d=createGame({runMode:'frontline',seed:7});
  assert.equal(d.frontline.plan.cap,5,'district cap unchanged');
 });
