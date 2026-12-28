@@ -2,51 +2,51 @@ import {buildAfterActionReport,renderAfterActionReport} from './after-action.js?
 import {ShoulderCamera,thirdPersonLookTarget,thirdPersonClearanceSafe} from './perspective.js?v=31.6';
 import {buildPlayerView} from './player-view.js?v=33.9';
 import {drawMapCard,drawMapBanner} from './map-preview.js?v=37.0';
-import {createLobbyUI} from './lobby.js?v=37.4';
-import {playDestination,STORY_MAPS} from './lobby-navigation.js?v=37.4';
-import {createTouchControls,isTouchDevice} from './touch.js?v=37.4';
-import {createStoryUI} from './story-ui.js?v=37.4';
-import {STORY_CHAPTERS,STORY_ORDER,storyChapterAccess} from './story.js?v=37.4';
+import {createLobbyUI} from './lobby.js?v=37.5';
+import {playDestination,STORY_MAPS} from './lobby-navigation.js?v=37.5';
+import {createTouchControls,isTouchDevice} from './touch.js?v=37.5';
+import {createStoryUI} from './story-ui.js?v=37.5';
+import {STORY_CHAPTERS,STORY_ORDER,storyChapterAccess} from './story.js?v=37.5';
 import {createOpening} from './opening.js?v=33.9';
-import {createFrontlineUI} from './frontline-ui.js?v=37.4';
-import {createDuelUI} from './duel-ui.js?v=37.4';
-import {chooseDuelPrimary} from './engine.js?v=37.4';
-import {finishFrontline} from './frontline.js?v=37.4';
-import {CITADEL} from './world-citadel.js?v=37.4';
+import {createFrontlineUI} from './frontline-ui.js?v=37.5';
+import {createDuelUI} from './duel-ui.js?v=37.5';
+import {chooseDuelPrimary} from './engine.js?v=37.5';
+import {finishFrontline} from './frontline.js?v=37.5';
+import {CITADEL} from './world-citadel.js?v=37.5';
 import {SUBSTATION} from './world-substation.js?v=31.6';
-import {startTraining,refillTraining,nearbyTrainingStation} from './training.js?v=37.4';
+import {startTraining,refillTraining,nearbyTrainingStation} from './training.js?v=37.5';
 import {buildTrainingTargets} from './training-view.js?v=33.5';
-import {createCombatTrainingUI} from './combat-training-ui.js?v=37.4';
-import {finishCombatTraining,refillCombatTraining,nearCombatExit} from './combat-training.js?v=37.4';
-import {createTrainingUI} from './training-ui.js?v=37.4';
+import {createCombatTrainingUI} from './combat-training-ui.js?v=37.5';
+import {finishCombatTraining,refillCombatTraining,nearCombatExit} from './combat-training.js?v=37.5';
+import {createTrainingUI} from './training-ui.js?v=37.5';
 import {AdaptiveResolution,ShadowBudget,renderProfile,buildLocalLighting} from './render-budget.js?v=31.6';
 import {FrameMeter} from './frame-meter.js?v=31.6';
-import {buildAgentModels} from './agents-view.js?v=37.4';
+import {buildAgentModels} from './agents-view.js?v=37.5';
 import {enemyProfile} from './enemy-profiles.js?v=31.6';
 import {buildExplosionView} from './explosion-view.js?v=31.6';
 import {buildSmokeView} from './smoke-view.js?v=31.6';
-import {smokeVolume,smokeExposure,smokeObscures} from './smoke.js?v=37.4';
-import {buildObjectiveView} from './objective-view.js?v=37.4';
-import {updateObjectiveUI,drawObjectiveMap} from './objective-ui.js?v=37.4';
-import { SPAWNS } from './world.js?v=37.4';
+import {smokeVolume,smokeExposure,smokeObscures} from './smoke.js?v=37.5';
+import {buildObjectiveView} from './objective-view.js?v=37.5';
+import {updateObjectiveUI,drawObjectiveMap} from './objective-ui.js?v=37.5';
+import { SPAWNS } from './world.js?v=37.5';
 import * as THREE from './vendor/three.module.js';
-import { RULES, ARENA, COVER, ZONES, PLATFORMS, RAMPS, floorHeight, zoneAt, MISSIONS, WEAPONS, weaponById, currentWeapon, currentMission, advanceMission, switchWeapon, createGame, step, shoot, reload, dash, heal, throwSmoke, throwFrag, throwMolotov, resupply, nearbySupply, nearbyObjective, objectiveGoal, traceShot, worldDistance, direction, eye, lineOfSight } from './engine.js?v=37.4';
-import { buildLevel,buildDistrict } from './level.js?v=37.4';
-import {buildExpedition} from './expedition-view.js?v=37.4';
-import {buildCitadel} from './citadel-view.js?v=37.4';
+import { RULES, ARENA, COVER, ZONES, PLATFORMS, RAMPS, floorHeight, zoneAt, MISSIONS, WEAPONS, weaponById, currentWeapon, currentMission, advanceMission, switchWeapon, createGame, step, shoot, reload, dash, heal, throwSmoke, throwFrag, throwMolotov, resupply, nearbySupply, nearbyObjective, objectiveGoal, traceShot, worldDistance, direction, eye, lineOfSight } from './engine.js?v=37.5';
+import { buildLevel,buildDistrict } from './level.js?v=37.5';
+import {buildExpedition} from './expedition-view.js?v=37.5';
+import {buildCitadel} from './citadel-view.js?v=37.5';
 import {buildSubstation} from './substation-view.js?v=33.5';
 import {buildBallistics} from './ballistics-view.js?v=31.6';
-import { CombatAudio,acousticSpace } from './audio.js?v=37.4';
-import { cleanProgress, unlockedMission, recordMission, DIFFICULTIES, configuredWeapon } from './operations.js?v=37.4';
+import { CombatAudio,acousticSpace } from './audio.js?v=37.5';
+import { cleanProgress, unlockedMission, recordMission, DIFFICULTIES, configuredWeapon } from './operations.js?v=37.5';
 import { buildWeaponModels } from './weapons-view.js?v=32.4';
-import { MovementInput, keyCode, DEFAULT_BINDS, BIND_LABELS, formatBind } from './input.js?v=37.4';
-import {MAP,ROOFS} from './world.js?v=37.4';
+import { MovementInput, keyCode, DEFAULT_BINDS, BIND_LABELS, formatBind } from './input.js?v=37.5';
+import {MAP,ROOFS} from './world.js?v=37.5';
 import {handlingFor} from './combat-feel.js?v=31.9';
 import {rockOutline} from './rock-shape.js?v=31.6';
-import {MAPS,DUEL_MAP,progressStorageKey} from './map-catalog.js?v=37.4';
-import {DUEL_WORLD} from './world-duel.js?v=37.4';
-import * as districtLayout from './world-district.js?v=37.4';
-import {HARBOR,QUARRY} from './world-expeditions.js?v=37.4';
+import {MAPS,DUEL_MAP,progressStorageKey} from './map-catalog.js?v=37.5';
+import {DUEL_WORLD} from './world-duel.js?v=37.5';
+import * as districtLayout from './world-district.js?v=37.5';
+import {HARBOR,QUARRY} from './world-expeditions.js?v=37.5';
 const $=id=>document.getElementById(id),canvas=$('world');
 document.body.classList.toggle('training-world',MAP.training===true);
 document.body.classList.toggle('combat-training-world',MAP.combatTraining===true);
@@ -285,6 +285,7 @@ function clearInput(){keys.clear();peekToggle=0;fireHeld=aimHeld=lookDragging=fa
 function unlock(){if(document.pointerLockElement)document.exitPointerLock();lockWasActive=false;}
 function lock(){
  if(mode!=='play')return;
+ if(typeof touchEnabled==='function'&&touchEnabled()){$('pointer-hint').hidden=true;return;}
  canvas.focus({preventScroll:true});
  // The automated visual test must not request pointer lock: Chromium recentres
  // the cursor when locking and generates synthetic mouse deltas. Real gameplay
@@ -599,6 +600,10 @@ window.addEventListener('keydown',e=>{
 window.addEventListener('keyup',e=>{keys.up(e);if(mode==='play'&&keyCode(e)){e.preventDefault();e.stopPropagation();}},{capture:true});
 addEventListener('blur',()=>{if(mode==='play')pause();else clearInput();});document.addEventListener('visibilitychange',()=>{if(document.hidden&&mode==='play')pause();});
 addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);});
+let rotatePaused=false;
+const portraitPhone=()=>touchEnabled()&&matchMedia('(pointer:coarse)').matches&&innerHeight>innerWidth;
+function checkOrientation(){const portrait=portraitPhone(),overlay=$('rotate-overlay');if(overlay)overlay.hidden=!portrait;if(portrait&&mode==='play'&&!endAt){rotatePaused=true;pause();}else if(!portrait&&rotatePaused){rotatePaused=false;if(mode!=='play')resume();}}
+addEventListener('resize',checkOrientation);addEventListener('orientationchange',()=>setTimeout(checkOrientation,60));checkOrientation();
 canvas.addEventListener('webglcontextlost',e=>{e.preventDefault();pause();$('error').hidden=false;$('error-message').textContent='The graphics context was interrupted. Reload to restore the arena. Your best score is saved.';});
 setQuality(settings.quality);
 function frame(){
@@ -645,7 +650,7 @@ function frame(){
    lookTarget:tppLookTarget,
    model:playerView.debugState()
   };
-  aimBlend+=(Number(p.ads)-aimBlend)*(1-Math.exp(-dt*handlingFor(w).adsSpeed));scopeZoomDisplay+=(scopeZoom-scopeZoomDisplay)*(1-Math.exp(-dt*14));const baseFov=thirdPersonActive?Math.max(58,(settings.fov||76)-12):(settings.fov||76);const scopedAds=!thirdPersonActive&&w.id==='marksman';const adsFov=scopedAds?Math.max(10,baseFov/scopeZoomDisplay):(baseFov-w.zoom)/reflexZoom;const fov=(baseFov+(adsFov-baseFov)*aimBlend)+(p.dash>0&&!settings.reducedMotion?8:0);camera.fov+=(fov-camera.fov)*(1-Math.exp(-dt*12));camera.updateProjectionMatrix();
+  aimBlend+=(Number(p.ads)-aimBlend)*(1-Math.exp(-dt*handlingFor(w).adsSpeed));scopeZoomDisplay+=(scopeZoom-scopeZoomDisplay)*(1-Math.exp(-dt*14));const baseFov=Math.min(100,(thirdPersonActive?Math.max(58,(settings.fov||76)-12):(settings.fov||76))+(touchEnabled()?6:0));const scopedAds=!thirdPersonActive&&w.id==='marksman';const adsFov=scopedAds?Math.max(10,baseFov/scopeZoomDisplay):(baseFov-w.zoom)/reflexZoom;const fov=(baseFov+(adsFov-baseFov)*aimBlend)+(p.dash>0&&!settings.reducedMotion?8:0);camera.fov+=(fov-camera.fov)*(1-Math.exp(-dt*12));camera.updateProjectionMatrix();
   if(!settings.reducedMotion){camera.rotation.x+=Math.sin(time*63)*blastKick;camera.rotation.z+=Math.cos(time*49)*blastKick*.6;}blastKick*=Math.exp(-dt*13);
   sprintBlend+=((p.sprinting||p.sprintRecovery>0?1:0)-sprintBlend)*(1-Math.exp(-dt*10));
   const reloadT=p.reload>0?1-p.reload/p.reloadTotal:0,tilt=p.reload>0?Math.sin(Math.PI*reloadT):0,handling=handlingFor(w),sway=settings.reducedMotion?0:Math.sin(time*1.8)*.0025*handling.sway*(1-aimBlend*.85),weight=handling.weight;

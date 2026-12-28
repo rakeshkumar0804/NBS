@@ -168,3 +168,56 @@ body.hud-hidden #hud,body.hud-hidden #damage-direction{opacity:0!important;visib
 .duel-kit button small{display:block;font:10px monospace;color:#a9c39a;margin-top:5px;letter-spacing:1px}
 .duel-kit button:hover,.duel-kit button:focus-visible{border-color:#a8d58a;background:#1d3322}
 @media(max-width:650px){#duel-hud{top:10px;padding:6px 14px 8px}.duel-score b{font-size:22px}}
+
+/* Touch/phone HUD: every rule below is scoped to touch-active or a coarse
+   pointer, so the desktop HUD is byte-for-byte the same layout as before.
+   Landscape phones get a compact HUD that clears the stick/buttons;
+   portrait phones get a rotate overlay (iOS Safari cannot lock orientation). */
+#rotate-overlay{position:fixed;inset:0;z-index:80;display:none;align-items:center;justify-content:center;text-align:center;background:#060a0ff2;color:#f1eee8;font-family:Arial,Helvetica,sans-serif;padding:24px}
+#rotate-overlay .rotate-phone{font-size:54px;display:block;margin-bottom:14px;animation:rotate-nudge 1.6s ease-in-out infinite}
+#rotate-overlay h2{font-size:26px;margin:0 0 8px}#rotate-overlay p{color:#a9bac5;font-size:14px;margin:0}
+@keyframes rotate-nudge{0%,100%{transform:rotate(0)}50%{transform:rotate(90deg)}}
+@media(pointer:coarse) and (orientation:portrait){#rotate-overlay:not([hidden]){display:flex}}
+body.touch-active .controls-strip,body.touch-active .combat-tip,body.touch-active #pointer-hint,body.touch-active .compass,body.touch-active #kill-feed,body.touch-active .ability-panel,body.touch-active #view-indicator,body.touch-active #practice-badge{display:none!important}
+body.touch-active #hud kbd{display:none!important}
+body.touch-active #interact-key{display:inline-block!important}
+body.touch-active .combat-top{top:calc(6px + env(safe-area-inset-top));min-width:0;width:min(360px,46vw);gap:10px;padding:5px 10px}
+body.touch-active .round-chip{padding-right:9px}body.touch-active .round-chip>b{font-size:16px}body.touch-active .round-chip>span{display:none}
+body.touch-active .round-objective{min-width:0}body.touch-active .round-objective h2{font-size:10px;margin-bottom:4px;overflow:hidden;text-overflow:ellipsis}
+body.touch-active .round-objective>small{font-size:6px;margin-top:3px}body.touch-active .remaining>b{font-size:16px}
+body.touch-active .radar-wrap{top:calc(6px + env(safe-area-inset-top));left:calc(8px + env(safe-area-inset-left));width:78px}
+body.touch-active .radar-wrap canvas{width:76px;height:76px}
+body.touch-active .radar-wrap>span,body.touch-active .radar-wrap>small{display:none}
+body.touch-active .assignment-panel{top:calc(92px + env(safe-area-inset-top));left:calc(8px + env(safe-area-inset-left));width:158px;padding:8px}
+body.touch-active .assignment-panel h3{font-size:11px;margin:5px 0}body.touch-active .assignment-panel p,body.touch-active .assignment-panel>small{display:none}
+body.touch-active .run-clock{top:calc(6px + env(safe-area-inset-top));right:calc(10px + env(safe-area-inset-right))}
+body.touch-active .run-clock>b{font-size:19px;margin-top:1px}body.touch-active .run-clock>small{font-size:8px}
+body.touch-active #weapon-slots{top:calc(58px + env(safe-area-inset-top));right:calc(8px + env(safe-area-inset-right));bottom:auto;gap:3px}
+body.touch-active #weapon-slots button{padding:5px 6px;font-size:8px}
+body.touch-active .health-panel{left:calc(8px + env(safe-area-inset-left));bottom:calc(126px + env(safe-area-inset-bottom));width:122px;padding:6px 9px}
+body.touch-active .health-panel b{font-size:23px}body.touch-active .health-cross{font-size:19px}
+body.touch-active .health-panel .stat-label,body.touch-active .health-panel #recovery-state{display:none}
+body.touch-active .equipment-panel{left:calc(8px + env(safe-area-inset-left));bottom:calc(186px + env(safe-area-inset-bottom));gap:4px}
+body.touch-active .equipment-panel>div{min-width:0;padding:4px 6px;grid-template-columns:auto;gap:0}
+body.touch-active .equipment-panel b{font-size:14px}body.touch-active .equipment-panel span{font-size:6px;grid-column:1}
+body.touch-active .ammo-panel{right:calc(8px + env(safe-area-inset-right));bottom:calc(196px + env(safe-area-inset-bottom));min-width:0;padding:5px 9px}
+body.touch-active .ammo-panel b{font-size:27px}body.touch-active .ammo-panel .stat-label{display:none}
+body.touch-active #frontline-hud{top:calc(92px + env(safe-area-inset-top));right:calc(8px + env(safe-area-inset-right));width:176px;padding:9px}
+body.touch-active #frontline-clock{font-size:21px;margin:6px 0}body.touch-active #frontline-streak-note{display:none}
+body.touch-active #duel-hud{top:calc(6px + env(safe-area-inset-top));padding:4px 14px 6px}
+body.touch-active .duel-score b{font-size:20px}
+body.touch-active #range-hud,body.touch-active #combat-training-hud{top:calc(92px + env(safe-area-inset-top));right:calc(8px + env(safe-area-inset-right));width:190px;padding:10px}
+body.touch-active #crosshair{transform:scale(1.35)}
+body.touch-active #toast{top:16%;max-width:92vw;white-space:normal;text-align:center}
+body.touch-active #interact-hint{bottom:calc(200px + env(safe-area-inset-bottom))}
+body.touch-active #heal-hint{left:calc(8px + env(safe-area-inset-left));bottom:calc(226px + env(safe-area-inset-bottom))}
+body.touch-active #touch-stick{left:calc(16px + env(safe-area-inset-left));bottom:calc(16px + env(safe-area-inset-bottom));width:106px;height:106px}
+body.touch-active #touch-hud .touch-actions{right:calc(12px + env(safe-area-inset-right));bottom:calc(12px + env(safe-area-inset-bottom));grid-template-columns:repeat(4,46px);gap:6px}
+.touch-active .touch-btn{height:42px;background:#10213099}.touch-active .touch-btn.fire{height:50px}
+body.touch-active #touch-look{top:110px}
+@media(pointer:coarse) and (max-height:430px){
+ body.touch-active .assignment-panel{display:none}
+ body.touch-active .equipment-panel{bottom:calc(172px + env(safe-area-inset-bottom))}
+ body.touch-active .ammo-panel{bottom:calc(182px + env(safe-area-inset-bottom))}
+ body.touch-active #frontline-hud{width:158px}
+}
