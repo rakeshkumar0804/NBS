@@ -174,12 +174,12 @@ test('duel AI strength: exposed stationary player dies in a real fight, difficul
 test('duel AI strength: duel-only reaction, strafe, search speed and late retreat in engine',()=>{
  const engine=readFileSync(new URL('../dist/engine.js',import.meta.url),'utf8');
  assert.match(engine,/\(g\.duel\?2\.4:1\)\/tuning\.reaction/,'elite detection in duel');
- assert.match(engine,/const speed=g\.duel\?\(e\.ads\?\.55:1\.25\):/,'duelist strafes, slower in ADS');
+ assert.match(engine,/g\.duel\?\(e\.ads\?\.55:1\.25\)/,'duelist strafes, slower in ADS');
  assert.match(engine,/\(g\.duel\?2\.0:0\)\+g\.missionIndex/,'player-like search speed in duel');
  assert.match(engine,/g\.duel\?\.18:awareMap\(\)/,'duelist retreats only when nearly dead');
  assert.match(engine,/Math\.max\(g\.duel\?\.10:\.35,profile\.windup/,'elite windup floor in duel');
  assert.match(engine,/e\.ads=!!\(g\.duel&&canSee&&e\.alert>=\.55&&distance>=\(profile\.adsRange/,'ADS/scope state at range, LOS only');
- assert.match(engine,/e\.peek=g\.duel&&canSee/,'peek cycle in duel');
+ assert.match(engine,/e\.peek=\(g\.duel\|\|awareMap\(\)\)&&canSee/,'peek cycle in duel');
  const view=readFileSync(new URL('../dist/agents-view.js',import.meta.url),'utf8');
  assert.match(view,/e\.ads\?\.16:0/,'scope visual: gun raised to eye in ADS');
  for(const id of DUEL_PRIMARIES){const pr=duelWeaponProfile(id);assert.ok(pr.adsRange>0&&pr.adsAccuracy<1&&pr.scopeZoom>0,`${id} scope profile`);}

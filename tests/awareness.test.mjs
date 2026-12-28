@@ -73,3 +73,21 @@ test('awareness: story guards spread around the objective, not one spot',()=>{
   'at least some guards hold off the objective point');
  assert.ok(g.enemies.every(e=>e.patrolRoute.length===3),'guards patrol between posts');
 });
+
+test('movement: enemies in contact strafe instead of standing still to be headshot',()=>{
+ for(const role of ['rifleman','heavy','marksman','grenadier','breacher']){
+  const g=encounter(0,33,0,20,Math.PI);
+  Object.assign(g.enemies[0],{role,alert:1,cooldown:0,deploy:0,hp:500,maxHp:500,lastSeen:{x:0,z:33},contactAge:0});
+  const x0=g.enemies[0].x,z0=g.enemies[0].z;let travel=0,px=x0,pz=z0;
+  for(let t=0;t<2.5;t+=1/60){step(g,{},1/60);const e=g.enemies[0];travel+=Math.hypot(e.x-px,e.z-pz);px=e.x;pz=e.z;}
+  assert.ok(travel>1.2,`${role} should keep moving in contact, travelled ${travel.toFixed(2)}m`);
+ }
+});
+test('movement: taking damage sends enemy to a new angle, not the same spot',()=>{
+ const g=encounter(40,45,40,32,Math.PI);
+ Object.assign(g.enemies[0],{alert:1,cooldown:99,deploy:0,hp:500,maxHp:500});
+ shoot(g,{perfect:true});
+ const e=g.enemies[0];assert.ok(e.hp<500);
+ advance(g,.4);
+ assert.ok(e.tacticGoal&&Math.hypot(e.tacticGoal.x-40,e.tacticGoal.z-32)>2.5,'reposition goal is away from the spot where it was shot');
+});
