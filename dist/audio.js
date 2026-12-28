@@ -2,12 +2,12 @@ import {spatialMix} from './combat-feel.js?v=39.0';
 // A layered impulse: broadband crack, low body, mechanical action and short reflections.
 // Pure PCM generation keeps the weapon voice testable without an audio device.
 const shotProfiles={
- lmg:{crack:.020,body:.095,pitch:73,thump:.52,action:.034,tail:.12,gain:1.03},
- rifle:{crack:.018,body:.072,pitch:91,thump:.42,action:.027,tail:.10,gain:1},
- smg:{crack:.012,body:.038,pitch:139,thump:.26,action:.019,tail:.065,gain:.76},
- shotgun:{crack:.031,body:.13,pitch:63,thump:.66,action:.058,tail:.16,gain:1.1},
- marksman:{crack:.014,body:.095,pitch:76,thump:.55,action:.042,tail:.13,gain:1.04},
- sidearm:{crack:.008,body:.026,pitch:165,thump:.18,action:.015,tail:.045,gain:.68}
+ lmg:{crack:.020,body:.095,pitch:73,thump:.52,action:.034,tail:.12,gain:1.03,crackScale:.9,bodyScale:1.15},
+ rifle:{crack:.018,body:.072,pitch:91,thump:.42,action:.027,tail:.10,gain:1,crackScale:1,bodyScale:1},
+ smg:{crack:.012,body:.038,pitch:139,thump:.26,action:.019,tail:.065,gain:.76,crackScale:1.15,bodyScale:.7},
+ shotgun:{crack:.031,body:.13,pitch:63,thump:.66,action:.058,tail:.16,gain:1.1,crackScale:.85,bodyScale:1.35},
+ marksman:{crack:.014,body:.095,pitch:76,thump:.55,action:.042,tail:.13,gain:1.04,crackScale:1.3,bodyScale:1.1},
+ sidearm:{crack:.008,body:.026,pitch:165,thump:.18,action:.015,tail:.045,gain:.68,crackScale:.25,bodyScale:.55,actionScale:.35} // suppressed: soft crack, little body
 };
 export function acousticSpace(point,roofs){return roofs.some(r=>point.x>=r.x-r.w/2&&point.x<=r.x+r.w/2&&point.z>=r.z-r.d/2&&point.z<=r.z+r.d/2&&(point.y||0)<r.y-(r.thickness||.3)/2)?'room':'open';}
 export function makeGunshot(sampleRate,seed=17,weapon='rifle',space='open'){
@@ -15,8 +15,8 @@ export function makeGunshot(sampleRate,seed=17,weapon='rifle',space='open'){
  for(let i=0;i<data.length;i++){
   const t=i/sampleRate;seed=(Math.imul(seed,1664525)+1013904223)>>>0;const white=seed/2147483648-1;
   low+=.075*(white-low);mid+=.36*(white-mid);
-  const attack=Math.min(1,t/.0007),crack=(white-mid)*1.1*Math.exp(-t/v.crack),body=low*2.9*Math.exp(-t/v.body),punch=Math.sin(2*Math.PI*v.pitch*t)*v.thump*Math.exp(-t/(v.body*.65));
-  const action=t>v.action?(white-low)*.22*Math.exp(-(t-v.action)/.012):0,tail=mid*.4*Math.exp(-t/v.tail);
+  const attack=Math.min(1,t/.0007),crack=(white-mid)*1.1*(v.crackScale??1)*Math.exp(-t/v.crack),body=low*2.9*(v.bodyScale??1)*Math.exp(-t/v.body),punch=Math.sin(2*Math.PI*v.pitch*t)*v.thump*Math.exp(-t/(v.body*.65));
+  const action=t>v.action?(white-low)*.22*(v.actionScale??1)*Math.exp(-(t-v.action)/.012):0,tail=mid*.4*Math.exp(-t/v.tail);
   data[i]=attack*(crack+body+punch+action+tail);
  }
  const reflections=space==='room'?[[.018,.25],[.037,.19],[.071,.13],[.127,.07]]:[[.062,.10],[.115,.045]];
