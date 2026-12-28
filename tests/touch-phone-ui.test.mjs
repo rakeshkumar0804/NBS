@@ -33,7 +33,7 @@ test('portrait phones pause behind rotate overlay, landscape resumes',()=>{
   assert.match(game,/if\(portrait&&mode==='play'&&!endAt\)\{rotatePaused=true;pause\(\);\}/);
   assert.match(game,/else if\(!portrait&&rotatePaused\)\{rotatePaused=false;if\(mode!=='play'\)resume\(\);\}/);
   assert.match(game,/touchEnabled\(\)\?6:0/,'wider FOV on touch for enemy visibility');
-  assert.match(html,/style\.css\?v=37\.9/);
+  assert.match(html,/style\.css\?v=38\.0/);
 });
 
 test('touch HUD shows only health, ammo+weapon, minimap, one-line objective',()=>{
@@ -78,7 +78,7 @@ test('thumb layout: no overlaps, centre clear, at phone landscape sizes',()=>{
   // FIRE and AIM are the two largest; everything else is smaller.
   assert.ok(geom['touch-fire'].w>=84&&geom['touch-ads'].w>=68);
   for(const id of ids)if(!['touch-fire','touch-ads'].includes(id))assert.ok(geom[id].w<=54,id+' smaller than FIRE/AIM');
-  for(const[W,H]of[[844,390],[740,360]])for(const inset of[0,47]){
+  for(const[W,H]of[[844,390],[740,360],[932,430]])for(const inset of[0,47]){
     const rects={stick:{x:16+inset,y:H-16-106,w:106,h:106}};
     for(const id of ids){const g=geom[id];
       rects[id]={x:g.left!=null?g.left+inset:W-g.right-inset-g.w,
@@ -98,4 +98,21 @@ test('thumb layout: no overlaps, centre clear, at phone landscape sizes',()=>{
     assert.ok(rects['touch-fire'].x>W*2/3&&rects['touch-fire'].y>H/2);
     assert.ok(rects['touch-ads'].x>W/2&&rects['touch-ads'].y>H/2);
   }
+});
+
+test('safe-area audit: 390x844 portrait overlay, toast clears notch at landscape sizes',()=>{
+  // rotate overlay padding respects every inset (portrait top/bottom, landscape sides)
+  for(const side of ['top','right','bottom','left'])
+    assert.match(touchBlock,new RegExp('#rotate-overlay\\{[^}]*env\\(safe-area-inset-'+side+'\\)'),'rotate overlay '+side+' inset');
+  // toast max-width subtracts both side insets: at 844/932 with 47px insets the
+  // old 92vw left only ~34/37px margin, i.e. under the notch; now >=16px inside safe area
+  assert.match(touchBlock,/body\.touch-active #toast\{[^}]*max-width:calc\(100vw - env\(safe-area-inset-left\) - env\(safe-area-inset-right\) - 32px\)/);
+  for(const W of [844,932])assert.ok((W-(W-47-47-32))/2>=47+16,'toast inside safe area at '+W);
+  // centred HUD (objective/radio) stays inside 47px side insets at both landscape sizes
+  for(const W of [844,932]){
+    assert.ok((W-Math.min(360,W*0.46))/2>47,'objective inside safe area at '+W);
+    assert.ok((W-Math.min(520,W*0.72))/2>47,'radio inside safe area at '+W);
+  }
+  // viewport-fit=cover is what makes env(safe-area-inset-*) non-zero on iOS
+  assert.match(html,/viewport-fit=cover/);
 });
