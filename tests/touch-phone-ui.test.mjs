@@ -33,7 +33,7 @@ test('portrait phones pause behind rotate overlay, landscape resumes',()=>{
   assert.match(game,/if\(portrait&&mode==='play'&&!endAt\)\{rotatePaused=true;pause\(\);\}/);
   assert.match(game,/else if\(!portrait&&rotatePaused\)\{rotatePaused=false;if\(mode!=='play'\)resume\(\);\}/);
   assert.match(game,/touchEnabled\(\)\?6:0/,'wider FOV on touch for enemy visibility');
-  assert.match(html,/style\.css\?v=37\.8/);
+  assert.match(html,/style\.css\?v=37\.9/);
 });
 
 test('touch HUD shows only health, ammo+weapon, minimap, one-line objective',()=>{
@@ -64,7 +64,7 @@ test('equipment counts live on touch buttons as badges, incl duel molotov',()=>{
 });
 
 test('thumb layout: no overlaps, centre clear, at phone landscape sizes',()=>{
-  const ids=['touch-fire','touch-ads','touch-interact','touch-jump','touch-reload','touch-weapon','touch-heal','touch-frag','touch-smoke','touch-molotov','touch-sprint','touch-dash','touch-pause'];
+  const ids=['touch-fire','touch-ads','touch-interact','touch-jump','touch-reload','touch-weapon','touch-heal','touch-frag','touch-smoke','touch-molotov','touch-sprint','touch-dash','touch-pause','touch-crouch'];
   const geom={};
   for(const id of ids){
     const m=touchBlock.match(new RegExp('body\\.touch-active #'+id+'\\{([^}]*)\\}'));

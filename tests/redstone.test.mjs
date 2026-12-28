@@ -70,6 +70,6 @@ test('Redstone palette, signs and route paint are in the view at cache 35.6',()=
   assert.ok(view.includes(token),token+' present');
  const html=readFileSync(new URL('../dist/index.html',import.meta.url),'utf8');
  for(const asset of ['game.js','world-expeditions.js','expedition-view.js','story.js','frontline.js'])
-  assert.ok(html.includes(`./${asset}?v=37.8`),asset+' at 35.6');
+  assert.ok(html.includes(`./${asset}?v=37.9`),asset+' at 35.6');
  assert.ok(!html.includes('?v=35.4'),'no stale 35.4 preloads');
 });
