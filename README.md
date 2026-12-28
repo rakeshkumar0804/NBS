@@ -73,7 +73,7 @@ node scripts/verify-story.mjs standard
 
 ## Controls (short version)
 
-WASD move · mouse aim · click fire · right-click ADS · R reload · Shift sprint · Space jump · C crouch · Q/E peek · 1–6 weapons · G smoke · V frag · B molotov (Duel) · F interact · U hide HUD (for recording; or open with `?hud=0`). Full controls and custom keybinds are in-game.
+WASD move · mouse aim · click fire · right-click ADS · R reload · Shift sprint · Space jump · C crouch · X dash · Q/E peek · 1–6 weapons · H medkit · G smoke · V frag · B molotov (Duel) · F interact · M tactical map · T pause/bank (Endless) · U hide HUD (for recording; or open with `?hud=0`). Full controls and custom keybinds are in-game.
 
 ## Scope and saves
 
