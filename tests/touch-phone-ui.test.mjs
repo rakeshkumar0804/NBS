@@ -18,7 +18,7 @@ test('phone HUD is compact and clears touch buttons, desktop rules untouched',()
   }
   assert.match(touchBlock,/body\.touch-active \.radar-wrap\{[^}]*width:78px/);
   assert.match(touchBlock,/body\.touch-active \.ammo-panel\{[^}]*bottom:calc\(196px/);
-  assert.match(touchBlock,/body\.touch-active #weapon-slots\{top:/);
+  assert.match(touchBlock,/body\.touch-active #weapon-slots\{display:none!important\}/);
   assert.match(touchBlock,/env\(safe-area-inset/);
 });
 test('keyboard hints hidden on touch, USE prompt kept',()=>{
@@ -33,5 +33,32 @@ test('portrait phones pause behind rotate overlay, landscape resumes',()=>{
   assert.match(game,/if\(portrait&&mode==='play'&&!endAt\)\{rotatePaused=true;pause\(\);\}/);
   assert.match(game,/else if\(!portrait&&rotatePaused\)\{rotatePaused=false;if\(mode!=='play'\)resume\(\);\}/);
   assert.match(game,/touchEnabled\(\)\?6:0/,'wider FOV on touch for enemy visibility');
-  assert.match(html,/style\.css\?v=37\.5/);
+  assert.match(html,/style\.css\?v=37\.6/);
+});
+
+test('touch HUD shows only health, ammo+weapon, minimap, one-line objective',()=>{
+  for(const sel of ['#weapon-slots','.equipment-panel','.round-chip','.remaining','.run-clock','.assignment-panel','#frontline-hud','#heal-hint','#peek-state'])
+    assert.match(touchBlock,new RegExp('body\\.touch-active '+sel.replace(/[.#]/g,'\\$&')+'[,{][^}]*display:none!important'),sel+' hidden on touch');
+  // one-line objective: track + pressure line gone, title nowrap ellipsis
+  assert.match(touchBlock,/\.objective-track,body\.touch-active \.round-objective>small\{display:none!important\}/);
+  assert.match(touchBlock,/\.round-objective h2\{[^}]*white-space:nowrap[^}]*text-overflow:ellipsis/);
+  // current weapon name shown with ammo, mode/caliber text hidden
+  assert.match(touchBlock,/\.ammo-panel \.stat-label\{display:block/);
+  assert.match(touchBlock,/body\.touch-active #weapon-mode,body\.touch-active #ammo-state\{display:none\}/);
+  assert.match(html,/id="weapon-name"/);
+  // health + minimap still present and compact
+  assert.match(touchBlock,/body\.touch-active \.health-panel\{/);
+  assert.match(touchBlock,/body\.touch-active \.radar-wrap\{[^}]*width:78px/);
+});
+test('equipment counts live on touch buttons as badges, incl duel molotov',()=>{
+  for(const id of ['touch-heal-count','touch-frag-count','touch-smoke-count','touch-molotov-count'])
+    assert.match(html,new RegExp('class="touch-count" id="'+id+'"'),id+' badge in button');
+  assert.match(touchBlock,/body\.touch-active \.touch-count\{position:absolute/);
+  assert.match(touchBlock,/body\.touch-active \.touch-btn\.empty\{opacity:/);
+  // same update path as desktop tiles, so badges can never drift
+  assert.match(game,/\['touch-heal','touch-heal-count',p\.medkits\]/);
+  assert.match(game,/\['touch-frag','touch-frag-count',p\.frags\]/);
+  assert.match(game,/\['touch-smoke','touch-smoke-count',p\.smokes\]/);
+  assert.match(game,/\['touch-molotov','touch-molotov-count',p\.molotovs\?\?0\]/);
+  assert.match(game,/classList\.toggle\('empty',count<1\)/);
 });
