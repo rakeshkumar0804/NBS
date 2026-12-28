@@ -139,7 +139,7 @@ test('gyro rate: both landscape sides natural, no drift, drag+gyro additive',asy
 });
 
 test('gyro sensor race: dead motion never locks out orientation, 800ms fallback',()=>{
-  // The 38.6 bug: motion events with null/zero rotationRate arrived first
+  // The 38.7 bug: motion events with null/zero rotationRate arrived first
   // and orientation was ignored forever. Now orientation must win.
   const dead=createGyroSensorRace({windowMs:800});dead.start(0);
   assert.equal(dead.noteMotion(null,null,10),null,'null rate not usable');

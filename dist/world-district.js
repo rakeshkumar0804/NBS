@@ -18,7 +18,7 @@ export function zoneAt(p){if(p.x<-35&&p.z>35&&p.z<42&&p.y>1)return "CARGO OVERLO
 export const COVER=[
  // Cargo overlook: a west flank reached from the south or from a lateral ramp.
  {x:-41,z:36,y:2.2,w:10,d:.3,h:.9,kind:'barrier'},
- {x:-46,z:38.6,y:2.2,w:.3,d:5,h:.9,kind:'barrier'},
+ {x:-46,z:38.7,y:2.2,w:.3,d:5,h:.9,kind:'barrier'},
  {x:-38,z:40.8,y:2.2,w:3.5,d:.3,h:.9,kind:'barrier'},
  {x:-39,z:38.4,y:2.2,w:1.6,d:1.2,h:1.1,kind:'machine'},
  {x:-22,z:38.7,w:2,d:1.4,h:1.2,kind:'barrier'},
@@ -61,7 +61,7 @@ export const COVER=[
  {x:-39,z:-12.5,w:8,d:.6,h:6.5,kind:'wall'}, {x:-27,z:-12.5,w:4,d:.6,h:6.5,kind:'wall'},
  {x:-25,z:-29,w:.6,d:9,h:6.5,kind:'wall'}, {x:-25,z:-15,w:.6,d:5,h:6.5,kind:'wall'},
  {x:-32.8,z:-23.5,w:4.8,d:4,h:3.2,kind:'furnace'}, {x:-28,z:-29,w:2.8,d:1.5,h:1.2,kind:'barrier'},
- {x:-38.6,z:-29,y:2.4,w:.22,d:6.3,h:.9,kind:'barrier'}, {x:-40.2,z:-32.4,y:2.4,w:3.5,d:.22,h:.9,kind:'barrier'},
+ {x:-38.7,z:-29,y:2.4,w:.22,d:6.3,h:.9,kind:'barrier'}, {x:-40.2,z:-32.4,y:2.4,w:3.5,d:.22,h:.9,kind:'barrier'},
  {x:-27.4,z:-17.8,w:2.4,d:1.6,h:1.1,kind:'machine'},
  // East warehouse: an interior route to the elevated northern dock.
  {x:45,z:-37,w:.6,d:22,h:7,kind:'wall'}, {x:36,z:-48,w:18,d:.6,h:7,kind:'wall'},

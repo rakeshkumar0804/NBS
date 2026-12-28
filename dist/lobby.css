@@ -280,3 +280,21 @@ body:has(#opening[data-state=playing]:not([hidden])) #menu{opacity:0;pointer-eve
 .lobby-shell .lobby-footer #opening-replay{font-size:12px;color:#c3d5df}
 #lobby-map-slot .map-choice.chapter-locked canvas{filter:grayscale(.7) brightness(.75)}
 #lobby-map-slot .map-choice.chapter-locked small::after{content:' · LOCKED';color:#f3b27e;font-weight:700}
+
+/* Short landscape title (phones 844x390 / 932x430): the centred title stack
+   used to run into the bottom bar, so SOUND ON sat on the controls line.
+   Compact the stack, reserve the bottom bar's height in the entry padding,
+   and keep both inside the safe areas. Tall screens are untouched. */
+@media(max-height:500px){
+.cinema-entry{padding:calc(10px + env(safe-area-inset-top)) max(7%,calc(env(safe-area-inset-right) + 16px)) calc(64px + env(safe-area-inset-bottom)) max(7%,calc(env(safe-area-inset-left) + 16px))}
+.cinema-kicker{padding:4px 8px;font-size:9px;letter-spacing:2px}
+.cinema-entry h1{font-size:clamp(56px,20vh,96px);margin:8px 0 4px}
+.cinema-entry h1>span{font-size:12px;letter-spacing:6px;padding:6px 0 0 3px}
+.cinema-title-rule{margin:4px 0 12px;font-size:9px}
+.cinema-entry #opening-enter{min-width:210px;padding:12px 20px}
+.cinema-watch{padding:11px 16px}
+.cinema-entry p{margin-top:10px;padding:6px 10px;font-size:10px}
+.cinema-bottom{padding:10px max(5%,calc(env(safe-area-inset-right) + 16px)) calc(10px + env(safe-area-inset-bottom)) max(5%,calc(env(safe-area-inset-left) + 16px))}
+.cinema-bottom button{padding:9px 12px}
+.cinema-caption{bottom:calc(72px + env(safe-area-inset-bottom))}
+}
