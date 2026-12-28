@@ -53,6 +53,7 @@ function createAxis(tune){
    const cutoff=tune.minCutoff+tune.beta*Math.abs(velocity);
    filtered+=(raw-filtered)*alphaFor(cutoff,dt);
   },
+  add(delta){if(raw===null){raw=0;filtered=0;applied=0;}raw+=delta;filtered+=delta;},
   drain(dt){
    const pending=filtered-applied;
    if(Math.abs(pending)<GYRO_TUNING.deadzone){applied=filtered;return 0;}
@@ -69,12 +70,41 @@ function createAxis(tune){
 // frame to get the {dYaw,dPitch} to apply. Separating the two is what makes
 // motion smooth at any display rate: sensor steps are interpolated across
 // frames instead of snapping the camera on each ~60Hz event.
+// True gyro: rotationRate (deg/s around device axes x=beta,y=gamma,z=alpha)
+// mapped through the screen angle, so both landscape sides feel natural.
+// Screen right/up in device coords for screen angle t: R=(cos t,sin t),
+// U=(-sin t,cos t). Pitch-up rate = w.R; turn-right rate = -(w.U).
+// Game yaw decreases turning right, so dYaw = -turnRight, dPitch = +pitchUp.
+// Rate integration has no compass drift and never fights finger drag: both
+// are plain deltas added to the same yaw/pitch.
+export function gyroRateYawPitch(beta,gamma,screenAngle=90){
+ if(![beta,gamma].every(Number.isFinite))return null;
+ const t=(Number.isFinite(screenAngle)?screenAngle:90)*D2R,c=Math.cos(t),sn=Math.sin(t);
+ return{yawRate:-(beta*sn-gamma*c),pitchRate:beta*c+gamma*sn}; // deg/s, game sign
+}
 export function createGyroTracker(){
  const yaw=createAxis(GYRO_TUNING.yaw),pitch=createAxis(GYRO_TUNING.pitch);
- let calibrating=true;
+ let calibrating=true,rateTime=null,biasYaw=0,biasPitch=0,rateYaw=0,ratePitch=0;
+ const feedRate=(beta,gamma,screenAngle=90,{active=true,now=Date.now()}={})=>{
+  const r=gyroRateYawPitch(beta,gamma,screenAngle);if(!r)return null;
+  if(calibrating||!active||rateTime===null){rateTime=now;rateYaw=0;ratePitch=0;if(calibrating){biasYaw=r.yawRate;biasPitch=r.pitchRate;}calibrating=false;return null;}
+  const dt=Math.max(1/240,Math.min(.05,(now-rateTime)/1000));rateTime=now;
+  // Slow bias learning while near-still kills standstill drift.
+  if(Math.abs(r.yawRate-biasYaw)<2)biasYaw+=(r.yawRate-biasYaw)*.02;
+  if(Math.abs(r.pitchRate-biasPitch)<2)biasPitch+=(r.pitchRate-biasPitch)*.02;
+  let yr=r.yawRate-biasYaw,pr=r.pitchRate-biasPitch;
+  if(Math.abs(yr)<.35)yr=0;if(Math.abs(pr)<.35)pr=0; // tremor deadband deg/s
+  // Adaptive smoothing on the rate: heavy when slow, light when fast.
+  const ay=1/(1+1/(2*Math.PI*(3+Math.abs(yr)*.12)*dt)),ap=1/(1+1/(2*Math.PI*(3.6+Math.abs(pr)*.12)*dt));
+  rateYaw+=(yr-rateYaw)*ay;ratePitch+=(pr-ratePitch)*ap;
+  // Integrate into the same pending axes drain() interpolates per frame.
+  yaw.add(rateYaw*D2R*dt);pitch.add(ratePitch*D2R*dt);
+  return null;
+ };
  const snapAll=(cur,now)=>{yaw.snap(cur.yaw,now);pitch.snap(cur.pitch,now);};
  return{
-  recalibrate(){calibrating=true;},
+  recalibrate(){calibrating=true;rateTime=null;rateYaw=0;ratePitch=0;},
+  feedRate,
   get calibrating(){return calibrating;},
   feed(alpha,beta,gamma,{active=true,now=Date.now()}={}){
    const cur=orientationYawPitch(alpha,beta,gamma);
@@ -95,11 +125,12 @@ export function createGyroTracker(){
 // iOS 13+ needs requestPermission() from a user gesture; other browsers just
 // fire events. Returns 'granted' | 'denied' | 'unavailable'.
 export async function requestGyroPermission(env=globalThis){
- const DOE=env.DeviceOrientationEvent;
- if(typeof DOE!=='function')return'unavailable';
- if(typeof DOE.requestPermission==='function'){
-  try{return(await DOE.requestPermission())==='granted'?'granted':'denied';}
-  catch{return'denied';}
- }
- return'granted';
+ const ctors=[env.DeviceMotionEvent,env.DeviceOrientationEvent].filter(c=>typeof c==='function');
+ if(!ctors.length)return'unavailable';
+ // Call every requestPermission synchronously inside the tap gesture
+ // (iOS drops the prompt if the first await eats the activation), then wait.
+ const pending=ctors.filter(c=>typeof c.requestPermission==='function').map(c=>{try{return c.requestPermission();}catch{return Promise.resolve('denied');}});
+ if(!pending.length)return'granted';
+ try{const results=await Promise.all(pending);return results.every(r=>r==='granted')?'granted':'denied';}
+ catch{return'denied';}
 }

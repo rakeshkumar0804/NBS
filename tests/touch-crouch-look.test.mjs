@@ -60,13 +60,13 @@ test('crouch button toggles, shows state, feeds engine input, resets clean',asyn
   assert.equal(els['touch-crouch'].attrs['aria-pressed'],'false');
 });
 test('look drag is right half, buttons stay on top, sensitivity scoped',()=>{
-  assert.match(touchBlock,/body\.touch-active #touch-look\{top:110px;left:50%\}/);
+  assert.match(touchBlock,/body\.touch-active #touch-look\{top:0;left:50%\}/);
   // buttons are later in DOM than look layer and take pointer events; actions wrapper does not block drag
   assert.ok(html.indexOf('id="touch-look"')<html.indexOf('class="touch-actions"'));
   assert.match(touchBlock,/body\.touch-active #touch-hud \.touch-actions\{position:absolute;inset:0;pointer-events:none\}/);
   assert.match(touchBlock,/body\.touch-active \.touch-btn\{position:absolute;pointer-events:auto/);
-  // 100px drag = 0.35 rad at sensitivity 1, calmer while aiming/scoped
-  assert.match(game,/onLook:\(dx,dy\)=>\{[^}]*const scale=\.0035\*settings\.sensitivity\*zoomFactor/);
+  // 100px drag = 0.45 rad at sensitivity 1, calmer while aiming/scoped
+  assert.match(game,/onLook:\(dx,dy\)=>\{[^}]*const scale=\.0045\*settings\.sensitivity\*zoomFactor/);
   assert.match(game,/aimHeld&&game\.player\.weapon==='marksman'\?Math\.min\(\.64,1\.2\/scopeZoom\)/);
   // crouch geometry scoped to touch only
   assert.match(touchBlock,/body\.touch-active #touch-crouch\{left:calc\(134px \+ env\(safe-area-inset-left\)\);bottom:calc\(124px \+ env\(safe-area-inset-bottom\)\);width:46px;height:46px\}/);

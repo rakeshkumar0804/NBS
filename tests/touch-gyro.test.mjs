@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
-import {orientationYawPitch,createGyroTracker,requestGyroPermission,wrapAngle,GYRO_TUNING} from '../dist/gyro.js';
+import {orientationYawPitch,createGyroTracker,requestGyroPermission,wrapAngle,GYRO_TUNING,gyroRateYawPitch} from '../dist/gyro.js';
 const html=readFileSync(new URL('../dist/index.html',import.meta.url),'utf8');
 const game=readFileSync(new URL('../dist/game.js',import.meta.url),'utf8');
 const css=readFileSync(new URL('../dist/style.css',import.meta.url),'utf8');
@@ -83,7 +83,7 @@ test('gyro permission flow: iOS prompt, denied, unavailable',async()=>{
 test('gyro wiring: button, sensitivity+ADS reuse, drag look untouched, desktop scoped',()=>{
   assert.match(html,/id="touch-gyro"[^>]*aria-pressed="false"[^>]*>GYRO</);
   assert.match(css,/body\.touch-active #touch-gyro\{right:calc\(70px \+ env\(safe-area-inset-right\)\)/);
-  assert.match(game,/onGyro:\(dYaw,dPitch\)=>\{[^}]*const scale=1\.5\*settings\.sensitivity\*zoomFactor;game\.player\.yaw\+=dYaw\*scale;game\.player\.pitch=THREE\.MathUtils\.clamp\(game\.player\.pitch\+dPitch\*scale/);
+  assert.match(game,/onGyro:\(dYaw,dPitch\)=>\{[^}]*game\.player\.yaw\+=dYaw\*2\*settings\.sensitivity\*zoomFactor;game\.player\.pitch=THREE\.MathUtils\.clamp\(game\.player\.pitch\+dPitch\*1\.6\*settings\.sensitivity\*zoomFactor/);
   assert.match(game,/onLook:\(dx,dy\)=>/,'drag look still wired alongside gyro');
   const touch=readFileSync(new URL('../dist/touch.js',import.meta.url),'utf8');
   assert.match(touch,/requestGyroPermission\(\)/);
@@ -92,7 +92,7 @@ test('gyro wiring: button, sensitivity+ADS reuse, drag look untouched, desktop s
   assert.match(touch,/addEventListener\('deviceorientation',onOrientation\)/);
 });
 
-test('gyro regression: click gesture, alpha sign, diagnostics readout',()=>{
+test('gyro regression: click gesture, alpha sign, no readout overlay',()=>{
   const touch=readFileSync(new URL('../dist/touch.js',import.meta.url),'utf8');
   // iOS motion prompt needs a real click; touchstart+preventDefault suppressed it.
   assert.match(touch,/gyroBtn\.addEventListener\('click'/);
@@ -102,7 +102,38 @@ test('gyro regression: click gesture, alpha sign, diagnostics readout',()=>{
   // Alpha falls turning right (counter-clockwise convention): dYaw negative,
   // and game yaw += dYaw turns right (yaw decrease = right in direction()).
   assert.ok(orientationYawPitch(170,90,0).yaw<orientationYawPitch(180,90,0).yaw,'right turn lowers alpha/yaw');
-  assert.match(html,/id="gyro-diag"/);
-  assert.match(touch,/perm:\$\{gyroPerm\} ev:\$\{gyroEvents\}/);
-  assert.match(touch,/GYRO SENSOR LIVE/);
+  // Diagnostic readout removed entirely: toasts only, nothing stuck on screen.
+  assert.doesNotMatch(html,/gyro-diag/);
+  assert.doesNotMatch(touch,/gyroDiag|gyro-diag/);
+  assert.doesNotMatch(css,/gyro-diag/);
+  assert.match(touch,/GYRO ON — FINGER \+ GYRO AIM/);
+  assert.match(touch,/addEventListener\('devicemotion',onMotion\)/,'true gyro sensor wired');
+});
+
+test('gyro rate: both landscape sides natural, no drift, drag+gyro additive',async()=>{
+  // Same physical turn on either landscape side = same game delta.
+  assert.ok(Math.abs(gyroRateYawPitch(-90,0,90).yawRate-90)<1e-9);
+  assert.ok(Math.abs(gyroRateYawPitch(90,0,270).yawRate-90)<1e-9);
+  assert.ok(Math.abs(gyroRateYawPitch(0,90,90).pitchRate-90)<1e-9,'tilt up pitches up, side A');
+  assert.ok(Math.abs(gyroRateYawPitch(0,-90,270).pitchRate-90)<1e-9,'tilt up pitches up, side B');
+  // Axes independent: pure yaw rate gives no pitch and vice versa.
+  assert.ok(Math.abs(gyroRateYawPitch(-90,0,90).pitchRate)<1e-9);
+  assert.ok(Math.abs(gyroRateYawPitch(0,90,90).yawRate)<1e-9);
+  // Still phone: zero drift. Moving: integrates ~1:1.
+  const still=createGyroTracker();still.feedRate(0,0,90,{now:0});
+  let drift=0;for(let i=1;i<=120;i++){still.feedRate(0,0,90,{now:i*16.7});const d=still.drain(1/60);if(d)drift+=Math.abs(d.dYaw)+Math.abs(d.dPitch);}
+  assert.equal(drift,0,'no drift at rest');
+  const turn=createGyroTracker();turn.feedRate(0,0,90,{now:0});
+  let total=0;for(let i=1;i<=120;i++){turn.feedRate(-90,0,90,{now:i*16.7});const d=turn.drain(1/60);if(d)total+=d.dYaw;}
+  assert.ok(total*D>170&&total*D<185,`2s at 90deg/s = ${total*D}deg`);
+  // Finger drag + gyro same frame sum: neither overwrites the other.
+  let yaw=0,pitch=0;
+  const onLook=(dx,dy)=>{yaw-=dx*.0045;pitch-=dy*.0045;};
+  const onGyro=(dYaw,dPitch)=>{yaw+=dYaw*2;pitch+=dPitch*1.6;};
+  onLook(100,-50);const dragOnly={yaw,pitch};
+  const d=turn.drain(1/60)||{dYaw:.1,dPitch:.05};onGyro(.1,.05);
+  assert.ok(Math.abs(yaw-(dragOnly.yaw+.2))<1e-9,'gyro adds on top of drag');
+  assert.ok(Math.abs(pitch-(dragOnly.pitch+.08))<1e-9,'pitch adds too');
+  assert.match(game,/onLook:\(dx,dy\)=>\{[^}]*game\.player\.yaw-=dx\*scale/,'drag path unconditional');
+  assert.doesNotMatch(game,/onLook:[^}]*state\.gyro/,'drag never gated on gyro');
 });

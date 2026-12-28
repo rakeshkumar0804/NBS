@@ -1,4 +1,4 @@
-import {createGyroTracker,requestGyroPermission} from './gyro.js?v=38.4';
+import {createGyroTracker,requestGyroPermission} from './gyro.js?v=38.5';
 const $=id=>document.getElementById(id);
 export const isTouchDevice=()=>typeof matchMedia==='function'&&matchMedia('(pointer:coarse)').matches;
 export function createTouchControls({onLook,onShoot,onAim,onReload,onJump,onHeal,onSmoke,onFrag,onMolotov,onDash,onSwitchWeapon,onPause,onInteractTap,onGyro,onGyroMessage}){
@@ -39,7 +39,9 @@ export function createTouchControls({onLook,onShoot,onAim,onReload,onJump,onHeal
  }
  if(look){
   look.addEventListener('touchstart',e=>{
-   e.preventDefault();if(lookId!==null)return;
+   e.preventDefault();
+   if(lookId!==null&&e.touches&&![...e.touches].some(t=>t.identifier===lookId))lookId=null; // lost finger never blocks drag
+   if(lookId!==null)return;
    const t=e.changedTouches[0];lookId=t.identifier;lookLast={x:t.clientX,y:t.clientY};
   },{passive:false});
   look.addEventListener('touchmove',e=>{
@@ -81,43 +83,39 @@ export function createTouchControls({onLook,onShoot,onAim,onReload,onJump,onHeal
  hold('touch-pause',onPause);
 
  const setGyroButton=()=>{const el=$('touch-gyro');el?.classList.toggle('active',state.gyro);el?.setAttribute('aria-pressed',String(state.gyro));};
- // Visible diagnostics (touch only): permission result, event count and live
- // alpha/beta/gamma + applied totals, so a screenshot shows where gyro broke.
- let gyroPerm='-',gyroEvents=0,gyroAppliedYaw=0,gyroAppliedPitch=0,gyroLastDiag=0,gyroPending=false;
- const gyroDiag=(e,force)=>{
-  const el=$('gyro-diag');if(!el)return;
-  const now=Date.now();if(!force&&now-gyroLastDiag<250)return;gyroLastDiag=now;
-  const f=v=>Number.isFinite(v)?Math.round(v):'--';
-  el.hidden=false;
-  el.textContent=`GYRO ${state.gyro?'ON':'OFF'} perm:${gyroPerm} ev:${gyroEvents} a:${f(e?.alpha)} b:${f(e?.beta)} g:${f(e?.gamma)} applied yaw:${Math.round(gyroAppliedYaw*57.3)}° pitch:${Math.round(gyroAppliedPitch*57.3)}°`;
- };
- const gyroOff=(message)=>{state.gyro=false;gyroPending=false;gyroTracker.recalibrate();if(gyroWatchdog){clearTimeout(gyroWatchdog);gyroWatchdog=null;}setGyroButton();gyroDiag(null,true);if(message)onGyroMessage?.(message);};
+ let gyroPending=false,gyroMotionSeen=false;
+ const gyroOff=(message)=>{state.gyro=false;gyroPending=false;gyroTracker.recalibrate();if(gyroWatchdog){clearTimeout(gyroWatchdog);gyroWatchdog=null;}setGyroButton();if(message)onGyroMessage?.(message);};
  const onOrientation=e=>{
   if(!state.gyro&&!gyroPending)return;
   if(e.alpha!==null&&e.beta!==null&&e.gamma!==null){
-   if(!gyroEventSeen&&state.gyro)onGyroMessage?.('GYRO SENSOR LIVE — MOVE PHONE');
-   gyroEventSeen=true;gyroEvents++;
+      gyroEventSeen=true;
   }
   // Sensor events only feed the filter; motion is applied once per rendered
   // frame in updateGyro(), interpolated between events, so the camera does
   // not step at the sensor's ~60Hz cadence.
-  if(state.gyro)gyroTracker.feed(e.alpha,e.beta,e.gamma,{active:gyroActive});
-  gyroDiag(e);
+  if(state.gyro&&!gyroMotionSeen)gyroTracker.feed(e.alpha,e.beta,e.gamma,{active:gyroActive});
+ };
+ const screenAngle=()=>{const a=(typeof screen!=='undefined'&&screen.orientation&&Number.isFinite(screen.orientation.angle))?screen.orientation.angle:(typeof orientation!=='undefined'&&Number.isFinite(orientation)?orientation:(typeof innerWidth!=='undefined'&&innerWidth>=innerHeight?90:0));return a;};
+ const onMotion=e=>{
+  if(!state.gyro&&!gyroPending)return;
+  const r=e.rotationRate;if(!r||r.beta===null||r.gamma===null)return;
+  gyroEventSeen=true;gyroMotionSeen=true;
+  if(state.gyro)gyroTracker.feedRate(r.beta,r.gamma,screenAngle(),{active:gyroActive});
  };
  const toggleGyro=()=>{
   if(state.gyro||gyroPending){gyroOff('GYRO OFF');return;}
-  if(typeof isSecureContext!=='undefined'&&!isSecureContext){gyroPerm='no-https';gyroDiag(null,true);onGyroMessage?.('GYRO NEEDS HTTPS');return;}
+  if(typeof isSecureContext!=='undefined'&&!isSecureContext){onGyroMessage?.('GYRO NEEDS HTTPS');return;}
   // Register the listener first, then request permission synchronously inside
   // this click. iOS only shows the motion prompt for a real click gesture:
   // the old touchstart+preventDefault path suppressed the click, so
   // requestPermission ran without user activation and silently failed.
-  if(!gyroListening&&typeof addEventListener==='function'){addEventListener('deviceorientation',onOrientation);gyroListening=true;}
-  gyroPending=true;gyroEventSeen=false;gyroEvents=0;gyroAppliedYaw=0;gyroAppliedPitch=0;gyroPerm='asking';gyroDiag(null,true);
+  if(!gyroListening&&typeof addEventListener==='function'){addEventListener('deviceorientation',onOrientation);addEventListener('devicemotion',onMotion);gyroListening=true;}
+  gyroPending=true;gyroEventSeen=false;gyroMotionSeen=false;
   requestGyroPermission().then(result=>{
-   gyroPerm=result;gyroPending=false;
-   if(result!=='granted'){gyroDiag(null,true);onGyroMessage?.(result==='denied'?'GYRO PERMISSION DENIED — ALLOW MOTION IN SAFARI SETTINGS':'GYRO NOT AVAILABLE ON THIS PHONE');return;}
-   state.gyro=true;gyroTracker.recalibrate();setGyroButton();gyroDiag(null,true);
-   onGyroMessage?.('GYRO ON — MOVE PHONE TO AIM');
+   gyroPending=false;
+   if(result!=='granted'){onGyroMessage?.(result==='denied'?'GYRO PERMISSION DENIED — ALLOW MOTION IN SAFARI SETTINGS':'GYRO NOT AVAILABLE ON THIS PHONE');return;}
+   state.gyro=true;gyroTracker.recalibrate();setGyroButton();
+   onGyroMessage?.('GYRO ON — FINGER + GYRO AIM');
    gyroWatchdog=setTimeout(()=>{if(state.gyro&&!gyroEventSeen)gyroOff('GYRO NO SENSOR EVENTS — CHECK MOTION ACCESS');},3000);
   });
  };
@@ -129,7 +127,7 @@ export function createTouchControls({onLook,onShoot,onAim,onReload,onJump,onHeal
   updateGyro(dt){
    if(!state.gyro||!gyroActive)return;
    const d=gyroTracker.drain(dt);
-   if(d){gyroAppliedYaw+=d.dYaw;gyroAppliedPitch+=d.dPitch;onGyro?.(d.dYaw,d.dPitch);}
+   if(d)onGyro?.(d.dYaw,d.dPitch);
   },
   reset,
   update(enabled){
