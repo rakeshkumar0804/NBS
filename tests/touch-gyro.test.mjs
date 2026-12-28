@@ -50,11 +50,26 @@ test('gyro permission flow: iOS prompt, denied, unavailable',async()=>{
 test('gyro wiring: button, sensitivity+ADS reuse, drag look untouched, desktop scoped',()=>{
   assert.match(html,/id="touch-gyro"[^>]*aria-pressed="false"[^>]*>GYRO</);
   assert.match(css,/body\.touch-active #touch-gyro\{right:calc\(70px \+ env\(safe-area-inset-right\)\)/);
-  assert.match(game,/onGyro:\(dYaw,dPitch\)=>\{[^}]*const scale=settings\.sensitivity\*zoomFactor;game\.player\.yaw-=dYaw\*scale;game\.player\.pitch=THREE\.MathUtils\.clamp\(game\.player\.pitch\+dPitch\*scale/);
+  assert.match(game,/onGyro:\(dYaw,dPitch\)=>\{[^}]*const scale=1\.5\*settings\.sensitivity\*zoomFactor;game\.player\.yaw\+=dYaw\*scale;game\.player\.pitch=THREE\.MathUtils\.clamp\(game\.player\.pitch\+dPitch\*scale/);
   assert.match(game,/onLook:\(dx,dy\)=>/,'drag look still wired alongside gyro');
   const touch=readFileSync(new URL('../dist/touch.js',import.meta.url),'utf8');
   assert.match(touch,/requestGyroPermission\(\)/);
   assert.match(touch,/GYRO PERMISSION DENIED/);
   assert.match(touch,/GYRO NEEDS HTTPS/);
   assert.match(touch,/addEventListener\('deviceorientation',onOrientation\)/);
+});
+
+test('gyro regression: click gesture, alpha sign, diagnostics readout',()=>{
+  const touch=readFileSync(new URL('../dist/touch.js',import.meta.url),'utf8');
+  // iOS motion prompt needs a real click; touchstart+preventDefault suppressed it.
+  assert.match(touch,/gyroBtn\.addEventListener\('click'/);
+  assert.doesNotMatch(touch,/hold\('touch-gyro'/);
+  // Listener registered before permission is requested, inside the click.
+  assert.ok(touch.indexOf("addEventListener('deviceorientation'")<touch.indexOf('requestGyroPermission()'));
+  // Alpha falls turning right (counter-clockwise convention): dYaw negative,
+  // and game yaw += dYaw turns right (yaw decrease = right in direction()).
+  assert.ok(orientationYawPitch(170,90,0).yaw<orientationYawPitch(180,90,0).yaw,'right turn lowers alpha/yaw');
+  assert.match(html,/id="gyro-diag"/);
+  assert.match(touch,/perm:\$\{gyroPerm\} ev:\$\{gyroEvents\}/);
+  assert.match(touch,/GYRO SENSOR LIVE/);
 });

@@ -1,4 +1,4 @@
-import {CITADEL} from './world-citadel.js?v=38.1';
+import {CITADEL} from './world-citadel.js?v=38.2';
 import {batchMeshSiblings} from './render-budget.js?v=31.6';
 import {buildRamp} from './terrain-view.js?v=31.6';
 export function buildCitadel({THREE,scene,box,cylinder,ring,label:makeLabel,mat,materials}){
@@ -54,7 +54,7 @@ export function buildCitadel({THREE,scene,box,cylinder,ring,label:makeLabel,mat,
  cylinder(0,12.5,-24,.5,1,materials.fortSlate,root,12);const radar=new THREE.Mesh(new THREE.SphereGeometry(2.8,16,10,0,Math.PI*2,0,Math.PI/2),materials.fortTrim);radar.position.set(0,12.7,-24);radar.castShadow=true;root.add(radar);
  cylinder(2.8,15,-24,.06,6,materials.fortSlate,root,8);box(2.8,17.8,-24,.18,.2,.18,materials.fortLight,root);
  for(const [x,z]of [[-23,38],[24,38],[-28,-34],[29,-35],[34,-16]]){box(x,4.5,z,.15,9,.15,materials.fortSlate,root);box(x,8.9,z,1.2,.16,.6,materials.fortLight,root);}
- label('CITADEL',0,8.15,38.12,9,1.05,'#e3e5d2','#324957',88);
+ label('CITADEL',0,8.15,38.22,9,1.05,'#e3e5d2','#324957',88);
  label('CITADEL / HIGHLANDS',0,3.9,-51.5,16,1.1,'#e3e5d2','#324957',88);
  label('01 / BARRACKS',-40,4.05,28.34,13,.65,'#ede5c8','#344b58',80);
  label('02 / MOTOR POOL',41,4.35,28.34,13,.65,'#ede5c8','#344b58',76);

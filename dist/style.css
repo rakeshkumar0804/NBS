@@ -235,3 +235,5 @@ body.touch-active .story-radio{top:calc(42px + env(safe-area-inset-top));left:50
 body.touch-active .story-radio>div{flex:0 0 auto;padding-top:2px;font-size:9px;white-space:nowrap}
 body.touch-active .story-radio .radio-bars,body.touch-active .story-radio>div small{display:none}
 body.touch-active .story-radio p{margin:0;font-size:12px;line-height:1.35;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+
+body.touch-active #gyro-diag{position:absolute;left:50%;transform:translateX(-50%);top:calc(48px + env(safe-area-inset-top));z-index:9;pointer-events:none;background:#000a;color:#9cf0ff;font:11px/1.4 monospace;padding:3px 8px;border-radius:6px;white-space:nowrap}

@@ -20,7 +20,7 @@ export function orientationYawPitch(alpha,beta,gamma){
 }
 // Stateful delta tracker: smoothing (EMA with wrap), deadzone, calibration.
 // feed() returns {dYaw,dPitch} to apply, or null while calibrating/paused.
-export function createGyroTracker({smoothing=.45,deadzone=.0006,maxStep=.35}={}){
+export function createGyroTracker({smoothing=.65,deadzone=.0003,maxStep=.35}={}){
  let last=null,calibrating=true;
  return{
   recalibrate(){calibrating=true;last=null;},
