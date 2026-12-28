@@ -67,7 +67,7 @@ test('look drag is right half, buttons stay on top, sensitivity scoped',()=>{
   assert.match(touchBlock,/body\.touch-active \.touch-btn\{position:absolute;pointer-events:auto/);
   // 100px drag = 0.45 rad at sensitivity 1, calmer while aiming/scoped
   assert.match(game,/onLook:\(dx,dy\)=>\{[^}]*const scale=\.0045\*settings\.sensitivity\*zoomFactor/);
-  assert.match(game,/aimHeld&&game\.player\.weapon==='marksman'\?Math\.min\(\.64,1\.2\/scopeZoom\)/);
+  assert.match(game,/const zoomFactor=lookZoomFactor\(\)/,'ADS sensitivity scales by actual zoom');
   // crouch geometry scoped to touch only
   assert.match(touchBlock,/body\.touch-active #touch-crouch\{left:calc\(134px \+ env\(safe-area-inset-left\)\);bottom:calc\(124px \+ env\(safe-area-inset-bottom\)\);width:46px;height:46px\}/);
 });
