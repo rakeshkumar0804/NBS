@@ -194,7 +194,7 @@ body.touch-active .health-panel{left:calc(8px + env(safe-area-inset-left));botto
 body.touch-active .health-panel b{font-size:23px}body.touch-active .health-cross{font-size:19px}
 body.touch-active .health-panel .stat-label,body.touch-active .health-panel #recovery-state{display:none}
 body.touch-active .equipment-panel{display:none!important}
-body.touch-active .ammo-panel{right:calc(8px + env(safe-area-inset-right));bottom:calc(196px + env(safe-area-inset-bottom));min-width:0;padding:5px 9px}
+body.touch-active .ammo-panel{right:calc(8px + env(safe-area-inset-right));bottom:calc(178px + env(safe-area-inset-bottom));min-width:0;padding:5px 9px}
 body.touch-active .ammo-panel b{font-size:27px}body.touch-active .ammo-panel .stat-label{display:block;font-size:10px;letter-spacing:1px}body.touch-active #weapon-mode,body.touch-active #ammo-state{display:none}
 body.touch-active #frontline-hud{display:none!important}
 body.touch-active #duel-hud{top:calc(6px + env(safe-area-inset-top));padding:4px 14px 6px}
@@ -202,15 +202,28 @@ body.touch-active .duel-score b{font-size:20px}
 body.touch-active #range-hud,body.touch-active #combat-training-hud{top:calc(92px + env(safe-area-inset-top));right:calc(8px + env(safe-area-inset-right));width:190px;padding:10px}
 body.touch-active #crosshair{transform:scale(1.35)}
 body.touch-active #toast{top:16%;max-width:92vw;white-space:normal;text-align:center}
-body.touch-active #interact-hint{bottom:calc(200px + env(safe-area-inset-bottom))}
+body.touch-active #interact-hint{bottom:calc(176px + env(safe-area-inset-bottom))}
 body.touch-active #heal-hint{display:none!important}
 body.touch-active #touch-stick{left:calc(16px + env(safe-area-inset-left));bottom:calc(16px + env(safe-area-inset-bottom));width:106px;height:106px}
-body.touch-active #touch-hud .touch-actions{right:calc(12px + env(safe-area-inset-right));bottom:calc(12px + env(safe-area-inset-bottom));grid-template-columns:repeat(4,46px);gap:6px}
-.touch-active .touch-btn{height:42px;background:#10213099}.touch-active .touch-btn.fire{height:50px}
+/* Thumb layout: stick bottom-left, FIRE+AIM large bottom-right, RLD/JMP/USE
+   around them, everything else smaller. Absolute px geometry (checked for
+   overlap at 844x390 and 740x360 in tests); centre of screen stays clear. */
+body.touch-active #touch-hud .touch-actions{position:absolute;inset:0;pointer-events:none}
+body.touch-active .touch-btn{position:absolute;pointer-events:auto;background:#10213099;border-radius:50%;font-size:10px}
+body.touch-active #touch-fire{right:calc(14px + env(safe-area-inset-right));bottom:calc(14px + env(safe-area-inset-bottom));width:88px;height:88px;font-size:13px}
+body.touch-active #touch-ads{right:calc(114px + env(safe-area-inset-right));bottom:calc(14px + env(safe-area-inset-bottom));width:72px;height:72px;font-size:12px}
+body.touch-active #touch-interact{right:calc(198px + env(safe-area-inset-right));bottom:calc(14px + env(safe-area-inset-bottom));width:54px;height:54px}
+body.touch-active #touch-jump{right:calc(14px + env(safe-area-inset-right));bottom:calc(114px + env(safe-area-inset-bottom));width:54px;height:54px}
+body.touch-active #touch-reload{right:calc(80px + env(safe-area-inset-right));bottom:calc(108px + env(safe-area-inset-bottom));width:54px;height:54px}
+body.touch-active #touch-weapon{right:calc(146px + env(safe-area-inset-right));bottom:calc(94px + env(safe-area-inset-bottom));width:46px;height:46px}
+body.touch-active #touch-heal{right:calc(204px + env(safe-area-inset-right));bottom:calc(80px + env(safe-area-inset-bottom));width:46px;height:46px}
+body.touch-active #touch-frag{left:calc(8px + env(safe-area-inset-left));top:calc(92px + env(safe-area-inset-top));width:44px;height:44px}
+body.touch-active #touch-smoke{left:calc(60px + env(safe-area-inset-left));top:calc(92px + env(safe-area-inset-top));width:44px;height:44px}
+body.touch-active #touch-molotov{left:calc(112px + env(safe-area-inset-left));top:calc(92px + env(safe-area-inset-top));width:44px;height:44px}
+body.touch-active #touch-sprint{left:calc(134px + env(safe-area-inset-left));bottom:calc(16px + env(safe-area-inset-bottom));width:46px;height:46px}
+body.touch-active #touch-dash{left:calc(134px + env(safe-area-inset-left));bottom:calc(70px + env(safe-area-inset-bottom));width:46px;height:46px}
+body.touch-active #touch-pause{right:calc(10px + env(safe-area-inset-right));top:calc(8px + env(safe-area-inset-top));width:52px;height:36px;border-radius:8px}
 body.touch-active #touch-look{top:110px}
-body.touch-active .touch-btn{position:relative}
 body.touch-active .touch-count{position:absolute;top:-6px;right:-6px;min-width:17px;height:17px;padding:0 4px;border-radius:9px;background:#ff7a1a;color:#14100c;font:700 11px/17px monospace;text-align:center;box-shadow:0 1px 4px #0009}
 body.touch-active .touch-btn.empty{opacity:.38}body.touch-active .touch-btn.empty .touch-count{background:#5a6a75;color:#dfe9ef}
-@media(pointer:coarse) and (max-height:430px){
- body.touch-active .ammo-panel{bottom:calc(182px + env(safe-area-inset-bottom))}
-}
+

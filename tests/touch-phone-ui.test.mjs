@@ -17,7 +17,7 @@ test('phone HUD is compact and clears touch buttons, desktop rules untouched',()
     assert.match(t,/^(body\.touch-active|\.touch-active|#rotate-overlay)/,`unscoped touch rule: ${t}`);
   }
   assert.match(touchBlock,/body\.touch-active \.radar-wrap\{[^}]*width:78px/);
-  assert.match(touchBlock,/body\.touch-active \.ammo-panel\{[^}]*bottom:calc\(196px/);
+  assert.match(touchBlock,/body\.touch-active \.ammo-panel\{[^}]*bottom:calc\(178px/);
   assert.match(touchBlock,/body\.touch-active #weapon-slots\{display:none!important\}/);
   assert.match(touchBlock,/env\(safe-area-inset/);
 });
@@ -33,7 +33,7 @@ test('portrait phones pause behind rotate overlay, landscape resumes',()=>{
   assert.match(game,/if\(portrait&&mode==='play'&&!endAt\)\{rotatePaused=true;pause\(\);\}/);
   assert.match(game,/else if\(!portrait&&rotatePaused\)\{rotatePaused=false;if\(mode!=='play'\)resume\(\);\}/);
   assert.match(game,/touchEnabled\(\)\?6:0/,'wider FOV on touch for enemy visibility');
-  assert.match(html,/style\.css\?v=37\.6/);
+  assert.match(html,/style\.css\?v=37\.7/);
 });
 
 test('touch HUD shows only health, ammo+weapon, minimap, one-line objective',()=>{
@@ -61,4 +61,41 @@ test('equipment counts live on touch buttons as badges, incl duel molotov',()=>{
   assert.match(game,/\['touch-smoke','touch-smoke-count',p\.smokes\]/);
   assert.match(game,/\['touch-molotov','touch-molotov-count',p\.molotovs\?\?0\]/);
   assert.match(game,/classList\.toggle\('empty',count<1\)/);
+});
+
+test('thumb layout: no overlaps, centre clear, at phone landscape sizes',()=>{
+  const ids=['touch-fire','touch-ads','touch-interact','touch-jump','touch-reload','touch-weapon','touch-heal','touch-frag','touch-smoke','touch-molotov','touch-sprint','touch-dash','touch-pause'];
+  const geom={};
+  for(const id of ids){
+    const m=touchBlock.match(new RegExp('body\\.touch-active #'+id+'\\{([^}]*)\\}'));
+    assert.ok(m,id+' has explicit touch geometry');
+    const d={};for(const part of m[1].split(';')){const[k,v]=part.split(':');if(k&&v)d[k.trim()]=v.trim();}
+    const px=k=>{const mm=(d[k]||'').match(/(\d+)px/);return mm?+mm[1]:null;};
+    geom[id]={w:px('width'),h:px('height'),right:px('right'),left:px('left'),bottom:px('bottom'),top:px('top')};
+    assert.ok(geom[id].w&&geom[id].h,id+' sized');
+    assert.match(m[1],/env\(safe-area-inset/,id+' respects safe area');
+  }
+  // FIRE and AIM are the two largest; everything else is smaller.
+  assert.ok(geom['touch-fire'].w>=84&&geom['touch-ads'].w>=68);
+  for(const id of ids)if(!['touch-fire','touch-ads'].includes(id))assert.ok(geom[id].w<=54,id+' smaller than FIRE/AIM');
+  for(const[W,H]of[[844,390],[740,360]])for(const inset of[0,47]){
+    const rects={stick:{x:16+inset,y:H-16-106,w:106,h:106}};
+    for(const id of ids){const g=geom[id];
+      rects[id]={x:g.left!=null?g.left+inset:W-g.right-inset-g.w,
+                 y:g.top!=null?g.top:H-g.bottom-g.h,w:g.w,h:g.h};}
+    const names=Object.keys(rects);
+    for(let i=0;i<names.length;i++)for(let j=i+1;j<names.length;j++){
+      const a=rects[names[i]],b=rects[names[j]];
+      const overlap=a.x<b.x+b.w&&b.x<a.x+a.w&&a.y<b.y+b.h&&b.y<a.y+a.h;
+      assert.ok(!overlap,`${names[i]} overlaps ${names[j]} at ${W}x${H} inset ${inset}`);
+    }
+    // centre of screen (crosshair zone) clear of every control
+    const cx={x:W*0.42,y:H*0.38,w:W*0.16,h:H*0.24};
+    for(const n of names){const a=rects[n];
+      assert.ok(!(a.x<cx.x+cx.w&&cx.x<a.x+a.w&&a.y<cx.y+cx.h&&cx.y<a.y+a.h),n+' intrudes on centre at '+W+'x'+H+' inset '+inset);}
+    // stick bottom-left, FIRE bottom-right
+    assert.ok(rects.stick.x<W/3&&rects.stick.y>H/2);
+    assert.ok(rects['touch-fire'].x>W*2/3&&rects['touch-fire'].y>H/2);
+    assert.ok(rects['touch-ads'].x>W/2&&rects['touch-ads'].y>H/2);
+  }
 });
