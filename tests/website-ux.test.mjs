@@ -196,3 +196,8 @@ test('website: how-to-play accordion at controls location, collapsed with + togg
   assert.ok(site.indexOf('id="howtoPanel"') < site.indexOf('id="questions"'));
   assert.ok(site.indexOf('id="questions"') < site.indexOf('id="news"'));
 });
+test('website news cards are newest first', () => {
+  const dates = [...site.matchAll(/<time>(\d{1,2} \w{3} \d{4}) ·/g)].map(m => Date.parse(m[1]));
+  assert.ok(dates.length >= 3);
+  assert.deepEqual(dates, [...dates].sort((a, b) => b - a));
+});
