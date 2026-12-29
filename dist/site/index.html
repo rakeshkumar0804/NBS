@@ -200,6 +200,7 @@ a.chapter:hover{border-color:var(--orange);transform:translateY(-3px)}
 .map-stage{position:relative;overflow:hidden;background:linear-gradient(160deg,var(--panel2),var(--panel));border:1px solid var(--line);border-radius:16px;display:flex;flex-direction:column;align-items:stretch}
 .map-clip{margin:0;position:relative;background:#000}
 .map-clip video,.map-clip img{width:100%;aspect-ratio:1280/652;object-fit:cover;display:block}
+.map-clip img[hidden],.map-clip video[hidden]{display:none}
 .map-clip figcaption{position:absolute;left:0;right:0;bottom:0;padding:34px 112px 15px 18px;pointer-events:none;
   background:linear-gradient(0deg,rgba(4,7,11,.92),transparent);
   font-family:var(--font);font-size:.68rem;font-weight:600;letter-spacing:.1em;text-transform:uppercase}

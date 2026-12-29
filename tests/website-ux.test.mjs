@@ -205,3 +205,12 @@ test('website news cards are newest first', () => {
   assert.ok(dates.length >= 3);
   assert.deepEqual(dates, [...dates].sort((a, b) => b - a));
 });
+test('website maps: hidden still/video stays hidden (no black box)', () => {
+  // .map-clip img/video{display:block} must not override the hidden attribute,
+  // or the Green Hollow still renders as a black box under every map clip
+  // (and the clip as one above the still on the Duel tab).
+  assert.match(site, /\.map-clip img\[hidden\],\.map-clip video\[hidden\]\{display:none\}/);
+  assert.match(site, /<img id="mapStill" alt="" hidden>/);
+  assert.match(site, /still\.hidden = false; mapClip\.hidden = true;/);
+  assert.match(site, /still\.hidden = true; mapClip\.hidden = false;/);
+});
