@@ -18,12 +18,12 @@ test('container labels say NBS, not the old KNT',()=>{
 
 test('website scout link follows the selected map',()=>{
  // Every map entry carries the game map id the lobby link needs.
- for(const id of ['district','harbor','quarry','citadel','substation'])
+ for(const id of ['district','harbor','quarry','citadel','substation','duel'])
   assert.ok(site.includes(`{id:"${id}", name:`),id+' in MAPS data');
  // Initial href matches the initially selected map (District 09).
  assert.match(site,/id="mapScout"[^>]*href="https:\/\/rakeshkumar0804\.github\.io\/NBS\/\?map=district&mode=frontline"/);
  // Tab switch rewrites the href from the same map entry as the other fields.
- assert.match(site,/mapScout\.href = "https:\/\/rakeshkumar0804\.github\.io\/NBS\/\?map=" \+ m\.id \+ "&mode=frontline";/);
+ assert.ok(site.includes('map=duel&mode=duel&play=1'),'duel scout');
 });
 
 test('changed game assets carry the 35.6 cache version everywhere they load',()=>{

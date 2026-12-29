@@ -199,7 +199,7 @@ a.chapter:hover{border-color:var(--orange);transform:translateY(-3px)}
 .map-tab[aria-selected="true"] .n{color:var(--orange)}
 .map-stage{position:relative;overflow:hidden;background:linear-gradient(160deg,var(--panel2),var(--panel));border:1px solid var(--line);border-radius:16px;display:flex;flex-direction:column;align-items:stretch}
 .map-clip{margin:0;position:relative;background:#000}
-.map-clip video{width:100%;aspect-ratio:1280/652;object-fit:cover;display:block}
+.map-clip video,.map-clip img{width:100%;aspect-ratio:1280/652;object-fit:cover;display:block}
 .map-clip figcaption{position:absolute;left:0;right:0;bottom:0;padding:34px 112px 15px 18px;pointer-events:none;
   background:linear-gradient(0deg,rgba(4,7,11,.92),transparent);
   font-family:var(--font);font-size:.68rem;font-weight:600;letter-spacing:.1em;text-transform:uppercase}
@@ -665,7 +665,7 @@ footer{background:#04070b;padding:clamp(44px,6vw,64px) 0 0}
     <div class="sec-head reveal">
       <span class="kicker">Screenshots</span>
       <h2>Straight from <em>the game.</em></h2>
-      <p class="lede">Real fights from District 09, Dry Dock, Redstone and Citadel. Tap any shot to view it big.</p>
+      <p class="lede">Real fights from District 09, Dry Dock, Redstone and Citadel, plus the Green Hollow duel arena. Tap any shot to view it big.</p>
     </div>
     <div class="gal-grid reveal">
       <figure class="g-clip">
@@ -677,8 +677,9 @@ footer{background:#04070b;padding:clamp(44px,6vw,64px) 0 0}
       <button class="gal g-shot" data-cap="Redstone — desert cliffs"><img src="media/shot-redstone.svg?v=ux1" alt="First-person view over Redstone desert cliffs" loading="lazy"><figcaption><b>Redstone</b> · Desert cliffs</figcaption></button>
       <button class="gal g-shot" data-cap="Citadel — relay doorway"><img src="media/shot-citadel.svg?v=ux1" alt="First-person view at the Citadel relay doorway" loading="lazy"><figcaption><b>Citadel</b> · Relay doorway</figcaption></button>
       <button class="gal g-shot" data-cap="The lobby — pick map, mode and weapon"><img src="media/shot-lobby.svg?v=lb2" alt="NBS lobby with map cards, modes and weapon choices" loading="lazy"><figcaption><b>The lobby</b> · Pick your fight</figcaption></button>
-      <button class="gal g-half" data-cap="Dry Dock — container lanes"><img src="media/shot-drydock.svg?v=dd3" alt="First-person combat among Dry Dock containers" loading="lazy"><figcaption><b>Dry Dock</b> · Container lanes</figcaption></button>
-      <button class="gal g-half" data-cap="District 09 — rooftop fight"><img src="media/shot-district2.svg?v=ux1" alt="First-person rooftop fight in District 09" loading="lazy"><figcaption><b>District 09</b> · Rooftop fight</figcaption></button>
+      <button class="gal g-shot" data-cap="Dry Dock — container lanes"><img src="media/shot-drydock.svg?v=dd3" alt="First-person combat among Dry Dock containers" loading="lazy"><figcaption><b>Dry Dock</b> · Container lanes</figcaption></button>
+      <button class="gal g-shot" data-cap="District 09 — rooftop fight"><img src="media/shot-district2.svg?v=ux1" alt="First-person rooftop fight in District 09" loading="lazy"><figcaption><b>District 09</b> · Rooftop fight</figcaption></button>
+      <button class="gal g-shot" data-cap="Green Hollow — Duel arena preview"><img src="media/shot-duel.svg?v=gh1" alt="Green Hollow duel arena preview: grassland, hill, broken house and centre field" loading="lazy"><figcaption><b>Green Hollow</b> · Duel arena preview</figcaption></button>
     </div>
   </div>
 </section>
@@ -731,9 +732,9 @@ footer{background:#04070b;padding:clamp(44px,6vw,64px) 0 0}
 <section class="maps" id="maps">
   <div class="wrap">
     <div class="sec-head reveal">
-      <span class="kicker">5 battlefields</span>
+      <span class="kicker">5 battlefields + Duel arena</span>
       <h2>Pick your <em>ground.</em></h2>
-      <p class="lede">Five hand-built maps, five different fights. Tap a battlefield to watch it. Duel has its own sixth arena, Green Hollow — grassland, duel-only.</p>
+      <p class="lede">Five hand-built battlefields, five different fights — plus Green Hollow — grassland, duel-only. Tap a map to see it.</p>
     </div>
     <div class="map-layout reveal">
       <div class="map-list" role="tablist" aria-label="Battlefields" id="mapList"></div>
@@ -743,6 +744,7 @@ footer{background:#04070b;padding:clamp(44px,6vw,64px) 0 0}
                clip file is referenced once and loads only when it plays -->
           <video id="mapClip" muted loop playsinline preload="none"
             aria-label="Gameplay clip: combat in District 09"></video>
+          <img id="mapStill" alt="" hidden>
           <figcaption id="mapClipCap"><b>District 09</b> · Combat</figcaption>
           <button class="clip-toggle clip-fs" id="mapClipFs" type="button" aria-label="Watch map clip fullscreen">Full</button><button class="clip-toggle" id="mapClipToggle" type="button" aria-label="Play map combat clip">Play</button>
         </figure>
@@ -1178,7 +1180,12 @@ footer{background:#04070b;padding:clamp(44px,6vw,64px) 0 0}
      kicker:"Battlefield 05 · Power grid",
      desc:"Transformers, insulators and steel towers in orange dust. Every lane is a sightline, every box of cover hums with power.",
      tags:["Open lanes","Hard cover","Dusk light"],
-     clip:"media/substation.mp4?v=hud1", poster:"media/substation.jpg?v=hud1"}
+     clip:"media/substation.mp4?v=hud1", poster:"media/substation.jpg?v=hud1"},
+    {id:"duel", name:"Green Hollow", sub:"Duel arena · 1v1 vs AI",
+     kicker:"Duel arena · First to 5 rounds",
+     desc:"A grassland hollow built for one fight: a hill with long sightlines, a broken house, an open centre field and ditch flanks. Same kit both sides, spawns swap every round, and at 60 seconds the centre zone opens.",
+     tags:["1v1 vs AI","First to 5 rounds","Centre zone at 60s"],
+     clip:"", poster:"media/shot-duel.svg?v=gh1", duel:true}
   ];
   var mapList = document.getElementById("mapList");
   var mapKicker = document.getElementById("mapKicker"),
@@ -1192,6 +1199,7 @@ footer{background:#04070b;padding:clamp(44px,6vw,64px) 0 0}
   /* The map clip's src is only assigned when it is about to play (tab tap,
      Play button, or scrolling into view), so no map video downloads up front. */
   function playMapClip(){
+    if (!pendingMapClip) return;
     if (pendingMapClip && mapClip.getAttribute("src") !== pendingMapClip) {
       mapClip.src = pendingMapClip;
     }
@@ -1221,7 +1229,9 @@ footer{background:#04070b;padding:clamp(44px,6vw,64px) 0 0}
     mapName.textContent = m.name;
     mapDesc.textContent = m.desc;
     mapTags.innerHTML = m.tags.map(function(t){ return "<span>" + t + "</span>"; }).join("");
-    mapScout.href = "https://rakeshkumar0804.github.io/NBS/?map=" + m.id + "&mode=frontline";
+    mapScout.href = m.duel ? "https://rakeshkumar0804.github.io/NBS/?map=duel&mode=duel&play=1"
+      : "https://rakeshkumar0804.github.io/NBS/?map=" + m.id + "&mode=frontline";
+    mapScout.textContent = m.duel ? "Play Duel \u2192" : "Play this map \u2192";
     if (i !== currentMap) {
       currentMap = i;
       mapClip.pause();
@@ -1231,8 +1241,17 @@ footer{background:#04070b;padding:clamp(44px,6vw,64px) 0 0}
         mapClip.load();
       }
       mapClip.poster = m.poster;
+      var still = document.getElementById("mapStill");
+      if (m.duel) {
+        still.src = m.poster; still.alt = "Green Hollow duel arena preview";
+        still.hidden = false; mapClip.hidden = true;
+        mapClipToggle.hidden = true; document.getElementById("mapClipFs").hidden = true;
+      } else {
+        still.hidden = true; mapClip.hidden = false;
+        mapClipToggle.hidden = false; document.getElementById("mapClipFs").hidden = false;
+      }
       mapClip.setAttribute("aria-label", "Gameplay clip: combat in " + m.name);
-      mapClipCap.innerHTML = "<b>" + m.name + "</b> \u00b7 Combat";
+      mapClipCap.innerHTML = "<b>" + m.name + "</b> \u00b7 " + (m.duel ? "Duel arena preview" : "Combat");
       syncMapToggle();
     }
     if (playIt && !noAutoplay) {
