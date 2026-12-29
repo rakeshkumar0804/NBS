@@ -1,5 +1,5 @@
-import {TRAINING_WORLD,RANGE_LANES,GRENADE_RINGS,TRAINING_STATIONS} from './world-training.js?v=39.1';
-import {batchMeshSiblings} from './render-budget.js?v=39.1';
+import {TRAINING_WORLD,RANGE_LANES,GRENADE_RINGS,TRAINING_STATIONS} from './world-training.js?v=39.2';
+import {batchMeshSiblings} from './render-budget.js?v=39.2';
 
 export function buildTrainingGround({THREE,scene,box,cylinder,ring,label:makeLabel,mat,materials}){
  const label=(...args)=>{const sign=makeLabel(...args);sign.traverse(o=>{if(o.isMesh)o.material.side=THREE.FrontSide;});return sign;};

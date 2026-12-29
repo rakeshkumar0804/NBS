@@ -33,7 +33,7 @@ test('portrait phones pause behind rotate overlay, landscape resumes',()=>{
   assert.match(game,/if\(portrait&&mode==='play'&&!endAt\)\{rotatePaused=true;pause\(\);\}/);
   assert.match(game,/else if\(!portrait&&rotatePaused\)\{rotatePaused=false;if\(mode!=='play'\)resume\(\);\}/);
   assert.match(game,/touchEnabled\(\)\?6:0/,'wider FOV on touch for enemy visibility');
-  assert.match(html,/style\.css\?v=39.1/);
+  assert.match(html,/style\.css\?v=39.2/);
 });
 
 test('touch HUD shows only health, ammo+weapon, minimap, one-line objective',()=>{
@@ -115,4 +115,31 @@ test('safe-area audit: 390x844 portrait overlay, toast clears notch at landscape
   }
   // viewport-fit=cover is what makes env(safe-area-inset-*) non-zero on iOS
   assert.match(html,/viewport-fit=cover/);
+});
+
+test('health sits below minimap, clear of FRAG/SMK and top HUD',()=>{
+  assert.match(touchBlock,/body\.touch-active \.health-panel\{left:calc\(8px \+ env\(safe-area-inset-left\)\);top:calc\(90px \+ env\(safe-area-inset-top\)\);bottom:auto;width:122px[^}]*pointer-events:none\}/);
+  for(const id of ['touch-frag','touch-smoke','touch-molotov'])
+    assert.match(touchBlock,new RegExp('body\\.touch-active #'+id+'\\{[^}]*top:calc\\(143px'),id+' below health');
+  // health height ~47px (6+23+8+4+6); minimap 6..84, health 90..137, utility 143..187
+  for(const[W,H]of[[844,390],[740,360],[932,430]])for(const inset of[0,47]){
+    const health={x:8+inset,y:90,w:122,h:47};
+    const rects={
+      minimap:{x:8+inset,y:6,w:78,h:78},
+      frag:{x:8+inset,y:143,w:44,h:44},smoke:{x:60+inset,y:143,w:44,h:44},molotov:{x:112+inset,y:143,w:44,h:44},
+      objective:{x:(W-Math.min(360,W*0.46))/2,y:6,w:Math.min(360,W*0.46),h:30},
+      radio:{x:(W-Math.min(520,W*0.72))/2,y:42,w:Math.min(520,W*0.72),h:44},
+      stick:{x:16+inset,y:H-122,w:106,h:106},
+      crouch:{x:134+inset,y:H-170,w:46,h:46},
+      peekLeft:{x:164+inset,y:H-224,w:44,h:46}};
+    for(const[n,r]of Object.entries(rects))
+      assert.ok(!(health.x<r.x+r.w&&r.x<health.x+health.w&&health.y<r.y+r.h&&r.y<health.y+health.h),
+        `health overlaps ${n} at ${W}x${H} inset ${inset}`);
+    // utility row clear of stick/crouch/peek too
+    for(const u of ['frag','smoke','molotov'])for(const n of ['stick','crouch','peekLeft']){
+      const a=rects[u],b=rects[n];
+      assert.ok(!(a.x<b.x+b.w&&b.x<a.x+a.w&&a.y<b.y+b.h&&b.y<a.y+a.h),`${u} overlaps ${n} at ${W}x${H} inset ${inset}`);
+    }
+    assert.ok(health.x+health.w<W*0.42,'health clear of centre at '+W);
+  }
 });

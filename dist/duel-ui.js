@@ -1,7 +1,7 @@
 // Duel HUD + kit/result/pause panel. The panel opens between rounds
 // (kit choice), on pause, and at match end; the score HUD stays in play.
-import {WEAPONS} from './operations.js?v=39.1';
-import {DUEL,DUEL_PRIMARIES} from './duel.js?v=39.1';
+import {WEAPONS} from './operations.js?v=39.2';
+import {DUEL,DUEL_PRIMARIES} from './duel.js?v=39.2';
 const $=id=>document.getElementById(id);
 const clock=s=>{s=Math.max(0,Math.ceil(s));return Math.floor(s/60)+':'+String(s%60).padStart(2,'0');};
 

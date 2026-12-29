@@ -3,11 +3,11 @@
 // foliage is visual + concealment only (duelBushBlocks in duel.js), never
 // solid. Everything repeated is instanced or batched: grass is ONE
 // InstancedMesh whose drawn count follows the render quality setting.
-import {DUEL_WORLD,DUEL_BUSHES,DUEL_ZONE} from './world-duel.js?v=39.1';
-import {duelGrassCount,DUEL_PERF} from './duel.js?v=39.1';
-import {buildRamp} from './terrain-view.js?v=39.1';
-import {batchMeshSiblings} from './render-budget.js?v=39.1';
-import {buildSky,buildMotes,buildFlag,ambienceClock} from './ambience.js?v=39.1';
+import {DUEL_WORLD,DUEL_BUSHES,DUEL_ZONE} from './world-duel.js?v=39.2';
+import {duelGrassCount,DUEL_PERF} from './duel.js?v=39.2';
+import {buildRamp} from './terrain-view.js?v=39.2';
+import {batchMeshSiblings} from './render-budget.js?v=39.2';
+import {buildSky,buildMotes,buildFlag,ambienceClock} from './ambience.js?v=39.2';
 
 // Deterministic scatter so every load (and every screenshot) looks the same.
 function rng(seed){let s=seed>>>0;return()=>{s=(Math.imul(s,1664525)+1013904223)>>>0;return s/4294967296;};}
