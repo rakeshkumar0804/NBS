@@ -467,3 +467,9 @@ test('lobby Duel preview shows Green Hollow immediately, not District 09',()=>{
  assert.match(preview,/duel:\{sky:/,'green duel banner mood');
  assert.match(lobby,/start\.textContent='PLAY DUEL'/,'Play still starts duel');
 });
+
+test('green hollow identity pass changed no collision: cover count pinned',()=>{
+ assert.equal(DUEL_WORLD.COVER.length,61,'visual pass adds no collision pieces');
+ assert.deepEqual(DUEL_WORLD.PLATFORMS,[{x0:-24,x1:-12,z0:-22,z1:-10,h:2.2}],'hill platform unchanged');
+ assert.deepEqual(DUEL_WORLD.ROOFS,[{x:18,z:13,w:12.6,d:6.6,y:3.25}],'house footprint unchanged');
+});

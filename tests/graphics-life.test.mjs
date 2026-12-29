@@ -178,3 +178,17 @@ test('local lighting keeps two slots and flickers within bounds',()=>{
   scene.traverse(o=>{if(o.isPointLight)assert.ok(Number.isFinite(o.intensity)&&o.intensity<26);});
  }
 });
+
+test('green hollow identity: ruined house vs hill, varied cover, visual only',()=>{
+ const h=harness();buildDuel({...h,quality:'balanced'});
+ const rubble=named(h.scene,'duel-house-rubble');
+ assert.ok(rubble&&rubble.isInstancedMesh&&rubble.count===90,'house rubble instanced');
+ const flowers=named(h.scene,'duel-wildflowers');
+ assert.ok(flowers&&flowers.isInstancedMesh&&flowers.count>100,'wildflower drifts');
+ // Cover/landmark palette: many distinct material colours, not brown-on-green.
+ const colors=new Set();
+ h.scene.traverse(o=>{if(o.isMesh&&o.material&&o.material.color)colors.add('#'+o.material.color.getHexString());});
+ assert.ok(colors.size>=18,'distinct scene colours: '+colors.size);
+ for(const hex of ['#e3d3ae','#a35a40','#406f68','#a85c36','#bfa678','#5e6e73'])
+  assert.ok(colors.has(hex),'identity colour present '+hex);
+});
