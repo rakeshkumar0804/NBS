@@ -38,6 +38,28 @@ test('duel map: no line of sight between spawns at round start',()=>{
  assert.equal(clear,false,'centre crates must block spawn-to-spawn sight');
 });
 
+test('duel pace: approach cover rows break every straight lane, symmetric, zone reachable',()=>{
+ // 2026-12-29: rounds ended in seconds down open lanes and the centre
+ // zone never opened. Tall staggered walls now sit between each spawn
+ // and the centre; every straight mirrored lane must hit cover, the new
+ // pieces must come in rotational pairs, and none may sit in the zone.
+ const rows=DUEL_WORLD.COVER.filter(c=>c.kind==='wall'&&c.h===1.9);
+ assert.equal(rows.length,8,'four approach walls per side');
+ const key=c=>[c.x,c.z,c.w,c.d,c.h].join(',');
+ const set=new Set(rows.map(key));
+ for(const c of rows){
+  assert.ok(set.has(key({...c,x:-c.x,z:-c.z})),`rotational twin for ${key(c)}`);
+  assert.ok(Math.hypot(c.x,c.z)>DUEL_ZONE.radius+3,'approach cover stays out of the zone');
+ }
+ const los=(a,b)=>{for(let t=0;t<=1;t+=.002){const x=a.x+(b.x-a.x)*t,z=a.z+(b.z-a.z)*t;
+  for(const c of DUEL_WORLD.COVER)
+   if(Math.abs(x-c.x)<c.w/2&&Math.abs(z-c.z)<c.d/2&&(c.y||0)<1.64&&(c.y||0)+c.h>1.64)return false;}return true;};
+ for(const x of [-20,-14,-10,-7,-4,0,4,7,10,14,20])
+  assert.equal(los({x,z:26},{x:-x,z:-26}),false,`lane x=${x} must be broken by cover`);
+ assert.equal(walk(DUEL_SPAWNS[0],DUEL_ZONE),walk(DUEL_SPAWNS[1],DUEL_ZONE),'equal route to zone');
+ assert.ok(DUEL.zoneAt<DUEL.roundCap/2,'zone opens well before the cap');
+});
+
 test('duel map: hill, house, ditches and centre all reachable from both spawns',()=>{
  for(const target of [{x:-18,z:-16},{x:18,z:19},{x:-27,z:0},{x:27,z:0},{x:0,z:0}])
   for(const spawn of DUEL_SPAWNS)
@@ -60,7 +82,7 @@ test('duel rounds: first to 5, spawns swap, draw replays same sides',()=>{
  assert.equal(d2.result.winner,'ai');
 });
 
-test('duel zone: opens at 60s rules, leaving resets, both inside pauses',()=>{
+test('duel zone: opens at 30s rules, leaving resets, both inside pauses',()=>{
  const d=createDuel();
  assert.equal(duelZoneStep(d,true,false,10),null,'closed zone cannot be held');
  d.zoneOpen=true;
@@ -72,7 +94,7 @@ test('duel zone: opens at 60s rules, leaving resets, both inside pauses',()=>{
  assert.equal(duelZoneStep(d,true,false,1),'you');
  const d2=createDuel();d2.zoneOpen=true;
  assert.equal(duelZoneStep(d2,false,true,5),'ai');
- assert.equal(DUEL.zoneAt,60);assert.equal(DUEL.zoneHold,5);assert.equal(DUEL.zoneRadius,5);
+ assert.equal(DUEL.zoneAt,30,'zone opens inside a tactical round, not after it');assert.equal(DUEL.zoneHold,5);assert.equal(DUEL.zoneRadius,5);
 });
 
 test('duel cap and deaths: 120s higher HP wins, equal HP and simultaneous death draw',()=>{
@@ -166,8 +188,8 @@ test('duel AI strength: exposed stationary player dies in a real fight, difficul
   const t=ttk(id,'standard');
   assert.ok(t>.45&&t<1.6,`${id} standard TTK ${t.toFixed(2)}s elite sane band`);
  }
- assert.equal(DUEL_DAMAGE_SCALE,.75);
- assert.equal(Math.round(duelWeaponProfile('rifle').damage),27,'rifle ~27/hit near player');
+ assert.equal(DUEL_DAMAGE_SCALE,.65,'eased 2026-12-29: rounds ended before the zone opened');
+ assert.equal(Math.round(duelWeaponProfile('rifle').damage),23,'rifle ~23/hit: five hits, still elite with reaction/accuracy');
  assert.equal(DUEL.hp,100,'AI 100% health');
 });
 

@@ -1,11 +1,11 @@
 // Duel mode rules (Phase 1): 1v1 against one AI on Green Hollow.
 // Pure round logic lives here so it is testable without the engine;
 // engine.js wires it to the simulation (spawn, reset, AI, HUD events).
-import {WEAPONS,weaponById} from './operations.js?v=39.7';
-import {DUEL_SPAWNS,DUEL_ZONE,DUEL_SEARCH,DUEL_WORLD,DUEL_BUSHES} from './world-duel.js?v=39.7';
+import {WEAPONS,weaponById} from './operations.js?v=39.8';
+import {DUEL_SPAWNS,DUEL_ZONE,DUEL_SEARCH,DUEL_WORLD,DUEL_BUSHES} from './world-duel.js?v=39.8';
 
 export const DUEL=Object.freeze({
- winRounds:5,roundCap:120,zoneAt:60,zoneHold:5,zoneRadius:DUEL_ZONE.radius,
+ winRounds:5,roundCap:120,zoneAt:30,zoneHold:5,zoneRadius:DUEL_ZONE.radius,
  countdown:3,roundEndPause:3,hp:100
 });
 export const DUEL_PRIMARIES=WEAPONS.filter(w=>w.id!=='sidearm').map(w=>w.id);
@@ -16,9 +16,10 @@ export const DUEL_PRIMARIES=WEAPONS.filter(w=>w.id!=='sidearm').map(w=>w.id);
 // player weapon data in operations.js. Damage is scaled by one uniform
 // factor so relative damage between weapons stays true while a single
 // AI burst cannot melt 100 HP in one frame; Rakesh asked for an opponent
-// stronger than him, so the scale is elite (.75) and difficulty
+// stronger than him, so the scale is elite (.65, eased from .75 on
+// 2026-12-29 because rounds ended before the zone ever opened) and difficulty
 // then multiplies damage/reaction/aim as in every other mode.
-export const DUEL_DAMAGE_SCALE=.75;
+export const DUEL_DAMAGE_SCALE=.65;
 const ROLE_BY_WEAPON={rifle:'rifleman',smg:'rusher',shotgun:'breacher',marksman:'marksman',lmg:'heavy',sidearm:'rifleman'};
 const BURST_BY_WEAPON={rifle:8,smg:12,shotgun:1,marksman:1,lmg:14,sidearm:5};
 const PREFERRED_BY_WEAPON={rifle:11,smg:7,shotgun:6,marksman:20,lmg:12,sidearm:9};
@@ -50,7 +51,7 @@ export function createDuel(primary='rifle'){
    focus:{x:DUEL_ZONE.x,z:DUEL_ZONE.z},
    tasks:[{kind:'hold',label:'Centre zone',x:DUEL_ZONE.x,z:DUEL_ZONE.z,y:0,seconds:DUEL.zoneHold,radius:DUEL.zoneRadius}],
    extraction:{x:DUEL_ZONE.x,z:DUEL_ZONE.z,label:'Centre zone'},
-   brief:'First to 5 rounds. Same kit both sides: primary, P-9, frag, smoke, molotov.',intel:'No medkits, no regen. At 60s the centre zone opens.',
+   brief:'First to 5 rounds. Same kit both sides: primary, P-9, frag, smoke, molotov.',intel:'No medkits, no regen. At 30s the centre zone opens.',
    spawn:DUEL_SPAWNS[0]}
  };
 }

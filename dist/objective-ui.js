@@ -1,6 +1,6 @@
-import {objectiveGoal,objectiveInRange} from './objectives.js?v=39.7';
-import {missionAt} from './operations.js?v=39.7';
-import {clampWaypoint} from './waypoint-clamp.js?v=39.7';
+import {objectiveGoal,objectiveInRange} from './objectives.js?v=39.8';
+import {missionAt} from './operations.js?v=39.8';
+import {clampWaypoint} from './waypoint-clamp.js?v=39.8';
 const $=id=>document.getElementById(id);
 export function updateObjectiveUI(g,mode,camera,THREE){
  const s=g.objectives,m=g.duel?.plan||g.story?.plan||g.frontline?.plan||missionAt(g.missionIndex),goal=objectiveGoal(g),playing=mode==='play';

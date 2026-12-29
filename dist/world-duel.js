@@ -27,6 +27,12 @@ export const DUEL_WORLD={
   ...pair(-4,18,3,1,1.15,'log'),...pair(-20,14,.55,.55,4.2,'tree'),...pair(-6,-20,.55,.55,4.2,'tree'),
   ...pair(16,-18,.55,.55,4.2,'tree'),...pair(-16,22,3,1.4,1.25,'wall'),...pair(10,20,2,2,1.15,'crate'),
   ...pair(-22,-2,2,2,1.15,'crate'),
+  // Approach rows (2026-12-29): tall staggered walls between each spawn and
+  // the centre, so the run in is cover-to-cover instead of one open lane
+  // where the first burst ends the round. Rotational pairs keep both
+  // approaches identical; gaps at x=0 and the far sides keep routes open.
+  ...pair(-7,10,4.5,1.2,1.9,'wall'),...pair(7,16,4.5,1.2,1.9,'wall'),
+  ...pair(-14,17,1.2,5,1.9,'wall'),...pair(14,7,1.2,5,1.9,'wall'),
   // Broken house (SE): solid cover, two doors and a window — three ways in,
   // so one grenade or one angle never seals it. Half roof (ROOFS below).
   c(14.5,10,5,.55,3,'wall'),c(22,10,4,.55,3,'wall'),
@@ -50,5 +56,5 @@ export const DUEL_WORLD={
  SUPPLIES:[],BARRELS:[],
  SPAWNS:DUEL_SPAWNS.map(s=>({x:s.x,z:s.z})),
  PATROLS:DUEL_SEARCH,
- MISSIONS:[{id:'duel',name:'Duel — Green Hollow',area:'1v1 vs AI',target:1,cap:1,threat:3,spawn:{x:0,z:26,yaw:0},focus:{x:0,z:0},tasks:[{kind:'hold',label:'Centre zone',x:0,z:0,y:0,seconds:5,radius:5}],extraction:{x:0,z:0,label:'Centre zone'},brief:'First to 5 rounds. Same kit both sides.',intel:'No medkits, no regen. At 60s the centre zone opens.'}]
+ MISSIONS:[{id:'duel',name:'Duel — Green Hollow',area:'1v1 vs AI',target:1,cap:1,threat:3,spawn:{x:0,z:26,yaw:0},focus:{x:0,z:0},tasks:[{kind:'hold',label:'Centre zone',x:0,z:0,y:0,seconds:5,radius:5}],extraction:{x:0,z:0,label:'Centre zone'},brief:'First to 5 rounds. Same kit both sides.',intel:'No medkits, no regen. At 30s the centre zone opens.'}]
 };
