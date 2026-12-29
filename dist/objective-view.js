@@ -1,4 +1,4 @@
-import {objectiveGoal} from './objectives.js?v=39.9';
+import {objectiveGoal} from './objectives.js?v=40.0';
 // Small world markers and visible fused projectiles. No global enemy outlines.
 export function buildObjectiveView({THREE,scene,box,cylinder,ring,materials}){
  const root=new THREE.Group();scene.add(root);const amber=new THREE.MeshBasicMaterial({color:'#ffca78'}),green=new THREE.MeshBasicMaterial({color:'#93efbc'}),grenadeMat=new THREE.MeshStandardMaterial({color:'#5a634b',roughness:.85,metalness:.2}),lightMat=new THREE.MeshBasicMaterial({color:'#ff8d58'});
@@ -15,10 +15,10 @@ export function buildObjectiveView({THREE,scene,box,cylinder,ring,materials}){
  // No cone geometry anywhere in the fire — cones read as solid triangles.
  const flameTex=makeMolotovFlameTexture(THREE),softTex=makeSoftDiscTexture(THREE),scorchTex=makeScorchTexture(THREE);
  const flameGeo=new THREE.PlaneGeometry(1,1);flameGeo.translate(0,.5,0);
- const flameMat=new THREE.MeshBasicMaterial({map:flameTex,transparent:true,opacity:.8,blending:THREE.AdditiveBlending,depthWrite:false,side:THREE.DoubleSide,toneMapped:false});
+ const flameMat=new THREE.MeshBasicMaterial({map:flameTex,transparent:true,opacity:.75,blending:THREE.AdditiveBlending,depthWrite:false,side:THREE.DoubleSide,toneMapped:false});
  const emberMat=new THREE.PointsMaterial({map:softTex,color:'#ffb347',size:.11,transparent:true,opacity:.95,blending:THREE.AdditiveBlending,depthWrite:false,sizeAttenuation:true,toneMapped:false});
  const smokeMat=new THREE.MeshBasicMaterial({map:softTex,color:'#3d3d3d',transparent:true,opacity:.20,depthWrite:false,side:THREE.DoubleSide});
- const glowMat=new THREE.SpriteMaterial({map:softTex,color:'#ff6a12',transparent:true,opacity:.34,blending:THREE.AdditiveBlending,depthWrite:false,toneMapped:false});
+ const glowMat=new THREE.SpriteMaterial({map:softTex,color:'#ff6a12',transparent:true,opacity:.20,blending:THREE.AdditiveBlending,depthWrite:false,toneMapped:false});
  const groundGlowMat=new THREE.MeshBasicMaterial({map:softTex,color:'#e64a12',transparent:true,opacity:.5,blending:THREE.AdditiveBlending,depthWrite:false,side:THREE.DoubleSide,toneMapped:false});
  const fires=new Map(),scorches=new Map();
  const matrix=new THREE.Matrix4(),quat=new THREE.Quaternion(),euler=new THREE.Euler(),pos=new THREE.Vector3(),scl=new THREE.Vector3(),tint=new THREE.Color();
@@ -26,15 +26,15 @@ export function buildObjectiveView({THREE,scene,box,cylinder,ring,materials}){
  function buildFire(f){
   const mesh=new THREE.Group();mesh.name='molotov-fire';
   let seed=(f.id*2654435761)>>>0;const rand=()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296;};
-  const scorch=new THREE.Mesh(new THREE.PlaneGeometry(6.9,6.9),new THREE.MeshBasicMaterial({map:scorchTex,color:'#17100b',transparent:true,opacity:.88,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-2}));
+  const scorch=new THREE.Mesh(new THREE.PlaneGeometry(6.4,6.4),new THREE.MeshBasicMaterial({map:scorchTex,color:'#17100b',transparent:true,opacity:.88,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-2}));
   scorch.name='molotov-scorch';scorch.rotation.x=-Math.PI/2;scorch.rotation.z=rand()*Math.PI*2;scorch.position.set(f.x,f.y+.025,f.z);scorch.renderOrder=2;root.add(scorch);scorches.set(f.id,{mesh:scorch,deadAt:0});
-  const ground=new THREE.Mesh(new THREE.PlaneGeometry(7.4,7.4),groundGlowMat);ground.name='molotov-ground-glow';ground.rotation.x=-Math.PI/2;ground.position.y=.045;ground.renderOrder=3;mesh.add(ground);
+  const ground=new THREE.Mesh(new THREE.PlaneGeometry(6.4,6.4),groundGlowMat);ground.name='molotov-ground-glow';ground.rotation.x=-Math.PI/2;ground.position.y=.045;ground.renderOrder=3;mesh.add(ground);
   const flames=new THREE.InstancedMesh(flameGeo,flameMat,FLAMES);flames.name='molotov-flames';flames.instanceMatrix.setUsage(THREE.DynamicDrawUsage);flames.frustumCulled=false;flames.renderOrder=8;mesh.add(flames);
   const flameSeeds=[];
   for(let i=0;i<FLAMES;i++){
    const a=rand()*Math.PI*2,r=2.75*Math.sqrt(rand()),centre=1-r/3.4;
-   flameSeeds.push({x:Math.cos(a)*r,z:Math.sin(a)*r,phase:rand(),speed:.55+rand()*.75,h:(.85+centre*.95)*(.75+rand()*.55),w:.5+rand()*.5,sway:rand()*Math.PI*2});
-   flames.setColorAt(i,tint.set(['#ffb37a','#ff8a4d','#ff6a2a','#ffc38f'][i%4]));
+   flameSeeds.push({x:Math.cos(a)*r,z:Math.sin(a)*r,phase:rand(),speed:.7+rand()*1.1,h:(.55+centre*.75)*(.65+rand()*.7),w:.2+rand()*.24,flick:8+rand()*14,sway:rand()*Math.PI*2});
+   flames.setColorAt(i,tint.set(['#ff9a3d','#ff7a1e','#ff5a12','#ffb35c'][i%4]));
   }
   if(flames.instanceColor)flames.instanceColor.needsUpdate=true;
   const emberGeo=new THREE.BufferGeometry();emberGeo.setAttribute('position',new THREE.BufferAttribute(new Float32Array(EMBERS*3),3));
@@ -42,7 +42,7 @@ export function buildObjectiveView({THREE,scene,box,cylinder,ring,materials}){
   const emberSeeds=[];for(let i=0;i<EMBERS;i++){const a=rand()*Math.PI*2,r=2.5*Math.sqrt(rand());emberSeeds.push({x:Math.cos(a)*r,z:Math.sin(a)*r,phase:rand(),speed:.35+rand()*.55,drift:rand()*Math.PI*2});}
   const smoke=new THREE.InstancedMesh(flameGeo,smokeMat,SMOKE);smoke.name='molotov-smoke';smoke.instanceMatrix.setUsage(THREE.DynamicDrawUsage);smoke.frustumCulled=false;smoke.renderOrder=7;mesh.add(smoke);
   const smokeSeeds=[];for(let i=0;i<SMOKE;i++)smokeSeeds.push({x:(rand()-.5)*2.4,z:(rand()-.5)*2.4,phase:rand(),speed:.16+rand()*.12});
-  const glow=new THREE.Sprite(glowMat.clone());glow.name='molotov-glow';glow.scale.set(7.6,3.4,1);glow.position.y=.85;glow.renderOrder=6;mesh.add(glow);
+  const glow=new THREE.Sprite(glowMat.clone());glow.name='molotov-glow';glow.scale.set(5.4,2.1,1);glow.position.y=.7;glow.renderOrder=6;mesh.add(glow);
   const light=new THREE.PointLight('#ff8a30',18,11,1.6);light.position.y=1.2;mesh.add(light);
   mesh.userData={flames,flameSeeds,embers,emberSeeds,smoke,smokeSeeds,glow,light};
   root.add(mesh);fires.set(f.id,mesh);return mesh;
@@ -63,7 +63,7 @@ export function buildObjectiveView({THREE,scene,box,cylinder,ring,materials}){
    const camX=camera?camera.position.x:f.x,camZ=camera?camera.position.z:f.z+10;
    for(let i=0;i<FLAMES;i++){
     const s=u.flameSeeds[i],cycle=(time*s.speed+s.phase)%1;
-    const flick=.86+Math.sin(time*11+s.phase*17)*.16+Math.sin(time*23+s.phase*29)*.07;
+    const flick=.84+Math.sin(time*s.flick+s.phase*17)*.18+Math.sin(time*(s.flick*2.1)+s.phase*29)*.08;
     const lx=s.x+Math.sin(time*3.1+s.sway+cycle*4)*.14*cycle,lz=s.z+Math.cos(time*2.7+s.sway)*.08*cycle;
     const yaw=Math.atan2(camX-(f.x+lx*grow),camZ-(f.z+lz*grow));
     euler.set(0,yaw,Math.sin(time*6+s.sway)*.10);quat.setFromEuler(euler);
@@ -86,16 +86,19 @@ export function buildObjectiveView({THREE,scene,box,cylinder,ring,materials}){
     matrix.compose(pos,quat,scl);u.smoke.setMatrixAt(i,matrix);
    }
    u.smoke.instanceMatrix.needsUpdate=true;u.smoke.visible=fade>.12;
-   u.glow.material.opacity=.34*fade;u.glow.visible=fade>.02;
+   u.glow.material.opacity=.20*fade;u.glow.visible=fade>.02;
    u.light.intensity=18*fade*(0.85+Math.sin(time*13+f.id)*.15);
   }
  }};
 }
 
-// Perf budget per burning molotov: 44 flame billboards (88 tris, 1 draw),
+// Perf budget per burning molotov: 96 small flame tongues (192 tris, 1 draw),
 // 36 ember points (1 draw), 7 smoke billboards (1 draw), glow sprite,
 // ground glow, scorch and one point light. Textures are generated once.
-export const MOLOTOV_FIRE_BUDGET=Object.freeze({flames:44,embers:36,smoke:7,drawCalls:6});
+export const MOLOTOV_FIRE_BUDGET=Object.freeze({flames:96,embers:36,smoke:7,drawCalls:6});
+// Tongue shape caps: narrow billboards (never big flat orbs), spread plus
+// half width stays inside the 3.2m damage radius so visual matches damage.
+export const MOLOTOV_FLAME_TONGUES=Object.freeze({maxWidth:.44,maxHeight:1.8,spread:2.75});
 
 // Orange-red teardrop flame with transparent edges, drawn on a canvas with
 // layered gradients. Falls back to generated pixels where there is no DOM
@@ -114,10 +117,10 @@ export function makeMolotovFlameTexture(THREE,doc=globalThis.document){
    ctx.closePath();
   };
   const layers=[
-   {cx:64,baseY:248,tipY:8,halfW:52,lean:7,stops:[[0,'rgba(150,18,2,0)'],[.28,'rgba(201,51,13,.55)'],[.62,'rgba(244,106,18,.92)'],[1,'rgba(255,150,35,1)']]},
-   {cx:58,baseY:248,tipY:52,halfW:36,lean:-5,stops:[[0,'rgba(201,51,13,0)'],[.3,'rgba(244,106,18,.65)'],[.7,'rgba(255,150,35,.96)'],[1,'rgba(255,190,70,1)']]},
-   {cx:68,baseY:248,tipY:104,halfW:22,lean:4,stops:[[0,'rgba(255,120,20,0)'],[.35,'rgba(255,170,45,.8)'],[1,'rgba(255,220,120,1)']]},
-   {cx:63,baseY:248,tipY:190,halfW:10,lean:0,stops:[[0,'rgba(255,190,70,0)'],[1,'rgba(255,235,165,.9)']]}
+   {cx:64,baseY:248,tipY:8,halfW:30,lean:5,stops:[[0,'rgba(150,18,2,0)'],[.28,'rgba(201,51,13,.55)'],[.62,'rgba(244,106,18,.92)'],[1,'rgba(255,150,35,1)']]},
+   {cx:60,baseY:248,tipY:52,halfW:21,lean:-4,stops:[[0,'rgba(201,51,13,0)'],[.3,'rgba(244,106,18,.65)'],[.7,'rgba(255,150,35,.96)'],[1,'rgba(255,190,70,1)']]},
+   {cx:67,baseY:248,tipY:104,halfW:13,lean:3,stops:[[0,'rgba(255,120,20,0)'],[.35,'rgba(255,170,45,.8)'],[1,'rgba(255,220,120,1)']]},
+   {cx:63,baseY:248,tipY:178,halfW:6,lean:0,stops:[[0,'rgba(255,190,70,0)'],[1,'rgba(255,235,165,.9)']]}
   ];
   for(const L of layers){
    const grad=ctx.createLinearGradient(0,L.tipY,0,L.baseY);
@@ -129,7 +132,7 @@ export function makeMolotovFlameTexture(THREE,doc=globalThis.document){
  const pixels=new Uint8Array(W*H*4);
  for(let y=0;y<H;y++)for(let x=0;x<W;x++){
   const v=y/(H-1),u=(x/(W-1))*2-1; // DataTexture row 0 is the base (flipY off), v: 0 base, 1 tip
-  const halfW=.88*Math.pow(1-v,.5);
+  const halfW=.5*Math.pow(1-v,.5);
   const lean=.10*v,d=Math.abs(u-lean)/Math.max(.001,halfW);
   const alpha=Math.max(0,1-d),a=Math.pow(alpha,1.6)*Math.min(1,(1-v)*3+.15)*Math.min(1,v*10+.75);
   const heat=Math.max(0,Math.min(1,(1-v)*.82+alpha*.38-.28)),k=(y*W+x)*4;

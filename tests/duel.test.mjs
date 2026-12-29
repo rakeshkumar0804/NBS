@@ -6,7 +6,7 @@ import {duelBushBlocks,duelBushChord,DUEL_PERF,duelGrassCount} from '../dist/due
 import {DUEL_WORLD,DUEL_SPAWNS,DUEL_ZONE,DUEL_BUSHES} from '../dist/world-duel.js';
 import {WEAPONS,weaponById} from '../dist/operations.js';
 import * as THREE from '../dist/vendor/three.module.js';
-import {buildObjectiveView,makeMolotovFlameTexture,MOLOTOV_FIRE_BUDGET} from '../dist/objective-view.js';
+import {buildObjectiveView,makeMolotovFlameTexture,MOLOTOV_FIRE_BUDGET,MOLOTOV_FLAME_TONGUES} from '../dist/objective-view.js';
 
 const floor=(x,z)=>{let y=0;for(const p of DUEL_WORLD.PLATFORMS)if(x>=p.x0&&x<=p.x1&&z>=p.z0&&z<=p.z1)y=Math.max(y,p.h);
  for(const r of DUEL_WORLD.RAMPS)if(x>=r.x0&&x<=r.x1&&z>=r.z0&&z<=r.z1){const ax=r.axis||'z',t=((ax==='x'?x:z)-r[ax+'0'])/(r[ax+'1']-r[ax+'0']);y=Math.max(y,r.h*(r.high==='max'?t:1-t));}return y;};
@@ -415,7 +415,9 @@ test('molotov fire is billboarded flame sprites, no cone triangles',()=>{
  assert.doesNotMatch(view,/#fff0b0/,'no white-yellow triangles');
  assert.match(view,/molotov-scorch/,'scorch disc on ground');
  assert.match(view,/\(time-sc\.deadAt\)\/12/,'scorch fades after fire ends');
- assert.deepEqual({...MOLOTOV_FIRE_BUDGET},{flames:44,embers:36,smoke:7,drawCalls:6},'perf budget per fire');
+ assert.deepEqual({...MOLOTOV_FIRE_BUDGET},{flames:96,embers:36,smoke:7,drawCalls:6},'perf budget per fire: many small tongues, still 1 instanced draw');
+ assert.ok(MOLOTOV_FLAME_TONGUES.spread+MOLOTOV_FLAME_TONGUES.maxWidth/2<=MOLOTOV.radius,'flame spread stays inside damage radius');
+ assert.equal(MOLOTOV.radius,3.2,'damage radius unchanged');
  // Canvas path: layered teardrop tongues painted with orange-red gradients.
  const stops=[];const fakeCtx={clearRect(){},beginPath(){},moveTo(){},bezierCurveTo(){},quadraticCurveTo(){},closePath(){},fill(){},createLinearGradient(){return{addColorStop(at,c){stops.push(c);}};}};
  const fakeDoc={createElement(){return{width:0,height:0,getContext(){return fakeCtx;}};}};
@@ -440,13 +442,19 @@ test('molotov fire is billboarded flame sprites, no cone triangles',()=>{
  let cones=0,flames=null,embers=null,scorch=null,glow=null;
  scene.traverse(o=>{if(o.geometry&&o.geometry.type==='ConeGeometry')cones++;if(o.name==='molotov-flames')flames=o;if(o.name==='molotov-embers')embers=o;if(o.name==='molotov-scorch')scorch=o;if(o.name==='molotov-glow')glow=o;});
  assert.equal(cones,0,'zero cone meshes in scene');
- assert.ok(flames&&flames.isInstancedMesh&&flames.count===44,'44 instanced flame billboards');
+ assert.ok(flames&&flames.isInstancedMesh&&flames.count===96,'96 instanced flame tongues');
  assert.equal(flames.geometry.type,'PlaneGeometry','flames are planes');
  assert.ok(flames.material.map,'flames use the procedural texture');
  assert.ok(flames.instanceMatrix.array.every(Number.isFinite),'flame matrices finite');
+ {const m=new THREE.Matrix4(),widths=[],heights=[];for(let i=0;i<flames.count;i++){flames.getMatrixAt(i,m);widths.push(Math.hypot(m.elements[0],m.elements[1],m.elements[2]));heights.push(Math.hypot(m.elements[4],m.elements[5],m.elements[6]));}
+ assert.ok(Math.max(...widths)<=MOLOTOV_FLAME_TONGUES.maxWidth+.001,'no big flat orbs: max tongue width '+Math.max(...widths));
+ assert.ok(Math.max(...heights)<=MOLOTOV_FLAME_TONGUES.maxHeight+.2,'tongue height capped');
+ assert.ok(new Set(heights.map(h=>h.toFixed(2))).size>20,'tongue heights varied, not uniform');}
  assert.ok(embers&&embers.isPoints&&embers.geometry.attributes.position.count===36,'36 ember points');
  assert.ok(scorch,'scorch disc present');
  assert.ok(glow&&glow.isSprite,'glow sprite present');
+ assert.ok(glow.scale.x<=5.4&&glow.scale.y<=2.1,'glow halo shrunk, not a big orb');
+ assert.equal(scorch.geometry.parameters.width,MOLOTOV.radius*2,'scorch matches damage diameter');
  // Billboard yaw follows the camera around the fire.
  const m0=new THREE.Matrix4();flames.getMatrixAt(0,m0);
  camera.position.set(12,2,0);ov.update(g,1.25,true,camera);
