@@ -21,3 +21,9 @@ test('gallery diversified, multiplayer wording exact', () => {
   assert.ok(existsSync(new URL('../dist/site/media/shot-lobby.svg', import.meta.url)));
   assert.ok(html.includes('Not yet. NBS is solo against AI right now, but multiplayer with friends is being worked on.'));
 });
+test('lobby gallery image is the real lobby, not title screen', () => {
+  const svg = readFileSync(new URL('../dist/site/media/shot-lobby.svg', import.meta.url), 'utf8');
+  assert.match(svg, /width="1440" height="737"/);
+  assert.ok(html.includes('media/shot-lobby.svg?v=lb2'));
+  assert.ok(existsSync(new URL('../docs/screenshots/lobby.svg', import.meta.url)));
+});
