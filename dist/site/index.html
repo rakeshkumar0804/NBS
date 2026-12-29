@@ -680,7 +680,7 @@ footer{background:#04070b;padding:clamp(44px,6vw,64px) 0 0}
       <button class="gal g-shot" data-cap="The lobby — pick map, mode and weapon"><img src="media/shot-lobby.svg?v=lb2" alt="NBS lobby with map cards, modes and weapon choices" loading="lazy"><figcaption><b>The lobby</b> · Pick your fight</figcaption></button>
       <button class="gal g-shot" data-cap="Dry Dock — B-8 shotgun"><img src="media/shot-drydock2.svg?v=b801" alt="First-person B-8 shotgun view in Dry Dock, enemy ahead by the red NBS container" loading="lazy"><figcaption><b>Dry Dock</b> · B-8 shotgun</figcaption></button>
       <button class="gal g-shot" data-cap="District 09 — K-30 rifle"><img src="media/shot-district2.svg?v=k301" alt="First-person K-30 rifle view in District 09, enemy ahead near the pump service building" loading="lazy"><figcaption><b>District 09</b> · K-30 rifle</figcaption></button>
-      <button class="gal g-shot" data-cap="Green Hollow — Duel arena preview"><img src="media/shot-duel.svg?v=gh1" alt="Green Hollow duel arena preview: grassland, hill, broken house and centre field" loading="lazy"><figcaption><b>Green Hollow</b> · Duel arena preview</figcaption></button>
+      <button class="gal g-shot" data-cap="Green Hollow — Duel"><img src="media/shot-duel.svg?v=gh2" alt="Green Hollow Duel fight: aiming the B-8 shotgun through molotov flames and smoke, score 2-0 against the AI" loading="lazy"><figcaption><b>Green Hollow</b> · Duel</figcaption></button>
     </div>
   </div>
 </section>
@@ -1186,7 +1186,7 @@ footer{background:#04070b;padding:clamp(44px,6vw,64px) 0 0}
      kicker:"Duel arena · First to 5 rounds",
      desc:"A grassland hollow built for one fight: a hill with long sightlines, a broken house, an open centre field and ditch flanks. Same kit both sides, spawns swap every round, and at 30 seconds the centre zone opens.",
      tags:["1v1 vs AI","First to 5 rounds","Centre zone at 30s"],
-     clip:"", poster:"media/shot-duel.svg?v=gh1", duel:true}
+     clip:"", poster:"media/shot-duel.svg?v=gh2", duel:true}
   ];
   var mapList = document.getElementById("mapList");
   var mapKicker = document.getElementById("mapKicker"),
@@ -1244,7 +1244,7 @@ footer{background:#04070b;padding:clamp(44px,6vw,64px) 0 0}
       mapClip.poster = m.poster;
       var still = document.getElementById("mapStill");
       if (m.duel) {
-        still.src = m.poster; still.alt = "Green Hollow duel arena preview";
+        still.src = m.poster; still.alt = "Green Hollow Duel fight against the AI";
         still.hidden = false; mapClip.hidden = true;
         mapClipToggle.hidden = true; document.getElementById("mapClipFs").hidden = true;
       } else {
@@ -1252,7 +1252,7 @@ footer{background:#04070b;padding:clamp(44px,6vw,64px) 0 0}
         mapClipToggle.hidden = false; document.getElementById("mapClipFs").hidden = false;
       }
       mapClip.setAttribute("aria-label", "Gameplay clip: combat in " + m.name);
-      mapClipCap.innerHTML = "<b>" + m.name + "</b> \u00b7 " + (m.duel ? "Duel arena preview" : "Combat");
+      mapClipCap.innerHTML = "<b>" + m.name + "</b> \u00b7 " + (m.duel ? "Duel" : "Combat");
       syncMapToggle();
     }
     if (playIt && !noAutoplay) {

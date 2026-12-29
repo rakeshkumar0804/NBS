@@ -27,10 +27,10 @@ test('lobby gallery image is the real lobby, not title screen', () => {
   assert.ok(html.includes('media/shot-lobby.svg?v=lb2'));
   assert.ok(existsSync(new URL('../docs/screenshots/lobby.svg', import.meta.url)));
 });
-test('Green Hollow duel shot in gallery and maps, honest preview label', () => {
-  assert.ok(html.includes('media/shot-duel.svg?v=gh1'));
+test('Green Hollow duel fight shot in gallery and maps', () => {
+  assert.ok(html.includes('media/shot-duel.svg?v=gh2'));
   assert.ok(existsSync(new URL('../dist/site/media/shot-duel.svg', import.meta.url)));
-  assert.ok(html.includes('Duel arena preview'));
+  assert.ok(html.includes('<b>Green Hollow</b> · Duel')); assert.ok(!html.includes('Duel arena preview'));
   assert.ok(!html.includes('Green Hollow</b> · Combat'));
   assert.ok(html.includes('{id:"duel", name:"Green Hollow"'));
 });
