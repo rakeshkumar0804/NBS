@@ -1186,7 +1186,7 @@ footer{background:#04070b;padding:clamp(44px,6vw,64px) 0 0}
      kicker:"Duel arena · First to 5 rounds",
      desc:"A grassland hollow built for one fight: a hill with long sightlines, a broken house, an open centre field and ditch flanks. Same kit both sides, spawns swap every round, and at 30 seconds the centre zone opens.",
      tags:["1v1 vs AI","First to 5 rounds","Centre zone at 30s"],
-     clip:"", poster:"media/shot-duel.svg?v=gh2", duel:true}
+     clip:"media/duel.mp4?v=gh1", poster:"media/shot-duel.svg?v=gh2", duel:true}
   ];
   var mapList = document.getElementById("mapList");
   var mapKicker = document.getElementById("mapKicker"),
@@ -1196,11 +1196,22 @@ footer{background:#04070b;padding:clamp(44px,6vw,64px) 0 0}
   var mapClip = document.getElementById("mapClip"),
       mapClipCap = document.getElementById("mapClipCap"),
       mapClipToggle = document.getElementById("mapClipToggle");
-  var mapUserPaused = false, currentMap = -1, pendingMapClip = "";
+  var mapUserPaused = false, currentMap = -1, pendingMapClip = "", duelClipFailed = false;
+  /* If the Duel clip file is missing/unreachable, fall back to the fight
+     still instead of a black box; once duel.mp4 is in the repo it plays. */
+  mapClip.addEventListener("error", function(){
+    if (!MAPS[Math.max(currentMap,0)].duel) return;
+    duelClipFailed = true;
+    var still = document.getElementById("mapStill");
+    still.src = MAPS[currentMap].poster; still.alt = "Green Hollow Duel fight against the AI";
+    still.hidden = false; mapClip.hidden = true;
+    mapClipToggle.hidden = true; document.getElementById("mapClipFs").hidden = true;
+  }, true);
   /* The map clip's src is only assigned when it is about to play (tab tap,
      Play button, or scrolling into view), so no map video downloads up front. */
   function playMapClip(){
     if (!pendingMapClip) return;
+    if (duelClipFailed && MAPS[Math.max(currentMap,0)].duel) return;
     if (pendingMapClip && mapClip.getAttribute("src") !== pendingMapClip) {
       mapClip.src = pendingMapClip;
     }
@@ -1243,7 +1254,7 @@ footer{background:#04070b;padding:clamp(44px,6vw,64px) 0 0}
       }
       mapClip.poster = m.poster;
       var still = document.getElementById("mapStill");
-      if (m.duel) {
+      if (m.duel && duelClipFailed) {
         still.src = m.poster; still.alt = "Green Hollow Duel fight against the AI";
         still.hidden = false; mapClip.hidden = true;
         mapClipToggle.hidden = true; document.getElementById("mapClipFs").hidden = true;

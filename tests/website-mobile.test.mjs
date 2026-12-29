@@ -33,4 +33,8 @@ test('Green Hollow duel fight shot in gallery and maps', () => {
   assert.ok(html.includes('<b>Green Hollow</b> · Duel')); assert.ok(!html.includes('Duel arena preview'));
   assert.ok(!html.includes('Green Hollow</b> · Combat'));
   assert.ok(html.includes('{id:"duel", name:"Green Hollow"'));
+  // Maps tab plays a real clip (not just the still), with the fight frame as
+  // poster and a still fallback if the clip file is unreachable
+  assert.ok(html.includes('clip:"media/duel.mp4?v=gh1", poster:"media/shot-duel.svg?v=gh2", duel:true'));
+  assert.ok(html.includes('duelClipFailed'));
 });
