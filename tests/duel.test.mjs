@@ -346,7 +346,7 @@ test('duel phase4 performance budget: instanced grass, quality counts, draw call
  assert.match(view,/centre field almost clear/,'centre field almost clear');
  const agents=readSrc(new URL('../dist/agents-view.js',import.meta.url),'utf8');
  assert.match(agents,/duelOpponent/,'duel opponent visibility treatment');
- assert.match(agents,/duel-vest-front/,'bright vest band');
+ assert.match(agents,/highlight-vest-front/,'bright vest band');
  assert.doesNotMatch(agents,/duelRimMat[^;]*depthTest:false/,'no wallhack marker');
  const eng=readSrc(new URL('../dist/engine.js',import.meta.url),'utf8');
  assert.match(eng,/duelOpponent:true/,'duel enemy marked for visibility');

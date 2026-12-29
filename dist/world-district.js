@@ -1,4 +1,4 @@
-import {rampHeight} from './terrain.js?v=39.4';
+import {rampHeight} from './terrain.js?v=39.5';
 // Shared level data: rendering, collision, navigation and the tactical map.
 export const ARENA={x0:-48,x1:48,z0:-56,z1:56};
 export const PLAYER_SPAWN={x:0,z:46};
@@ -74,7 +74,7 @@ export const COVER=[
  {x:-4,z:-27,w:4,d:2.4,h:1.25,kind:'barrier'}, {x:5,z:-28,w:3,d:2.4,h:1.25,kind:'barrier'},
  {x:0,z:-45,y:3.6,w:30,d:.5,h:.95,kind:'barrier'},
  {x:-15,z:-42,y:3.6,w:.5,d:6,h:.95,kind:'barrier'}, {x:15,z:-42,y:3.6,w:.5,d:6,h:.95,kind:'barrier'},
- {x:0,z:-39.4,y:3.6,w:8,d:.6,h:.95,kind:'barrier'},
+ {x:0,z:-39.5,y:3.6,w:8,d:.6,h:.95,kind:'barrier'},
  {x:-6,z:-42,y:3.6,w:2,d:2,h:1.25,kind:'machine'}, {x:6,z:-42,y:3.6,w:2,d:2,h:1.25,kind:'machine'},
  {x:-30,z:-48,w:6,d:2,h:1.3,kind:'barrier'}, {x:30,z:50,w:4,d:3,h:2.5,kind:'machine'},
  // East service deck gives the open pump approach a second vertical route.

@@ -1,9 +1,9 @@
-import {batchMeshSiblings} from './render-budget.js?v=39.4';
-import {buildSky,buildMotes,buildFlag,ambienceClock,lampFlicker,beaconPulse} from './ambience.js?v=39.4';
-import {buildRamp} from './terrain-view.js?v=39.4';
-import {coverVolumes} from './terrain.js?v=39.4';
-import {buildRockMesh} from './rock-view.js?v=39.4';
-import {MAP,ARENA as G_ARENA,COVER as G_COVER,PLATFORMS as G_PLATFORMS,RAMPS as G_RAMPS,ROOFS as G_ROOFS,ZONES as G_ZONES} from './world.js?v=39.4';
+import {batchMeshSiblings} from './render-budget.js?v=39.5';
+import {buildSky,buildMotes,buildFlag,ambienceClock,lampFlicker,beaconPulse} from './ambience.js?v=39.5';
+import {buildRamp} from './terrain-view.js?v=39.5';
+import {coverVolumes} from './terrain.js?v=39.5';
+import {buildRockMesh} from './rock-view.js?v=39.5';
+import {MAP,ARENA as G_ARENA,COVER as G_COVER,PLATFORMS as G_PLATFORMS,RAMPS as G_RAMPS,ROOFS as G_ROOFS,ZONES as G_ZONES} from './world.js?v=39.5';
 
 export function buildExpedition({THREE,scene,box,cylinder,ring,label,mat,materials,hazardMat,layout,mapId}){
  // layout/mapId let the lobby render a real preview of a non-loaded map;
