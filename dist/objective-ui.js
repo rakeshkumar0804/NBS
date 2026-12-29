@@ -1,5 +1,6 @@
-import {objectiveGoal,objectiveInRange} from './objectives.js?v=39.3';
-import {missionAt} from './operations.js?v=39.3';
+import {objectiveGoal,objectiveInRange} from './objectives.js?v=39.4';
+import {missionAt} from './operations.js?v=39.4';
+import {clampWaypoint} from './waypoint-clamp.js?v=39.4';
 const $=id=>document.getElementById(id);
 export function updateObjectiveUI(g,mode,camera,THREE){
  const s=g.objectives,m=g.duel?.plan||g.story?.plan||g.frontline?.plan||missionAt(g.missionIndex),goal=objectiveGoal(g),playing=mode==='play';
@@ -20,7 +21,7 @@ export function updateObjectiveUI(g,mode,camera,THREE){
  if(goal&&playing){
   const point=new THREE.Vector3(goal.x,(goal.y||0)+1.8,goal.z),view=point.clone().applyMatrix4(camera.matrixWorldInverse),projected=point.project(camera),front=view.z<-.15;
   const left=front?Math.max(16,Math.min(84,(projected.x*.5+.5)*100)):view.x<0?16:84,top=front?Math.max(23,Math.min(72,(-projected.y*.5+.5)*100)):40;
-  const marker=$('objective-waypoint');marker.style.left=left+'%';marker.style.top=top+'%';marker.classList.toggle('extraction',extract);marker.querySelector('b').textContent=front?'◇':view.x<0?'‹':'›';
+  const marker=$('objective-waypoint'),safe=clampWaypoint(left,top,{width:innerWidth,height:innerHeight,touch:document.body.classList.contains('touch-active')});marker.style.left=safe.left+'%';marker.style.top=safe.top+'%';marker.classList.toggle('extraction',extract);marker.querySelector('b').textContent=front?'◇':view.x<0?'‹':'›';
   $('waypoint-distance').textContent=distance+' m';$('waypoint-kind').textContent=(extract?'EXTRACT':kind.toUpperCase())+(Math.abs(g.player.y-(goal.y||0))>2?(g.player.y<(goal.y||0)?' ↑':' ↓'):'');
  }
 }

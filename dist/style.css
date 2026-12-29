@@ -286,3 +286,4 @@ body.touch-active #round-banner{top:calc(84px + env(safe-area-inset-top));min-wi
 body.touch-active #banner-detail{display:none!important}
 body.touch-active #round-banner>span{font-size:9px;line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 body.touch-active #round-banner>b{font-size:28px;line-height:1.15}
+body.touch-active #objective-waypoint{min-width:54px}body.touch-active #objective-waypoint>b{font-size:27px}body.touch-active #objective-waypoint>span{padding:3px 6px}
