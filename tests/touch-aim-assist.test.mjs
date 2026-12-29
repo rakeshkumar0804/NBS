@@ -54,7 +54,7 @@ test('assist requires line of sight and clear smoke, touch + setting gated',()=>
 
 test('touch highlight is depth-tested emissive + bands, no wallhack material',()=>{
  assert.match(agents,/setHighlight\(b,!!highlight,\.22\)/);
- assert.match(agents,/setHighlight\(b,true,\.34\)/,'duel keeps stronger rim');
+ assert.match(agents,/setHighlight\(b,true,\.52\)/,'duel keeps stronger rim');
  assert.ok(!agents.includes('depthTest:false'),'highlight never renders through walls');
  assert.match(game,/settings\.reducedMotion,touchEnabled\(\)\)/,'highlight only in touch play');
 });

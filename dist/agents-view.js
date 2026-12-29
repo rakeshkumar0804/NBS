@@ -1,5 +1,5 @@
-import {enemyProfile,ENEMY_PROFILES} from './enemy-profiles.js?v=39.6';
-import {guardedFlash} from './flash-guard.js?v=39.6';
+import {enemyProfile,ENEMY_PROFILES} from './enemy-profiles.js?v=39.7';
+import {guardedFlash} from './flash-guard.js?v=39.7';
 
 // Original stylized human agents. Templates share their geometry and materials
 // across reinforcements; articulated limbs remain separate for live posing.
@@ -121,8 +121,8 @@ export function buildAgentModels({THREE,scene}){
   const indicator=mesh(root,ringGeo,warningMat,0,2.01,0,1,1,1,'indicator');indicator.castShadow=indicator.receiveShadow=false;indicator.visible=false;
   templates.set(role,root);
  }
- const duelRimMat=new THREE.MeshBasicMaterial({color:'#ff6a1a'});materials.add(duelRimMat);
- const duelBandMat=new THREE.MeshBasicMaterial({color:'#ffb03a'});materials.add(duelBandMat);
+ const duelRimMat=new THREE.MeshBasicMaterial({color:'#ff7300'});materials.add(duelRimMat);
+ const duelBandMat=new THREE.MeshBasicMaterial({color:'#ffc233'});materials.add(duelBandMat);
  // Enemy highlight (Duel always, touch play on phone): orange emissive +
  // bright bands + slight scale so small figures read on a phone screen.
  // All materials are normal depth-tested meshes — no wallhack, an enemy
@@ -131,13 +131,13 @@ export function buildAgentModels({THREE,scene}){
  function setHighlight(agent,on,intensity){
   if(agent.highlightOn===on&&agent.highlightIntensity===intensity)return;
   agent.highlightOn=on;agent.highlightIntensity=intensity;
-  for(const band of agent.bands)band.visible=on;
-  agent.root.scale.setScalar(on?(intensity>=.3?1.05:1.04):1);
+  for(const band of agent.bands)band.visible=on&&(!band.name.startsWith('duel-outline')||intensity>=.3);
+  agent.root.scale.setScalar(agent.baseScale*(on?(intensity>=.3?1.08:1.04):1));
   if(on){
    if(!agent.highlightMats){agent.highlightMats=new Map();agent.originalMats=new Map();
     agent.root.traverse(o=>{if(o.isMesh&&o.material&&o.material.isMeshStandardMaterial&&!agent.bands.includes(o)){
      agent.originalMats.set(o,o.material);
-     if(!agent.highlightMats.has(o.material.uuid)){const m=o.material.clone();m.emissive=new THREE.Color('#ff5a00');materials.add(m);agent.highlightMats.set(o.material.uuid,m);}}});}
+     if(!agent.highlightMats.has(o.material.uuid)){const m=o.material.clone();m.emissive=new THREE.Color('#ff6a00');materials.add(m);agent.highlightMats.set(o.material.uuid,m);}}});}
    for(const[o,original]of agent.originalMats){const m=agent.highlightMats.get(original.uuid);m.emissiveIntensity=intensity;o.material=m;}
   }else if(agent.originalMats){
    for(const[o,original]of agent.originalMats)o.material=original;
@@ -147,22 +147,34 @@ export function buildAgentModels({THREE,scene}){
   const root=(templates.get(e.role)||templates.get('rifleman')).clone(true);scene.add(root);live.add(root);
   const upper=root.getObjectByName('upper'),head=root.getObjectByName('head'),hips=root.getObjectByName('hips');
   const bands=[
-   block(upper,duelRimMat,0,1.24,-.205,.46,.30,.05,'highlight-vest-front'),
-   block(upper,duelRimMat,0,1.24,.205,.46,.30,.05,'highlight-vest-back'),
-   block(upper,duelBandMat,0,1.42,0,.62,.09,.36,'highlight-shoulder-band'),
-   block(head,duelBandMat,0,.13,0,.34,.09,.34,'highlight-helmet-band'),
-   block(hips,duelRimMat,0,.02,0,.46,.10,.36,'highlight-belt-band'),
+   block(upper,duelRimMat,0,1.24,-.21,.50,.34,.055,'highlight-vest-front'),
+   block(upper,duelRimMat,0,1.24,.21,.50,.34,.055,'highlight-vest-back'),
+   block(upper,duelBandMat,0,1.42,0,.66,.11,.38,'highlight-shoulder-band'),
+   block(head,duelBandMat,0,.13,0,.37,.11,.37,'highlight-helmet-band'),
+   block(hips,duelRimMat,0,.02,0,.50,.12,.38,'highlight-belt-band'),
+   // Duel-only silhouette outline: bright edge strips down both sides of
+   // torso and legs so the figure reads at Green Hollow distance. Normal
+   // depth-tested meshes — cover still hides him, no wallhack.
+   block(upper,duelRimMat,-.315,1.16,0,.075,.66,.35,'duel-outline-torso-left'),
+   block(upper,duelRimMat,.315,1.16,0,.075,.66,.35,'duel-outline-torso-right'),
+   block(hips,duelRimMat,-.245,-.02,0,.07,.26,.33,'duel-outline-hip-left'),
+   block(hips,duelRimMat,.245,-.02,0,.07,.26,.33,'duel-outline-hip-right'),
   ];
+  for(const side of ['left','right']){
+   const thigh=root.getObjectByName(side+'-thigh'),knee=root.getObjectByName(side+'-knee'),sign=side==='left'?-1:1;
+   bands.push(block(thigh,duelRimMat,sign*.105,-.18,0,.055,.38,.21,'duel-outline-thigh-'+side));
+   bands.push(block(knee,duelBandMat,sign*.09,-.16,0,.05,.34,.18,'duel-outline-shin-'+side));
+  }
   for(const band of bands)band.visible=false;
-  const get=name=>root.getObjectByName(name),agent={root,rig:get('rig'),upper:get('upper'),hips:get('hips'),head:get('head'),pose:get('pose'),weapon:get('weapon'),magazine:get('magazine'),fire:get('fire'),indicator:get('indicator'),leftHand:get('left-hand'),leftArm:get('left-forearm'),leftUpper:get('left-upper-arm'),legs:[get('left-thigh'),get('right-thigh')],knees:[get('left-knee'),get('right-knee')],fireUntil:0,yaw:e.yaw,gait:0,posePitch:0,poseRoll:0,flinch:0,flinchVel:0,prevHit:0,leanF:0,leanS:0,prevVx:0,prevVz:0,idle:{breath:0,sway:0,weightShift:0,scan:0,headTilt:0},flinchPose:{pitch:0,roll:0,headPitch:0,headRoll:0,armDrop:0,drop:0},death:{fall:0,roll:0,pitch:0,drop:0,knee:0,armDrop:0,headLoll:0,visible:true},bands,highlightOn:false,highlightIntensity:0,highlightMats:null,originalMats:null};
-  root.rotation.y=e.yaw;if(e.duelOpponent)setHighlight(agent,true,.34);return agent;
+  const get=name=>root.getObjectByName(name),agent={root,rig:get('rig'),upper:get('upper'),hips:get('hips'),head:get('head'),pose:get('pose'),weapon:get('weapon'),magazine:get('magazine'),fire:get('fire'),indicator:get('indicator'),leftHand:get('left-hand'),leftArm:get('left-forearm'),leftUpper:get('left-upper-arm'),legs:[get('left-thigh'),get('right-thigh')],knees:[get('left-knee'),get('right-knee')],fireUntil:0,yaw:e.yaw,gait:0,posePitch:0,poseRoll:0,flinch:0,flinchVel:0,prevHit:0,leanF:0,leanS:0,prevVx:0,prevVz:0,idle:{breath:0,sway:0,weightShift:0,scan:0,headTilt:0},flinchPose:{pitch:0,roll:0,headPitch:0,headRoll:0,armDrop:0,drop:0},death:{fall:0,roll:0,pitch:0,drop:0,knee:0,armDrop:0,headLoll:0,visible:true},bands,baseScale:root.scale.x,highlightOn:false,highlightIntensity:0,highlightMats:null,originalMats:null};
+  root.rotation.y=e.yaw;if(e.duelOpponent)setHighlight(agent,true,.52);return agent;
  }
  return {
   create,
   remove(agent){scene.remove(agent.root);live.delete(agent.root);},
   update(b,e,dt,time,camera,reducedMotion=false,highlight=false){
    // Duel opponent keeps its stronger rim; touch play gets a lighter one.
-   if(e.duelOpponent)setHighlight(b,true,.34);else setHighlight(b,!!highlight,.22);
+   if(e.duelOpponent)setHighlight(b,true,.52);else setHighlight(b,!!highlight,.22);
    b.root.position.set(e.x+Math.cos(e.yaw)*(e.peek||0),e.y,e.z-Math.sin(e.yaw)*(e.peek||0));const turn=Math.atan2(Math.sin(e.yaw-b.yaw),Math.cos(e.yaw-b.yaw));b.yaw+=turn*(1-Math.exp(-dt*14));b.root.rotation.y=b.yaw;
    if(e.hp<=0){
     const d=deathPose(e.deadFor,e.id,b.death);

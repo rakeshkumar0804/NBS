@@ -348,6 +348,11 @@ test('duel phase4 performance budget: instanced grass, quality counts, draw call
  assert.match(agents,/duelOpponent/,'duel opponent visibility treatment');
  assert.match(agents,/highlight-vest-front/,'bright vest band');
  assert.doesNotMatch(agents,/duelRimMat[^;]*depthTest:false/,'no wallhack marker');
+ assert.match(agents,/duel-outline-torso-left/,'duel silhouette outline strips');
+ assert.match(agents,/duel-outline-shin-/,'outline runs down the legs');
+ assert.match(agents,/setHighlight\(b,true,\.52\)/,'duel brighter than touch highlight');
+ assert.match(agents,/intensity>=\.3\?1\.08:1\.04/,'duel opponent slightly larger, touch unchanged');
+ assert.ok(!agents.includes('depthTest:false'),'outline depth-tested, no wallhack');
  const eng=readSrc(new URL('../dist/engine.js',import.meta.url),'utf8');
  assert.match(eng,/duelOpponent:true/,'duel enemy marked for visibility');
  assert.doesNotMatch(view,/update\(time\)\{[^}]*new /,'no per-frame allocation in environment update');

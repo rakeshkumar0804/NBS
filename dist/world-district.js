@@ -1,4 +1,4 @@
-import {rampHeight} from './terrain.js?v=39.6';
+import {rampHeight} from './terrain.js?v=39.7';
 // Shared level data: rendering, collision, navigation and the tactical map.
 export const ARENA={x0:-48,x1:48,z0:-56,z1:56};
 export const PLAYER_SPAWN={x:0,z:46};
@@ -57,7 +57,7 @@ export const COVER=[
  {x:0,z:-11,w:3.4,d:2.3,h:2.4,kind:'reactor'},
  {x:-5,z:5,w:2.6,d:1.3,h:1.1,kind:'barrier'}, {x:5,z:5,w:2.6,d:1.3,h:1.1,kind:'barrier'},
  // Foundry: central furnace, north/south/east entrances and a raised service bay.
- {x:-43,z:-23,w:.6,d:21,h:6.5,kind:'wall'}, {x:-39.7,z:-33.5,w:6.6,d:.6,h:6.5,kind:'wall'}, {x:-28.3,z:-33.5,w:6.6,d:.6,h:6.5,kind:'wall'},
+ {x:-43,z:-23,w:.6,d:21,h:6.5,kind:'wall'}, {x:-39.6,z:-33.5,w:6.6,d:.6,h:6.5,kind:'wall'}, {x:-28.3,z:-33.5,w:6.6,d:.6,h:6.5,kind:'wall'},
  {x:-39,z:-12.5,w:8,d:.6,h:6.5,kind:'wall'}, {x:-27,z:-12.5,w:4,d:.6,h:6.5,kind:'wall'},
  {x:-25,z:-29,w:.6,d:9,h:6.5,kind:'wall'}, {x:-25,z:-15,w:.6,d:5,h:6.5,kind:'wall'},
  {x:-32.8,z:-23.5,w:4.8,d:4,h:3.2,kind:'furnace'}, {x:-28,z:-29,w:2.8,d:1.5,h:1.2,kind:'barrier'},

@@ -28,12 +28,12 @@ test('website scout link follows the selected map',()=>{
 
 test('changed game assets carry the 35.6 cache version everywhere they load',()=>{
  for(const asset of ['level.js','expedition-view.js'])
-  assert.ok(html.includes(`./${asset}?v=39.6`),asset+' versioned in index');
- assert.ok(html.includes('./game.js?v=39.6'),'game.js feedback version in index');
- assert.ok(html.includes('./story-ui.js?v=39.6'),'story-ui feedback version in index');
- assert.ok(html.includes('./frontline-ui.js?v=39.6'),'frontline-ui feedback version in index');
- assert.match(game,/from '\.\/level\.js\?v=39.6'/);
- assert.match(game,/from '\.\/expedition-view\.js\?v=39.6'/);
- assert.match(level,/from '\.\/expedition-view\.js\?v=39.6'/);
+  assert.ok(html.includes(`./${asset}?v=39.7`),asset+' versioned in index');
+ assert.ok(html.includes('./game.js?v=39.7'),'game.js feedback version in index');
+ assert.ok(html.includes('./story-ui.js?v=39.7'),'story-ui feedback version in index');
+ assert.ok(html.includes('./frontline-ui.js?v=39.7'),'frontline-ui feedback version in index');
+ assert.match(game,/from '\.\/level\.js\?v=39.7'/);
+ assert.match(game,/from '\.\/expedition-view\.js\?v=39.7'/);
+ assert.match(level,/from '\.\/expedition-view\.js\?v=39.7'/);
  assert.ok(!html.includes('expedition-view.js?v=34.8'),'no stale expedition version');
 });
