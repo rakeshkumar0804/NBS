@@ -89,6 +89,41 @@ export function triggerBlackout(grid,by='player'){
  for(const sector of GRID_SECTORS){const s=grid.sectors[sector.id];s.dark=true;s.left=Math.max(s.left,LIVE_GRID.blackoutSeconds);}
  return {type:'blackout',by,x:10,y:3.5,z:10};
 }
+// VOLT remote trigger (step 4): from up to 15 m, trip the nearest
+// lit breaker; with no lit breaker in range, start the nearest idle
+// floor zone. Breakers already dark and a floor already warning/live are
+// not valid targets; nothing in range returns null and the caller
+// must not spend the cooldown. Distance is to the breaker cabinet
+// point / the nearest point of the plate, height ignored for plates
+// on the deck so VOLT can trigger the deck plate from the yard.
+export function voltRemoteTarget(grid,pos,range=15){
+ if(!grid||!pos)return null;
+ let best=null;
+ for(const sector of GRID_SECTORS){
+  if(grid.sectors[sector.id].dark)continue;
+  const b=sector.breaker,distance=Math.hypot(pos.x-b.x,pos.z-b.z);
+  if(distance<=range&&(!best||distance<best.distance))
+   best={kind:'breaker',sector:sector.id,label:sector.label,distance};
+ }
+ if(!best&&grid.floor.phase==='idle'){
+  for(const zone of FLOOR_ZONES){
+   const dx=Math.max(zone.x0-pos.x,0,pos.x-zone.x1),dz=Math.max(zone.z0-pos.z,0,pos.z-zone.z1);
+   const distance=Math.hypot(dx,dz);
+   if(distance<=range&&(!best||distance<best.distance))
+    best={kind:'floor',zone:zone.id,label:zone.label,distance};
+  }
+ }
+ return best;
+}
+export function voltRemoteTrigger(grid,pos,by='player',range=15){
+ const target=voltRemoteTarget(grid,pos,range);
+ if(!target)return null;
+ if(target.kind==='breaker')return tripSector(grid,target.sector,by);
+ const zone=FLOOR_ZONES.find(z=>z.id===target.zone);
+ grid.floor.zone=zone;grid.floor.phase='warning';grid.floor.left=LIVE_GRID.floorWarning;
+ return {type:'floorWarning',zone:zone.id,label:zone.label,by,
+  x:(zone.x0+zone.x1)/2,y:zone.y+1,z:(zone.z0+zone.z1)/2};
+}
 export const floorDamage=(grid,pos,dt)=>grid&&grid.floor.phase==='live'&&inFloorZone(grid.floor.zone,pos)?LIVE_GRID.floorDps*dt:0;
 export function updateLiveGrid(grid,{player,input={},dt,active=true,objectiveActive=false,sight=null,random=Math.random}={}){
  const events=[];

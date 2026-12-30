@@ -1,4 +1,4 @@
-import {rampHeight} from './terrain.js?v=40.5';
+import {rampHeight} from './terrain.js?v=40.6';
 // Shared level data: rendering, collision, navigation and the tactical map.
 export const ARENA={x0:-48,x1:48,z0:-56,z1:56};
 export const PLAYER_SPAWN={x:0,z:46};
@@ -88,7 +88,7 @@ export const COVER=[
  {x:21,z:24,w:3,d:1.5,h:1.1,kind:'barrier'}, {x:-20,z:8,w:2,d:2,h:1.1,kind:'barrier'}
 ];
 export const PLATFORMS=[{x0:-46,x1:-36,z0:36,z1:41,h:2.2},{x0:-15,x1:15,z0:-45,z1:-39,h:3.6},{x0:31,x1:40,z0:-15,z1:-7,h:2.8},{x0:-42,x1:-38.4,z0:-32.5,z1:-25,h:2.4}];
-export const RAMPS=[{x0:-45,x1:-41,z0:41,z1:51,h:2.2},{x0:-36,x1:-26,z0:37.8,z1:40.5,h:2.2,axis:"x",high:"min"},{x0:-12,x1:-8,z0:-39,z1:-28,h:3.6},{x0:8,x1:12,z0:-39,z1:-28,h:3.6},{x0:31.3,x1:34.8,z0:-7,z1:3,h:2.8},{x0:37.2,x1:39.8,z0:-7,z1:3,h:2.8},{x0:-42,x1:-38.4,z0:-25,z1:-17,h:2.4}];
+export const RAMPS=[{x0:-45,x1:-41,z0:41,z1:51,h:2.2},{x0:-36,x1:-26,z0:37.8,z1:40.6,h:2.2,axis:"x",high:"min"},{x0:-12,x1:-8,z0:-39,z1:-28,h:3.6},{x0:8,x1:12,z0:-39,z1:-28,h:3.6},{x0:31.3,x1:34.8,z0:-7,z1:3,h:2.8},{x0:37.2,x1:39.8,z0:-7,z1:3,h:2.8},{x0:-42,x1:-38.4,z0:-25,z1:-17,h:2.4}];
 export function floorHeight(x,z){let y=0;for(const p of PLATFORMS)if(x>=p.x0-1e-6&&x<=p.x1+1e-6&&z>=p.z0-1e-6&&z<=p.z1+1e-6)y=Math.max(y,p.h);for(const r of RAMPS)if(x>=r.x0-1e-6&&x<=r.x1+1e-6&&z>=r.z0-1e-6&&z<=r.z1+1e-6)y=Math.max(y,rampHeight(r,x,z));return y;}
 export const ROOFS=[{x:0,z:-10,w:15.3,d:13.4,y:5.35},{x:22,z:-11,w:13.3,d:19.2,y:5.35},{x:-40,z:-23,w:6.5,d:22,y:6.65,foundry:true},{x:-27,z:-23,w:4.5,d:22,y:6.65,foundry:true},{x:-33.5,z:-30.7,w:6.5,d:6.5,y:6.65,foundry:true},{x:-33.5,z:-13,w:6.5,d:2,y:6.65,foundry:true},{x:36.5,z:-37,w:18.5,d:23,y:7.15},{x:-42.5,z:-6,w:8.5,d:11.5,y:4}];
 export const SUPPLIES=[{id:"overlook",x:-44,z:39,y:2.2,name:"CARGO OVERLOOK CACHE"},{id:'south',x:-5,z:47,name:'DEPLOYMENT CACHE'},{id:'west',x:-40,z:-30,y:2.4,name:'FOUNDRY SERVICE CACHE'},{id:'east',x:41,z:-43,name:'WAREHOUSE CACHE'},{id:'pump',x:24,z:-16,name:'SERVICE CACHE'},{id:'dock',x:0,z:-43,y:3.6,name:'DOCK CACHE'},{id:'deck',x:38,z:-13,y:2.8,name:'SERVICE DECK CACHE'}];

@@ -32,7 +32,7 @@ export const CITADEL={
  ],
  PLATFORMS:[{x0:-15,x1:15,z0:-34,z1:-6,h:3},{x0:36,x1:50,z0:-37,z1:-25,h:1.8}],
  RAMPS:[{x0:-4,x1:4,z0:-6,z1:10,h:3},{x0:-31,x1:-15,z0:-24,z1:-18,h:3,axis:'x',high:'max'},{x0:15,x1:31,z0:-12,z1:-6,h:3,axis:'x',high:'min'},{x0:40,x1:46,z0:-25,z1:-15,h:1.8}],
- ROOFS:[{x:-40,z:14,w:16.6,d:28.6,y:4.65},{x:40.5,z:18,w:17.6,d:20.6,y:4.95}],
+ ROOFS:[{x:-40,z:14,w:16.6,d:28.6,y:4.65},{x:40.6,z:18,w:17.6,d:20.6,y:4.95}],
  SUPPLIES:[{id:'citadel-stage',x:-6,z:44,name:'CHECKPOINT CACHE'},{id:'citadel-barracks',x:-44,z:22,name:'BARRACKS CACHE'},{id:'citadel-fort',x:-10,z:-26,y:3,name:'FORT COURT CACHE'},{id:'citadel-relay',x:45,z:-32,y:1.8,name:'RELAY CACHE'},{id:'citadel-motor',x:43,z:14,name:'MOTOR POOL CACHE'}],
  BARRELS:[{x:-35,z:8},{x:45,z:23},{x:-24,z:28},{x:24,z:-36},{x:18,z:15}],
  SPAWNS:[{x:-50,z:32},{x:-40,z:24},{x:-40,z:5},{x:-25,z:20},{x:-25,z:-8},{x:-40,z:-25},{x:-45,z:-38},{x:-25,z:-43},{x:-8,z:-26},{x:10,z:-30},{x:10,z:-12},{x:-10,z:-16},{x:0,z:14},{x:12,z:24},{x:-12,z:24},{x:26,z:36},{x:43,z:20},{x:43,z:10},{x:53,z:-8},{x:44,z:-31},{x:28,z:-40},{x:8,z:-45},{x:8,z:44},{x:-8,z:44}],

@@ -1,9 +1,9 @@
-import {batchMeshSiblings} from './render-budget.js?v=40.5';
-import {buildSky,buildMotes,buildFlag,ambienceClock,lampFlicker,beaconPulse} from './ambience.js?v=40.5';
-import {buildRamp} from './terrain-view.js?v=40.5';
-import {coverVolumes} from './terrain.js?v=40.5';
-import {buildRockMesh} from './rock-view.js?v=40.5';
-import {MAP,ARENA as G_ARENA,COVER as G_COVER,PLATFORMS as G_PLATFORMS,RAMPS as G_RAMPS,ROOFS as G_ROOFS,ZONES as G_ZONES} from './world.js?v=40.5';
+import {batchMeshSiblings} from './render-budget.js?v=40.6';
+import {buildSky,buildMotes,buildFlag,ambienceClock,lampFlicker,beaconPulse} from './ambience.js?v=40.6';
+import {buildRamp} from './terrain-view.js?v=40.6';
+import {coverVolumes} from './terrain.js?v=40.6';
+import {buildRockMesh} from './rock-view.js?v=40.6';
+import {MAP,ARENA as G_ARENA,COVER as G_COVER,PLATFORMS as G_PLATFORMS,RAMPS as G_RAMPS,ROOFS as G_ROOFS,ZONES as G_ZONES} from './world.js?v=40.6';
 
 export function buildExpedition({THREE,scene,box,cylinder,ring,label,mat,materials,hazardMat,layout,mapId}){
  // layout/mapId let the lobby render a real preview of a non-loaded map;
@@ -64,7 +64,7 @@ export function buildExpedition({THREE,scene,box,cylinder,ring,label,mat,materia
   mat('hull','#273d4b',.25,.85);box(17,1,-47,65,6,13,materials.hull);box(17,4.1,-47,63,.3,12,materials.edge);
   for(const x of [-8,6,20,34])for(const z of [-43,-48,-53])box(x,5.75,z,11,3.1,4.6,x%3?materials.cargoBlue:materials.cargoOrange);
   box(44,8,-47,8,7,10,materials.cargoWhite);box(44,11,-47,9,1.4,11,materials.glass);cylinder(44,15,-47,.15,8,materials.dark);
-  label('NBS / PACIFIC',16,2.5,-40.5,24,1.1,'#c8d8db','#273d4b',90);
+  label('NBS / PACIFIC',16,2.5,-40.6,24,1.1,'#c8d8db','#273d4b',90);
   box(16.5,15,-26,46,.7,1.1,materials.cargoOrange);box(16.5,16.4,-26,46,.25,.45,materials.cargoOrange);
   for(let x=-5;x<39;x+=4){const brace=box(x+1.5,15.7,-26,.13,2.7,.13,materials.edge);brace.rotation.z=-.9;}
   box(18,14,-26,3,1.5,2.2,materials.yellow);cylinder(18,11.7,-26,.04,3.4,materials.edge);ring(18,9.8,-26,.34,.07,materials.yellow);

@@ -3,7 +3,9 @@ import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {CHARACTERS,CHARACTER_IDS,cleanCharacter,randomCharacter,createAbilityState,
  abilityReady,isSilent,tickAbility,tryUseAbility,pingReveal,hearingWithAbility,
- kitForCharacter,aiAbilityDecision} from '../dist/characters.js';
+ kitForCharacter,aiAbilityDecision,characterHp,characterSpeedScale,electricDamage,
+ shieldActive,shieldHitDistance,damageShield} from '../dist/characters.js';
+import {createLiveGrid,voltRemoteTarget,voltRemoteTrigger} from '../dist/live-grid.js';
 import {DEFAULT_BINDS,BIND_LABELS,cleanBinds,keyCode} from '../dist/input.js';
 
 // Engine integration runs on the real Duel map: world.js resolves the map
@@ -15,20 +17,23 @@ const {DUEL_KIT,createDuel}=await import('../dist/duel.js');
 const read=p=>readFileSync(new URL('../'+p,import.meta.url),'utf8');
 
 test('characters: Operator default, WREN ping 20m/2s/25s, HUSH silent 4s/20s',()=>{
- assert.deepEqual([...CHARACTER_IDS],['operator','wren','hush']);
+ assert.deepEqual([...CHARACTER_IDS],['operator','wren','hush','volt','brick']);
  assert.equal(cleanCharacter(undefined),'operator');
- assert.equal(cleanCharacter('volt'),'operator','VOLT is not in step 3');
+ assert.equal(cleanCharacter('volt'),'volt');
+ assert.equal(cleanCharacter('brick'),'brick');
  assert.equal(CHARACTERS.operator.ability,null);
  assert.equal(CHARACTERS.wren.pingRange,20);
  assert.equal(CHARACTERS.wren.revealSeconds,2);
  assert.equal(CHARACTERS.wren.cooldown,25);
  assert.equal(CHARACTERS.hush.silentSeconds,4);
  assert.equal(CHARACTERS.hush.cooldown,20);
- // AI draw covers all three, uniform thirds
+ // AI draw covers all five, uniform fifths
  assert.equal(randomCharacter(0),'operator');
- assert.equal(randomCharacter(.34),'wren');
- assert.equal(randomCharacter(.67),'hush');
- assert.equal(randomCharacter(.999),'hush');
+ assert.equal(randomCharacter(.21),'wren');
+ assert.equal(randomCharacter(.41),'hush');
+ assert.equal(randomCharacter(.61),'volt');
+ assert.equal(randomCharacter(.81),'brick');
+ assert.equal(randomCharacter(.999),'brick');
 });
 
 test('cooldowns: Operator never fires, WREN 25s, HUSH silent 4s inside 20s',()=>{
@@ -141,14 +146,14 @@ test('duel flow: pick before match, lock at round 1, AI has its own character',(
  assert.equal(e.kit.frag,1);assert.equal(e.kit.molotov,1);
 });
 
-test('AI character draw: random among the three, same numbers as the player',()=>{
+test('AI character draw: random among the five, same numbers as the player',()=>{
  const seen=new Set();
- for(let seed=1;seed<=60;seed++){
+ for(let seed=1;seed<=200;seed++){
   const g=E.createGame({runMode:'duel',weapon:'rifle',seed});
   seen.add(g.duel.aiCharacter);
   assert.ok(CHARACTER_IDS.includes(g.duel.aiCharacter));
  }
- assert.deepEqual([...seen].sort(),['hush','operator','wren'],'all three can be drawn');
+ assert.deepEqual([...seen].sort(),['brick','hush','operator','volt','wren'],'all five can be drawn');
  const d=createDuel('rifle','wren');
  assert.equal(d.aiCharacter,'wren','pure default mirrors for unit use');
 });
@@ -242,6 +247,145 @@ test('story and other modes untouched: no character state outside Duel',()=>{
  assert.equal(E.chooseDuelCharacter(g,'wren'),false);
  for(const f of ['dist/story.js','dist/frontline.js','dist/training.js','dist/combat-training.js'])
   assert.ok(!read(f).includes('characters.js'),f+' does not import characters');
+});
+
+test('VOLT/BRICK numbers: 80 HP, trap 25/1s/30s, shield 300/8s/35s, brick slow+electric',()=>{
+ assert.equal(characterHp('volt'),80);
+ for(const id of ['operator','wren','hush','brick'])assert.equal(characterHp(id),100,id);
+ assert.equal(CHARACTERS.volt.cooldown,30);
+ assert.equal(CHARACTERS.volt.trapDamage,25);
+ assert.equal(CHARACTERS.volt.trapSlowSeconds,1);
+ assert.equal(CHARACTERS.volt.remoteRange,15);
+ assert.equal(CHARACTERS.brick.cooldown,35);
+ assert.equal(CHARACTERS.brick.shieldHp,300);
+ assert.equal(CHARACTERS.brick.shieldSeconds,8);
+ assert.equal(characterSpeedScale('brick'),.9,'10% slower');
+ assert.equal(characterSpeedScale('volt'),1);
+ assert.equal(electricDamage(25,'brick'),31.25,'25% more electric');
+ assert.equal(electricDamage(25,'volt'),25);
+ assert.equal(electricDamage(15,'operator'),15);
+ const v=createAbilityState('volt');
+ assert.equal(tryUseAbility(v),'volt');assert.equal(v.cooldownLeft,30);
+ assert.equal(tryUseAbility(v),null,'cooldown blocks');
+ const b=createAbilityState('brick');
+ assert.equal(tryUseAbility(b),'shield');
+ assert.equal(b.shieldHp,300);assert.equal(b.shieldLeft,8);assert.equal(b.cooldownLeft,35);
+ tickAbility(b,8.01);
+ assert.equal(shieldActive(b),false,'shield ends at 8s');
+ assert.equal(abilityReady(b),false,'cooldown still running');
+});
+
+test('BRICK shield geometry: front blocked, flank/rear pass, 300 HP absorbs',()=>{
+ const owner={x:0,y:0,z:0,yaw:0}; // facing north (-z), shield at z=-1.05
+ const st=createAbilityState('brick');tryUseAbility(st);
+ const front=shieldHitDistance(st,owner,{x:0,y:1.4,z:-10},{x:0,y:0,z:1});
+ assert.ok(Math.abs(front-8.95)<.001,'frontal shot meets the plane');
+ assert.equal(shieldHitDistance(st,owner,{x:0,y:1.4,z:10},{x:0,y:0,z:-1}),null,'rear shot passes');
+ assert.equal(shieldHitDistance(st,owner,{x:5,y:1.4,z:-10},{x:0,y:0,z:1}),null,'wide of the 2.3m plane passes');
+ assert.equal(shieldHitDistance(st,owner,{x:0,y:3,z:-10},{x:0,y:0,z:1}),null,'over the top passes');
+ assert.equal(damageShield(st,120),120);assert.equal(st.shieldHp,180);
+ assert.equal(damageShield(st,500),180,'overflow dies with the shield');
+ assert.equal(shieldActive(st),false);
+ assert.equal(shieldHitDistance(st,owner,{x:0,y:1.4,z:-10},{x:0,y:0,z:1}),null,'broken shield blocks nothing');
+});
+
+test('VOLT remote: breaker preferred in 15m, floor otherwise, nothing = no target',()=>{
+ const g=createLiveGrid('substation');
+ assert.equal(voltRemoteTarget(g,{x:-30,z:8}).kind,'breaker','lit breaker in range wins');
+ const ev=voltRemoteTrigger(g,{x:-30,z:8},'player');
+ assert.equal(ev.type,'breakerTripped');assert.equal(g.sectors.west.dark,true);
+ const g2=createLiveGrid('substation');
+ const ev2=voltRemoteTrigger(g2,{x:0,z:34},'player');
+ assert.equal(ev2.type,'floorWarning','no breaker near centre-south: floor zone starts');
+ assert.equal(g2.floor.phase,'warning');assert.equal(g2.floor.zone.id,'centre-south');
+ assert.equal(voltRemoteTarget(g2,{x:0,z:34}),null,'floor already warning, breakers far: no target');
+ const g3=createLiveGrid('substation');
+ g3.sectors.west.dark=true;
+ assert.equal(voltRemoteTarget(g3,{x:-38,z:8}).kind,'floor','dark breaker skipped, plate behind it triggers');
+ assert.equal(voltRemoteTarget(null,{x:0,z:0}),null,'no grid, no remote');
+});
+
+test('AI VOLT/BRICK decision: knowledge-limited, same cooldowns',()=>{
+ const base={ready:true,canSee:false,contactAge:99,roundTime:10,mode:'search',lastSeenDistance:null,zoneOpen:false};
+ assert.equal(aiAbilityDecision({...base,character:'volt'}),null,'no knowledge, no trap');
+ assert.equal(aiAbilityDecision({...base,character:'volt',roundTime:2,contactAge:3,mode:'flank',lastSeenDistance:14}),null,'no spawn trap');
+ assert.equal(aiAbilityDecision({...base,character:'volt',contactAge:3,mode:'flank',lastSeenDistance:14}),'volt');
+ assert.equal(aiAbilityDecision({...base,character:'volt',contactAge:3,mode:'flank',lastSeenDistance:40}),null,'too far');
+ assert.equal(aiAbilityDecision({...base,character:'volt',contactAge:30,mode:'flank',lastSeenDistance:14}),null,'stale');
+ assert.equal(aiAbilityDecision({...base,character:'volt',canSee:true,contactAge:0,mode:'flank',lastSeenDistance:14}),null,'seen: shoot, do not trap');
+ assert.equal(aiAbilityDecision({...base,character:'volt',mode:'zone',zoneOpen:true}),'volt','zone is public');
+ assert.equal(aiAbilityDecision({...base,character:'brick'}),null,'no contact, no shield');
+ assert.equal(aiAbilityDecision({...base,character:'brick',canSee:true,contactAge:0,hpFraction:1}),null,'full HP, not under fire: hold it');
+ assert.equal(aiAbilityDecision({...base,character:'brick',canSee:true,contactAge:0,hpFraction:.6}),'shield');
+ assert.equal(aiAbilityDecision({...base,character:'brick',canSee:true,contactAge:0,underFire:true}),'shield');
+ assert.equal(aiAbilityDecision({...base,character:'brick',zoneOpen:true,inZone:true,contactAge:2}),'shield','holding zone under fresh contact');
+ assert.equal(aiAbilityDecision({...base,character:'brick',ready:false,canSee:true,hpFraction:.5}),null,'cooldown respected');
+});
+
+test('VOLT duel: 80 HP both sides, trap triggers on opponent only, slow applies',()=>{
+ const g=duelGame('volt','brick'),e=fight(g);
+ assert.equal(g.player.hp,80);assert.equal(g.player.maxHp,80);
+ assert.equal(e.hp,100,'BRICK AI keeps 100');
+ assert.equal(E.useAbility(g),'volt');
+ assert.equal(g.traps.length,1);assert.equal(g.traps[0].by,'you');
+ assert.equal(g.duel.ability.cooldownLeft,30);
+ // Owner standing on own trap: nothing happens.
+ Object.assign(g.player,{x:g.traps[0].x,z:g.traps[0].z,y:g.traps[0].y});
+ E.step(g,{},1/30);
+ assert.equal(g.traps.length,1,'own trap does not trigger on VOLT');
+ assert.equal(g.player.hp,80);
+ // BRICK AI steps on it: 25 * 1.25 electric = 31.25, slowed 1s.
+ Object.assign(e,{x:g.traps[0].x,z:g.traps[0].z,y:g.traps[0].y});
+ E.step(g,{},1/30);
+ assert.equal(g.traps.length,0,'trap consumed');
+ assert.ok(Math.abs(e.hp-(100-31.25))<.01,'brick electric penalty applied: '+e.hp);
+ assert.ok(e.slowLeft>0,'slow applied');
+ const ev=g.events.find(x=>x.type==='trapTriggered');
+ assert.ok(ev&&ev.by==='you');
+});
+
+test('AI VOLT trap hurts and slows the player; BRICK player takes extra',()=>{
+ const g=duelGame('brick','volt'),e=fight(g);
+ assert.equal(g.player.hp,100);assert.equal(e.hp,80,'VOLT AI has 80 HP');
+ g.traps.push({id:999,by:'ai',x:g.player.x,y:g.player.y,z:g.player.z});
+ E.step(g,{},1/30);
+ assert.ok(Math.abs(g.player.hp-(100-31.25))<.01,'player BRICK electric penalty: '+g.player.hp);
+ assert.ok(g.player.slowLeft>0);
+});
+
+test('BRICK duel: shield blocks frontal AI fire, flank fire lands, speed is 90%',()=>{
+ const g=duelGame('brick','operator'),e=fight(g);
+ assert.equal(E.useAbility(g),'shield');
+ assert.equal(g.duel.ability.shieldHp,300);
+ // AI directly in front (north), player facing it.
+ Object.assign(g.player,{x:0,z:10,yaw:0});Object.assign(e,{x:0,z:0,yaw:Math.PI,alert:1,lastSeen:{x:0,z:10},contactAge:0,cooldown:0,aim:99,burst:0});
+ const hpBefore=g.player.hp;
+ for(let i=0;i<240&&g.duel.ability.shieldHp>=300;i++)E.step(g,{},1/60);
+ assert.ok(g.duel.ability.shieldHp<300,'shield absorbed frontal fire');
+ assert.equal(g.player.hp,hpBefore,'no HP lost through the shield');
+ // Player speed: sprint distance vs operator baseline.
+ const g2=duelGame('brick','operator');fight(g2);
+ Object.assign(g2.player,{x:0,z:20,yaw:0});const z0=g2.player.z;
+ for(let i=0;i<60;i++)E.step(g2,{forward:1,sprint:true},1/60);
+ const brickDist=z0-g2.player.z;
+ const g3=duelGame('operator','operator');fight(g3);
+ Object.assign(g3.player,{x:0,z:20,yaw:0});const z1=g3.player.z;
+ for(let i=0;i<60;i++)E.step(g3,{forward:1,sprint:true},1/60);
+ const opDist=z1-g3.player.z;
+ assert.ok(Math.abs(brickDist/opDist-.9)<.03,`brick sprint ${brickDist} vs operator ${opDist}`);
+});
+
+test('player fire into AI BRICK shield: shield eats it, AI HP untouched',()=>{
+ const g=duelGame('operator','brick'),e=fight(g);
+ e.ability.shieldLeft=8;e.ability.shieldHp=300;
+ Object.assign(g.player,{x:8,y:0,z:10,yaw:0,pitch:0});Object.assign(e,{x:8,y:0,z:2,yaw:Math.PI});
+ const hit=E.traceShot(g,E.eye(g.player),E.direction(0,0));
+ assert.equal(hit.shield,e,'trace meets the shield plane');
+ assert.equal(hit.enemy,null);
+ const res=E.shoot(g,{perfect:true});
+ assert.ok(res.shield,'shot resolved on shield');
+ assert.equal(e.hp,100,'AI HP untouched');
+ assert.ok(e.ability.shieldHp<300,'shield paid for it');
 });
 
 test('HUD wiring: cards, ability panel, touch button ring, radar marker',()=>{

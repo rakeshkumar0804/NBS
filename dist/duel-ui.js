@@ -1,11 +1,11 @@
 // Duel HUD + kit/result/pause panel. The panel opens between rounds
 // (kit choice), on pause, and at match end; the score HUD stays in play.
-// Characters (step 3) are picked on the first kit screen, before the
+// Characters (steps 3-4) are picked on the first kit screen, before the
 // match; the choice locks for the match. The AI draws its own character
 // (revealed at round start, so there is no free counter-pick).
-import {WEAPONS} from './operations.js?v=40.5';
-import {DUEL,DUEL_PRIMARIES} from './duel.js?v=40.5';
-import {CHARACTERS,CHARACTER_IDS} from './characters.js?v=40.5';
+import {WEAPONS} from './operations.js?v=40.6';
+import {DUEL,DUEL_PRIMARIES} from './duel.js?v=40.6';
+import {CHARACTERS,CHARACTER_IDS} from './characters.js?v=40.6';
 const $=id=>document.getElementById(id);
 const clock=s=>{s=Math.max(0,Math.ceil(s));return Math.floor(s/60)+':'+String(s%60).padStart(2,'0');};
 
@@ -39,7 +39,7 @@ export function createDuelUI({getGame,getMode,onChoose,onChooseCharacter,onResum
    $('duel-panel-title').textContent=done?(d.result.winner==='you'?'You win the duel.':'The AI takes it.'):kitMode?(d.characterLocked?'Pick your primary.':'Pick your character, then your primary.'):'Take a breath.';
    $('duel-panel-detail').textContent=done
     ?`Final score ${d.scoreYou} — ${d.scoreAi}${d.draws?` · ${d.draws} drawn round${d.draws>1?'s':''}`:''}. ${d.result.winner==='you'?'Green Hollow is yours.':'Run it back.'}`
-    :kitMode?`You play ${c.name}. ${c.tag} ${c.detail} The AI draws its own character (Operator, WREN or HUSH) with the same ability numbers — revealed when the round starts. Same primary for the AI, P-9 pistol, 1 frag (V), ${d.character==='hush'?'no smoke for you':'1 smoke (G)'}, 1 molotov (B). Ability on P. No medkits, no regen. Centre zone opens at 0:30.${d.characterLocked?` Characters locked: you ${c.name}, AI ${aiC.name}.`:''}`
+    :kitMode?`You play ${c.name}. ${c.tag} ${c.detail} The AI draws its own character (Operator, WREN, HUSH, VOLT or BRICK) with the same ability numbers, HP and speed — revealed when the round starts. Same primary for the AI, P-9 pistol, 1 frag (V), ${d.character==='hush'?'no smoke for you':'1 smoke (G)'}, 1 molotov (B). Ability on P. No medkits, no regen. Centre zone opens at 0:30.${d.characterLocked?` Characters locked: you ${c.name}, AI ${aiC.name}.`:''}`
     :`Round ${d.round} · YOU ${d.scoreYou} — ${d.scoreAi} AI · first to ${DUEL.winRounds}. You: ${c.name} · AI: ${aiC.name}.`;
    kit.hidden=!kitMode;
    chars.hidden=!kitMode;
