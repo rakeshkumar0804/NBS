@@ -12,7 +12,7 @@
 //   BRICK    heavy, tall and very wide, layered armour plates, visor
 //            helmet, shield pack on the back
 import * as THREE from './vendor/three.module.js';
-import {watchRefit} from './refit.js?v=41.3';
+import {watchRefit} from './refit.js?v=41.4';
 
 export const CHARACTER_LOOKS=Object.freeze({
  operator:Object.freeze({id:'operator',gender:'male',role:'Rifleman',height:1.80,width:1.00,depth:1.00,
@@ -141,6 +141,22 @@ export function buildCharacterModel(THREE,id){
   add(body,THREE,sphere,hair,'hair',[0,headY+.06,.02],[.13,.115,.125]);
   add(body,THREE,box,dark,'goggles',[0,headY+.115,-.095],[.20,.055,.045]);
   add(body,THREE,box,mat(THREE,'#ffc233',.25,.4),'goggle-lens',[0,headY+.115,-.12],[.17,.035,.012]);
+ }
+ // Face + outfit detail pass: brow, nose, jaw, straps, pads, panel seams.
+ add(body,THREE,box,skin,'nose',[0,headY-.015,-.125],[.028,.055,.03]);
+ add(body,THREE,box,skin,'jaw',[0,headY-.115,-.045],[.13,.06,.11]);
+ for(const sd of[-1,1]){
+  add(body,THREE,box,hair,'brow',[sd*.047,headY+.055,-.118],[.045,.012,.012]);
+  add(body,THREE,box,vest,'shoulder-strap',[sd*.15,1.38,-.175],[.07,.22,.025]);
+  add(body,THREE,box,dark,'knee-pad',[sd*stance,.50,-.085],[.13,.15,.045]);
+  add(body,THREE,box,accent,'leg-stripe',[sd*(stance+.085),.72,-.02],[.018,.34,.10]);
+  add(body,THREE,box,dark,'boot-toe',[sd*stance,.045,-.19],[.13,.07,.06]);
+ }
+ add(body,THREE,box,dark,'collar',[0,1.485,-.03],[.24,.07,.22]);
+ add(body,THREE,box,accent,'waist-stripe',[0,.965,-.165],[.34,.025,.02]);
+ if(look.gender==='female'){
+  add(body,THREE,sphere,hair,'hair-side-left',[-.115,headY-.06,.01],[.045,.13,.07]);
+  add(body,THREE,sphere,hair,'hair-side-right',[.115,headY-.06,.01],[.045,.13,.07]);
  }
  // Rifle held forward; arms are links shoulder -> elbow -> grip point.
  const gun=new THREE.Group();gun.name='rifle';gun.position.set(.12,1.34,-.34);root.add(gun);

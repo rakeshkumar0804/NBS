@@ -342,3 +342,23 @@ body:has(#opening[data-state=playing]:not([hidden])) #menu{opacity:0;pointer-eve
 .duel-characters.lobby-characters button small{font-size:8px;line-height:1.35;margin-top:3px}
 .lobby-character-detail{font:11px/1.5 Arial;color:#9eb1bb;margin:8px 0 0}
 @media(max-width:560px){.duel-characters.lobby-characters{grid-template-columns:repeat(3,1fr)}}
+/* Character hero: the selected operator owns the main lobby area;
+   map/mode are secondary below and beside it. */
+.character-hero-wrap{margin:0 0 18px}
+.character-hero{position:relative;height:520px;overflow:hidden;border:1px solid #72e8ff38;border-radius:6px;background:#0a1219;box-shadow:0 24px 60px #0008}
+.character-hero>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center 22%}
+.character-hero-shade{position:absolute;inset:0;background:linear-gradient(90deg,#050b11e8 0%,#050b1166 42%,transparent 68%),linear-gradient(0deg,#050b11d9,transparent 45%)}
+.character-hero-copy{position:absolute;left:28px;bottom:26px;max-width:46%;z-index:2}
+.character-hero-copy span{font:10px monospace;letter-spacing:1.8px;color:#f3b27e;text-transform:uppercase}
+.character-hero-copy h2{font:800 54px/1 Arial;letter-spacing:1px;margin:8px 0;color:#fff}
+.character-hero-copy p{font:13px/1.55 Arial;color:#d7e2e6;margin:0}
+.character-hero .character-showcase{position:absolute;right:16px;bottom:16px;width:150px;height:210px;margin:0;z-index:2;background:#08131bd9;border:1px solid #72e8ff44;border-radius:4px}
+.character-hero .character-showcase canvas{height:210px}
+.character-hero .character-showcase>span{left:8px;bottom:6px;font-size:7px}
+.duel-characters.lobby-characters{margin-top:10px}
+.duel-characters.lobby-characters button{position:relative;overflow:hidden;padding:0 0 8px;text-align:center;background:#0c171f}
+.character-portrait{display:block;width:100%;height:118px;object-fit:cover;object-position:center 18%;margin-bottom:7px}
+.duel-characters.lobby-characters button.selected{border-color:#f3b27e;box-shadow:0 0 0 1px #f3b27e,0 10px 26px #0007}
+.map-hero{height:150px}
+@media(max-width:900px){.character-hero{height:440px}.character-hero-copy{max-width:62%}}
+@media(max-width:560px){.character-hero{height:380px}.character-hero-copy{left:16px;bottom:16px;max-width:72%}.character-hero-copy h2{font-size:36px}.character-hero-copy p{font-size:11px}.character-hero .character-showcase{display:none}.character-portrait{height:82px}.duel-characters.lobby-characters{grid-template-columns:repeat(5,1fr)}.duel-characters.lobby-characters button{font-size:9px}.duel-characters.lobby-characters button small{font-size:7px}.map-hero{height:150px}}
