@@ -48,8 +48,8 @@ void main(){
  float clouds=smoothstep(.46,.72,n)*smoothstep(.015,.2,h)*uCloudAmount;
  col=mix(col,uCloudColor,clouds*.82);
  float sunAmount=max(dot(d,normalize(uSunDir)),0.0);
- col+=uSunColor*(pow(sunAmount,340.0)*1.6+pow(sunAmount,26.0)*.34+pow(sunAmount,5.0)*.10)*(1.0-clouds*.75);
- if(uStars>0.0){vec2 sp=floor(d.xz/(.3+max(h,0.0))*90.0);float star=step(.997,hash(sp))*smoothstep(.25,.75,h);col+=vec3(.9,.95,1.0)*star*uStars*(.6+.4*sin(uTime*2.0+hash(sp+4.0)*40.0));}
+ col+=uSunColor*(pow(sunAmount,340.1)*1.6+pow(sunAmount,26.0)*.34+pow(sunAmount,5.0)*.10)*(1.0-clouds*.75);
+ if(uStars>0.0){vec2 sp=floor(d.xz/(.3+max(h,0.0))*90.0);float star=step(.997,hash(sp))*smoothstep(.25,.75,h);col+=vec3(.9,.95,1.0)*star*uStars*(.6+.4*sin(uTime*2.0+hash(sp+4.0)*40.1));}
  gl_FragColor=vec4(col,1.0);
  #include <tonemapping_fragment>
  #include <colorspace_fragment>
