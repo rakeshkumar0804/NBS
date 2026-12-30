@@ -1,6 +1,7 @@
-import {utcDay} from './frontline.js?v=41.0';
-import {formatCombatTime} from './combat-training.js?v=41.0';
-import {FRONTLINE_RECORDS_KEY,frontlineRecordKey,cleanFrontlineRecords,recordFrontlineRun,formatRecordLine,recordModeLabel} from './frontline-records.js?v=41.0';
+import {utcDay} from './frontline.js?v=41.1';
+import {deathCauseLabel} from './characters.js?v=41.1';
+import {formatCombatTime} from './combat-training.js?v=41.1';
+import {FRONTLINE_RECORDS_KEY,frontlineRecordKey,cleanFrontlineRecords,recordFrontlineRun,formatRecordLine,recordModeLabel} from './frontline-records.js?v=41.1';
 const $=id=>document.getElementById(id);
 export const LOBBY_MODE_KEY='kinetic-lobby-mode-v1';
 const STORY_MAPS=['district','harbor','quarry','citadel'];
@@ -43,12 +44,12 @@ export function createFrontlineUI({map,getGame,getMode,onOpen,onResume,onBank,on
  const initial=resolveInitialMode({requestedMode,mapId:map.id,savedMode,returning});
  // Debug aid: lets a fresh-browser retest prove which branch fired.
  const reason=fresh?'fresh simulation':requestedMode?'explicit ?mode= link':savedMode?'remembered choice':returning?'returning progress':'first visit';
- if(typeof window!=='undefined')window.__nbsInitialMode={...initial,requestedMode,savedMode,returning,fresh,reason,version:'41.0'};
+ if(typeof window!=='undefined')window.__nbsInitialMode={...initial,requestedMode,savedMode,returning,fresh,reason,version:'41.1'};
  console.info('[NBS] initial mode',initial.mode,'startHere',initial.startHere,'reason:',reason);
  if(params.get('debug')==='1'&&typeof document!=='undefined'&&document.body){
   const badge=document.createElement('div');
   badge.className='nbs-debug-badge';
-  badge.textContent=`DEBUG v41.0 initial=${initial.mode} startHere=${initial.startHere} reason=${reason} saved=${savedMode} returning=${returning} requested=${requestedMode} fresh=${fresh}`;
+  badge.textContent=`DEBUG v41.1 initial=${initial.mode} startHere=${initial.startHere} reason=${reason} saved=${savedMode} returning=${returning} requested=${requestedMode} fresh=${fresh}`;
   badge.style.cssText='position:fixed;left:8px;bottom:8px;z-index:9999;background:#000c;color:#ffd9b8;font:12px monospace;padding:6px 8px;border:1px solid #f3b27e;pointer-events:none';
   document.body.appendChild(badge);
  }
@@ -113,7 +114,8 @@ export function createFrontlineUI({map,getGame,getMode,onOpen,onResume,onBank,on
    $('frontline-panel-title').textContent=r?newBest?'Your new benchmark.':'Another run awaits.':'Take a breath.';
    $('frontline-panel-score').textContent=Math.floor(g.stats.score).toLocaleString();$('frontline-panel-time').textContent=formatCombatTime(f.elapsed);$('frontline-panel-kills').textContent=g.stats.kills;$('frontline-panel-zones').textContent=f.zones;
    $('frontline-panel-zones-label').textContent=f.wave?'WAVES CLEARED':'ZONES SECURED';
-   $('frontline-panel-detail').textContent=`${f.wave?'Wave '+f.waveNumber:'Pressure '+f.tier} · best streak ${f.bestStreak} · ${g.stats.headshots} headshot eliminations · ${r?.accuracy??(g.stats.shots?Math.round(g.stats.hits/g.stats.shots*100):0)}% accuracy`;
+   const cause=r?.reason==='defeated'?deathCauseLabel(g.deathCause):null;
+   $('frontline-panel-detail').textContent=`${cause?cause+' · ':''}${f.wave?'Wave '+f.waveNumber:'Pressure '+f.tier} · best streak ${f.bestStreak} · ${g.stats.headshots} headshot eliminations · ${r?.accuracy??(g.stats.shots?Math.round(g.stats.hits/g.stats.shots*100):0)}% accuracy`;
    const best=records.runs[frontlineRecordKey({map:map.id,difficulty:g.difficulty,daily:f.daily,wave:f.wave,day:f.day})];
    $('frontline-panel-note').textContent=r?`${newBest?'NEW PERSONAL BEST · ':''}Best score ${(best?.score||0).toLocaleString()} · longest run ${formatCombatTime(best?.seconds||0)}. ${f.daily?'Retry today’s seed or return to change the map.':'Fresh run = new zone order and squads.'}`:'The clock and enemies are paused. Bank this run to save your score, or resume the fight.';
    $('frontline-feedback').hidden=!r;$('frontline-resume').hidden=!!r;$('frontline-bank').hidden=!!r;$('frontline-retry').hidden=!r;$('frontline-title').hidden=!r;

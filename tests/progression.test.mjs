@@ -203,7 +203,7 @@ test('corrupt or foreign saves clean to a safe profile under the new key only',(
 
 test('game hooks award XP at real completions and the lobby shows the profile',()=>{
  const game=readFileSync(new URL('../dist/game.js',import.meta.url),'utf8');
- assert.match(game,/from '\.\/progression\.js\?v=41.0'/);
+ assert.match(game,/from '\.\/progression\.js\?v=41.1'/);
  for(const hook of ['dailyVisit','missionComplete','chapterComplete','duelComplete','frontlineComplete','waveClear','zoneSecured','kills'])
   assert.match(game,new RegExp(`type:'${hook}'`),`game awards ${hook}`);
  assert.match(game,/FRESH_SIM/,'fresh simulation stays write-free');

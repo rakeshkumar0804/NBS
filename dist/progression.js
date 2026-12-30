@@ -88,7 +88,7 @@ export function cleanProfile(raw){
  const p={version:1,xp:0,badges:[],claimed:{},claimedEvents:[],
   streak:{count:0,best:0,lastDay:null,lastRewardDay:null},
   stats:Object.fromEntries(STAT_KEYS.map(k=>[k,0])),
-  chaptersCleared:[],missionsCleared:[],lastGain:null};
+  characterStats:{},chaptersCleared:[],missionsCleared:[],lastGain:null};
  if(!raw||typeof raw!=='object'||Array.isArray(raw)||raw.version!==1)return p;
  p.xp=cleanCount(raw.xp);
  p.badges=cleanKeys(raw.badges,/^[a-z0-9-]+$/,BADGES.length).filter(id=>BADGE_IDS.has(id));
@@ -103,6 +103,12 @@ export function cleanProfile(raw){
  p.streak.best=Math.max(p.streak.best,p.streak.count);
  if(raw.stats&&typeof raw.stats==='object')
   for(const k of STAT_KEYS)p.stats[k]=cleanCount(raw.stats[k]);
+ if(raw.characterStats&&typeof raw.characterStats==='object')
+  for(const id of ['operator','wren','hush','volt','brick']){
+   const r=raw.characterStats[id];if(!r||typeof r!=='object')continue;
+   const matches=cleanCount(r.matches);
+   p.characterStats[id]={matches,wins:Math.min(matches,cleanCount(r.wins))};
+  }
  p.chaptersCleared=cleanKeys(raw.chaptersCleared,/^[a-z]+$/,8);
  p.missionsCleared=cleanKeys(raw.missionsCleared,/^[a-z]+:\d+$/,64);
  const g=raw.lastGain;
@@ -293,4 +299,22 @@ export function profileSummary(rawProfile,today){
   streakAtRisk:gap===1,dailyClaimed:p.streak.lastRewardDay===day||gap<0,
   badges:p.badges.map(badgeById).filter(Boolean),badgeTotal:BADGES.length,
   stats:{...p.stats},lastGain:p.lastGain};
+}
+
+// Per-character record (local only, same profile key): matches and wins
+// in character modes, so balance can be compared from real play.
+export function recordCharacterResult(profile,character,won){
+ const id=['operator','wren','hush','volt','brick'].includes(character)?character:'operator';
+ const next=cleanProfile(profile);
+ const row=next.characterStats[id]||{matches:0,wins:0};
+ row.matches++;if(won)row.wins++;
+ next.characterStats[id]=row;
+ return next;
+}
+export function characterRecordLine(profile){
+ const stats=cleanProfile(profile).characterStats;
+ return ['operator','wren','hush','volt','brick'].map(id=>{
+  const r=stats[id]||{matches:0,wins:0};
+  return `${id.toUpperCase()} ${r.wins}W/${r.matches-r.wins}L`;
+ }).join(' · ');
 }

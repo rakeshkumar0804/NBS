@@ -6,26 +6,35 @@
 // Step 5 reuses the same character cards in the lobby for Missions and
 // Endless/Daily/Wave (compact variant: name + ability, detail line
 // underneath), so both pickers always show identical numbers.
-import {WEAPONS} from './operations.js?v=41.0';
-import {DUEL,DUEL_PRIMARIES} from './duel.js?v=41.0';
-import {CHARACTERS,CHARACTER_IDS} from './characters.js?v=41.0';
+import {WEAPONS} from './operations.js?v=41.1';
+import {DUEL,DUEL_PRIMARIES} from './duel.js?v=41.1';
+import {CHARACTERS,CHARACTER_IDS,characterLine,deathCauseLabel} from './characters.js?v=41.1';
 const $=id=>document.getElementById(id);
 const clock=s=>{s=Math.max(0,Math.ceil(s));return Math.floor(s/60)+':'+String(s%60).padStart(2,'0');};
 
-export function buildCharacterCards(container,{onPick,compact=false}={}){
+export function buildCharacterCards(container,{onPick,compact=false,tryHref=null,recordFor=null}={}){
  container.replaceChildren(...CHARACTER_IDS.map(id=>{
-  const c=CHARACTERS[id],b=document.createElement('button');
+  const c=CHARACTERS[id],wrap=document.createElement('div'),b=document.createElement('button');
+  wrap.className='character-card';
   b.type='button';
   b.dataset.character=id;
-  b.innerHTML=compact?`${c.name}<small>${c.abilityName||'NO ABILITY'}</small>`:`${c.name}<small>${c.tag}</small>`;
-  b.setAttribute('aria-label',`Play as ${c.name}. ${c.tag} ${c.detail}`);
+  const rec=recordFor?.(id);
+  b.innerHTML=`${c.name}<small>${characterLine(id)}</small>${rec?`<small class="character-record">${rec}</small>`:''}`;
+  b.setAttribute('aria-label',`Play as ${c.name}. ${characterLine(id)}. ${c.detail}`);
   b.onclick=()=>onPick?.(id);
-  return b;
+  wrap.append(b);
+  if(tryHref&&id!=='operator'){
+   const a=document.createElement('a');
+   a.className='character-try';a.textContent='Try it →';a.href=tryHref(id);
+   a.setAttribute('aria-label',`Try ${c.name} in the Target Range`);
+   wrap.append(a);
+  }
+  return wrap;
  }));
  return container;
 }
 export function syncCharacterCards(container,selectedId){
- for(const b of container.children){
+ for(const b of container.querySelectorAll('[data-character]')){
   const selected=b.dataset.character===selectedId;
   b.classList.toggle('selected',selected);
   b.setAttribute('aria-pressed',String(selected));
@@ -41,7 +50,7 @@ export function createDuelUI({getGame,getMode,onChoose,onChooseCharacter,onResum
   b.onclick=()=>onChoose(id);
   return b;
  }));
- buildCharacterCards(chars,{onPick:onChooseCharacter});
+ buildCharacterCards(chars,{onPick:onChooseCharacter,tryHref:id=>`?map=training&return=district&char=${id}&play=1&v=41.1`});
  $('duel-resume').onclick=onResume;
  $('duel-rematch').onclick=onRematch;
  $('duel-title').onclick=onTitle;
@@ -52,17 +61,18 @@ export function createDuelUI({getGame,getMode,onChoose,onChooseCharacter,onResum
    const c=CHARACTERS[d.character],aiC=CHARACTERS[d.aiCharacter];
    $('duel-panel-status').textContent=done?'DUEL / MATCH COMPLETE':kitMode?`DUEL / ROUND ${d.round} · YOU ${d.scoreYou} — ${d.scoreAi} AI · ${(g.difficulty||'standard').toUpperCase()}`:'DUEL / PAUSED';
    $('duel-panel-title').textContent=done?(d.result.winner==='you'?'You win the duel.':'The AI takes it.'):kitMode?(d.characterLocked?'Pick your primary.':'Pick your character, then your primary.'):'Take a breath.';
+   const cause=deathCauseLabel(g.deathCause);
    $('duel-panel-detail').textContent=done
-    ?`Final score ${d.scoreYou} — ${d.scoreAi}${d.draws?` · ${d.draws} drawn round${d.draws>1?'s':''}`:''}. ${d.result.winner==='you'?'Green Hollow is yours.':'Run it back.'}`
+    ?`Final score ${d.scoreYou} — ${d.scoreAi}${d.draws?` · ${d.draws} drawn round${d.draws>1?'s':''}`:''}. ${d.result.winner==='you'?'Green Hollow is yours.':(cause?cause+'. ':'')+'Run it back.'}`
     :kitMode?`You play ${c.name}. ${c.tag} ${c.detail} The AI draws its own character (Operator, WREN, HUSH, VOLT or BRICK) with the same ability numbers, HP and speed — revealed when the round starts. Same primary for the AI, P-9 pistol, 1 frag (V), ${d.character==='hush'?'no smoke for you':'1 smoke (G)'}, 1 molotov (B). Ability on P. No medkits, no regen. Centre zone opens at 0:30.${d.characterLocked?` Characters locked: you ${c.name}, AI ${aiC.name}.`:''}`
     :`Round ${d.round} · YOU ${d.scoreYou} — ${d.scoreAi} AI · first to ${DUEL.winRounds}. You: ${c.name} · AI: ${aiC.name}.`;
    kit.hidden=!kitMode;
    chars.hidden=!kitMode;
-   for(const b of chars.children){
+   for(const b of chars.querySelectorAll('[data-character]')){
     const selected=b.dataset.character===d.character;
     b.classList.toggle('selected',selected);
     b.setAttribute('aria-pressed',String(selected));
-    b.disabled=!!d.characterLocked;
+    b.disabled=!!d.characterLocked||!!g.classic;
    }
    $('duel-resume').hidden=kind!=='pause';
    $('duel-rematch').hidden=!done;

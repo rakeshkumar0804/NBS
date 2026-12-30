@@ -52,6 +52,34 @@ export const CHARACTERS=Object.freeze({
   detail:'Takes 25% more electric damage. The shield only blocks shots from the front. 35 s cooldown.'})
 });
 export const CHARACTER_IDS=Object.freeze(Object.keys(CHARACTERS));
+// One line on the pick card: ability and its cost together, so the
+// trade is readable before the match, never discovered mid-fight.
+export const CHARACTER_LINES=Object.freeze({
+ operator:'No ability · full kit, no cost',
+ wren:'Ping 20 m / 2 s · reveals you too · 25 s',
+ hush:'Silent steps 4 s · no smoke · 20 s',
+ volt:'Shock trap 25 + slow · 80 HP · 30 s',
+ brick:'Shield 300 HP / 8 s · slow, +25% electric · 35 s'
+});
+export const characterLine=id=>CHARACTER_LINES[cleanCharacter(id)];
+// Death cause: every damage path names itself, so a death never reads
+// as random. Fall damage does not exist in NBS, so there is no fall
+// cause to show.
+export function deathCauseLabel(cause){
+ if(!cause)return null;
+ const who=cause.character&&cause.character!=='operator'?` (${CHARACTERS[cleanCharacter(cause.character)].name})`:'';
+ switch(cause.kind){
+  case 'enemy':return `Killed by ${cause.role?cause.role+' ':''}enemy fire${who}`;
+  case 'enemy-frag':return 'Killed by an enemy frag grenade';
+  case 'enemy-molotov':return 'Killed by enemy molotov fire';
+  case 'own-frag':return 'Killed by your own frag grenade';
+  case 'own-molotov':return 'Killed by your own molotov fire';
+  case 'barrel':return 'Killed by an exploding barrel';
+  case 'trap':return 'Killed by a VOLT shock trap (25 damage + slow)';
+  case 'electric-floor':return 'Killed by the electric floor (15 damage/s)';
+  default:return null;
+ }
+}
 export const cleanCharacter=id=>CHARACTERS[id]?id:'operator';
 // AI character draw: uniform over all five from a [0,1) roll.
 export const randomCharacter=roll=>CHARACTER_IDS[Math.min(CHARACTER_IDS.length-1,Math.max(0,Math.floor((Number(roll)||0)*CHARACTER_IDS.length)))];

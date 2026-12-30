@@ -28,7 +28,7 @@ test('mode gating: frontline/daily/wave/duel in, campaign/story/practice/trainin
   assert.equal(g.char.locked,true,'locked at start');
   assert.equal(g.player.character,'wren');
  }
- // Rakesh's Citadel video (v41.0): VOLT + 80 HP leaked into a
+ // Rakesh's Citadel video (v41.1): VOLT + 80 HP leaked into a
  // campaign mission. Campaign and Story both play Operator-only.
  for(const runMode of ['campaign','story']){
   const g=E.createGame({runMode,seed:11,duelCharacter:'volt'});

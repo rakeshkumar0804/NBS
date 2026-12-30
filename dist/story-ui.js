@@ -1,4 +1,5 @@
-import {STORY_ID,STORY_SAVE_KEY,STORY_STAGES,STORY_CHAPTERS,storyChapter,cleanStorySave,STORY_ID_CH04} from './story.js?v=41.0';
+import {STORY_ID,STORY_SAVE_KEY,STORY_STAGES,STORY_CHAPTERS,storyChapter,cleanStorySave,STORY_ID_CH04} from './story.js?v=41.1';
+import {deathCauseLabel} from './characters.js?v=41.1';
 const $=id=>document.getElementById(id);
 const clock=t=>`${String(Math.floor(t/60)).padStart(2,'0')}:${String(Math.floor(t%60)).padStart(2,'0')}`;
 export function createStoryUI({map,getGame,getMode,getDifficulty,onStart,onResume,onTitle,onOpen,onFrontline,sound}){
@@ -31,7 +32,8 @@ export function createStoryUI({map,getGame,getMode,getDifficulty,onStart,onResum
   },
   show(){const g=getGame(),s=g.story,r=s.result,won=r?.reason==='extracted';
    $('story-panel-eyebrow').textContent=won?chapter.completeEyebrow:r?'BLACK SIGNAL / SIGNAL LOST':'BLACK SIGNAL / OPERATION PAUSED';$('story-panel-title').textContent=won?chapter.completeTitle:r?'Pick up the signal.':'The city can wait.';
-   $('story-panel-copy').textContent=won?chapter.completeCopy:r?`Retry “${stages[s.checkpoint.stage].name}” with full health and supplies. Your earlier checkpoints are safe.`:'Your checkpoint is saved. Resume the fight, retry this checkpoint with fresh supplies, or return to the lobby.';
+   const cause=r&&!won?deathCauseLabel(g.deathCause):null;
+   $('story-panel-copy').textContent=won?chapter.completeCopy:r?`${cause?cause+'. ':''}Retry “${stages[s.checkpoint.stage].name}” with full health and supplies. Your earlier checkpoints are safe.`:'Your checkpoint is saved. Resume the fight, retry this checkpoint with fresh supplies, or return to the lobby.';
    $('story-next').hidden=!won||map.id==='quarry'||map.id==='citadel';
    if(won&&map.id==='district'){const link=$('story-next').querySelector('a');if(link)link.href='?map=harbor&mode=story&play=1'+(fresh?'&fresh=1':'');}
    if(won&&map.id==='harbor'){const next=$('story-next');next.querySelector('h3').textContent='03 / Dustline';next.querySelector('p').textContent='Redstone Quarry. The inland relay. The story continues in Chapter 03.';const link=next.querySelector('a');if(link){link.href='?map=quarry&mode=story&play=1'+(fresh?'&fresh=1':'');link.textContent='PLAY CHAPTER 03: REDSTONE QUARRY →';}}

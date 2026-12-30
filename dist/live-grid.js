@@ -51,8 +51,8 @@ export const GRID_SECTORS=Object.freeze([
  Object.freeze({id:'east',label:'EAST',x0:18,x1:52,breaker:Object.freeze({x:38,z:-8,y:0,cabinetX:38.95})})
 ]);
 export const sectorAt=x=>x<-18?GRID_SECTORS[0]:x>18?GRID_SECTORS[2]:GRID_SECTORS[1];
-export function createLiveGrid(mapId){
- if(mapId!=='substation')return null;
+export function createLiveGrid(mapId,enabled=true){
+ if(mapId!=='substation'||!enabled)return null; // classic mode: no grid at all
  const sectors={};
  for(const s of GRID_SECTORS)sectors[s.id]={dark:false,left:0};
  return {mapId,sectors,hold:{sector:null,progress:0,engaged:false},floor:{phase:'idle',zone:null,left:0,nextIn:LIVE_GRID.floorCycle},blackout:{used:false,left:0}};

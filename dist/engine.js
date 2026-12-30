@@ -1,24 +1,24 @@
-import {startStory,updateStory,finishStory,storyChapter,STORY_CHAPTERS} from './story.js?v=41.0';
-import {FRAG,fragDamage} from './frag.js?v=41.0';
-import {startFrontline,updateFrontline,recordFrontlineKill,finishFrontline,FRONTLINE_LIMITS} from './frontline.js?v=41.0';
-import {startTraining,updateTraining,trainingCanShoot,recordTrainingShot,trainingTargetDown,trainingBlast} from './training.js?v=41.0';
-import {startCombatTraining,updateCombatTraining,downCombatPlayer,recordCombatKill,COMBAT_LIMITS,combatCanFight} from './combat-training.js?v=41.0';
+import {startStory,updateStory,finishStory,storyChapter,STORY_CHAPTERS} from './story.js?v=41.1';
+import {FRAG,fragDamage} from './frag.js?v=41.1';
+import {startFrontline,updateFrontline,recordFrontlineKill,finishFrontline,FRONTLINE_LIMITS} from './frontline.js?v=41.1';
+import {startTraining,updateTraining,trainingCanShoot,recordTrainingShot,trainingTargetDown,trainingBlast} from './training.js?v=41.1';
+import {startCombatTraining,updateCombatTraining,downCombatPlayer,recordCombatKill,COMBAT_LIMITS,combatCanFight} from './combat-training.js?v=41.1';
 // Fixed-step combat simulation. Metres; yaw 0 faces north (-Z).
-import {MAP,ARENA,PLAYER_SPAWN,ZONES,zoneAt,COVER,PLATFORMS,RAMPS,ROOFS,SUPPLIES,BARRELS,SPAWNS,floorHeight} from './world.js?v=41.0';
+import {MAP,ARENA,PLAYER_SPAWN,ZONES,zoneAt,COVER,PLATFORMS,RAMPS,ROOFS,SUPPLIES,BARRELS,SPAWNS,floorHeight} from './world.js?v=41.1';
 export {ARENA,PLAYER_SPAWN,ZONES,zoneAt,COVER,PLATFORMS,RAMPS,ROOFS,SUPPLIES,BARRELS,SPAWNS,floorHeight};
-import { MISSIONS, WEAPONS, weaponById, configuredWeapon, missionAt, DIFFICULTIES } from './operations.js?v=41.0';
-import {recoilKick,handlingFor,settleWeapon,playerBulletDamage,stoppingTime} from './combat-feel.js?v=41.0';
-import {polygonPlanes,overlapsSolid,rayPrism} from './rock-shape.js?v=41.0';
-import {enemyProfile} from './enemy-profiles.js?v=41.0';
-import {DUEL,createDuel,duelSpawns,duelInZone,duelZoneStep,duelDeathWinner,duelCapWinner,duelApplyRound,duelWeaponProfile,duelSearchPoints,duelChooseCover,duelFlankRoute,duelCampStep,duelTactic,DUEL_KIT,duelUtilityDecision,duelBushBlocks} from './duel.js?v=41.0';
+import { MISSIONS, WEAPONS, weaponById, configuredWeapon, missionAt, DIFFICULTIES } from './operations.js?v=41.1';
+import {recoilKick,handlingFor,settleWeapon,playerBulletDamage,stoppingTime} from './combat-feel.js?v=41.1';
+import {polygonPlanes,overlapsSolid,rayPrism} from './rock-shape.js?v=41.1';
+import {enemyProfile} from './enemy-profiles.js?v=41.1';
+import {DUEL,createDuel,duelSpawns,duelInZone,duelZoneStep,duelDeathWinner,duelCapWinner,duelApplyRound,duelWeaponProfile,duelSearchPoints,duelChooseCover,duelFlankRoute,duelCampStep,duelTactic,DUEL_KIT,duelUtilityDecision,duelBushBlocks} from './duel.js?v=41.1';
 export {DUEL,duelWeaponProfile,MOLOTOV,CHARACTERS};
-import {CHARACTERS,cleanCharacter,randomCharacter,createAbilityState,tickAbility,tryUseAbility,pingReveal,isSilent,kitForCharacter,aiAbilityDecision,characterHp,characterSpeedScale,electricDamage,shieldActive,shieldHitDistance,damageShield,characterModeEligible,aiCharacterForSpawn,characterHpScale} from './characters.js?v=41.0';
-import {SMOKE,smokeObscures,smokeExposure} from './smoke.js?v=41.0';
-import {MOLOTOV,molotovDamage,molotovSmokeOut} from './molotov.js?v=41.0';
-import {PATROLS} from './world.js?v=41.0';
-import {rampPlane,coverVolumes} from './terrain.js?v=41.0';
-import {createObjectives,objectiveGoal,objectiveInRange,updateObjectives} from './objectives.js?v=41.0';
-import {LIVE_GRID,GRID_SECTORS,createLiveGrid,updateLiveGrid,breakerNear,tripSector,visionRange,muzzleReveal,aiBreakerDecision,createAiHold,stepAiHold,floorDamage,floorEscape,inFloorZone,voltRemoteTarget,voltRemoteTrigger} from './live-grid.js?v=41.0';
+import {CHARACTERS,cleanCharacter,randomCharacter,createAbilityState,tickAbility,tryUseAbility,pingReveal,isSilent,kitForCharacter,aiAbilityDecision,characterHp,characterSpeedScale,electricDamage,shieldActive,shieldHitDistance,damageShield,characterModeEligible,aiCharacterForSpawn,characterHpScale} from './characters.js?v=41.1';
+import {SMOKE,smokeObscures,smokeExposure} from './smoke.js?v=41.1';
+import {MOLOTOV,molotovDamage,molotovSmokeOut} from './molotov.js?v=41.1';
+import {PATROLS} from './world.js?v=41.1';
+import {rampPlane,coverVolumes} from './terrain.js?v=41.1';
+import {createObjectives,objectiveGoal,objectiveInRange,updateObjectives} from './objectives.js?v=41.1';
+import {LIVE_GRID,GRID_SECTORS,createLiveGrid,updateLiveGrid,breakerNear,tripSector,visionRange,muzzleReveal,aiBreakerDecision,createAiHold,stepAiHold,floorDamage,floorEscape,inFloorZone,voltRemoteTarget,voltRemoteTrigger} from './live-grid.js?v=41.1';
 export {LIVE_GRID};
 export {objectiveGoal,objectiveInRange};
 export { MISSIONS, WEAPONS, weaponById, missionAt, DIFFICULTIES };
@@ -87,23 +87,27 @@ export function traceShot(g,origin,dir){const surface=worldImpact(origin,dir);le
 }
 export function currentWeapon(g){return configuredWeapon(g.player.weapon,g.player.extendedMags);}
 export function currentMission(g){return g.duel?.plan||g.story?.plan||g.frontline?.plan||g.combat?.plan||missionAt(g.missionIndex);}
-export function createGame({difficulty='standard',seed=Date.now()>>>0,practice=false,missionIndex=0,weapon='rifle',extendedMags=false,practiceArea='deployment',runMode='campaign',daily=false,wave=false,day,runSeed=seed,storyCheckpoint=null,duelCharacter='operator'}={}){
+export function createGame({difficulty='standard',seed=Date.now()>>>0,practice=false,missionIndex=0,weapon='rifle',extendedMags=false,practiceArea='deployment',runMode='campaign',daily=false,wave=false,day,runSeed=seed,storyCheckpoint=null,duelCharacter='operator',classic=false,tryCharacter=null}={}){
  practice=practice||MAP.training===true||MAP.combatTraining===true||(MAP.duel===true&&runMode!=='duel');
  const index=practice?0:clamp(Math.floor(Number(missionIndex)||0),0,MISSIONS.length-1);
  const player={...PLAYER_SPAWN,y:0,yaw:0,pitch:0,vx:0,vz:0,vy:0,eye:RULES.eye,grounded:true,hp:100,weapon:weaponById(weapon).id,inventory:Object.fromEntries(WEAPONS.map(w=>[w.id,{ammo:w.magazine,reserve:w.reserve}])),reload:0,fire:0,switching:0,dash:0,dashCooldown:0,damageAgo:99,ads:false,crouching:false,lean:0,peek:0,medkits:2,healing:0,smokes:2,molotovs:0};
  Object.assign(player,{extendedMags:!!extendedMags,shotChain:0,lastShotAt:-99,reloadTotal:0,shellTimer:0,reloadShells:0,reloadCue:0,recoilPitch:0,recoilYaw:0,bloom:0,sprintRecovery:0,sprinting:false});
  Object.defineProperties(player,{ammo:{enumerable:true,get(){return this.inventory[this.weapon].ammo;},set(n){this.inventory[this.weapon].ammo=n;}},reserve:{enumerable:true,get(){return this.inventory[this.weapon].reserve;},set(n){this.inventory[this.weapon].reserve=n;}}});
  const g={seed,difficulty:DIFFICULTIES[difficulty]?difficulty:'standard',practice,time:0,round:index+1,missionIndex:index,missionKills:0,missionSpawned:0,missionTime:0,phase:'ready',phaseTime:3,reinforcementTime:2,player,enemies:[],pickups:[],supplies:[],barrels:[],smokes:[],fires:[],events:[],stats:{kills:0,headshots:0,shots:0,hits:0,damage:0,score:0,distance:0,healed:0,medkitsUsed:0,barrelKills:0},jumpHeld:false,triggerHeld:false,serial:0,results:[]};
- g.mapId=MAP.id;g.practiceArea=practiceArea;g.runMode=runMode;
+ g.mapId=MAP.id;g.practiceArea=practiceArea;g.runMode=runMode;g.classic=classic===true;g.deathCause=null;g.lastDamageCause=null;
  // Characters in Endless/Daily/Wave, picked before
  // the match and locked for the run. Missions/Story/training/practice get no
  // g.char at all (Operator behaviour, enemies carry no character).
  // duelCharacter is the remembered pick's existing settings field, so
  // no new save key is introduced.
- if(characterModeEligible(runMode,{practice,training:MAP.training===true,combatTraining:MAP.combatTraining===true,duelMap:MAP.duel===true})&&runMode!=='duel')
-  g.char={id:cleanCharacter(duelCharacter),ability:createAbilityState(duelCharacter),reveals:[],locked:true,mode:runMode};
+ // Classic mode turns Live Grid and abilities off entirely; the
+ // Target Range Try-it link is the one training exception, carrying
+ // the picked character so its ability can be rehearsed safely.
+ const tryId=!g.classic&&MAP.training===true&&tryCharacter?cleanCharacter(tryCharacter):null;
+ if(!g.classic&&runMode!=='duel'&&(tryId||characterModeEligible(runMode,{practice,training:MAP.training===true,combatTraining:MAP.combatTraining===true,duelMap:MAP.duel===true})))
+  g.char={id:tryId||cleanCharacter(duelCharacter),ability:createAbilityState(tryId||duelCharacter),reveals:[],locked:true,mode:tryId?'training':runMode};
  player.character=g.char?g.char.id:'operator';player.maxHp=characterHp(player.character);
- prepareMission(g);if(practice){g.phase='active';g.enemies=[];g.events=[];if(practiceArea==='foundry'&&MAP.id==='district')Object.assign(g.player,{x:-34,z:-10.5,y:0,yaw:0});}if(MAP.training)startTraining(g);if(MAP.combatTraining)startCombatTraining(g);if(runMode==='frontline'&&!practice)startFrontline(g,{daily,wave,day,seed:runSeed});if(runMode==='story'&&!practice)startStory(g,storyCheckpoint);if(runMode==='duel'&&MAP.duel)startDuel(g,weapon,duelCharacter);
+ prepareMission(g);if(practice){g.phase='active';g.enemies=[];g.events=[];if(practiceArea==='foundry'&&MAP.id==='district')Object.assign(g.player,{x:-34,z:-10.5,y:0,yaw:0});}if(MAP.training)startTraining(g);if(MAP.combatTraining)startCombatTraining(g);if(runMode==='frontline'&&!practice)startFrontline(g,{daily,wave,day,seed:runSeed});if(runMode==='story'&&!practice)startStory(g,storyCheckpoint);if(runMode==='duel'&&MAP.duel)startDuel(g,weapon,g.classic?'operator':duelCharacter,g.classic?'operator':null);
  if(g.char)applyPlayerCharacter(g);return g;
 }
 // Player character kit: VOLT 80 HP, HUSH no smoke, everyone else the
@@ -119,7 +123,7 @@ function prepareMission(g){
  for(const base of WEAPONS){const w=configuredWeapon(base.id,p.extendedMags);p.inventory[w.id]={ammo:w.magazine,reserve:w.reserve};}
  g.phase='ready';g.phaseTime=3;g.round=g.missionIndex+1;g.missionKills=0;g.missionSpawned=0;g.missionTime=0;g.reinforcementTime=2;g.nextAttackAt=g.time;g.missionStart={...g.stats};g.readyDistance=g.stats.distance;g.triggerHeld=false;g.triggerQueued=false;g.enemies=[];g.pickups=[];g.smokes=[];
  g.supplies=SUPPLIES.map(s=>({...s,used:false}));g.barrels=BARRELS.map((b,i)=>({...b,y:floorHeight(b.x,b.z),id:i,hp:60}));
- g.objectives=createObjectives();g.liveGrid=createLiveGrid(MAP.id);g.grenades=[];g.fires=[];g.traps=[];p.frags=2;p.molotovs=0;p.throwCooldown=0;p.pumpCue=0;
+ g.objectives=createObjectives();g.liveGrid=createLiveGrid(MAP.id,!g.classic);g.deathCause=null;g.grenades=[];g.fires=[];g.traps=[];p.frags=2;p.molotovs=0;p.throwCooldown=0;p.pumpCue=0;
  if(g.char)applyPlayerCharacter(g);
  if(!g.practice)for(let n=0;n<m.cap;n++)spawnHostile(g,true);
  g.events.push({type:'missionStart',index:g.missionIndex});
@@ -220,7 +224,7 @@ function updateFires(g,dt){
   if(f.tick>=.25&&f.life>0){
    const step=f.tick;f.tick=0;const p=g.player;
    const pd=Math.hypot(p.x-f.x,p.z-f.z);
-   if(pd<MOLOTOV.radius&&Math.abs(p.y-f.y)<1.7)damagePlayer(g,molotovDamage(pd,step),f);
+   if(pd<MOLOTOV.radius&&Math.abs(p.y-f.y)<1.7)damagePlayer(g,molotovDamage(pd,step),f,{kind:f.fromEnemy?'enemy-molotov':'own-molotov'});
    for(const e of g.enemies){
     if(e.hp<=0)continue;const ed=Math.hypot(e.x-f.x,e.z-f.z);
     if(ed<MOLOTOV.radius&&Math.abs(e.y-f.y)<1.7){
@@ -235,7 +239,7 @@ function updateFires(g,dt){
 export function explodeFrag(g,b){
  trainingBlast(g,b);const origin={x:b.x,y:b.y+.12,z:b.z};g.events.push({type:'explosion',...origin});
  if(!b.fromEnemy)for(const e of g.enemies){const d=Math.hypot(e.x-b.x,e.z-b.z,e.y+.8-b.y);if(e.hp<=0||d>=FRAG.radius||!lineOfSight(origin,{x:e.x,y:e.y+1,z:e.z}))continue;const damage=fragDamage(d);e.hp-=damage;e.hit=.25;e.lastSeen={x:g.player.x,z:g.player.z};e.contactAge=0;e.alert=1;e.stagger=.4;e.aim=0;e.burst=0;g.events.push({type:'hit',head:false,armored:e.role==='heavy',damage,x:e.x,y:e.y+1,z:e.z});if(e.hp<=0)kill(g,e,false);}
- const p=g.player,d=Math.hypot(p.x-b.x,p.z-b.z,p.y+.8-b.y);if(d<FRAG.radius&&lineOfSight(origin,eye(p)))damagePlayer(g,fragDamage(d,true),b);
+ const p=g.player,d=Math.hypot(p.x-b.x,p.z-b.z,p.y+.8-b.y);if(d<FRAG.radius&&lineOfSight(origin,eye(p)))damagePlayer(g,fragDamage(d,true),b,{kind:b.fromEnemy?'enemy-frag':'own-frag'});
  for(const barrel of g.barrels)if(barrel.hp>0&&len(barrel,b)<5&&lineOfSight(origin,{x:barrel.x,y:barrel.y+.7,z:barrel.z}))detonate(g,barrel);
 }
 function updateGrenades(g,dt){
@@ -250,9 +254,9 @@ function updateGrenades(g,dt){
  g.grenades=g.grenades.filter(b=>b.fuse>0);
 }
 function kill(g,e,head){if(e.state==='dead')return;if(e.trainingTarget){trainingTargetDown(g,e,head);return;}e.hp=0;e.state='dead';e.aim=0;g.stats.kills++;recordCombatKill(g);if(!g.practice&&!g.frontline&&!g.story&&!g.duel)g.missionKills++;if(head)g.stats.headshots++;const score=recordFrontlineKill(g,e.role==='juggernaut'?500:head?150:100);g.stats.score+=score;g.events.push({type:'kill',id:e.id,role:e.role,head,score,x:e.x,y:e.y+1,z:e.z});if(!g.duel)g.pickups.push({id:e.id,x:e.x,y:e.y,z:e.z,type:e.role==='juggernaut'||g.stats.kills%2===0?'medkit':'ammo',active:true,createdAt:g.time});if(e.role==='juggernaut')g.pickups.push({id:e.id+0.5,x:e.x+.6,y:e.y,z:e.z,type:'ammo',active:true,createdAt:g.time});if((g.combat||g.frontline)&&g.pickups.length>COMBAT_LIMITS.pickups)g.pickups.splice(0,g.pickups.length-COMBAT_LIMITS.pickups);}
-export function damagePlayer(g,amount,source){if(g.training||!canFight(g)||g.combat?.protection>0)return;if(!(amount>0))return;const p=g.player;if(['won','lost','missionComplete','trainingComplete','frontlineComplete','storyComplete'].includes(g.phase))return;cancelHeal(g,'Hit taken · healing interrupted');p.hp=Math.max(0,p.hp-amount);p.damageAgo=0;g.stats.damage+=amount;g.events.push({type:'damage',x:source.x,z:source.z,amount});if(p.hp===0){if(g.duel){/* round end resolved in updateDuel so simultaneous deaths draw */}else if(g.story)finishStory(g,'defeated');else if(g.frontline)finishFrontline(g,'defeated');else if(g.combat)downCombatPlayer(g);else{g.phase='lost';g.events.push({type:'lost'});}}}
+export function damagePlayer(g,amount,source,cause=null){if(g.training||!canFight(g)||g.combat?.protection>0)return;if(!(amount>0))return;const p=g.player;if(['won','lost','missionComplete','trainingComplete','frontlineComplete','storyComplete'].includes(g.phase))return;cancelHeal(g,'Hit taken · healing interrupted');p.hp=Math.max(0,p.hp-amount);p.damageAgo=0;g.stats.damage+=amount;g.lastDamageCause=cause||{kind:'enemy',role:source?.role,character:source?.character};g.events.push({type:'damage',x:source.x,z:source.z,amount,cause:g.lastDamageCause});if(p.hp===0){g.deathCause=g.lastDamageCause;if(g.duel){/* round end resolved in updateDuel so simultaneous deaths draw */}else if(g.story)finishStory(g,'defeated');else if(g.frontline)finishFrontline(g,'defeated');else if(g.combat)downCombatPlayer(g);else{g.phase='lost';g.events.push({type:'lost'});}}}
 function detonate(g,b){if(b.hp<0)return;b.hp=-1;const origin={x:b.x,y:b.y+.7,z:b.z};g.events.push({type:'explosion',...origin});for(const e of g.enemies){const d=Math.hypot(e.x-b.x,e.z-b.z,e.y-b.y);if(e.hp<=0||d>=7||!lineOfSight(origin,{x:e.x,y:e.y+1,z:e.z}))continue;e.hp-=Math.round(150*(1-d/7));e.hit=.2;e.alert=1;if(e.hp<=0){kill(g,e,false);g.stats.barrelKills++;}}
- const p=g.player,d=Math.hypot(p.x-b.x,p.z-b.z,p.y-b.y);if(d<7&&lineOfSight(origin,eye(p)))damagePlayer(g,Math.round(90*(1-d/7)),b);for(const other of g.barrels)if(other.hp>0&&len(b,other)<4&&lineOfSight(origin,{x:other.x,y:other.y+.7,z:other.z}))detonate(g,other);
+ const p=g.player,d=Math.hypot(p.x-b.x,p.z-b.z,p.y-b.y);if(d<7&&lineOfSight(origin,eye(p)))damagePlayer(g,Math.round(90*(1-d/7)),b,{kind:'barrel'});for(const other of g.barrels)if(other.hp>0&&len(b,other)<4&&lineOfSight(origin,{x:other.x,y:other.y+.7,z:other.z}))detonate(g,other);
 }
 export function shoot(g,{ads=false,moving=false,perfect=false}={}){
  const p=g.player,w=currentWeapon(g);if(!trainingCanShoot(g)||!canFight(g)||g.phase!=='active'||p.fire>0||p.switching>0||p.sprintRecovery>0)return null;
@@ -344,7 +348,7 @@ function enemyFire(g,e,target){
   const didHit=!shieldBlocked&&hit.distance<wall,distance=shieldBlocked?shieldDist:didHit?hit.distance:Math.min(wall,dist+3),point={x:origin.x+dir.x*distance,y:origin.y+dir.y*distance,z:origin.z+dir.z*distance};
   g.events.push({type:'enemyShot',id:e.id,weapon:profile.weapon,dark:muzzleReveal(g.liveGrid,e).dark,origin,point,impact:!didHit&&!shieldBlocked&&wall<=dist+3?worldImpact(origin,dir,wall+.01):null});
   if(shieldBlocked){const absorbed=damageShield(playerAbilityState(g),enemyBulletDamage(g,e,dist));g.events.push({type:'shieldHit',by:'ai',damage:Math.round(absorbed),shieldHp:Math.round(playerAbilityState(g).shieldHp),...point});}
-  else if(didHit)damagePlayer(g,enemyBulletDamage(g,e,dist),e);
+  else if(didHit)damagePlayer(g,enemyBulletDamage(g,e,dist),e,{kind:'enemy',role:e.role,character:e.character,weapon:profile.weapon});
  }
 }
 function shareContact(g,e){
@@ -692,7 +696,7 @@ export function startDuel(g,primary='rifle',character='operator',aiCharacter=nul
 // Character pick happens before the match (first kit screen); once round
 // 1 starts the pick is locked for the whole match, both sides alike.
 export function chooseDuelCharacter(g,id){
- const d=g.duel;if(!d||d.state!=='kit'||d.characterLocked)return false;
+ const d=g.duel;if(!d||d.state!=='kit'||d.characterLocked||g.classic)return false;
  d.character=cleanCharacter(id);
  resetDuelRound(g);
  g.events.push({type:'duelCharacter',character:d.character,aiCharacter:d.aiCharacter});
@@ -760,7 +764,7 @@ function updateTraps(g){
   victim.slowLeft=v.trapSlowSeconds;
   g.events.push({type:'trapTriggered',by:trap.by,damage:Math.round(damage),x:trap.x,y:trap.y+.3,z:trap.z});
   if(trap.by==='you'){victim.hp-=damage;victim.hit=.25;victim.alert=1;victim.lastSeen={x:p.x,z:p.z};victim.contactAge=0;if(victim.hp<=0)kill(g,victim,false);}
-  else damagePlayer(g,damage,trap);
+  else damagePlayer(g,damage,trap,{kind:'trap'});
  }
 }
 export function useAbility(g){
@@ -889,7 +893,7 @@ function tick(g,input,dt){
  if(g.char){tickAbility(g.char.ability,dt);for(const r of g.char.reveals)r.left-=dt;g.char.reveals=g.char.reveals.filter(r=>r.left>0);updateTraps(g);}
  if(g.liveGrid){const goal=objectiveGoal(g);for(const event of updateLiveGrid(g.liveGrid,{player:g.player,input,dt,active:g.phase==='active'&&(!g.frontline||g.frontline.state==='fighting'),objectiveActive:!!goal&&objectiveInRange(g,goal),sight:point=>lineOfSight(eye(g.player),point),random:()=>random(g)}))g.events.push(event);
   // Electric floor hurts both sides equally.
-  const fd=electricDamage(floorDamage(g.liveGrid,g.player,dt),playerCharacterId(g));if(fd>0)damagePlayer(g,fd,{x:g.player.x,z:g.player.z});
+  const fd=electricDamage(floorDamage(g.liveGrid,g.player,dt),playerCharacterId(g));if(fd>0)damagePlayer(g,fd,{x:g.player.x,z:g.player.z},{kind:'electric-floor'});
   for(const e of g.enemies){if(e.hp<=0)continue;const ed=electricDamage(floorDamage(g.liveGrid,e,dt),e.character);
    if(ed>0){e.hp-=ed;e.hit=.2;e.alert=Math.max(e.alert,.8);if(e.hp<=0)kill(g,e,false);}}}if(g.training){updateTraining(g,dt);return;}if(g.combat){updateCombatTraining(g,dt,spawnHostile,updateEnemies);return;}if(g.frontline){updateFrontline(g,dt,spawnHostile,updateEnemies,lineOfSight);return;}if(g.story){updateStory(g,input,dt,spawnHostile,updateEnemies,lineOfSight);return;}if(g.phase!=='active')return;updateEnemies(g,dt);if(g.phase!=='active')return;updateObjectives(g,input,dt,lineOfSight);if(finishMission(g))return;
  if(!g.practice){g.enemies=g.enemies.filter(e=>e.hp>0||e.deadFor<5);g.reinforcementTime-=dt;const m=currentMission(g);if(g.reinforcementTime<=0&&g.enemies.filter(e=>e.hp>0).length<m.cap&&g.missionSpawned<m.target){spawnHostile(g);g.reinforcementTime=2.3-g.missionIndex*.25;}}
