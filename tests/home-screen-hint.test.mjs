@@ -33,10 +33,12 @@ test('manifest and apple meta present, hint wired into pause panels',()=>{
 });
 test('canvas refits on every viewport signal (Home Screen half-screen bug)',()=>{
  const game=readFileSync(new URL('../dist/game.js',import.meta.url),'utf8');
- assert.match(game,/const fitCanvas=\(\)=>\{if\(!innerWidth\|\|!innerHeight\)return;camera\.aspect=innerWidth\/innerHeight;camera\.updateProjectionMatrix\(\);applyResolution\(\);renderer\.setSize\(innerWidth,innerHeight\);\};/);
- assert.match(game,/const refitCanvas=\(\)=>\[0,150,500\]\.forEach\(t=>setTimeout\(fitCanvas,t\)\);/);
- for(const ev of ['resize','orientationchange','pageshow'])assert.match(game,new RegExp(`addEventListener\\('${ev}',refitCanvas\\)`),ev);
- assert.match(game,/visualViewport\?\.addEventListener\('resize',refitCanvas\)/);
- assert.match(game,/refitCanvas\(\);/,'initial refit on load');
- assert.equal((game.match(/^addEventListener\('resize',refitCanvas\);$/gm)||[]).length,1,'no double resize listener for canvas');
+ const refit=readFileSync(new URL('../dist/refit.js',import.meta.url),'utf8');
+ assert.match(game,/function fitCanvas\(\)\{if\(!innerWidth\|\|!innerHeight\)return;camera\.aspect=innerWidth\/innerHeight;camera\.updateProjectionMatrix\(\);applyResolution\(\);renderer\.setSize\(innerWidth,innerHeight\);\}/);
+ assert.match(game,/watchRefit\(fitCanvas\);/);
+ assert.match(refit,/const refit=\(\)=>\[0,150,500\]\.forEach\(t=>setTimeout\(fit,t\)\);/);
+ for(const ev of ['resize','orientationchange','pageshow'])assert.match(refit,new RegExp(`addEventListener\\('${ev}',refit\\)`),ev);
+ assert.match(refit,/visualViewport\?\.addEventListener\('resize',refit\)/);
+ assert.match(refit,/refit\(\);/,'initial refit on load');
+ assert.equal((game.match(/watchRefit\(fitCanvas\)/g)||[]).length,1,'no double refit watcher for canvas');
 });
