@@ -168,16 +168,16 @@ test('website: how-to-play accordion at controls location, collapsed with + togg
     'Can I play NBS with friends?','Is NBS safe to play?','Who made NBS?',
     'Will my progress be saved?','What computer do I need?','Can I play offline?',
     'I have never played a shooter. Is it hard to start?','How long is the story?',
-    'I found a bug. Where do I report it?']) {
+    'What are characters and Live Grid?','I found a bug. Where do I report it?']) {
     assert.ok(site.includes(q), `missing FAQ ${q}`);
   }
-  assert.equal((site.match(/class="faq-q"/g) || []).length, 12);
-  assert.equal((site.match(/class="faq-q" aria-expanded="false"/g) || []).length, 12);
+  assert.equal((site.match(/class="faq-q"/g) || []).length, 13);
+  assert.equal((site.match(/class="faq-q" aria-expanded="false"/g) || []).length, 13);
   // player-journey order, left-to-right pairs, visible and JSON-LD alike
   const faqOrder = ['Is NBS free to play?','Do I need to download NBS?','Can I play NBS on my phone?',
     'Can I play NBS with friends?','Is NBS safe to play?','Will my progress be saved?',
     'What computer do I need?','Can I play offline?','I have never played a shooter. Is it hard to start?',
-    'How long is the story?','Who made NBS?','I found a bug. Where do I report it?'];
+    'How long is the story?','Who made NBS?','What are characters and Live Grid?','I found a bug. Where do I report it?'];
   const visible = [...site.matchAll(/class="faq-q"[^>]*><span>([^<]+)<\/span>/g)].map(m => m[1]);
   assert.deepEqual(visible, faqOrder);
   const ld = JSON.parse(site.match(/\{"@context":"https:\/\/schema\.org","@type":"FAQPage".*?\}\n/)[0]);
