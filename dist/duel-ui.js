@@ -6,9 +6,9 @@
 // Step 5 reuses the same character cards in the lobby for Missions and
 // Endless/Daily/Wave (compact variant: name + ability, detail line
 // underneath), so both pickers always show identical numbers.
-import {WEAPONS} from './operations.js?v=40.9';
-import {DUEL,DUEL_PRIMARIES} from './duel.js?v=40.9';
-import {CHARACTERS,CHARACTER_IDS} from './characters.js?v=40.9';
+import {WEAPONS} from './operations.js?v=41.0';
+import {DUEL,DUEL_PRIMARIES} from './duel.js?v=41.0';
+import {CHARACTERS,CHARACTER_IDS} from './characters.js?v=41.0';
 const $=id=>document.getElementById(id);
 const clock=s=>{s=Math.max(0,Math.ceil(s));return Math.floor(s/60)+':'+String(s%60).padStart(2,'0');};
 

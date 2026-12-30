@@ -55,16 +55,19 @@ export const CHARACTER_IDS=Object.freeze(Object.keys(CHARACTERS));
 export const cleanCharacter=id=>CHARACTERS[id]?id:'operator';
 // AI character draw: uniform over all five from a [0,1) roll.
 export const randomCharacter=roll=>CHARACTER_IDS[Math.min(CHARACTER_IDS.length-1,Math.max(0,Math.floor((Number(roll)||0)*CHARACTER_IDS.length)))];
-// Step 5 mode gating. runMode is the engine's mode string: 'campaign'
-// is Missions, 'frontline' covers Endless, Daily Challenge and Wave
-// Defense (daily/wave are flags on it), 'duel' already had characters.
-// 'story' is excluded on purpose, as are practice/training worlds
-// (the engine passes those flags; they are not runModes).
-export const CHARACTER_RUN_MODES=Object.freeze(['campaign','frontline','duel']);
+// Mode gating. runMode is the engine's mode string: 'frontline'
+// covers Endless, Daily Challenge and Wave Defense (daily/wave are
+// flags on it), 'duel' already had characters. 'campaign' (Missions)
+// and 'story' are excluded on purpose — both play as Operator with
+// 100 HP and no ability, player and AI alike — as are
+// practice/training worlds (the engine passes those flags; they are
+// not runModes). This one gate drives g.char, which in turn drives
+// player HP/kit, AI character assignment, the ability HUD and P.
+export const CHARACTER_RUN_MODES=Object.freeze(['frontline','duel']);
 export function characterModeEligible(runMode,{practice=false,training=false,combatTraining=false,duelMap=false}={}){
  if(practice||training||combatTraining)return false;
  if(runMode==='duel')return !!duelMap;
- return runMode==='campaign'||runMode==='frontline';
+ return runMode==='frontline';
 }
 // Squad AI assignment (step 5): 25% of spawns draw a non-Operator
 // character (uniform among the four), capped at 2 ability enemies
