@@ -1,5 +1,5 @@
 import * as THREE from './vendor/three.module.js';
-import {buildWeaponModels} from './weapons-view.js?v=40.2';
+import {buildWeaponModels} from './weapons-view.js?v=40.3';
 // GLTFLoader + MeshoptDecoder are dynamically imported inside
 // loadRiggedOperator() so ~190KB of loader code stays off the
 // title-screen critical path; the model itself is already deferred.
@@ -512,8 +512,8 @@ export function buildPlayerView({THREE,scene,agents,muzzleMat,renderer,camera}){
   let source=null,bodyScene=null;
   try{
    const [{GLTFLoader},{MeshoptDecoder}]=await Promise.all([
-    import('./vendor/GLTFLoader.js?v=40.2'),
-    import('./vendor/meshopt_decoder.module.js?v=40.2')
+    import('./vendor/GLTFLoader.js?v=40.3'),
+    import('./vendor/meshopt_decoder.module.js?v=40.3')
    ]);
    const loader=new GLTFLoader();loader.setMeshoptDecoder(MeshoptDecoder);
    // Use the complete soldier with its own native animation rig. The separate

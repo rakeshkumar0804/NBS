@@ -1,58 +1,59 @@
-import {buildAfterActionReport,renderAfterActionReport} from './after-action.js?v=40.2';
-import {ShoulderCamera,thirdPersonLookTarget,thirdPersonClearanceSafe,cameraTerrainY} from './perspective.js?v=40.2';
-import {buildPlayerView} from './player-view.js?v=40.2';
-import {drawMapCard,drawMapBanner} from './map-preview.js?v=40.2';
-import {createLobbyUI} from './lobby.js?v=40.2';
-import {playDestination,STORY_MAPS} from './lobby-navigation.js?v=40.2';
-import {createTouchControls,isTouchDevice} from './touch.js?v=40.2';
-import {watchRefit} from './refit.js?v=40.2';
-import {installHomeScreenHint} from './home-screen-hint.js?v=40.2';
-import {createStoryUI} from './story-ui.js?v=40.2';
-import {STORY_CHAPTERS,STORY_ORDER,storyChapterAccess} from './story.js?v=40.2';
-import {createOpening} from './opening.js?v=40.2';
-import {createFrontlineUI} from './frontline-ui.js?v=40.2';
-import {createDuelUI} from './duel-ui.js?v=40.2';
-import {chooseDuelPrimary} from './engine.js?v=40.2';
-import {finishFrontline} from './frontline.js?v=40.2';
-import {CITADEL} from './world-citadel.js?v=40.2';
-import {SUBSTATION} from './world-substation.js?v=40.2';
-import {startTraining,refillTraining,nearbyTrainingStation} from './training.js?v=40.2';
-import {buildTrainingTargets} from './training-view.js?v=40.2';
-import {createCombatTrainingUI} from './combat-training-ui.js?v=40.2';
-import {finishCombatTraining,refillCombatTraining,nearCombatExit} from './combat-training.js?v=40.2';
-import {createTrainingUI} from './training-ui.js?v=40.2';
-import {AdaptiveResolution,ShadowBudget,renderProfile,buildLocalLighting} from './render-budget.js?v=40.2';
-import {FrameMeter} from './frame-meter.js?v=40.2';
-import {buildAgentModels} from './agents-view.js?v=40.2';
-import {enemyProfile} from './enemy-profiles.js?v=40.2';
-import {buildExplosionView} from './explosion-view.js?v=40.2';
-import {guardedFlash,flashScale} from './flash-guard.js?v=40.2';
-import {FIRST_CONTACT_HINT_KEY,firstContactMessage,shouldShowFirstContact} from './onboarding.js?v=40.2';
-import {buildSmokeView} from './smoke-view.js?v=40.2';
-import {smokeVolume,smokeExposure,smokeObscures} from './smoke.js?v=40.2';
-import {buildObjectiveView} from './objective-view.js?v=40.2';
-import {updateObjectiveUI,drawObjectiveMap} from './objective-ui.js?v=40.2';
-import { SPAWNS } from './world.js?v=40.2';
+import {buildAfterActionReport,renderAfterActionReport} from './after-action.js?v=40.3';
+import {ShoulderCamera,thirdPersonLookTarget,thirdPersonClearanceSafe,cameraTerrainY} from './perspective.js?v=40.3';
+import {buildPlayerView} from './player-view.js?v=40.3';
+import {drawMapCard,drawMapBanner} from './map-preview.js?v=40.3';
+import {createLobbyUI} from './lobby.js?v=40.3';
+import {playDestination,STORY_MAPS} from './lobby-navigation.js?v=40.3';
+import {createTouchControls,isTouchDevice} from './touch.js?v=40.3';
+import {watchRefit} from './refit.js?v=40.3';
+import {installHomeScreenHint} from './home-screen-hint.js?v=40.3';
+import {createStoryUI} from './story-ui.js?v=40.3';
+import {STORY_CHAPTERS,STORY_ORDER,storyChapterAccess} from './story.js?v=40.3';
+import {createOpening} from './opening.js?v=40.3';
+import {createFrontlineUI} from './frontline-ui.js?v=40.3';
+import {createDuelUI} from './duel-ui.js?v=40.3';
+import {chooseDuelPrimary} from './engine.js?v=40.3';
+import {finishFrontline} from './frontline.js?v=40.3';
+import {CITADEL} from './world-citadel.js?v=40.3';
+import {SUBSTATION} from './world-substation.js?v=40.3';
+import {startTraining,refillTraining,nearbyTrainingStation} from './training.js?v=40.3';
+import {buildTrainingTargets} from './training-view.js?v=40.3';
+import {createCombatTrainingUI} from './combat-training-ui.js?v=40.3';
+import {finishCombatTraining,refillCombatTraining,nearCombatExit} from './combat-training.js?v=40.3';
+import {createTrainingUI} from './training-ui.js?v=40.3';
+import {AdaptiveResolution,ShadowBudget,renderProfile,buildLocalLighting} from './render-budget.js?v=40.3';
+import {FrameMeter} from './frame-meter.js?v=40.3';
+import {buildAgentModels} from './agents-view.js?v=40.3';
+import {enemyProfile} from './enemy-profiles.js?v=40.3';
+import {buildExplosionView} from './explosion-view.js?v=40.3';
+import {guardedFlash,flashScale} from './flash-guard.js?v=40.3';
+import {FIRST_CONTACT_HINT_KEY,firstContactMessage,shouldShowFirstContact} from './onboarding.js?v=40.3';
+import {buildSmokeView} from './smoke-view.js?v=40.3';
+import {smokeVolume,smokeExposure,smokeObscures} from './smoke.js?v=40.3';
+import {buildObjectiveView} from './objective-view.js?v=40.3';
+import {updateObjectiveUI,drawObjectiveMap} from './objective-ui.js?v=40.3';
+import {GRID_SECTORS,sectorDark} from './live-grid.js?v=40.3';
+import { SPAWNS } from './world.js?v=40.3';
 import * as THREE from './vendor/three.module.js';
-import { RULES, ARENA, COVER, ZONES, PLATFORMS, RAMPS, floorHeight, zoneAt, MISSIONS, WEAPONS, weaponById, currentWeapon, currentMission, advanceMission, switchWeapon, createGame, step, shoot, reload, dash, heal, throwSmoke, throwFrag, throwMolotov, resupply, nearbySupply, nearbyObjective, objectiveGoal, traceShot, worldDistance, direction, eye, lineOfSight } from './engine.js?v=40.2';
-import { buildLevel,buildDistrict } from './level.js?v=40.2';
-import {buildExpedition} from './expedition-view.js?v=40.2';
-import {buildCitadel} from './citadel-view.js?v=40.2';
-import {buildSubstation} from './substation-view.js?v=40.2';
-import {buildBallistics} from './ballistics-view.js?v=40.2';
-import { CombatAudio,acousticSpace } from './audio.js?v=40.2';
-import { cleanProgress, unlockedMission, recordMission, DIFFICULTIES, configuredWeapon } from './operations.js?v=40.2';
-import { buildWeaponModels } from './weapons-view.js?v=40.2';
-import { MovementInput, keyCode, DEFAULT_BINDS, BIND_LABELS, formatBind, cleanBinds, isBindableCode, adsFovForWeapon, lookSensitivityFactor } from './input.js?v=40.2';
-import {MAP,ROOFS} from './world.js?v=40.2';
-import {handlingFor} from './combat-feel.js?v=40.2';
-import {rockOutline} from './rock-shape.js?v=40.2';
-import {MAPS,DUEL_MAP,progressStorageKey} from './map-catalog.js?v=40.2';
-import {DUEL_WORLD} from './world-duel.js?v=40.2';
-import * as districtLayout from './world-district.js?v=40.2';
-import {HARBOR,QUARRY} from './world-expeditions.js?v=40.2';
-import {loadProfile,saveProfile,award as awardXp} from './progression.js?v=40.2';
-import {AIM_ASSIST,angleDelta,targetAngles,lookSlowdown,applyMagnetism} from './aim-assist.js?v=40.2';
+import { RULES, ARENA, COVER, ZONES, PLATFORMS, RAMPS, floorHeight, zoneAt, MISSIONS, WEAPONS, weaponById, currentWeapon, currentMission, advanceMission, switchWeapon, createGame, step, shoot, reload, dash, heal, throwSmoke, throwFrag, throwMolotov, resupply, nearbySupply, nearbyObjective, nearbyBreaker, objectiveGoal, traceShot, worldDistance, direction, eye, lineOfSight } from './engine.js?v=40.3';
+import { buildLevel,buildDistrict } from './level.js?v=40.3';
+import {buildExpedition} from './expedition-view.js?v=40.3';
+import {buildCitadel} from './citadel-view.js?v=40.3';
+import {buildSubstation} from './substation-view.js?v=40.3';
+import {buildBallistics} from './ballistics-view.js?v=40.3';
+import { CombatAudio,acousticSpace } from './audio.js?v=40.3';
+import { cleanProgress, unlockedMission, recordMission, DIFFICULTIES, configuredWeapon } from './operations.js?v=40.3';
+import { buildWeaponModels } from './weapons-view.js?v=40.3';
+import { MovementInput, keyCode, DEFAULT_BINDS, BIND_LABELS, formatBind, cleanBinds, isBindableCode, adsFovForWeapon, lookSensitivityFactor } from './input.js?v=40.3';
+import {MAP,ROOFS} from './world.js?v=40.3';
+import {handlingFor} from './combat-feel.js?v=40.3';
+import {rockOutline} from './rock-shape.js?v=40.3';
+import {MAPS,DUEL_MAP,progressStorageKey} from './map-catalog.js?v=40.3';
+import {DUEL_WORLD} from './world-duel.js?v=40.3';
+import * as districtLayout from './world-district.js?v=40.3';
+import {HARBOR,QUARRY} from './world-expeditions.js?v=40.3';
+import {loadProfile,saveProfile,award as awardXp} from './progression.js?v=40.3';
+import {AIM_ASSIST,angleDelta,targetAngles,lookSlowdown,applyMagnetism} from './aim-assist.js?v=40.3';
 const $=id=>document.getElementById(id),canvas=$('world');
 document.body.classList.toggle('training-world',MAP.training===true);
 document.body.classList.toggle('combat-training-world',MAP.combatTraining===true);
@@ -281,13 +282,19 @@ function disposeDrop(group){group.traverse(o=>{if(o.geometry&&o.geometry!==boxGe
 function disposeBot(bot){agentModels.remove(bot);}
 function syncBots(dt){
  const ids=new Set(game.enemies.map(e=>e.id));for(const [id,b]of bots)if(!ids.has(id)){disposeBot(b);bots.delete(id);}
- for(const e of game.enemies){if(e.trainingTarget)continue;let b=bots.get(e.id);if(!b){b=agentModels.create(e);bots.set(e.id,b);}agentModels.update(b,e,dt,time,camera,settings.reducedMotion,touchEnabled());}
+ for(const e of game.enemies){if(e.trainingTarget)continue;let b=bots.get(e.id);if(!b){b=agentModels.create(e);bots.set(e.id,b);}b.darkSector=sectorDark(game.liveGrid,e.x);agentModels.update(b,e,dt,time,camera,settings.reducedMotion,touchEnabled());}
  for(const item of game.pickups){let mesh=drops.get(item.id);if(!mesh){mesh=new THREE.Group();const m=item.type==='medkit'||item.type==='health'?materials.medicalGreen:materials.orange;box(0,0,0,.45,.24,.32,materials.dark,mesh);if(item.type==='health'||item.type==='medkit'){box(0,.13,0,.30,.018,.08,m,mesh);box(0,.13,0,.08,.018,.23,m,mesh);}else for(const x of [-.12,0,.12])box(x,.13,0,.04,.02,.23,m,mesh);ring(0,-.1,0,.35,.015,m,mesh).rotation.x=-Math.PI/2;scene.add(mesh);drops.set(item.id,mesh);}mesh.visible=item.active;mesh.position.set(item.x,(item.y||0)+.28+Math.sin(time*3)*.04,item.z);mesh.rotation.y=time*.7;}
  for(const[id,mesh]of drops)if(!game.pickups.some(i=>i.id===id)){disposeDrop(mesh);drops.delete(id);}
 }
+const dimPropMats=new Map();
+function dimPropMaterial(material){
+ if(!material?.color)return material;
+ if(!dimPropMats.has(material.uuid)){const dim=material.clone();dim.color.copy(material.color).multiplyScalar(.30);if(dim.emissiveIntensity!==undefined)dim.emissiveIntensity*=.08;dimPropMats.set(material.uuid,dim);}
+ return dimPropMats.get(material.uuid);
+}
 function syncFieldProps(){
- for(const s of game.supplies){let mesh=cacheMeshes.get(s.id);if(!mesh){mesh=new THREE.Group();box(0,.35,0,1.25,.7,.7,materials.dark,mesh);box(0,.72,0,1.3,.08,.76,materials.medical,mesh);box(0,.45,.37,.45,.1,.02,materials.medicalGreen,mesh);box(0,.45,.38,.1,.4,.02,materials.medicalGreen,mesh);const marker=ring(0,1.7,0,.24,.025,materials.medicalGreen,mesh);marker.name='marker';scene.add(mesh);cacheMeshes.set(s.id,mesh);}mesh.position.set(s.x,s.y||0,s.z);mesh.visible=!s.used;mesh.getObjectByName('marker').lookAt(camera.position);}
- for(const b of game.barrels){let mesh=barrelMeshes.get(b.id);if(!mesh){mesh=new THREE.Group();cylinder(0,.55,0,.4,1.1,materials.cargoOrange,mesh,14);for(const y of [.12,.87])ring(0,y,0,.41,.035,materials.dark,mesh).rotation.x=Math.PI/2;box(0,.6,.405,.22,.25,.02,materials.yellow,mesh);box(0,.6,.42,.03,.14,.02,materials.dark,mesh);scene.add(mesh);barrelMeshes.set(b.id,mesh);}mesh.position.set(b.x,b.y,b.z);mesh.visible=b.hp>0;}
+ for(const s of game.supplies){let mesh=cacheMeshes.get(s.id);if(!mesh){mesh=new THREE.Group();box(0,.35,0,1.25,.7,.7,materials.dark,mesh);box(0,.72,0,1.3,.08,.76,materials.medical,mesh);box(0,.45,.37,.45,.1,.02,materials.medicalGreen,mesh);box(0,.45,.38,.1,.4,.02,materials.medicalGreen,mesh);const marker=ring(0,1.7,0,.24,.025,materials.medicalGreen,mesh);marker.name='marker';scene.add(mesh);cacheMeshes.set(s.id,mesh);}mesh.position.set(s.x,s.y||0,s.z);mesh.visible=!s.used;const supplyDark=sectorDark(game.liveGrid,s.x);mesh.traverse(o=>{if(o.isMesh){o.userData.litMaterial??=o.material;o.material=supplyDark?dimPropMaterial(o.userData.litMaterial):o.userData.litMaterial;}});mesh.getObjectByName('marker').lookAt(camera.position);}
+ for(const b of game.barrels){let mesh=barrelMeshes.get(b.id);if(!mesh){mesh=new THREE.Group();cylinder(0,.55,0,.4,1.1,materials.cargoOrange,mesh,14);for(const y of [.12,.87])ring(0,y,0,.41,.035,materials.dark,mesh).rotation.x=Math.PI/2;box(0,.6,.405,.22,.25,.02,materials.yellow,mesh);box(0,.6,.42,.03,.14,.02,materials.dark,mesh);scene.add(mesh);barrelMeshes.set(b.id,mesh);}mesh.position.set(b.x,b.y,b.z);mesh.visible=b.hp>0;const barrelDark=sectorDark(game.liveGrid,b.x);mesh.traverse(o=>{if(o.isMesh){o.userData.litMaterial??=o.material;o.material=barrelDark?dimPropMaterial(o.userData.litMaterial):o.userData.litMaterial;}});}
 
 }
 function fmt(t){return `${String(Math.floor(t/60)).padStart(2,'0')}:${String(Math.floor(t%60)).padStart(2,'0')}`;}
@@ -461,7 +468,7 @@ function consumeEvents(){
   if(e.type==='weapon'){equipView(e.weapon);sound.sound('weapon');say(`${weaponById(e.weapon).name} · ${weaponById(e.weapon).type}`,1.2);}
   if(e.type==='hit')burst(e,e.head?'#f6d99a':'#ffb17c',hits.length>1?2:7);
   if(e.type==='kill'){killUntil=time+1.5;$('kill-confirm').querySelector('b').textContent=game.duel?'DUELIST DOWN':e.role==='juggernaut'?'JUGGERNAUT ELIMINATED':e.head?'HEADSHOT':'HOSTILE DOWN';$('kill-confirm').querySelector('span').textContent=`+${e.score}`;addKillFeed(e);sound.sound('kill');if(!game.practice&&!game.duel&&!game.combat&&!MAP.training){pendingKills.count++;if(e.head)pendingKills.headshots++;if(pendingKills.count>=25)flushKillXp();}}
-  if(e.type==='enemyShot'){sound.sound('enemy',{...audioPosition(e.origin),weapon:e.weapon});tracer(e.origin,e.point,true);const b=bots.get(e.id);if(b)b.fireUntil=time+.065;if(e.impact){ballistics.impact(e.impact,true);burst(e.point,e.impact.material==='metal'?'#ffd39a':'#a59c88',3);}}
+  if(e.type==='enemyShot'){sound.sound('enemy',{...audioPosition(e.origin),weapon:e.weapon});tracer(e.origin,e.point,true);const b=bots.get(e.id);if(b){b.fireUntil=time+(e.dark?.22:.065);if(e.dark)b.darkFlashUntil=time+.22;}if(e.impact){ballistics.impact(e.impact,true);burst(e.point,e.impact.material==='metal'?'#ffd39a':'#a59c88',3);}}
   if(e.type==='damage'){damageUntil=time+.38;sound.sound('damage');const angle=Math.atan2(e.x-game.player.x,-(e.z-game.player.z))+game.player.yaw;$('damage-direction').style.transform=`translate(-50%,-50%) rotate(${angle}rad)`;}
   if(['reload','loaded','dash','magInserted','shellLoaded','fragThrow','shotgunPump'].includes(e.type))sound.sound(e.type);
   if(e.type==='enemyStep'||e.type==='enemyReload'||e.type==='fragBounce')sound.sound(e.type,{...audioPosition(e),surface:e.surface,heavy:e.heavy});
@@ -472,6 +479,8 @@ function consumeEvents(){
   if(e.type==='explosion'){shadowBudget.invalidate();frameMeter.beginBlast(performance.now());sound.sound('explosion',audioPosition(e));explosionView.burst(e,{reducedMotion:settings.reducedMotion});const d=Math.hypot(e.x-game.player.x,e.y-game.player.y,e.z-game.player.z);if(!settings.reducedMotion&&d<18&&lineOfSight(eye(game.player),e))blastKick=Math.max(blastKick,.018*(1-d/18));}
   if(e.type==='land')sound.sound('step',{surface:MAP.id==='quarry'?'sand':game.player.y>.3?'metal':'concrete'});
   if(e.type==='objectiveComplete'){sound.sound('pickup');say(`${e.label.toUpperCase()} · +250`,3);}
+  if(e.type==='breakerTripped'){sound.sound('breaker',audioPosition(e));say(e.by==='ai'?`HOSTILE TRIPPED THE ${e.label} BREAKER · SECTOR DARK 20s`:`${e.label} SECTOR DARK · POWER RETURNS IN 20s`,3.2);shadowBudget.invalidate();}
+  if(e.type==='sectorReset'){sound.sound('breakerReset',audioPosition(e));say(`${e.label} SECTOR POWER RESTORED`,2.4);shadowBudget.invalidate();}
   if(e.type==='extractReady'){sound.sound('round');say('OBJECTIVES CLEAR · REACH THE GREEN EXTRACTION POINT',3.5);}
   if(e.type==='missionStart'){sound.sound('round');}if(e.type==='ready'){sound.sound('pickup');}
   if(e.type==='fight'){say(`${currentMission(game).name.toUpperCase()} · FOLLOW THE OBJECTIVE DIAMOND`,2.5);sound.sound('round');}
@@ -485,6 +494,7 @@ function drawCover(c,b,sx,sz,scale){if(b.kind!=='rock'){c.fillRect(sx(b.x-b.w/2)
 function drawMap(c,full=false){const width=c.canvas.width,height=c.canvas.height,pad=full?36:10,scale=Math.min((width-pad*2)/(ARENA.x1-ARENA.x0),(height-pad*2)/(ARENA.z1-ARENA.z0)),sx=x=>width/2+x*scale,sz=z=>height/2+z*scale,p=game.player;
  c.clearRect(0,0,width,height);c.fillStyle='#111d27';c.fillRect(0,0,width,height);c.strokeStyle='#a6bfd418';c.lineWidth=1;for(let x=ARENA.x0;x<=ARENA.x1;x+=8){c.beginPath();c.moveTo(sx(x),sz(ARENA.z0));c.lineTo(sx(x),sz(ARENA.z1));c.stroke();}for(let z=ARENA.z0;z<=ARENA.z1;z+=8){c.beginPath();c.moveTo(sx(ARENA.x0),sz(z));c.lineTo(sx(ARENA.x1),sz(z));c.stroke();}
  c.fillStyle='#253b46';for(const r of [...PLATFORMS,...RAMPS])c.fillRect(sx(r.x0),sz(r.z0),(r.x1-r.x0)*scale,(r.z1-r.z0)*scale);c.fillStyle='#7b8d9699';for(const b of COVER)drawCover(c,b,sx,sz,scale);
+ if(game.liveGrid)for(const sector of GRID_SECTORS)if(game.liveGrid.sectors[sector.id].dark){c.fillStyle='rgba(2,6,12,.62)';c.fillRect(sx(sector.x0),sz(ARENA.z0),(sector.x1-sector.x0)*scale,(ARENA.z1-ARENA.z0)*scale);}
  for(const s of game.supplies){if(s.used)continue;c.fillStyle='#81e8be';c.font=`bold ${full?18:10}px monospace`;c.textAlign='center';c.fillText('+',sx(s.x),sz(s.z)+3);}
  for(const fire of game.fires||[]){c.fillStyle='rgba(255,122,40,.55)';c.beginPath();c.arc(sx(fire.x),sz(fire.z),3.2*scale,0,Math.PI*2);c.fill();}
  for(const smoke of game.smokes){const v=smokeVolume(smoke);c.fillStyle=`rgba(202,219,221,${v.opacity*.28})`;c.beginPath();c.arc(sx(smoke.x),sz(smoke.z),v.radius*scale,0,Math.PI*2);c.fill();}
@@ -514,7 +524,7 @@ function updateHud(){
  const p=game.player,remaining=game.enemies.filter(e=>e.hp>0).length,m=currentMission(game),w=currentWeapon(game);
  updateObjectiveUI(game,mode,camera,THREE);$('frag-count').textContent=p.frags;
  $('medkit-count').textContent=p.medkits;$('smoke-count').textContent=p.smokes;const molotovCount=$('molotov-count');if(molotovCount)molotovCount.textContent=p.molotovs??0;for(const[btn,badge,count]of[['touch-heal','touch-heal-count',p.medkits],['touch-frag','touch-frag-count',p.frags],['touch-smoke','touch-smoke-count',p.smokes],['touch-molotov','touch-molotov-count',p.molotovs??0]]){const b=$(badge);if(b)b.textContent=count;$(btn)?.classList.toggle('empty',count<1);}$('heal-progress').hidden=!p.healing;$('heal-seconds').textContent=p.healing.toFixed(1)+'s';$('heal-fill').style.width=(1-p.healing/RULES.healTime)*100+'%';$('heal-hint').hidden=p.hp>60||p.hp<=0||p.medkits<1||!!p.healing;
- $('peek-state').hidden=Math.abs(p.lean)<.1;$('peek-state').textContent=p.lean<0?'Q · PEEK LEFT':'E · PEEK RIGHT';for(const[id,side]of[['touch-peek-left',-1],['touch-peek-right',1]]){const b=$(id);if(b){const on=settings.peekMode==='hold'?touch.state.peek===side:peekToggle===side;b.classList.toggle('active',on);b.setAttribute('aria-pressed',String(on));}}const task=nearbyObjective(game),supply=nearbySupply(game),holdKey=touchEnabled()?'USE':'F',holdProgress=task?Math.min(1,Math.max(0,game.objectives.progress/task.seconds)):0,holding=!!task&&game.objectives.engaged;$('interact-hint').hidden=!task&&!supply;$('interact-hint').classList.toggle('engaged',holding);$('interact-key').textContent=holdKey;$('interact-name').textContent=task?.label||supply?.name||'';$('interact-detail').textContent=task?holding?`KEEP HOLDING ${holdKey} · ${game.objectives.progress.toFixed(1)} / ${task.seconds.toFixed(1)}s`:`HOLD ${holdKey} · ${task.seconds}s · watch the bar fill`:`PRESS ${holdKey} · Medkit + ammunition + smoke + frag`;$('interact-progress').hidden=!task;$('interact-progress').setAttribute('aria-valuenow',String(Math.round(holdProgress*100)));$('interact-fill').style.width=(holdProgress*100)+'%';
+ $('peek-state').hidden=Math.abs(p.lean)<.1;$('peek-state').textContent=p.lean<0?'Q · PEEK LEFT':'E · PEEK RIGHT';for(const[id,side]of[['touch-peek-left',-1],['touch-peek-right',1]]){const b=$(id);if(b){const on=settings.peekMode==='hold'?touch.state.peek===side:peekToggle===side;b.classList.toggle('active',on);b.setAttribute('aria-pressed',String(on));}}const task=nearbyObjective(game),breaker=task?null:nearbyBreaker(game),supply=task||breaker?null:nearbySupply(game),holdKey=touchEnabled()?'USE':'F',gridHold=game.liveGrid?.hold,holdProgress=task?Math.min(1,Math.max(0,game.objectives.progress/task.seconds)):breaker&&!breaker.dark?Math.min(1,(gridHold?.progress||0)/2):0,holding=task?!!game.objectives.engaged:!!breaker&&!!gridHold?.engaged;$('interact-hint').hidden=!task&&!breaker&&!supply;$('interact-hint').classList.toggle('engaged',holding);$('interact-key').textContent=holdKey;$('interact-name').textContent=task?.label||(breaker?breaker.sector.label+' BREAKER':supply?.name||'');$('interact-detail').textContent=task?holding?`KEEP HOLDING ${holdKey} · ${game.objectives.progress.toFixed(1)} / ${task.seconds.toFixed(1)}s`:`HOLD ${holdKey} · ${task.seconds}s · watch the bar fill`:breaker?breaker.dark?`${breaker.sector.label} SECTOR DARK · POWER IN ${Math.ceil(breaker.left)}s`:holding?`KEEP HOLDING ${holdKey} · ${(gridHold?.progress||0).toFixed(1)} / 2.0s`:`HOLD ${holdKey} · 2s · trip the ${breaker.sector.label.toLowerCase()} sector`:`PRESS ${holdKey} · Medkit + ammunition + smoke + frag`;$('interact-progress').hidden=!task&&!(breaker&&!breaker.dark);$('interact-progress').setAttribute('aria-valuenow',String(Math.round(holdProgress*100)));$('interact-fill').style.width=(holdProgress*100)+'%';
  const activeSmoke=game.smokes.reduce((best,s)=>!best||s.life>best.life?s:best,null);
  $('smoke-status').textContent=activeSmoke?`${activeSmoke.life<1.6?'FADING':'COVER'} · ${Math.ceil(activeSmoke.life)}s`:'SMOKE';$('smoke-status').classList.toggle('active',!!activeSmoke);
  $('round').innerHTML=game.practice?'∞':`${String(game.missionIndex+1).padStart(2,'0')} <small>/ ${String(MISSIONS.length).padStart(2,'0')}</small>`;$('remaining').textContent=game.practice?'FREE':`${game.missionKills} / ${m.target}`;$('target-label').textContent=game.practice?'TRAINING':'KILL TARGET';$('objective').textContent=game.practice?'Explore / test your weapons':m.name;
@@ -632,7 +642,7 @@ const touch=createTouchControls({
  onDash:()=>{if(mode==='play'&&!endAt){dash(game,movement());consumeEvents();}},
  onSwitchWeapon:()=>{if(mode==='play'&&!endAt){const allowed=game.duel?WEAPONS.filter(w=>w.id===game.duel.primary||w.id==='sidearm'):WEAPONS;const idx=allowed.findIndex(w=>w.id===game.player.weapon);switchWeapon(game,allowed[(idx+1)%allowed.length].id);consumeEvents();}},
  onPause:()=>{if(mode==='play')pause();},
- onInteractTap:()=>{if(mode!=='play'||endAt)return;if(nearCombatExit(game)){finishCombatTraining(game);consumeEvents();updateHud();return;}const station=nearbyTrainingStation(game);if(station)openRange(station.id);else if(!nearbyObjective(game))resupply(game);consumeEvents();},
+ onInteractTap:()=>{if(mode!=='play'||endAt)return;if(nearCombatExit(game)){finishCombatTraining(game);consumeEvents();updateHud();return;}const station=nearbyTrainingStation(game);if(station)openRange(station.id);else if(!nearbyObjective(game)&&nearbyBreaker(game)?.dark!==false)resupply(game);consumeEvents();},
  onGyro:(dYaw,dPitch)=>{if(mode!=='play'||endAt)return;const zoomFactor=lookZoomFactor()*(assistActive()?lookSlowdown(assistAngle,aimHeld):1);game.player.yaw+=dYaw*2*settings.sensitivity*zoomFactor;game.player.pitch=THREE.MathUtils.clamp(game.player.pitch+dPitch*1.6*settings.sensitivity*zoomFactor,-1.35,1.35);},
  onGyroMessage:message=>say(message,2.6),
  onPeek:(side,phase)=>{if(mode!=='play'||endAt)return;if(settings.peekMode==='toggle'&&phase==='down')peekToggle=peekToggle===side?0:side;}
@@ -663,7 +673,7 @@ window.addEventListener('keydown',e=>{
  if(code==='Escape'){if(mode==='map'||mode==='range'||mode==='combat'||mode==='frontline'||mode==='story'||(mode==='duel'&&game.duel?.state!=='kit'&&!game.duel?.result))resume();else if(mode==='play')pause();else if(mode==='pause')resume();else if(mode==='settings')closeSettings();else if(mode==='help')$('close-help').click();return;}
  if(mode!=='play'||endAt)return;
  e.preventDefault();e.stopPropagation();keys.down(e);
- if(e.repeat)return;if(code===bind('shoulder')&&settings.perspective==='tpp'){settings.shoulder*=-1;saveSettings();say(settings.shoulder<0?'LEFT SHOULDER':'RIGHT SHOULDER');}if(code===bind('perspective'))setPerspective(settings.perspective==='fpp'?'tpp':'fpp','KeyN');if(/^Digit[1-6]$/.test(code))switchWeapon(game,WEAPONS[Number(code.slice(-1))-1].id);if(code===bind('reload'))reload(game);if(code===bind('dash'))dash(game,movement());if(code===bind('heal'))heal(game);if(code===bind('smoke'))throwSmoke(game);if(code===bind('frag'))throwFrag(game);if(code===bind('molotov')&&game.duel)throwMolotov(game);if(code==='KeyB'&&game.training)refillTraining(game);if(code==='KeyB'&&game.combat)refillCombatTraining(game);if(code===bind('interact')){if(nearCombatExit(game)){finishCombatTraining(game);consumeEvents();updateHud();return;}const station=nearbyTrainingStation(game);if(station)openRange(station.id);else if(!nearbyObjective(game))resupply(game);}
+ if(e.repeat)return;if(code===bind('shoulder')&&settings.perspective==='tpp'){settings.shoulder*=-1;saveSettings();say(settings.shoulder<0?'LEFT SHOULDER':'RIGHT SHOULDER');}if(code===bind('perspective'))setPerspective(settings.perspective==='fpp'?'tpp':'fpp','KeyN');if(/^Digit[1-6]$/.test(code))switchWeapon(game,WEAPONS[Number(code.slice(-1))-1].id);if(code===bind('reload'))reload(game);if(code===bind('dash'))dash(game,movement());if(code===bind('heal'))heal(game);if(code===bind('smoke'))throwSmoke(game);if(code===bind('frag'))throwFrag(game);if(code===bind('molotov')&&game.duel)throwMolotov(game);if(code==='KeyB'&&game.training)refillTraining(game);if(code==='KeyB'&&game.combat)refillCombatTraining(game);if(code===bind('interact')){if(nearCombatExit(game)){finishCombatTraining(game);consumeEvents();updateHud();return;}const station=nearbyTrainingStation(game);if(station)openRange(station.id);else if(!nearbyObjective(game)&&nearbyBreaker(game)?.dark!==false)resupply(game);}
  if((code===bind('peekLeft')||code===bind('peekRight'))&&settings.peekMode==='toggle'){const side=code===bind('peekLeft')?-1:1;peekToggle=peekToggle===side?0:side;}consumeEvents();
 },{capture:true});
 window.addEventListener('keyup',e=>{keys.up(e);if(mode==='play'&&keyCode(e)){e.preventDefault();e.stopPropagation();}},{capture:true});
@@ -766,7 +776,7 @@ function frame(){
   }
  }
  if(mode!=='play'){medModel.visible=false;playerView.hide();}const showScope=mode==='play'&&!thirdPersonActive&&game.player.weapon==='marksman'&&aimBlend>.55&&!game.player.healing;$('scope-overlay').hidden=!showScope;$('crosshair').hidden=showScope;$('scope-overlay').classList.toggle('clear-scope',scopeClear);if(showScope){const swayScale=settings.reducedMotion?0:(game.player.crouching?1.4:3.6);$('scope-overlay').style.setProperty('--sway-x',`${Math.sin(time*1.5)*swayScale}px`);$('scope-overlay').style.setProperty('--sway-y',`${Math.cos(time*2.1)*swayScale*.75}px`);$('scope-label').textContent=`${currentWeapon(game).name} / ${scopeZoom}× OPTIC · SCROLL ZOOM · Y ${scopeClear?'FULL':'CLEAR'}`;}
- const animate=mode==='play'||mode==='menu'||mode==='opening'||mode==='help';if(animate){rotors.forEach(f=>f.rotation.z+=dt*3.5);dust.rotation.y=Math.sin(time*.02)*.015;}environment.update(time,camera,animate&&!settings.reducedMotion);
+ const animate=mode==='play'||mode==='menu'||mode==='opening'||mode==='help';if(animate){rotors.forEach(f=>f.rotation.z+=dt*3.5);dust.rotation.y=Math.sin(time*.02)*.015;}environment.update(time,camera,animate&&!settings.reducedMotion,game.liveGrid);
  syncBots(animate?dt:0);trainingTargets?.update(game,mode!=='menu'&&mode!=='opening'&&mode!=='help'&&!(mode==='settings'&&panelFrom==='menu'),camera);syncFieldProps();smokeView.update(game,settings.reducedMotion,!['menu','opening','help'].includes(mode)&&!(mode==='settings'&&panelFrom==='menu'));objectiveView.update(game,time,mode!=='menu'&&mode!=='opening'&&mode!=='help'&&!(mode==='settings'&&panelFrom==='menu'),camera);
  explosionView.update(mode==='play'?dt:0,camera);stampDebugPhase('worldAndAgentSync');
  muzzle.visible=mode==='play'&&!thirdPersonActive&&time<muzzleUntil;muzzleLight.intensity=muzzle.visible?2.6*flashScale('light',settings.reducedMotion):0;if(muzzle.visible){muzzleMesh.rotation.y=Math.random()*Math.PI;muzzleMesh.scale.setScalar((.85+Math.random()*.4)*flashScale('muzzle',settings.reducedMotion));muzzle.getWorldPosition(muzzleLight.position);}

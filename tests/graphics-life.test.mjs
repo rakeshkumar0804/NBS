@@ -155,13 +155,16 @@ test('duel grass tufts are scattered, not stacked at the origin',()=>{
  assert.ok(spread>15,'tufts cover the field: '+spread);
 });
 
-test('substation lighting is untouched by the ambience pass',()=>{
+test('substation is dusk-lit for Live Grid, still no ambience pass',()=>{
  const h=harness(),built=buildSubstation(h);
  assert.equal(h.scene.environment??null,null,'no env fill injected');
  assert.equal(named(h.scene,'ambience-sky'),null);
  assert.equal(named(h.scene,'ambience-motes'),null);
- assert.equal(built.sun.intensity,2.8);
+ assert.equal(built.sun.intensity,1.35,'dim dusk sun so a tripped sector reads');
+ assert.equal(h.scene.background.getHexString(),'2c3a49');
  assert.equal(built.sun.shadow.camera.left,-72);
+ assert.ok(named(h.scene,'breaker-lamp-west'),'west breaker lamp built');
+ assert.ok(named(h.scene,'sector-tint-east'),'east dark tint built');
 });
 
 test('local lighting keeps two slots and flickers within bounds',()=>{

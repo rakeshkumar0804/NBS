@@ -1,5 +1,5 @@
-import {enemyProfile,ENEMY_PROFILES} from './enemy-profiles.js?v=40.2';
-import {guardedFlash} from './flash-guard.js?v=40.2';
+import {enemyProfile,ENEMY_PROFILES} from './enemy-profiles.js?v=40.3';
+import {guardedFlash} from './flash-guard.js?v=40.3';
 
 // Original stylized human agents. Templates share their geometry and materials
 // across reinforcements; articulated limbs remain separate for live posing.
@@ -128,20 +128,38 @@ export function buildAgentModels({THREE,scene}){
  // All materials are normal depth-tested meshes — no wallhack, an enemy
  // behind cover stays hidden. Toggled per agent so switching touch/desktop
  // or Duel/story never leaves a stale glow.
+ // Appearance state combines the touch/Duel highlight with Live Grid
+ // darkness: an enemy standing in a dark sector is scaled toward
+ // near-black (bands hidden, no scale-up), even on touch, so tripping
+ // a breaker genuinely hurts the player's visibility. All variants are
+ // normal depth-tested materials — cover still hides the enemy.
+ function ensureMats(agent){
+  if(agent.originalMats)return;
+  agent.highlightMats=new Map();agent.dimMats=new Map();agent.darkHighlightMats=new Map();agent.originalMats=new Map();
+  agent.root.traverse(o=>{if(o.isMesh&&o.material&&o.material.isMeshStandardMaterial&&!agent.bands.includes(o)){
+   agent.originalMats.set(o,o.material);
+   if(!agent.highlightMats.has(o.material.uuid)){
+    const lit=o.material.clone();lit.emissive=new THREE.Color('#ff6a00');materials.add(lit);agent.highlightMats.set(o.material.uuid,lit);
+    const dim=o.material.clone();dim.color.copy(o.material.color).multiplyScalar(.30);dim.emissive=new THREE.Color('#000000');dim.emissiveIntensity=0;materials.add(dim);agent.dimMats.set(o.material.uuid,dim);
+    const darkLit=o.material.clone();darkLit.color.copy(o.material.color).multiplyScalar(.45);darkLit.emissive=new THREE.Color('#ff6a00');darkLit.emissiveIntensity=.10;materials.add(darkLit);agent.darkHighlightMats.set(o.material.uuid,darkLit);
+   }}});
+ }
+ function applyAppearance(agent){
+  const on=agent.highlightOn,dark=agent.darkSector,intensity=agent.highlightIntensity;
+  for(const band of agent.bands)band.visible=on&&!dark&&(!band.name.startsWith('duel-outline')||intensity>=.3);
+  agent.root.scale.setScalar(agent.baseScale*(on&&!dark?(intensity>=.3?1.08:1.04):1));
+  if(!on&&!dark){if(agent.originalMats)for(const[o,original]of agent.originalMats)o.material=original;return;}
+  ensureMats(agent);
+  const set=dark?(on?agent.darkHighlightMats:agent.dimMats):agent.highlightMats;
+  for(const[o,original]of agent.originalMats){const m=set.get(original.uuid);if(on&&!dark)m.emissiveIntensity=intensity;o.material=m;}
+ }
  function setHighlight(agent,on,intensity){
   if(agent.highlightOn===on&&agent.highlightIntensity===intensity)return;
-  agent.highlightOn=on;agent.highlightIntensity=intensity;
-  for(const band of agent.bands)band.visible=on&&(!band.name.startsWith('duel-outline')||intensity>=.3);
-  agent.root.scale.setScalar(agent.baseScale*(on?(intensity>=.3?1.08:1.04):1));
-  if(on){
-   if(!agent.highlightMats){agent.highlightMats=new Map();agent.originalMats=new Map();
-    agent.root.traverse(o=>{if(o.isMesh&&o.material&&o.material.isMeshStandardMaterial&&!agent.bands.includes(o)){
-     agent.originalMats.set(o,o.material);
-     if(!agent.highlightMats.has(o.material.uuid)){const m=o.material.clone();m.emissive=new THREE.Color('#ff6a00');materials.add(m);agent.highlightMats.set(o.material.uuid,m);}}});}
-   for(const[o,original]of agent.originalMats){const m=agent.highlightMats.get(original.uuid);m.emissiveIntensity=intensity;o.material=m;}
-  }else if(agent.originalMats){
-   for(const[o,original]of agent.originalMats)o.material=original;
-  }
+  agent.highlightOn=on;agent.highlightIntensity=intensity;applyAppearance(agent);
+ }
+ function setDark(agent,on){
+  if(agent.darkSector===on)return;
+  agent.darkSector=on;applyAppearance(agent);
  }
  function create(e){
   const root=(templates.get(e.role)||templates.get('rifleman')).clone(true);scene.add(root);live.add(root);
@@ -166,7 +184,7 @@ export function buildAgentModels({THREE,scene}){
    bands.push(block(knee,duelBandMat,sign*.09,-.16,0,.05,.34,.18,'duel-outline-shin-'+side));
   }
   for(const band of bands)band.visible=false;
-  const get=name=>root.getObjectByName(name),agent={root,rig:get('rig'),upper:get('upper'),hips:get('hips'),head:get('head'),pose:get('pose'),weapon:get('weapon'),magazine:get('magazine'),fire:get('fire'),indicator:get('indicator'),leftHand:get('left-hand'),leftArm:get('left-forearm'),leftUpper:get('left-upper-arm'),legs:[get('left-thigh'),get('right-thigh')],knees:[get('left-knee'),get('right-knee')],fireUntil:0,yaw:e.yaw,gait:0,posePitch:0,poseRoll:0,flinch:0,flinchVel:0,prevHit:0,leanF:0,leanS:0,prevVx:0,prevVz:0,idle:{breath:0,sway:0,weightShift:0,scan:0,headTilt:0},flinchPose:{pitch:0,roll:0,headPitch:0,headRoll:0,armDrop:0,drop:0},death:{fall:0,roll:0,pitch:0,drop:0,knee:0,armDrop:0,headLoll:0,visible:true},bands,baseScale:root.scale.x,highlightOn:false,highlightIntensity:0,highlightMats:null,originalMats:null};
+  const get=name=>root.getObjectByName(name),agent={root,rig:get('rig'),upper:get('upper'),hips:get('hips'),head:get('head'),pose:get('pose'),weapon:get('weapon'),magazine:get('magazine'),fire:get('fire'),indicator:get('indicator'),leftHand:get('left-hand'),leftArm:get('left-forearm'),leftUpper:get('left-upper-arm'),legs:[get('left-thigh'),get('right-thigh')],knees:[get('left-knee'),get('right-knee')],fireUntil:0,yaw:e.yaw,gait:0,posePitch:0,poseRoll:0,flinch:0,flinchVel:0,prevHit:0,leanF:0,leanS:0,prevVx:0,prevVz:0,idle:{breath:0,sway:0,weightShift:0,scan:0,headTilt:0},flinchPose:{pitch:0,roll:0,headPitch:0,headRoll:0,armDrop:0,drop:0},death:{fall:0,roll:0,pitch:0,drop:0,knee:0,armDrop:0,headLoll:0,visible:true},bands,baseScale:root.scale.x,highlightOn:false,highlightIntensity:0,darkSector:false,darkFlashUntil:0,highlightMats:null,dimMats:null,darkHighlightMats:null,originalMats:null};
   root.rotation.y=e.yaw;if(e.duelOpponent)setHighlight(agent,true,.52);return agent;
  }
  return {
@@ -175,6 +193,7 @@ export function buildAgentModels({THREE,scene}){
   update(b,e,dt,time,camera,reducedMotion=false,highlight=false){
    // Duel opponent keeps its stronger rim; touch play gets a lighter one.
    if(e.duelOpponent)setHighlight(b,true,.52);else setHighlight(b,!!highlight,.22);
+   setDark(b,!!b.darkSector);
    b.root.position.set(e.x+Math.cos(e.yaw)*(e.peek||0),e.y,e.z-Math.sin(e.yaw)*(e.peek||0));const turn=Math.atan2(Math.sin(e.yaw-b.yaw),Math.cos(e.yaw-b.yaw));b.yaw+=turn*(1-Math.exp(-dt*14));b.root.rotation.y=b.yaw;
    if(e.hp<=0){
     const d=deathPose(e.deadFor,e.id,b.death);
@@ -231,7 +250,7 @@ export function buildAgentModels({THREE,scene}){
    b.head.rotation.y=(loading?-.10:e.ads?.12:0)+idle.scan-flinch.headRoll*.4;
    b.head.rotation.x=(loading?.10:e.ads?.16-(e.aimPitch||0)*.25:-(e.aimPitch||0)*.25)+flinch.headPitch+(staggered?.16:0);
    b.head.rotation.z=idle.headTilt+flinch.headRoll;
-   flashMat.opacity=guardedFlash('muzzle',.92,reducedMotion);b.fire.visible=time<b.fireUntil;b.indicator.visible=e.state==='aiming'||e.deploy>0;b.indicator.lookAt(camera.position);b.indicator.scale.setScalar(.80+Math.min(1,e.aim||0)*.45);
+   flashMat.opacity=guardedFlash('muzzle',.92,reducedMotion);b.fire.visible=time<b.fireUntil;const darkFlash=time<(b.darkFlashUntil||0);b.fire.scale.setScalar(darkFlash?2.8:1);b.indicator.visible=e.state==='aiming'||e.deploy>0||darkFlash;b.indicator.lookAt(camera.position);b.indicator.scale.setScalar(.80+Math.min(1,e.aim||0)*.45);
   },
   prepare(renderer,camera){for(const root of templates.values())scene.add(root);const ready=renderer.compileAsync(scene,camera);for(const root of templates.values())scene.remove(root);return ready;},
   dispose(){for(const root of live)scene.remove(root);live.clear();for(const g of geometries)g.dispose();for(const m of materials)m.dispose();}

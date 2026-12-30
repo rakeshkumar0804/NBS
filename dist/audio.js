@@ -1,4 +1,4 @@
-import {spatialMix} from './combat-feel.js?v=40.2';
+import {spatialMix} from './combat-feel.js?v=40.3';
 // A layered impulse: broadband crack, low body, mechanical action and short reflections.
 // Pure PCM generation keeps the weapon voice testable without an audio device.
 const shotProfiles={
@@ -165,6 +165,11 @@ export class CombatAudio {
   if(name==='loaded'){this.noise(t,.08,.21,3400,b,'bandpass');tone(510,.055,.08,'square',295);}
   if(name==='step'){const sand=position?.surface==='sand',metal=position?.surface==='metal';this.noise(t,sand?.10:.065,sand?.095:.082,sand?1800:metal?1500:620,b,metal?'bandpass':'lowpass');tone(metal?165:78,.065,metal?.065:.062,'sine',metal?95:42);}
   if(name==='dash'){this.noise(t,.3,.17,1400,b,'bandpass');tone(160,.2,.08,'sawtooth',45);}
+  if(name==='breaker'||name==='breakerReset'){const bus=position&&Number.isFinite(position.distance)?this.spatialBus(position):b,reset=name==='breakerReset';
+   this.noise(t,reset?.08:.12,reset?.18:.30,reset?700:420,bus,'lowpass');
+   this.oscillator(reset?120:96,t,reset?.2:.28,'sine',reset?.2:.3,bus,reset?70:38);
+   if(reset)this.oscillator(660,t+.1,.12,'triangle',.08,bus);
+   else{this.oscillator(1400,t+.02,.05,'square',.06,bus,700);this.noise(t+.09,.18,.16,240,bus,'lowpass');}}
   if(name==='pickup'){tone(660,.1,.12);this.oscillator(990,t+.08,.13,'triangle',.1,b);}
   if(name==='round'){for(let i=0;i<3;i++)this.oscillator([220,330,440][i],t+i*.13,.2,'triangle',.14,b);}
   if(name==='won'){for(let i=0;i<5;i++)this.oscillator([293.66,349.23,440,587.33,880][i],t+i*.12,.5,'triangle',.13,b);}
