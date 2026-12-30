@@ -1,5 +1,6 @@
-import {enemyProfile,ENEMY_PROFILES} from './enemy-profiles.js?v=41.2';
-import {guardedFlash} from './flash-guard.js?v=41.2';
+import {enemyProfile,ENEMY_PROFILES} from './enemy-profiles.js?v=41.3';
+import {guardedFlash} from './flash-guard.js?v=41.3';
+import {buildCharacterGear,lookFor} from './character-models.js?v=41.3';
 
 // Original stylized human agents. Templates share their geometry and materials
 // across reinforcements; articulated limbs remain separate for live posing.
@@ -148,7 +149,8 @@ export function buildAgentModels({THREE,scene}){
  function applyAppearance(agent){
   const on=agent.highlightOn,dark=agent.darkSector,intensity=agent.highlightIntensity;
   for(const band of agent.bands)band.visible=on&&!dark&&(!band.name.startsWith('duel-outline')||intensity>=.3);
-  agent.root.scale.setScalar(agent.baseScale*(on&&!dark?(intensity>=.3?1.08:1.04):1));
+  const look=lookFor(agent.characterLook||'operator'),grow=on&&!dark?(intensity>=.3?1.08:1.04):1;
+  agent.root.scale.set(agent.baseScale*look.width*grow,agent.baseScale*grow,agent.baseScale*look.depth*grow);
   if(!on&&!dark){if(agent.originalMats)for(const[o,original]of agent.originalMats)o.material=original;return;}
   ensureMats(agent);
   const set=dark?(on?agent.darkHighlightMats:agent.dimMats):agent.highlightMats;
@@ -189,13 +191,26 @@ export function buildAgentModels({THREE,scene}){
   for(const band of bands)band.visible=false;
   const eyeGlow=[-.062,.062].map(x=>block(head,eyeGlowMat,x,.038,-.145,.03,.014,.01,'eye-glow'));
   for(const eye of eyeGlow)eye.visible=false;
-  const get=name=>root.getObjectByName(name),agent={root,rig:get('rig'),upper:get('upper'),hips:get('hips'),head:get('head'),pose:get('pose'),weapon:get('weapon'),magazine:get('magazine'),fire:get('fire'),indicator:get('indicator'),leftHand:get('left-hand'),leftArm:get('left-forearm'),leftUpper:get('left-upper-arm'),legs:[get('left-thigh'),get('right-thigh')],knees:[get('left-knee'),get('right-knee')],fireUntil:0,yaw:e.yaw,gait:0,posePitch:0,poseRoll:0,flinch:0,flinchVel:0,prevHit:0,leanF:0,leanS:0,prevVx:0,prevVz:0,idle:{breath:0,sway:0,weightShift:0,scan:0,headTilt:0},flinchPose:{pitch:0,roll:0,headPitch:0,headRoll:0,armDrop:0,drop:0},death:{fall:0,roll:0,pitch:0,drop:0,knee:0,armDrop:0,headLoll:0,visible:true},bands,baseScale:root.scale.x,highlightOn:false,highlightIntensity:0,darkSector:false,eyeGlow,darkFlashUntil:0,highlightMats:null,dimMats:null,darkHighlightMats:null,originalMats:null};
+  const get=name=>root.getObjectByName(name),agent={root,rig:get('rig'),upper:get('upper'),hips:get('hips'),head:get('head'),pose:get('pose'),weapon:get('weapon'),magazine:get('magazine'),fire:get('fire'),indicator:get('indicator'),leftHand:get('left-hand'),leftArm:get('left-forearm'),leftUpper:get('left-upper-arm'),legs:[get('left-thigh'),get('right-thigh')],knees:[get('left-knee'),get('right-knee')],fireUntil:0,yaw:e.yaw,gait:0,posePitch:0,poseRoll:0,flinch:0,flinchVel:0,prevHit:0,leanF:0,leanS:0,prevVx:0,prevVz:0,idle:{breath:0,sway:0,weightShift:0,scan:0,headTilt:0},flinchPose:{pitch:0,roll:0,headPitch:0,headRoll:0,armDrop:0,drop:0},death:{fall:0,roll:0,pitch:0,drop:0,knee:0,armDrop:0,headLoll:0,visible:true},bands,baseScale:root.scale.x,highlightOn:false,highlightIntensity:0,darkSector:false,eyeGlow,darkFlashUntil:0,highlightMats:null,dimMats:null,darkHighlightMats:null,originalMats:null,characterLook:null,gearGroup:null};
   root.rotation.y=e.yaw;if(e.duelOpponent)setHighlight(agent,true,.52);return agent;
  }
  return {
   create,
   remove(agent){scene.remove(agent.root);live.delete(agent.root);},
   update(b,e,dt,time,camera,reducedMotion=false,highlight=false){
+   // Character identity: signature gear + build, so a WREN/HUSH/VOLT/
+   // BRICK enemy reads apart from Operator at a glance.
+   const lookId=e.character&&e.character!=='operator'?e.character:null;
+   if(b.characterLook!==lookId){
+    b.characterLook=lookId;
+    if(b.gearGroup){b.root.remove(b.gearGroup);b.gearGroup=null;}
+    if(lookId){b.gearGroup=buildCharacterGear(THREE,lookId);b.root.add(b.gearGroup);}
+    const look=lookFor(lookId||'operator');
+    b.baseScale=(e.role==='juggernaut'?1.16:1)*look.height/1.8;
+    b.root.scale.set(b.baseScale*look.width,b.baseScale,b.baseScale*look.depth);
+    b.originalMats=null;b.highlightMats=null;b.dimMats=null;b.darkHighlightMats=null;
+    applyAppearance(b);
+   }
    // Duel opponent keeps its stronger rim; touch play gets a lighter one.
    if(e.duelOpponent)setHighlight(b,true,.52);else setHighlight(b,!!highlight,.22);
    setDark(b,!!b.darkSector);

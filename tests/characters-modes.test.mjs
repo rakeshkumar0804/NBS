@@ -28,7 +28,7 @@ test('mode gating: frontline/daily/wave/duel in, campaign/story/practice/trainin
   assert.equal(g.char.locked,true,'locked at start');
   assert.equal(g.player.character,'wren');
  }
- // Rakesh's Citadel video (v41.2): VOLT + 80 HP leaked into a
+ // Rakesh's Citadel video (v41.3): VOLT + 80 HP leaked into a
  // campaign mission. Campaign and Story both play Operator-only.
  for(const runMode of ['campaign','story']){
   const g=E.createGame({runMode,seed:11,duelCharacter:'volt'});
@@ -233,12 +233,14 @@ test('frontline chain keeps the locked pick on the next mission',()=>{
  assert.equal(g.char.ability.cooldownLeft,0,'ability refreshed per mission');
 });
 
-test('lobby pick wiring: cards for Endless only, never Missions/Story, shared save',()=>{
+test('lobby pick wiring: showcase always visible, pick applies Duel/Endless, shared save',()=>{
  const html=read('dist/index.html'),lobby=read('dist/lobby.js'),game=read('dist/game.js');
  assert.match(html,/id="lobby-characters"/);
- assert.match(html,/id="lobby-character-wrap" hidden/);
- assert.match(lobby,/charWrap\.hidden=!frontline/,
-  'pick shows for Endless/Daily/Wave only (Missions and Story excluded)');
+ assert.match(html,/id="lobby-character-canvas"/,'rotating 3D character showcase in the lobby');
+ assert.match(lobby,/charWrap\.hidden=false/,
+  'characters visible in the lobby in every mode');
+ assert.match(game,/Missions and Story play as Operator/,
+  'detail line states where the pick applies');
  assert.match(game,/buildCharacterCards\(lobbyCharacters,\{compact:true/,
   'lobby reuses the Duel character cards');
  assert.match(game,/settings\.duelCharacter=id;saveSettings\(\);renderMenu\(\)/,

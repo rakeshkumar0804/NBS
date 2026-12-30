@@ -6,9 +6,9 @@
 // Step 5 reuses the same character cards in the lobby for Missions and
 // Endless/Daily/Wave (compact variant: name + ability, detail line
 // underneath), so both pickers always show identical numbers.
-import {WEAPONS} from './operations.js?v=41.2';
-import {DUEL,DUEL_PRIMARIES} from './duel.js?v=41.2';
-import {CHARACTERS,CHARACTER_IDS,characterLine,deathCauseLabel} from './characters.js?v=41.2';
+import {WEAPONS} from './operations.js?v=41.3';
+import {DUEL,DUEL_PRIMARIES} from './duel.js?v=41.3';
+import {CHARACTERS,CHARACTER_IDS,characterLine,deathCauseLabel} from './characters.js?v=41.3';
 const $=id=>document.getElementById(id);
 const clock=s=>{s=Math.max(0,Math.ceil(s));return Math.floor(s/60)+':'+String(s%60).padStart(2,'0');};
 
@@ -50,7 +50,7 @@ export function createDuelUI({getGame,getMode,onChoose,onChooseCharacter,onResum
   b.onclick=()=>onChoose(id);
   return b;
  }));
- buildCharacterCards(chars,{onPick:onChooseCharacter,tryHref:id=>`?map=training&return=district&char=${id}&play=1&v=41.2`});
+ buildCharacterCards(chars,{onPick:onChooseCharacter,tryHref:id=>`?map=training&return=district&char=${id}&play=1&v=41.3`});
  $('duel-resume').onclick=onResume;
  $('duel-rematch').onclick=onRematch;
  $('duel-title').onclick=onTitle;

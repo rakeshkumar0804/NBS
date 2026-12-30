@@ -30,7 +30,7 @@ Gameplay rules are separated from browser rendering, so navigation, combat, obje
 | --- | --- | --- |
 | Simulation | `dist/engine.js`, `dist/operations.js`, `dist/combat-feel.js` | Movement, collision, enemy behavior, weapon state, damage, difficulty, mission progression |
 | World data | `dist/world.js`, `dist/map-catalog.js`, `dist/world-*.js` | Map geometry, spawns, ramps, supply caches, routes |
-| Game modes | `dist/objectives.js`, `dist/story.js`, `dist/frontline.js`, `dist/training.js`, `dist/duel.js`, `dist/characters.js`, `dist/molotov.js`, `dist/live-grid.js` | Objective rules, checkpoints, endless encounters, drills, 1v1 duel rounds/zone/utility AI, characters in Duel and Endless/Daily/Wave — Operator, WREN ping, HUSH silent steps, VOLT shock trap/grid trigger, BRICK frontal shield; Missions and Story stay Operator-only, squad AI draws are capped at two ability enemies alive, Substation Live Grid breakers, electric floor and blackout, Classic mode toggle (Live Grid + abilities off), per-character win/loss records, death-cause reporting |
+| Game modes | `dist/objectives.js`, `dist/story.js`, `dist/frontline.js`, `dist/training.js`, `dist/duel.js`, `dist/characters.js`, `dist/molotov.js`, `dist/live-grid.js` | Objective rules, checkpoints, endless encounters, drills, 1v1 duel rounds/zone/utility AI, characters in Duel and Endless/Daily/Wave — Operator, WREN ping, HUSH silent steps, VOLT shock trap/grid trigger, BRICK frontal shield; Missions and Story stay Operator-only, squad AI draws are capped at two ability enemies alive, Substation Live Grid breakers, electric floor and blackout, Classic mode toggle (Live Grid + abilities off), per-character win/loss records, death-cause reporting, five distinct procedural character designs (female WREN/HUSH, bulky BRICK) with a rotating lobby showcase |
 | Rendering | `dist/level.js`, `dist/weapons-view.js`, `dist/agents-view.js`, `dist/player-view.js`, `dist/ambience.js` | Procedural environments, animated weapons and opponents, effects, third-person operator whose hands IK-grip the held weapon in every pose |
 | Interface | `dist/game.js`, `dist/lobby.js`, `dist/opening.js` | Input, lifecycle, lobby, HUD, menus, local persistence |
 | Progression | `dist/progression.js` | XP/levels, cosmetic badges, daily streak/reward, local profile |
@@ -62,7 +62,7 @@ npm run check
 npm test
 ```
 
-No dependency installation needed. The suite has **504 passing automated tests** plus a source check (module syntax, relative imports, interface IDs, duplicate HTML IDs). Coverage includes weapon cadence and reload interruption, enemy perception and cover behavior, reachable spawns and full campaign progression, story checkpoints, lobby routing, and bounded render resources.
+No dependency installation needed. The suite has **508 passing automated tests** plus a source check (module syntax, relative imports, interface IDs, duplicate HTML IDs). Coverage includes weapon cadence and reload interruption, enemy perception and cover behavior, reachable spawns and full campaign progression, story checkpoints, lobby routing, and bounded render resources.
 
 Focused traversal checks:
 

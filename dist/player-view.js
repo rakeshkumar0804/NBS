@@ -1,5 +1,6 @@
 import * as THREE from './vendor/three.module.js';
-import {buildWeaponModels} from './weapons-view.js?v=41.2';
+import {buildWeaponModels} from './weapons-view.js?v=41.3';
+import {buildCharacterGear,lookFor} from './character-models.js?v=41.3';
 // GLTFLoader + MeshoptDecoder are dynamically imported inside
 // loadRiggedOperator() so ~190KB of loader code stays off the
 // title-screen critical path; the model itself is already deferred.
@@ -522,6 +523,44 @@ export function buildPlayerView({THREE,scene,agents,muzzleMat,renderer,camera}){
  let active=guns.get('rifle'),fireUntil=0;
  const riggedLoadStarted=typeof performance!=='undefined'?performance.now():0;const rigged={root:new THREE.Group(),ready:false,prewarmed:false,prewarmMs:0,mixer:null,lowerActions:{},upperActions:{},actionWeights:new Map(),weaponMount:null,body:null,leftHand:null,rightHand:null,handDriven:false,parts:[],animationSource:'none',loadError:null,debugMetrics:null};
  rigged.root.name='player-rigged-operator';rigged.root.visible=false;scene.add(rigged.root);
+ // Distinct character look: signature gear overlay + proportions +
+ // palette, rebuilt only when the picked character changes.
+ let currentCharacter=null,gearGroup=null,bodyBaseScale=1;
+ const paletteCache=new Map();
+ function applyCharacterLook(id){
+  const look=lookFor(id);
+  if(currentCharacter===look.id)return;currentCharacter=look.id;
+  if(gearGroup){rigged.root.remove(gearGroup);agent.root.remove(gearGroup);}
+  gearGroup=buildCharacterGear(THREE,look.id);
+  (rigged.ready?rigged.root:agent.root).add(gearGroup);
+  if(rigged.body)rigged.body.scale.set(bodyBaseScale*look.width,bodyBaseScale*look.height/1.8,bodyBaseScale*look.depth);
+  if(rigged.body)rigged.body.traverse(o=>{
+   if(!o.isMesh||!o.material)return;
+   const wasArray=Array.isArray(o.material),mats=wasArray?o.material:[o.material];
+   const labels=(o.name+' '+mats.map(m=>m?.name||'').join(' ')).toLowerCase();
+   const color=/patch|insignia|elements/.test(labels)?look.accent
+    :/armor|vest|carrier|plate/.test(labels)?look.vest
+    :/fabric|clothes|jacket|shirt|sleeve|uniform/.test(labels)?look.outfit
+    :/trouser|pants|boot|glove|belt|pack|bag/.test(labels)?look.pants:null;
+   if(!color)return;
+   const styled=mats.map(m=>{if(!m)return m;const k=m.uuid+':'+look.id;
+    if(!paletteCache.has(k)){const c=m.clone();if(c.color)c.color.set(color);paletteCache.set(k,c);}
+    return paletteCache.get(k);});
+   o.material=wasArray?styled:styled[0];
+  });
+ }
+ // Weapon-attached grip hands: glove shells sitting exactly on the
+ // trigger grip and support point, so the gun is visibly held even
+ // where the rigged hand mesh ends short of the grip.
+ const gripHands=new THREE.Group();gripHands.name='tpp-grip-hands';
+ const gloveMat=new THREE.MeshStandardMaterial({color:'#202c27',roughness:.95});
+ const makeGripHand=name=>{const h=new THREE.Group();h.name=name;
+  const palm=new THREE.Mesh(new THREE.SphereGeometry(1,14,10),gloveMat);palm.scale.set(.052,.062,.058);h.add(palm);
+  for(let i=0;i<4;i++){const f=new THREE.Mesh(new THREE.CapsuleGeometry(.011,.035,3,8),gloveMat);
+   f.position.set(-.03+i*.02,-.045,-.035);f.rotation.x=.7;h.add(f);}
+  h.traverse(o=>{if(o.isMesh){o.castShadow=true;o.frustumCulled=false;}});gripHands.add(h);return h;};
+ const triggerHand=makeGripHand('trigger-grip-hand'),supportHand=makeGripHand('support-grip-hand');
+ applyCharacterLook('operator');
  const assetRoot=new URL('./assets/characters/',import.meta.url);
 
  function createRiggedActions(body,clips){
@@ -576,8 +615,8 @@ export function buildPlayerView({THREE,scene,agents,muzzleMat,renderer,camera}){
   let source=null,bodyScene=null;
   try{
    const [{GLTFLoader},{MeshoptDecoder}]=await Promise.all([
-    import('./vendor/GLTFLoader.js?v=41.2'),
-    import('./vendor/meshopt_decoder.module.js?v=41.2')
+    import('./vendor/GLTFLoader.js?v=41.3'),
+    import('./vendor/meshopt_decoder.module.js?v=41.3')
    ]);
    const loader=new GLTFLoader();loader.setMeshoptDecoder(MeshoptDecoder);
    // Use the complete soldier with its own native animation rig. The separate
@@ -620,10 +659,13 @@ export function buildPlayerView({THREE,scene,agents,muzzleMat,renderer,camera}){
    rigged.mixer.setTime(0);
    const missingActions=['idle','walk','run','jump'].filter(name=>!rigged.lowerActions[name]);
    if(missingActions.length)throw new Error('Soldier model is missing required locomotion clips: '+missingActions.join(', '));
+   bodyBaseScale=rigged.body.scale.x;
+   if(gearGroup&&gearGroup.parent!==rigged.root){gearGroup.parent?.remove(gearGroup);rigged.root.add(gearGroup);}
+   const keepCharacter=currentCharacter;currentCharacter=null;applyCharacterLook(keepCharacter||'operator');
    rigged.weaponMount=new THREE.Group();
    rigged.weaponMount.name='operator-weapon-mount';
    rigged.weaponMount.position.set(0,1.30,0);
-   rigged.root.add(rigged.weaponMount);
+   rigged.root.add(rigged.weaponMount);rigged.weaponMount.add(gripHands);
    for(const [id,model]of guns.entries()){
     const pose=TPP_WEAPON_POSE[id]||TPP_WEAPON_POSE.rifle;
     model.root.position.set(...pose.pos);
@@ -744,12 +786,23 @@ export function buildPlayerView({THREE,scene,agents,muzzleMat,renderer,camera}){
     // Gun sits forward at the shoulder; both arms IK onto its grips so the
     // hands actually hold it in every pose. Reload frees the left hand.
     const crouchDrop=Math.max(0,1.64-(p.eye||1.64))*.48;
+    applyCharacterLook(p.character||'operator');
+    if(gearGroup)gearGroup.position.y=-crouchDrop;
     const spec=placeTppWeapon(THREE,rigged.weaponMount,w.id,{ads:firingReady,sprinting:p.sprinting&&!firingReady,pitch:p.pitch,peek:p.peek,lean:p.lean,crouchDrop});
     rigged.root.updateMatrixWorld(true);
-    solveArmIK(THREE,rigged.rightArm,rigged.rightFore,rigged.rightHand,gripWorldPoint(THREE,rigged.weaponMount,spec,spec.grip));
-    if(!(p.reload>0))solveArmIK(THREE,rigged.leftArm,rigged.leftFore,rigged.leftHand,gripWorldPoint(THREE,rigged.weaponMount,spec,spec.support));
+    // Two IK passes: the first swings the arm, the second settles the
+    // hand bone onto the grip after the elbow pole moves.
+    for(let pass=0;pass<2;pass++){
+     solveArmIK(THREE,rigged.rightArm,rigged.rightFore,rigged.rightHand,gripWorldPoint(THREE,rigged.weaponMount,spec,spec.grip));
+     if(!(p.reload>0))solveArmIK(THREE,rigged.leftArm,rigged.leftFore,rigged.leftHand,gripWorldPoint(THREE,rigged.weaponMount,spec,spec.support));
+    }
+    triggerHand.position.set(spec.grip[0]*spec.scale,spec.grip[1]*spec.scale,spec.grip[2]*spec.scale);
+    supportHand.position.set(spec.support[0]*spec.scale,spec.support[1]*spec.scale,spec.support[2]*spec.scale);
+    triggerHand.visible=supportHand.visible=!p.healing;
+    supportHand.visible=supportHand.visible&&!(p.reload>0);
 
    }else{
+    applyCharacterLook(p.character||'operator');
     rigged.root.visible=false;agent.root.visible=true;
     agents.update(agent,{...p,id:0,role:'rifleman',state:'active',stance:Math.max(0,(1.64-p.eye)/.4),reloadTime:p.reload,reloadTotal:p.reloadTotal,aimPitch:p.pitch,hit:0},dt,time,camera,reducedMotion);
     agent.root.rotation.y=p.yaw;agent.upper.rotation.z=-p.lean*.18;agent.upper.position.x=(p.peek||0)*.18;
