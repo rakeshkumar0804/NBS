@@ -1,6 +1,6 @@
 import * as THREE from './vendor/three.module.js';
-import {buildWeaponModels} from './weapons-view.js?v=41.4';
-import {buildCharacterGear,lookFor} from './character-models.js?v=41.4';
+import {buildWeaponModels} from './weapons-view.js?v=41.5';
+import {buildCharacterGear,attachCharacterGear,detachCharacterGear,lookFor} from './character-models.js?v=41.5';
 // GLTFLoader + MeshoptDecoder are dynamically imported inside
 // loadRiggedOperator() so ~190KB of loader code stays off the
 // title-screen critical path; the model itself is already deferred.
@@ -530,15 +530,19 @@ export function buildPlayerView({THREE,scene,agents,muzzleMat,renderer,camera}){
  function applyCharacterLook(id){
   const look=lookFor(id);
   if(currentCharacter===look.id)return;currentCharacter=look.id;
-  if(gearGroup){rigged.root.remove(gearGroup);agent.root.remove(gearGroup);}
+  if(gearGroup)detachCharacterGear(gearGroup);
   gearGroup=buildCharacterGear(THREE,look.id);
-  (rigged.ready?rigged.root:agent.root).add(gearGroup);
+  if(rigged.ready)rigged.root.add(gearGroup);
+  else attachCharacterGear(gearGroup,{body:agent.upper,head:agent.head});
+  gloveMat.color.set(look.id==='volt'?'#d9a51f':'#202c27');
   if(rigged.body)rigged.body.scale.set(bodyBaseScale*look.width,bodyBaseScale*look.height/1.8,bodyBaseScale*look.depth);
   if(rigged.body)rigged.body.traverse(o=>{
    if(!o.isMesh||!o.material)return;
    const wasArray=Array.isArray(o.material),mats=wasArray?o.material:[o.material];
    const labels=(o.name+' '+mats.map(m=>m?.name||'').join(' ')).toLowerCase();
-   const color=/patch|insignia|elements/.test(labels)?look.accent
+   const color=/skin|face|hand|head/.test(labels)?look.skin
+    :/hair/.test(labels)?look.hair
+    :/patch|insignia|elements/.test(labels)?look.accent
     :/armor|vest|carrier|plate/.test(labels)?look.vest
     :/fabric|clothes|jacket|shirt|sleeve|uniform/.test(labels)?look.outfit
     :/trouser|pants|boot|glove|belt|pack|bag/.test(labels)?look.pants:null;
@@ -615,8 +619,8 @@ export function buildPlayerView({THREE,scene,agents,muzzleMat,renderer,camera}){
   let source=null,bodyScene=null;
   try{
    const [{GLTFLoader},{MeshoptDecoder}]=await Promise.all([
-    import('./vendor/GLTFLoader.js?v=41.4'),
-    import('./vendor/meshopt_decoder.module.js?v=41.4')
+    import('./vendor/GLTFLoader.js?v=41.5'),
+    import('./vendor/meshopt_decoder.module.js?v=41.5')
    ]);
    const loader=new GLTFLoader();loader.setMeshoptDecoder(MeshoptDecoder);
    // Use the complete soldier with its own native animation rig. The separate
@@ -660,7 +664,7 @@ export function buildPlayerView({THREE,scene,agents,muzzleMat,renderer,camera}){
    const missingActions=['idle','walk','run','jump'].filter(name=>!rigged.lowerActions[name]);
    if(missingActions.length)throw new Error('Soldier model is missing required locomotion clips: '+missingActions.join(', '));
    bodyBaseScale=rigged.body.scale.x;
-   if(gearGroup&&gearGroup.parent!==rigged.root){gearGroup.parent?.remove(gearGroup);rigged.root.add(gearGroup);}
+   if(gearGroup&&gearGroup.parent!==rigged.root){detachCharacterGear(gearGroup);rigged.root.add(gearGroup);}
    const keepCharacter=currentCharacter;currentCharacter=null;applyCharacterLook(keepCharacter||'operator');
    rigged.weaponMount=new THREE.Group();
    rigged.weaponMount.name='operator-weapon-mount';

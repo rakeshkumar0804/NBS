@@ -1,6 +1,6 @@
-import {enemyProfile,ENEMY_PROFILES} from './enemy-profiles.js?v=41.4';
-import {guardedFlash} from './flash-guard.js?v=41.4';
-import {buildCharacterGear,lookFor} from './character-models.js?v=41.4';
+import {enemyProfile,ENEMY_PROFILES} from './enemy-profiles.js?v=41.5';
+import {guardedFlash} from './flash-guard.js?v=41.5';
+import {buildCharacterGear,attachCharacterGear,detachCharacterGear,lookFor} from './character-models.js?v=41.5';
 
 // Original stylized human agents. Templates share their geometry and materials
 // across reinforcements; articulated limbs remain separate for live posing.
@@ -203,8 +203,11 @@ export function buildAgentModels({THREE,scene}){
    const lookId=e.character&&e.character!=='operator'?e.character:null;
    if(b.characterLook!==lookId){
     b.characterLook=lookId;
-    if(b.gearGroup){b.root.remove(b.gearGroup);b.gearGroup=null;}
-    if(lookId){b.gearGroup=buildCharacterGear(THREE,lookId);b.root.add(b.gearGroup);}
+    if(b.gearGroup){detachCharacterGear(b.gearGroup);b.gearGroup=null;}
+    if(lookId){b.gearGroup=buildCharacterGear(THREE,lookId);
+     // Body half rides the animated upper body, head half the scanning
+     // head — the overlay can no longer float while the agent crouches.
+     attachCharacterGear(b.gearGroup,{body:b.upper,head:b.head});}
     const look=lookFor(lookId||'operator');
     b.baseScale=(e.role==='juggernaut'?1.16:1)*look.height/1.8;
     b.root.scale.set(b.baseScale*look.width,b.baseScale,b.baseScale*look.depth);
