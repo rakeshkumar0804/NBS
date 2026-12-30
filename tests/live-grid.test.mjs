@@ -275,3 +275,54 @@ test('live grid wiring: prompt priority, minimap, toast/clunk, enemy dim and rev
  assert.ok(!agents.includes('depthTest:false'),'reveal marker stays depth-tested, no wallhack');
  assert.match(audio,/name==='breaker'/,'breaker clunk synthesized');
 });
+
+import {FLOOR_ZONES,inFloorZone,floorEscape,floorDamage,triggerBlackout} from '../dist/live-grid.js';
+
+test('live grid step2: floor cycle warning 3s, live 5s, damage 15/s both sides',()=>{
+ const grid=createLiveGrid('substation');
+ grid.floor.nextIn=.01;
+ let events=updateLiveGrid(grid,{player:playerAt(0,42),input:{},dt:.02,random:()=>0});
+ assert.equal(events[0].type,'floorWarning');assert.equal(grid.floor.zone.id,'west-north');
+ const inside=playerAt(-35,-23),outside=playerAt(0,42);
+ assert.equal(floorDamage(grid,inside,1),0,'no damage during warning');
+ for(let t=0;t<3;t+=1/60)events=updateLiveGrid(grid,{player:outside,input:{},dt:1/60});
+ assert.equal(grid.floor.phase,'live');
+ assert.equal(floorDamage(grid,inside,1),15);
+ assert.equal(floorDamage(grid,outside,1),0);
+ assert.equal(floorDamage(grid,playerAt(-35,-23,2.4),1),0,'height respected');
+ for(let t=0;t<5;t+=1/60)updateLiveGrid(grid,{player:outside,input:{},dt:1/60});
+ assert.equal(grid.floor.phase,'idle');
+ assert.ok(Math.abs(grid.floor.nextIn-22)<.1,'next pick 30s after previous pick');
+});
+
+test('live grid step2: escape point is outside the zone',()=>{
+ const zone=FLOOR_ZONES[0],escape=floorEscape(zone,{x:-35,z:-23,y:0});
+ assert.ok(escape&&!inFloorZone(zone,{...escape,y:0}));
+ assert.equal(floorEscape(zone,{x:0,z:42,y:0}),null);
+});
+
+test('live grid step2: blackout once, all dark 10s, centre second hold',()=>{
+ const grid=createLiveGrid('substation');
+ tripSector(grid,'centre','player');
+ const events=holdStep(grid,playerAt(10,10,2.4),{},2.1);
+ assert.ok(events.some(e=>e.type==='blackout'));
+ assert.ok(['west','centre','east'].every(id=>grid.sectors[id].dark));
+ assert.equal(triggerBlackout(grid),null,'once per match');
+ for(let t=0;t<10.1;t+=1/60)updateLiveGrid(grid,{player:playerAt(0,42),input:{},dt:1/60});
+ assert.equal(grid.blackout.left,0);
+});
+
+test('live grid step2: engine floor damages player and AI, AI flees live zone',()=>{
+ const g=E.createGame({map:'substation',mode:'frontline'});
+ g.phase='active';if(g.frontline)g.frontline.state='fighting';
+ g.liveGrid.floor.phase='live';g.liveGrid.floor.zone=FLOOR_ZONES[0];g.liveGrid.floor.left=5;
+ Object.assign(g.player,{x:-35,z:-23,y:0,hp:100});
+ const e=g.enemies[0]||E.spawnHostile?.(g);
+ if(e){Object.assign(e,{x:-35,z:-20,y:0,hp:100,alert:0,lastSeen:null});}
+ const php=g.player.hp,ehp=e?.hp;
+ for(let t=0;t<1;t+=1/60)E.step(g,{},1/60);
+ assert.ok(g.player.hp<php-10,'player took floor damage: '+g.player.hp);
+ if(e){assert.ok(e.hp<ehp||!inFloorZone(FLOOR_ZONES[0],e),'AI damaged or escaped');
+  for(let t=0;t<3;t+=1/60)E.step(g,{},1/60);
+  assert.ok(e.hp<=0||!inFloorZone(FLOOR_ZONES[0],e),'AI never idles in live zone');}
+});

@@ -1,5 +1,5 @@
-import {enemyProfile,ENEMY_PROFILES} from './enemy-profiles.js?v=40.3';
-import {guardedFlash} from './flash-guard.js?v=40.3';
+import {enemyProfile,ENEMY_PROFILES} from './enemy-profiles.js?v=40.4';
+import {guardedFlash} from './flash-guard.js?v=40.4';
 
 // Original stylized human agents. Templates share their geometry and materials
 // across reinforcements; articulated limbs remain separate for live posing.
@@ -122,6 +122,7 @@ export function buildAgentModels({THREE,scene}){
   templates.set(role,root);
  }
  const duelRimMat=new THREE.MeshBasicMaterial({color:'#ff7300'});materials.add(duelRimMat);
+ const eyeGlowMat=new THREE.MeshBasicMaterial({color:'#ffe9a8'});materials.add(eyeGlowMat);
  const duelBandMat=new THREE.MeshBasicMaterial({color:'#ffc233'});materials.add(duelBandMat);
  // Enemy highlight (Duel always, touch play on phone): orange emissive +
  // bright bands + slight scale so small figures read on a phone screen.
@@ -160,6 +161,8 @@ export function buildAgentModels({THREE,scene}){
  function setDark(agent,on){
   if(agent.darkSector===on)return;
   agent.darkSector=on;applyAppearance(agent);
+  // Faint eye glow in darkness/blackout: depth-tested, cover still hides.
+  if(agent.eyeGlow)for(const eye of agent.eyeGlow)eye.visible=on;
  }
  function create(e){
   const root=(templates.get(e.role)||templates.get('rifleman')).clone(true);scene.add(root);live.add(root);
@@ -184,7 +187,9 @@ export function buildAgentModels({THREE,scene}){
    bands.push(block(knee,duelBandMat,sign*.09,-.16,0,.05,.34,.18,'duel-outline-shin-'+side));
   }
   for(const band of bands)band.visible=false;
-  const get=name=>root.getObjectByName(name),agent={root,rig:get('rig'),upper:get('upper'),hips:get('hips'),head:get('head'),pose:get('pose'),weapon:get('weapon'),magazine:get('magazine'),fire:get('fire'),indicator:get('indicator'),leftHand:get('left-hand'),leftArm:get('left-forearm'),leftUpper:get('left-upper-arm'),legs:[get('left-thigh'),get('right-thigh')],knees:[get('left-knee'),get('right-knee')],fireUntil:0,yaw:e.yaw,gait:0,posePitch:0,poseRoll:0,flinch:0,flinchVel:0,prevHit:0,leanF:0,leanS:0,prevVx:0,prevVz:0,idle:{breath:0,sway:0,weightShift:0,scan:0,headTilt:0},flinchPose:{pitch:0,roll:0,headPitch:0,headRoll:0,armDrop:0,drop:0},death:{fall:0,roll:0,pitch:0,drop:0,knee:0,armDrop:0,headLoll:0,visible:true},bands,baseScale:root.scale.x,highlightOn:false,highlightIntensity:0,darkSector:false,darkFlashUntil:0,highlightMats:null,dimMats:null,darkHighlightMats:null,originalMats:null};
+  const eyeGlow=[-.062,.062].map(x=>block(head,eyeGlowMat,x,.038,-.145,.03,.014,.01,'eye-glow'));
+  for(const eye of eyeGlow)eye.visible=false;
+  const get=name=>root.getObjectByName(name),agent={root,rig:get('rig'),upper:get('upper'),hips:get('hips'),head:get('head'),pose:get('pose'),weapon:get('weapon'),magazine:get('magazine'),fire:get('fire'),indicator:get('indicator'),leftHand:get('left-hand'),leftArm:get('left-forearm'),leftUpper:get('left-upper-arm'),legs:[get('left-thigh'),get('right-thigh')],knees:[get('left-knee'),get('right-knee')],fireUntil:0,yaw:e.yaw,gait:0,posePitch:0,poseRoll:0,flinch:0,flinchVel:0,prevHit:0,leanF:0,leanS:0,prevVx:0,prevVz:0,idle:{breath:0,sway:0,weightShift:0,scan:0,headTilt:0},flinchPose:{pitch:0,roll:0,headPitch:0,headRoll:0,armDrop:0,drop:0},death:{fall:0,roll:0,pitch:0,drop:0,knee:0,armDrop:0,headLoll:0,visible:true},bands,baseScale:root.scale.x,highlightOn:false,highlightIntensity:0,darkSector:false,eyeGlow,darkFlashUntil:0,highlightMats:null,dimMats:null,darkHighlightMats:null,originalMats:null};
   root.rotation.y=e.yaw;if(e.duelOpponent)setHighlight(agent,true,.52);return agent;
  }
  return {

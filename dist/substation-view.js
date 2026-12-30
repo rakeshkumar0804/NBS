@@ -1,7 +1,7 @@
-import {SUBSTATION} from './world-substation.js?v=40.3';
-import {batchMeshSiblings} from './render-budget.js?v=40.3';
-import {buildRamp} from './terrain-view.js?v=40.3';
-import {GRID_SECTORS,sectorAt} from './live-grid.js?v=40.3';
+import {SUBSTATION} from './world-substation.js?v=40.4';
+import {batchMeshSiblings} from './render-budget.js?v=40.4';
+import {buildRamp} from './terrain-view.js?v=40.4';
+import {GRID_SECTORS,sectorAt,FLOOR_ZONES} from './live-grid.js?v=40.4';
 // Substation at dusk, built for Live Grid: the whole yard is dim blue
 // with a low warm sun, so a sector whose breaker has tripped reads
 // instantly. Every wall, prop, lamp head and floor slab uses a
@@ -101,6 +101,26 @@ export function buildSubstation({THREE,scene,box,cylinder,ring,label:makeLabel,m
  for(const sign of signs)sign.traverse(o=>{
   if(o.isMesh&&o.material?.color)track(sectorAt(sign.position.x).id,o.material);
  });
+ // Electric-floor plates: hazard border always visible (marked zone),
+ // amber overlay on warning, cyan-white on live. Steady colours only —
+ // reduced-motion safe, no flashing. Sparks are short line segments
+ // shown during warning/live, jittered unless reduced motion (animate
+ // flag off keeps them static).
+ const floorViews={};
+ for(const zone of FLOOR_ZONES){
+  const w=zone.x1-zone.x0,d=zone.z1-zone.z0,cx=(zone.x0+zone.x1)/2,cz=(zone.z0+zone.z1)/2,set=matsAt(cx);
+  for(const [bx,bz,bw,bd] of [[cx,zone.z0,w,.35],[cx,zone.z1,w,.35],[zone.x0,cz,.35,d],[zone.x1,cz,.35,d]])
+   box(bx,zone.y+.03,bz,bw,.06,bd,set.hazard,root).castShadow=false;
+  const overlayMat=new THREE.MeshBasicMaterial({color:'#ffb02e',transparent:true,opacity:0,depthWrite:false});
+  const overlay=box(cx,zone.y+.05,cz,w,.02,d,overlayMat,root);
+  overlay.castShadow=overlay.receiveShadow=false;overlay.renderOrder=3;overlay.name='floor-overlay-'+zone.id;dynamic.add(overlay);
+  const sparkGeo=new THREE.BufferGeometry(),positions=new Float32Array(24*2*3),seeds=[];
+  for(let i=0;i<24;i++)seeds.push([zone.x0+Math.random()*w,zone.z0+Math.random()*d,Math.random()*6.28]);
+  sparkGeo.setAttribute('position',new THREE.BufferAttribute(positions,3));
+  const sparks=new THREE.LineSegments(sparkGeo,new THREE.LineBasicMaterial({color:'#bdf3ff',transparent:true,opacity:.9}));
+  sparks.visible=false;sparks.name='floor-sparks-'+zone.id;root.add(sparks);dynamic.add(sparks);
+  floorViews[zone.id]={overlayMat,sparks,seeds,zone};
+ }
  batchMeshSiblings(THREE,root,dynamic);
  const dust=new THREE.Group();scene.add(dust);
  // Smoothly scale each sector between lit (1) and dark (0.16). The
@@ -120,13 +140,28 @@ export function buildSubstation({THREE,scene,box,cylinder,ring,label:makeLabel,m
  const environment={update(time=0,camera,animate=true,grid=null){
   const dt=lastTime===null||time<lastTime?.016:Math.min(.05,Math.max(0,time-lastTime));
   lastTime=time;
+  const blackout=grid?.blackout?.left>0;
   for(const sector of GRID_SECTORS){
-   const target=grid?.sectors[sector.id].dark?.16:1;
+   const target=blackout?.07:grid?.sectors[sector.id].dark?.16:1;
    const next=animate?factors[sector.id]+(target-factors[sector.id])*Math.min(1,dt*7):target;
    if(Math.abs(next-factors[sector.id])>.0005||next===target&&factors[sector.id]!==target){
     factors[sector.id]=next;applySector(sector.id,next);
    }
   }
+  for(const zone of FLOOR_ZONES){
+   const view=floorViews[zone.id],active=grid?.floor?.zone?.id===zone.id,phase=active?grid.floor.phase:'idle';
+   view.overlayMat.color.set(phase==='live'?'#9feaff':'#ffb02e');
+   view.overlayMat.opacity=phase==='live'?.30:phase==='warning'?.20:0;
+   view.sparks.visible=phase==='warning'||phase==='live';
+   if(view.sparks.visible){
+    const pos=view.sparks.geometry.attributes.position;
+    view.seeds.forEach(([sx,sz,seed],i)=>{
+     const jx=animate?Math.sin(time*23+seed)*.35:0,jz=animate?Math.cos(time*19+seed)*.35:0;
+     pos.setXYZ(i*2,sx,zone.y+.06,sz);
+     pos.setXYZ(i*2+1,sx+jx,zone.y+.55+Math.abs(Math.sin(seed))*.5,sz+jz);});
+    pos.needsUpdate=true;
+   }
+  }
  }};
- return{sun,dust,environment,liveGridView:{factors,breakers,sectorMats}};
+ return{sun,dust,environment,liveGridView:{factors,breakers,sectorMats,floorViews}};
 }

@@ -1,23 +1,23 @@
-import {startStory,updateStory,finishStory,storyChapter,STORY_CHAPTERS} from './story.js?v=40.3';
-import {FRAG,fragDamage} from './frag.js?v=40.3';
-import {startFrontline,updateFrontline,recordFrontlineKill,finishFrontline,FRONTLINE_LIMITS} from './frontline.js?v=40.3';
-import {startTraining,updateTraining,trainingCanShoot,recordTrainingShot,trainingTargetDown,trainingBlast} from './training.js?v=40.3';
-import {startCombatTraining,updateCombatTraining,downCombatPlayer,recordCombatKill,COMBAT_LIMITS,combatCanFight} from './combat-training.js?v=40.3';
+import {startStory,updateStory,finishStory,storyChapter,STORY_CHAPTERS} from './story.js?v=40.4';
+import {FRAG,fragDamage} from './frag.js?v=40.4';
+import {startFrontline,updateFrontline,recordFrontlineKill,finishFrontline,FRONTLINE_LIMITS} from './frontline.js?v=40.4';
+import {startTraining,updateTraining,trainingCanShoot,recordTrainingShot,trainingTargetDown,trainingBlast} from './training.js?v=40.4';
+import {startCombatTraining,updateCombatTraining,downCombatPlayer,recordCombatKill,COMBAT_LIMITS,combatCanFight} from './combat-training.js?v=40.4';
 // Fixed-step combat simulation. Metres; yaw 0 faces north (-Z).
-import {MAP,ARENA,PLAYER_SPAWN,ZONES,zoneAt,COVER,PLATFORMS,RAMPS,ROOFS,SUPPLIES,BARRELS,SPAWNS,floorHeight} from './world.js?v=40.3';
+import {MAP,ARENA,PLAYER_SPAWN,ZONES,zoneAt,COVER,PLATFORMS,RAMPS,ROOFS,SUPPLIES,BARRELS,SPAWNS,floorHeight} from './world.js?v=40.4';
 export {ARENA,PLAYER_SPAWN,ZONES,zoneAt,COVER,PLATFORMS,RAMPS,ROOFS,SUPPLIES,BARRELS,SPAWNS,floorHeight};
-import { MISSIONS, WEAPONS, weaponById, configuredWeapon, missionAt, DIFFICULTIES } from './operations.js?v=40.3';
-import {recoilKick,handlingFor,settleWeapon,playerBulletDamage,stoppingTime} from './combat-feel.js?v=40.3';
-import {polygonPlanes,overlapsSolid,rayPrism} from './rock-shape.js?v=40.3';
-import {enemyProfile} from './enemy-profiles.js?v=40.3';
-import {DUEL,createDuel,duelSpawns,duelInZone,duelZoneStep,duelDeathWinner,duelCapWinner,duelApplyRound,duelWeaponProfile,duelSearchPoints,duelChooseCover,duelFlankRoute,duelCampStep,duelTactic,DUEL_KIT,duelUtilityDecision,duelBushBlocks} from './duel.js?v=40.3';
+import { MISSIONS, WEAPONS, weaponById, configuredWeapon, missionAt, DIFFICULTIES } from './operations.js?v=40.4';
+import {recoilKick,handlingFor,settleWeapon,playerBulletDamage,stoppingTime} from './combat-feel.js?v=40.4';
+import {polygonPlanes,overlapsSolid,rayPrism} from './rock-shape.js?v=40.4';
+import {enemyProfile} from './enemy-profiles.js?v=40.4';
+import {DUEL,createDuel,duelSpawns,duelInZone,duelZoneStep,duelDeathWinner,duelCapWinner,duelApplyRound,duelWeaponProfile,duelSearchPoints,duelChooseCover,duelFlankRoute,duelCampStep,duelTactic,DUEL_KIT,duelUtilityDecision,duelBushBlocks} from './duel.js?v=40.4';
 export {DUEL,duelWeaponProfile,MOLOTOV};
-import {SMOKE,smokeObscures,smokeExposure} from './smoke.js?v=40.3';
-import {MOLOTOV,molotovDamage,molotovSmokeOut} from './molotov.js?v=40.3';
-import {PATROLS} from './world.js?v=40.3';
-import {rampPlane,coverVolumes} from './terrain.js?v=40.3';
-import {createObjectives,objectiveGoal,objectiveInRange,updateObjectives} from './objectives.js?v=40.3';
-import {LIVE_GRID,GRID_SECTORS,createLiveGrid,updateLiveGrid,breakerNear,tripSector,visionRange,muzzleReveal,aiBreakerDecision,createAiHold,stepAiHold} from './live-grid.js?v=40.3';
+import {SMOKE,smokeObscures,smokeExposure} from './smoke.js?v=40.4';
+import {MOLOTOV,molotovDamage,molotovSmokeOut} from './molotov.js?v=40.4';
+import {PATROLS} from './world.js?v=40.4';
+import {rampPlane,coverVolumes} from './terrain.js?v=40.4';
+import {createObjectives,objectiveGoal,objectiveInRange,updateObjectives} from './objectives.js?v=40.4';
+import {LIVE_GRID,GRID_SECTORS,createLiveGrid,updateLiveGrid,breakerNear,tripSector,visionRange,muzzleReveal,aiBreakerDecision,createAiHold,stepAiHold,floorDamage,floorEscape,inFloorZone} from './live-grid.js?v=40.4';
 export {LIVE_GRID};
 export {objectiveGoal,objectiveInRange};
 export { MISSIONS, WEAPONS, weaponById, missionAt, DIFFICULTIES };
@@ -521,6 +521,19 @@ function updateEnemies(g,dt){
   if(canSee||e.alert>=.55&&e.lastSeen||!awareMap())e.yaw=Math.atan2(-(contact.x-e.x),-(contact.z-e.z));
   else if(e.searchGoal&&len(e,e.searchGoal)>1.3)e.yaw=Math.atan2(-(e.searchGoal.x-e.x),-(e.searchGoal.z-e.z));
   duelBrainStep(g,e,dt,canSee);
+  // Live Grid electric floor: siren warning or live plate = get off it.
+  // The AI hears the siren like the player; it never idles in a live zone.
+  if(g.liveGrid&&(g.liveGrid.floor.phase==='warning'||g.liveGrid.floor.phase==='live')){
+   const escape=floorEscape(g.liveGrid.floor.zone,e);
+   if(escape){e.state='fleeing-floor';e.aim=0;e.burst=0;e.gridHold=null;
+    if(e.pathTimer<=0){e.path=findPath(e,escape);e.pathTimer=.4;}
+    while(e.path.length&&len(e,e.path[0])<.22)e.path.shift();
+    const goal=e.path[0]||escape,n=Math.max(.01,len(e,goal));
+    e.vx=(goal.x-e.x)/n*4.6;e.vz=(goal.z-e.z)/n*4.6;
+    e.yaw=Math.atan2(-(goal.x-e.x),-(goal.z-e.z));
+    const ox=e.x,oz=e.z;moveBody(e,e.vx*dt,e.vz*dt,.36);e.y=supportHeight(e.x,e.z);
+    e.vx=(e.x-ox)/dt;e.vz=(e.z-oz)/dt;continue;}
+  }
   // Live Grid: a knowledgeable AI at a breaker channels 2 s to trip its
   // sector (see aiBreakerDecision for the knowledge limits). Stagger,
   // reload, a grenade threat or leaving the breaker interrupts it.
@@ -681,7 +694,11 @@ function tick(g,input,dt){
   updateDuel(g,dt,updateEnemies);return;
  }
  if(g.combat?.state!=='respawning')updatePlayer(g,input,dt);updateGrenades(g,dt);updateFires(g,dt);
- if(g.liveGrid){const goal=objectiveGoal(g);for(const event of updateLiveGrid(g.liveGrid,{player:g.player,input,dt,active:g.phase==='active'&&(!g.frontline||g.frontline.state==='fighting'),objectiveActive:!!goal&&objectiveInRange(g,goal),sight:point=>lineOfSight(eye(g.player),point)}))g.events.push(event);}if(g.training){updateTraining(g,dt);return;}if(g.combat){updateCombatTraining(g,dt,spawnHostile,updateEnemies);return;}if(g.frontline){updateFrontline(g,dt,spawnHostile,updateEnemies,lineOfSight);return;}if(g.story){updateStory(g,input,dt,spawnHostile,updateEnemies,lineOfSight);return;}if(g.phase!=='active')return;updateEnemies(g,dt);if(g.phase!=='active')return;updateObjectives(g,input,dt,lineOfSight);if(finishMission(g))return;
+ if(g.liveGrid){const goal=objectiveGoal(g);for(const event of updateLiveGrid(g.liveGrid,{player:g.player,input,dt,active:g.phase==='active'&&(!g.frontline||g.frontline.state==='fighting'),objectiveActive:!!goal&&objectiveInRange(g,goal),sight:point=>lineOfSight(eye(g.player),point),random:()=>random(g)}))g.events.push(event);
+  // Electric floor hurts both sides equally.
+  const fd=floorDamage(g.liveGrid,g.player,dt);if(fd>0)damagePlayer(g,fd,{x:g.player.x,z:g.player.z});
+  for(const e of g.enemies){if(e.hp<=0)continue;const ed=floorDamage(g.liveGrid,e,dt);
+   if(ed>0){e.hp-=ed;e.hit=.2;e.alert=Math.max(e.alert,.8);if(e.hp<=0)kill(g,e,false);}}}if(g.training){updateTraining(g,dt);return;}if(g.combat){updateCombatTraining(g,dt,spawnHostile,updateEnemies);return;}if(g.frontline){updateFrontline(g,dt,spawnHostile,updateEnemies,lineOfSight);return;}if(g.story){updateStory(g,input,dt,spawnHostile,updateEnemies,lineOfSight);return;}if(g.phase!=='active')return;updateEnemies(g,dt);if(g.phase!=='active')return;updateObjectives(g,input,dt,lineOfSight);if(finishMission(g))return;
  if(!g.practice){g.enemies=g.enemies.filter(e=>e.hp>0||e.deadFor<5);g.reinforcementTime-=dt;const m=currentMission(g);if(g.reinforcementTime<=0&&g.enemies.filter(e=>e.hp>0).length<m.cap&&g.missionSpawned<m.target){spawnHostile(g);g.reinforcementTime=2.3-g.missionIndex*.25;}}
 }
 export function step(g,input={},delta=1/60){let left=Math.min(.1,Math.max(0,delta));while(left>1e-8){const dt=Math.min(left,1/120);tick(g,input,dt);left-=dt;}}

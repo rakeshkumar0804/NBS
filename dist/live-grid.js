@@ -20,8 +20,31 @@ export const LIVE_GRID=Object.freeze({
  aiKnowledgeSeconds:10, // AI trips only on fresh seen/heard knowledge
  aiMinContactAge:.8,    // not while actively looking at the player
  aiMinKnownDistance:7,  // not when the known position is on top of it
- aiCooldown:30          // per-enemy, after any attempt
+ aiCooldown:30,         // per-enemy, after any attempt
+ floorCycle:30,         // a new zone is picked every 30 s
+ floorWarning:3,        // siren + sparks before it goes live
+ floorLive:5,
+ floorDps:15,
+ blackoutSeconds:10     // once per match, centre breaker second hold
 });
+// Marked electric-floor zones (painted hazard plates in the view).
+export const FLOOR_ZONES=Object.freeze([
+ Object.freeze({id:'west-north',label:'WEST NORTH',x0:-46,x1:-24,z0:-34,z1:-12,y:0}),
+ Object.freeze({id:'west-south',label:'WEST SOUTH',x0:-46,x1:-24,z0:12,z1:34,y:0}),
+ Object.freeze({id:'deck',label:'TRANSFORMER DECK',x0:-11,x1:11,z0:-11,z1:11,y:2.4}),
+ Object.freeze({id:'centre-south',label:'CENTRE SOUTH',x0:-14,x1:14,z0:20,z1:40,y:0}),
+ Object.freeze({id:'east-north',label:'EAST NORTH',x0:24,x1:46,z0:-34,z1:-12,y:0}),
+ Object.freeze({id:'east-south',label:'EAST SOUTH',x0:24,x1:46,z0:12,z1:34,y:0})
+]);
+export const inFloorZone=(zone,pos)=>!!zone&&!!pos&&pos.x>=zone.x0&&pos.x<=zone.x1&&pos.z>=zone.z0&&pos.z<=zone.z1&&Math.abs((pos.y||0)-zone.y)<1.2;
+// Nearest point safely outside the zone (AI escape goal).
+export function floorEscape(zone,pos){
+ if(!inFloorZone(zone,pos))return null;
+ const options=[{x:zone.x0-2.5,z:pos.z,d:pos.x-zone.x0},{x:zone.x1+2.5,z:pos.z,d:zone.x1-pos.x},
+  {x:pos.x,z:zone.z0-2.5,d:pos.z-zone.z0},{x:pos.x,z:zone.z1+2.5,d:zone.z1-pos.z}];
+ options.sort((a,b)=>a.d-b.d);const o=options[0];
+ return {x:Math.max(-50,Math.min(50,o.x)),z:Math.max(-46,Math.min(46,o.z))};
+}
 export const GRID_SECTORS=Object.freeze([
  Object.freeze({id:'west',label:'WEST',x0:-52,x1:-18,breaker:Object.freeze({x:-38,z:8,y:0,cabinetX:-38.95})}),
  Object.freeze({id:'centre',label:'CENTRE',x0:-18,x1:18,breaker:Object.freeze({x:10,z:10,y:2.4,cabinetX:10.95})}),
@@ -32,7 +55,7 @@ export function createLiveGrid(mapId){
  if(mapId!=='substation')return null;
  const sectors={};
  for(const s of GRID_SECTORS)sectors[s.id]={dark:false,left:0};
- return {mapId,sectors,hold:{sector:null,progress:0,engaged:false}};
+ return {mapId,sectors,hold:{sector:null,progress:0,engaged:false},floor:{phase:'idle',zone:null,left:0,nextIn:LIVE_GRID.floorCycle},blackout:{used:false,left:0}};
 }
 export const sectorDark=(grid,x)=>!!grid&&grid.sectors[sectorAt(x).id].dark;
 // Breaker whose interact point is in range of a position (player or AI).
@@ -60,7 +83,14 @@ export function tripSector(grid,sectorId,by='player'){
 // objective line-of-sight check. Interrupt list is the objectives list:
 // shoot, sprint, jump, heal, reload, weapon switch, throw, dash, or a
 // hit taken in the last 0.2 s all reset progress to zero.
-export function updateLiveGrid(grid,{player,input={},dt,active=true,objectiveActive=false,sight=null}={}){
+export function triggerBlackout(grid,by='player'){
+ if(!grid||grid.blackout.used)return null;
+ grid.blackout.used=true;grid.blackout.left=LIVE_GRID.blackoutSeconds;
+ for(const sector of GRID_SECTORS){const s=grid.sectors[sector.id];s.dark=true;s.left=Math.max(s.left,LIVE_GRID.blackoutSeconds);}
+ return {type:'blackout',by,x:10,y:3.5,z:10};
+}
+export const floorDamage=(grid,pos,dt)=>grid&&grid.floor.phase==='live'&&inFloorZone(grid.floor.zone,pos)?LIVE_GRID.floorDps*dt:0;
+export function updateLiveGrid(grid,{player,input={},dt,active=true,objectiveActive=false,sight=null,random=Math.random}={}){
  const events=[];
  if(!grid)return events;
  for(const sector of GRID_SECTORS){
@@ -73,8 +103,26 @@ export function updateLiveGrid(grid,{player,input={},dt,active=true,objectiveAct
     x:sector.breaker.x,y:sector.breaker.y+1.1,z:sector.breaker.z});
   }
  }
+ // Electric floor cycle: pick every 30 s, 3 s warning, 5 s live.
+ const floor=grid.floor;
+ if(active){
+  if(floor.phase==='idle'){floor.nextIn-=dt;
+   if(floor.nextIn<=0){floor.zone=FLOOR_ZONES[Math.min(FLOOR_ZONES.length-1,Math.floor(random()*FLOOR_ZONES.length))];
+    floor.phase='warning';floor.left=LIVE_GRID.floorWarning;
+    events.push({type:'floorWarning',zone:floor.zone.id,label:floor.zone.label,x:(floor.zone.x0+floor.zone.x1)/2,y:floor.zone.y+1,z:(floor.zone.z0+floor.zone.z1)/2});}}
+  else{floor.left-=dt;
+   if(floor.left<=0){
+    if(floor.phase==='warning'){floor.phase='live';floor.left=LIVE_GRID.floorLive;
+     events.push({type:'floorLive',zone:floor.zone.id,label:floor.zone.label,x:(floor.zone.x0+floor.zone.x1)/2,y:floor.zone.y+1,z:(floor.zone.z0+floor.zone.z1)/2});}
+    else{floor.phase='idle';floor.nextIn=LIVE_GRID.floorCycle-LIVE_GRID.floorWarning-LIVE_GRID.floorLive;
+     events.push({type:'floorSafe',zone:floor.zone.id,label:floor.zone.label});floor.zone=null;}}}
+ }
+ if(grid.blackout.left>0){grid.blackout.left-=dt;
+  if(grid.blackout.left<=0){grid.blackout.left=0;events.push({type:'blackoutEnd'});}}
  const hold=grid.hold,near=active&&!objectiveActive?breakerNear(grid,player):null;
- const canHold=!!near&&!near.dark&&!!input.interact&&!input.shoot&&!input.sprint&&!input.jump
+ // Centre breaker second hold (while centre is dark) = total blackout.
+ const blackoutHold=!!near&&near.dark&&near.sector.id==='centre'&&!grid.blackout.used;
+ const canHold=!!near&&(!near.dark||blackoutHold)&&!!input.interact&&!input.shoot&&!input.sprint&&!input.jump
   &&!player.healing&&!player.reload&&player.switching<=0&&player.throwCooldown<=0
   &&player.dash<=0&&player.damageAgo>.2
   &&(!sight||sight({x:near.breaker.x,y:near.breaker.y+1.1,z:near.breaker.z}));
@@ -82,12 +130,12 @@ export function updateLiveGrid(grid,{player,input={},dt,active=true,objectiveAct
   if(hold.sector!==near.sector.id){hold.sector=near.sector.id;hold.progress=0;}
   hold.engaged=true;hold.progress+=dt;
   if(hold.progress>=LIVE_GRID.holdSeconds){
-   const event=tripSector(grid,near.sector.id,'player');
+   const event=blackoutHold?triggerBlackout(grid,'player'):tripSector(grid,near.sector.id,'player');
    if(event)events.push(event);
    hold.sector=null;hold.progress=0;hold.engaged=false;
   }
  }else{
-  hold.sector=near&&!near.dark?near.sector.id:null;
+  hold.sector=near&&(!near.dark||blackoutHold)?near.sector.id:null;
   hold.progress=0;hold.engaged=false;
  }
  return events;
