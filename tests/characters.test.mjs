@@ -105,7 +105,7 @@ test('AI ability decision: knowledge-limited, no omniscient timing',()=>{
 
 test('ability bind: P by default, free of conflicts, rebindable',()=>{
  assert.equal(DEFAULT_BINDS.ability,'KeyP');
- assert.equal(BIND_LABELS.ability,'Character ability (Duel)');
+ assert.equal(BIND_LABELS.ability,'Character ability');
  const codes=Object.values(DEFAULT_BINDS);
  assert.equal(new Set(codes).size,codes.length,'no default bind collisions (Z stays shoulder)');
  assert.equal(DEFAULT_BINDS.shoulder,'KeyZ');
@@ -240,13 +240,17 @@ test('AI HUSH goes silent closing on a known position, steps unheard',()=>{
  assert.equal(g.events.some(x=>x.type==='enemyStep'&&e.ability.silentLeft>0),false);
 });
 
-test('story and other modes untouched: no character state outside Duel',()=>{
+test('practice untouched: no character state outside character modes',()=>{
  const g=E.createGame({practice:true});
  assert.equal(g.duel,undefined);
- assert.equal(E.useAbility(g),false,'no ability outside Duel');
+ assert.equal(g.char,undefined,'practice/explore has no character');
+ assert.equal(E.useAbility(g),false,'no ability in practice');
  assert.equal(E.chooseDuelCharacter(g,'wren'),false);
- for(const f of ['dist/story.js','dist/frontline.js','dist/training.js','dist/combat-training.js'])
+ // Story/training/combat-training never import characters; frontline
+ // only reads player.character/maxHp fields the engine sets.
+ for(const f of ['dist/story.js','dist/training.js','dist/combat-training.js'])
   assert.ok(!read(f).includes('characters.js'),f+' does not import characters');
+ assert.ok(!read('dist/frontline.js').includes('characters.js'),'frontline does not import characters');
 });
 
 test('VOLT/BRICK numbers: 80 HP, trap 25/1s/30s, shield 300/8s/35s, brick slow+electric',()=>{
@@ -402,7 +406,7 @@ test('HUD wiring: cards, ability panel, touch button ring, radar marker',()=>{
  assert.match(game,/code===bind\('ability'\)/,'P key wired through binds');
  assert.match(game,/onAbility:\(\)=>\{if\(mode==='play'/,'touch ability wired');
  assert.match(touch,/hold\('touch-ability',onAbility\)/);
- assert.match(game,/game\.duel\?\.reveal/,'radar ping marker drawn');
+ assert.match(game,/game\.char\?\.reveals/,'radar ping markers drawn in squad modes');
  assert.match(game,/touchAbility\.style\.setProperty\('--cd'/,'cooldown ring fraction fed');
  assert.match(css,/body\.touch-active #touch-ability\{[^}]*conic-gradient\(rgba\(168,213,138,\.55\) calc\(var\(--cd,1\)\*1turn\)/,'cooldown ring');
  // Touch ability occupies the dash slot exactly (dash is hidden in Duel),
@@ -410,6 +414,6 @@ test('HUD wiring: cards, ability panel, touch button ring, radar marker',()=>{
  const geom=id=>css.match(new RegExp('body\\.touch-active #'+id+'\\{([^}]*)\\}'))[1];
  const slot=s=>s.match(/left:calc\((\d+)px[^}]*bottom:calc\((\d+)px[^}]*width:(\d+)px;height:(\d+)px/).slice(1).join('/');
  assert.equal(slot(geom('touch-ability')),slot(geom('touch-dash')),'ability reuses the dash slot');
- assert.match(game,/for\(const id of\['touch-dash','touch-heal'\]\)\{const b=\$\(id\);if\(b\)b\.hidden=inDuel;\}/,'dash hidden in duel');
- assert.match(game,/touchAbility\.hidden=!\s*\(inDuel&&duelChar\.ability\)/,'ability button only in duel with an ability');
+ assert.match(game,/touchDash\.hidden=inDuel\|\|!!charAbility/,'dash hides when the ability button takes its slot');
+ assert.match(game,/touchAbility\.hidden=!charAbility/,'ability button only with an ability character');
 });

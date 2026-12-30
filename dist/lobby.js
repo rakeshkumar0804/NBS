@@ -1,8 +1,8 @@
-import {createArmoryPreview} from './armory-preview.js?v=40.6';
-import {mapDestination,trainingDestination,STORY_MAPS} from './lobby-navigation.js?v=40.6';
-import {MAPS,DUEL_MAP,progressStorageKey} from './map-catalog.js?v=40.6';
-import {STORY_CHAPTERS,STORY_ORDER,storyChapterAccess,cleanStorySave} from './story.js?v=40.6';
-import {loadProfile,profileSummary} from './progression.js?v=40.6';
+import {createArmoryPreview} from './armory-preview.js?v=40.7';
+import {mapDestination,trainingDestination,STORY_MAPS} from './lobby-navigation.js?v=40.7';
+import {MAPS,DUEL_MAP,progressStorageKey} from './map-catalog.js?v=40.7';
+import {STORY_CHAPTERS,STORY_ORDER,storyChapterAccess,cleanStorySave} from './story.js?v=40.7';
+import {loadProfile,profileSummary} from './progression.js?v=40.7';
 const $=id=>document.getElementById(id);
 // Banner line follows the selected mode so it never describes story flow
 // while Endless/Missions is selected.
@@ -191,6 +191,10 @@ export function createLobbyUI({map,settings,getRunMode,getStartHere,sound,onWeap
   $('lobby-selection-detail').textContent=duel?'First to 5 rounds. Same kit both sides, spawns swap every round. Centre zone opens at 30 seconds.':training?(map.training?'Practice with unlimited ammo. No incoming damage.':'Armed enemies, automatic respawns. Leave whenever you want.'):story?(access?(access.locked?`Clear Chapter ${access.clearFirst} first to unlock Chapter ${access.chapter.number} on ${sel.name}.`:`Chapter ${access.chapter.number} on ${sel.name}: ${access.chapter.route.map(r=>r[0]).join(' → ')}. Checkpoints save your progress.`):'Substation has no story chapter. Play Endless here, or pick a chapter map.'):frontline?'One life. Hold zones, earn supplies, beat your best score.':previewing?`Eight operations on ${sel.name}. Progress saves per map.`:$('deployment-detail').textContent;
   $('lobby-explore-map').hidden=!!training;
   $('lobby-run-slot').hidden=!frontline;$('lobby-mission-row').hidden=!missions;$('lobby-drill-slot').hidden=!map.training;
+  // Step 5: character pick for Missions + Endless/Daily/Wave only.
+  // Story keeps Operator behaviour (no pick), Duel picks in its kit
+  // panel, training has no characters.
+  const charWrap=$('lobby-character-wrap');if(charWrap)charWrap.hidden=!(frontline||missions);
   $('lobby-mission-select').replaceChildren(...[...$('mission-list').querySelectorAll('button')].map(b=>{
    const o=document.createElement('option');o.value=b.dataset.mission;o.textContent=String(+b.dataset.mission+1).padStart(2,'0')+' · '+b.querySelector('strong').textContent+(b.classList.contains('locked')?' — locked':b.classList.contains('cleared')?' ✓':'');o.disabled=b.classList.contains('locked');o.selected=b.getAttribute('aria-pressed')==='true';return o;
   }));

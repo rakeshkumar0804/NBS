@@ -3,12 +3,34 @@
 // Characters (steps 3-4) are picked on the first kit screen, before the
 // match; the choice locks for the match. The AI draws its own character
 // (revealed at round start, so there is no free counter-pick).
-import {WEAPONS} from './operations.js?v=40.6';
-import {DUEL,DUEL_PRIMARIES} from './duel.js?v=40.6';
-import {CHARACTERS,CHARACTER_IDS} from './characters.js?v=40.6';
+// Step 5 reuses the same character cards in the lobby for Missions and
+// Endless/Daily/Wave (compact variant: name + ability, detail line
+// underneath), so both pickers always show identical numbers.
+import {WEAPONS} from './operations.js?v=40.7';
+import {DUEL,DUEL_PRIMARIES} from './duel.js?v=40.7';
+import {CHARACTERS,CHARACTER_IDS} from './characters.js?v=40.7';
 const $=id=>document.getElementById(id);
 const clock=s=>{s=Math.max(0,Math.ceil(s));return Math.floor(s/60)+':'+String(s%60).padStart(2,'0');};
 
+export function buildCharacterCards(container,{onPick,compact=false}={}){
+ container.replaceChildren(...CHARACTER_IDS.map(id=>{
+  const c=CHARACTERS[id],b=document.createElement('button');
+  b.type='button';
+  b.dataset.character=id;
+  b.innerHTML=compact?`${c.name}<small>${c.abilityName||'NO ABILITY'}</small>`:`${c.name}<small>${c.tag}</small>`;
+  b.setAttribute('aria-label',`Play as ${c.name}. ${c.tag} ${c.detail}`);
+  b.onclick=()=>onPick?.(id);
+  return b;
+ }));
+ return container;
+}
+export function syncCharacterCards(container,selectedId){
+ for(const b of container.children){
+  const selected=b.dataset.character===selectedId;
+  b.classList.toggle('selected',selected);
+  b.setAttribute('aria-pressed',String(selected));
+ }
+}
 export function createDuelUI({getGame,getMode,onChoose,onChooseCharacter,onResume,onRematch,onTitle}){
  const kit=$('duel-kit'),chars=$('duel-characters');
  kit.replaceChildren(...DUEL_PRIMARIES.map(id=>{
@@ -19,14 +41,7 @@ export function createDuelUI({getGame,getMode,onChoose,onChooseCharacter,onResum
   b.onclick=()=>onChoose(id);
   return b;
  }));
- chars.replaceChildren(...CHARACTER_IDS.map(id=>{
-  const c=CHARACTERS[id],b=document.createElement('button');
-  b.dataset.character=id;
-  b.innerHTML=`${c.name}<small>${c.tag}</small>`;
-  b.setAttribute('aria-label',`Play as ${c.name}. ${c.tag} ${c.detail}`);
-  b.onclick=()=>onChooseCharacter?.(id);
-  return b;
- }));
+ buildCharacterCards(chars,{onPick:onChooseCharacter});
  $('duel-resume').onclick=onResume;
  $('duel-rematch').onclick=onRematch;
  $('duel-title').onclick=onTitle;

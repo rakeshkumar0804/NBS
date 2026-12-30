@@ -30,7 +30,7 @@ Gameplay rules are separated from browser rendering, so navigation, combat, obje
 | --- | --- | --- |
 | Simulation | `dist/engine.js`, `dist/operations.js`, `dist/combat-feel.js` | Movement, collision, enemy behavior, weapon state, damage, difficulty, mission progression |
 | World data | `dist/world.js`, `dist/map-catalog.js`, `dist/world-*.js` | Map geometry, spawns, ramps, supply caches, routes |
-| Game modes | `dist/objectives.js`, `dist/story.js`, `dist/frontline.js`, `dist/training.js`, `dist/duel.js`, `dist/characters.js`, `dist/molotov.js`, `dist/live-grid.js` | Objective rules, checkpoints, endless encounters, drills, 1v1 duel rounds/zone/utility AI, Duel characters (Operator, WREN ping, HUSH silent steps, VOLT shock trap/grid trigger, BRICK frontal shield), Substation Live Grid breakers, electric floor and blackout |
+| Game modes | `dist/objectives.js`, `dist/story.js`, `dist/frontline.js`, `dist/training.js`, `dist/duel.js`, `dist/characters.js`, `dist/molotov.js`, `dist/live-grid.js` | Objective rules, checkpoints, endless encounters, drills, 1v1 duel rounds/zone/utility AI, characters in Duel, Missions and Endless/Daily/Wave — Operator, WREN ping, HUSH silent steps, VOLT shock trap/grid trigger, BRICK frontal shield; Story stays Operator-only, squad AI draws are capped at two ability enemies alive, Substation Live Grid breakers, electric floor and blackout |
 | Rendering | `dist/level.js`, `dist/weapons-view.js`, `dist/agents-view.js`, `dist/ambience.js` | Procedural environments, animated weapons and opponents, effects |
 | Interface | `dist/game.js`, `dist/lobby.js`, `dist/opening.js` | Input, lifecycle, lobby, HUD, menus, local persistence |
 | Progression | `dist/progression.js` | XP/levels, cosmetic badges, daily streak/reward, local profile |
@@ -62,7 +62,7 @@ npm run check
 npm test
 ```
 
-No dependency installation needed. The suite has **487 passing automated tests** plus a source check (module syntax, relative imports, interface IDs, duplicate HTML IDs). Coverage includes weapon cadence and reload interruption, enemy perception and cover behavior, reachable spawns and full campaign progression, story checkpoints, lobby routing, and bounded render resources.
+No dependency installation needed. The suite has **499 passing automated tests** plus a source check (module syntax, relative imports, interface IDs, duplicate HTML IDs). Coverage includes weapon cadence and reload interruption, enemy perception and cover behavior, reachable spawns and full campaign progression, story checkpoints, lobby routing, and bounded render resources.
 
 Focused traversal checks:
 
@@ -73,7 +73,7 @@ node scripts/verify-story.mjs standard
 
 ## Controls (short version)
 
-WASD move · mouse aim · click fire · right-click ADS · R reload · Shift sprint · Space jump · C crouch · X dash · Q/E peek · 1–6 weapons · H medkit · G smoke · V frag · B molotov (Duel) · P character ability (Duel) · F interact · M tactical map · T pause/bank (Endless) · U hide HUD (for recording; or open with `?hud=0`). Full controls and custom keybinds are in-game.
+WASD move · mouse aim · click fire · right-click ADS · R reload · Shift sprint · Space jump · C crouch · X dash · Q/E peek · 1–6 weapons · H medkit · G smoke · V frag · B molotov (Duel) · P character ability (Duel/Missions/Endless) · F interact · M tactical map · T pause/bank (Endless) · U hide HUD (for recording; or open with `?hud=0`). Full controls and custom keybinds are in-game.
 
 ## Scope and saves
 

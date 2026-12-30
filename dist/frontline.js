@@ -1,6 +1,6 @@
-import {WEAPONS,configuredWeapon} from './operations.js?v=40.6';
-import {PLAYER_SPAWN,floorHeight} from './world.js?v=40.6';
-import {FRONTLINE_ZONES} from './frontline-zones.js?v=40.6';
+import {WEAPONS,configuredWeapon} from './operations.js?v=40.7';
+import {PLAYER_SPAWN,floorHeight} from './world.js?v=40.7';
+import {FRONTLINE_ZONES} from './frontline-zones.js?v=40.7';
 export const FRONTLINE_LIMITS=Object.freeze({zoneTime:75,pressureTime:90,hold:15,cache:30,pickups:24,pickupLife:45,maxEnemies:10,maxWaveTarget:48});
 const BASE_CAP={recruit:4,standard:5,veteran:6};
 // Redstone is the largest arena, so it fields one extra hostile at a time.
@@ -42,14 +42,14 @@ export function recordFrontlineKill(g,base){
  f.streak++;f.bestStreak=Math.max(f.bestStreak,f.streak);f.streakLeft=10;f.multiplier=f.streak>=10?3:f.streak>=6?2:f.streak>=3?1.5:1;
  const p=g.player;
  if(f.streak===3){const w=configuredWeapon(p.weapon,p.extendedMags),a=p.inventory[w.id];a.reserve=Math.min(w.maxReserve,a.reserve+w.magazine);g.events.push({type:'frontlineStreak',streak:3,reward:'AMMO RESUPPLY'});}
- else if(f.streak===6){p.frags=Math.min(2,p.frags+1);p.smokes=Math.min(2,p.smokes+1);g.events.push({type:'frontlineStreak',streak:6,reward:'ORDNANCE DROP'});}
- else if(f.streak===10){p.medkits=Math.min(3,p.medkits+1);p.hp=Math.min(100,p.hp+25);g.events.push({type:'frontlineStreak',streak:10,reward:'FIELD MEDKIT'});}
+ else if(f.streak===6){p.frags=Math.min(2,p.frags+1);if(p.character!=='hush')p.smokes=Math.min(2,p.smokes+1);g.events.push({type:'frontlineStreak',streak:6,reward:'ORDNANCE DROP'});}
+ else if(f.streak===10){p.medkits=Math.min(3,p.medkits+1);p.hp=Math.min(p.maxHp||100,p.hp+25);g.events.push({type:'frontlineStreak',streak:10,reward:'FIELD MEDKIT'});}
  return Math.round(base*f.multiplier);
 }
 function fieldReward(g){
  const f=g.frontline,p=g.player;f.rewarded=true;f.zones++;g.stats.score+=250;
  for(const base of WEAPONS){const w=configuredWeapon(base.id,p.extendedMags),a=p.inventory[w.id];a.reserve=Math.min(w.maxReserve,a.reserve+w.magazine*2);}
- p.medkits=Math.min(3,p.medkits+1);p.frags=Math.min(2,p.frags+1);p.smokes=Math.min(2,p.smokes+1);
+ p.medkits=Math.min(3,p.medkits+1);p.frags=Math.min(2,p.frags+1);if(p.character!=='hush')p.smokes=Math.min(2,p.smokes+1);
  g.events.push({type:'frontlineSecured',label:f.zone.label,score:250});
 }
 export function finishFrontline(g,reason='banked'){
@@ -70,7 +70,7 @@ export function updateFrontline(g,dt,spawn,updateEnemies,sight){
     f.waveNumber++;f.tier=f.waveNumber;f.waveKilled=0;f.waveSpawned=0;f.bossSpawned=false;f.waveTarget=waveTargetFor(f.waveNumber,g.mapId);
     f.plan.cap=pressureCapFor(g.difficulty,g.mapId,f.waveNumber);
     f.plan.roles=f.waveNumber>=3?['rifleman','breacher','grenadier','heavy','marksman']:['rifleman','rusher','breacher','grenadier'];
-    g.player.hp=Math.min(100,g.player.hp+35);
+    g.player.hp=Math.min(g.player.maxHp||100,g.player.hp+35);
     for(const base of WEAPONS){const w=configuredWeapon(base.id,g.player.extendedMags),a=g.player.inventory[w.id];a.reserve=Math.min(w.maxReserve,a.reserve+w.magazine);}
     g.events.push({type:'frontlineWave',wave:f.waveNumber,target:f.waveTarget,boss:f.waveNumber%5===0});
    }

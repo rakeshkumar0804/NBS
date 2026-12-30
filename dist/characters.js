@@ -1,5 +1,9 @@
-// Characters (Live Grid steps 3-4): Duel is the first mode with
-// characters. Operator is the current player with no ability. WREN
+// Characters (Live Grid steps 3-5): Duel first, then (step 5) every
+// squad mode that shares the engine — Missions (campaign) and Endless /
+// Daily Challenge / Wave Defense (frontline). Story is deliberately
+// excluded: no pick, Operator behaviour, enemies get no character.
+// Training, Combat Academy and free-roam practice are excluded too.
+// Operator is the current player with no ability. WREN
 // trades information both ways with a sonar ping; HUSH trades its
 // smoke grenade for silent steps; VOLT is fragile (80 HP) and either
 // remote-triggers the Live Grid on Substation or lays a shock trap
@@ -12,8 +16,20 @@
 // five each match and revealed when round 1 starts (showing it on the
 // pick screen would hand the player a free counter-pick). Its ability,
 // cooldown, HP, speed and kit cost are exactly the player's numbers
-// for that character. Story and every other mode never read this
-// file, so they are unchanged.
+// for that character.
+//
+// Step 5 squad balance: a whole squad of ability users would overwhelm
+// one player, so only a fraction of spawns draw a non-Operator
+// character, at most AI_ABILITY_CAP of them are alive at once, no two
+// living enemies share the same non-Operator character (mixed squad),
+// and the Wave Defense juggernaut boss is always Operator (450 HP plus
+// a 300 HP shield would be a wall, not a fight). Cooldowns, speed
+// scale and electric scale are the player's numbers; enemy HP keeps
+// its role value scaled by characterHp/100, so a VOLT heavy is 160 HP
+// (fragile for its role) instead of collapsing every role to 80/100.
+// The player pick is made in the lobby before the match, remembered in
+// the existing settings (no new save key), and locked once the run
+// starts; the next mission of a campaign chain keeps the same pick.
 export const CHARACTERS=Object.freeze({
  operator:Object.freeze({id:'operator',name:'OPERATOR',ability:null,cooldown:0,hp:100,speedScale:1,electricScale:1,
   tag:'No ability. The current kit, unchanged.',
@@ -39,6 +55,47 @@ export const CHARACTER_IDS=Object.freeze(Object.keys(CHARACTERS));
 export const cleanCharacter=id=>CHARACTERS[id]?id:'operator';
 // AI character draw: uniform over all five from a [0,1) roll.
 export const randomCharacter=roll=>CHARACTER_IDS[Math.min(CHARACTER_IDS.length-1,Math.max(0,Math.floor((Number(roll)||0)*CHARACTER_IDS.length)))];
+// Step 5 mode gating. runMode is the engine's mode string: 'campaign'
+// is Missions, 'frontline' covers Endless, Daily Challenge and Wave
+// Defense (daily/wave are flags on it), 'duel' already had characters.
+// 'story' is excluded on purpose, as are practice/training worlds
+// (the engine passes those flags; they are not runModes).
+export const CHARACTER_RUN_MODES=Object.freeze(['campaign','frontline','duel']);
+export function characterModeEligible(runMode,{practice=false,training=false,combatTraining=false,duelMap=false}={}){
+ if(practice||training||combatTraining)return false;
+ if(runMode==='duel')return !!duelMap;
+ return runMode==='campaign'||runMode==='frontline';
+}
+// Squad AI assignment (step 5): 25% of spawns draw a non-Operator
+// character (uniform among the four), capped at 2 ability enemies
+// alive at once and never duplicating a living enemy's character, so
+// the squad stays mixed and one player is not pinged/shielded/trapped
+// by four enemies at once. (40% was tried first: the scripted
+// Operator campaign bot died on Quarry mission 4, so the share came
+// down to one in four — roughly one ability enemy in a typical squad,
+// and the human player has an ability of their own.) The juggernaut
+// boss is always Operator.
+// `roll` is a [0,1) value the engine derives from a hash of the run
+// seed and spawn serial, so assignment never consumes the gameplay
+// RNG stream (Daily Challenge seeds stay stable in shape).
+export const AI_ABILITY_SHARE=.25;
+export const AI_ABILITY_CAP=2;
+export function aiCharacterForSpawn({roll=0,role=null,aliveCharacters=[]}={}){
+ if(role==='juggernaut')return 'operator';
+ const alive=aliveCharacters.filter(id=>id&&id!=='operator');
+ if(alive.length>=AI_ABILITY_CAP)return 'operator';
+ const r=Math.min(.999999,Math.max(0,Number(roll)||0));
+ if(r>=AI_ABILITY_SHARE)return 'operator';
+ const pool=CHARACTER_IDS.slice(1);
+ let pick=pool[Math.floor(r/AI_ABILITY_SHARE*pool.length)];
+ // Mixed squad: if that character is already alive, take the next
+ // one that is not (cap 2 of 4, so one always exists).
+ for(let i=0;i<pool.length&&alive.includes(pick);i++)pick=pool[(pool.indexOf(pick)+1)%pool.length];
+ return pick;
+}
+// Enemy HP in squad modes: role HP scaled by the character's HP
+// fraction (VOLT 0.8, everyone else 1). Duel keeps flat character HP.
+export const characterHpScale=id=>CHARACTERS[cleanCharacter(id)].hp/100;
 export const characterHp=id=>CHARACTERS[cleanCharacter(id)].hp;
 export const characterSpeedScale=id=>CHARACTERS[cleanCharacter(id)].speedScale;
 // Electric damage (floor plates, shock traps): BRICK takes 25% more,

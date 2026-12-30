@@ -1,6 +1,6 @@
-import {COMBAT_WORLD} from './world-combat.js?v=40.6';
-import {batchMeshSiblings} from './render-budget.js?v=40.6';
-import {buildRamp} from './terrain-view.js?v=40.6';
+import {COMBAT_WORLD} from './world-combat.js?v=40.7';
+import {batchMeshSiblings} from './render-budget.js?v=40.7';
+import {buildRamp} from './terrain-view.js?v=40.7';
 
 export function buildCombatAcademy({THREE,scene,box,cylinder,ring,label:makeLabel,mat,materials}){
  const root=new THREE.Group();root.name='combat-academy';scene.add(root);

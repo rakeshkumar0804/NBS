@@ -329,3 +329,11 @@ body:has(#opening[data-state=playing]:not([hidden])) #menu{opacity:0;pointer-eve
 .armory-display canvas{filter:brightness(1.18) saturate(1.05)}
 .armory-selected b{font-size:18px}.armory-selected span{font-size:12px}
 .drawer-header h2{line-height:1.15;padding-bottom:2px}
+/* Step 5 lobby character pick: compact Duel cards, plain detail line. */
+#lobby-character-wrap{margin-top:14px}
+#lobby-character-wrap .character-heading{margin:0 0 9px}
+.duel-characters.lobby-characters{grid-template-columns:repeat(5,1fr);gap:6px;margin:0}
+.duel-characters.lobby-characters button{min-height:52px;padding:8px 3px;font-size:11px;letter-spacing:.4px;border-radius:8px}
+.duel-characters.lobby-characters button small{font-size:8px;line-height:1.35;margin-top:3px}
+.lobby-character-detail{font:11px/1.5 Arial;color:#9eb1bb;margin:8px 0 0}
+@media(max-width:560px){.duel-characters.lobby-characters{grid-template-columns:repeat(3,1fr)}}
