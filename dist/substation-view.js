@@ -1,7 +1,7 @@
-import {SUBSTATION} from './world-substation.js?v=40.4';
-import {batchMeshSiblings} from './render-budget.js?v=40.4';
-import {buildRamp} from './terrain-view.js?v=40.4';
-import {GRID_SECTORS,sectorAt,FLOOR_ZONES} from './live-grid.js?v=40.4';
+import {SUBSTATION} from './world-substation.js?v=40.5';
+import {batchMeshSiblings} from './render-budget.js?v=40.5';
+import {buildRamp} from './terrain-view.js?v=40.5';
+import {GRID_SECTORS,sectorAt,FLOOR_ZONES} from './live-grid.js?v=40.5';
 // Substation at dusk, built for Live Grid: the whole yard is dim blue
 // with a low warm sun, so a sector whose breaker has tripped reads
 // instantly. Every wall, prop, lamp head and floor slab uses a

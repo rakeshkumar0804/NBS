@@ -167,6 +167,13 @@ body.hud-hidden #hud,body.hud-hidden #damage-direction{opacity:0!important;visib
 .duel-kit button{background:#16241acc;border:1px solid #a8d58a44;border-radius:10px;color:#e6f2dc;padding:14px 8px;font:700 14px monospace;cursor:pointer;min-height:64px}
 .duel-kit button small{display:block;font:10px monospace;color:#a9c39a;margin-top:5px;letter-spacing:1px}
 .duel-kit button:hover,.duel-kit button:focus-visible{border-color:#a8d58a;background:#1d3322}
+.duel-characters{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:14px 0 4px}
+.duel-characters button{background:#101c14cc;border:1px solid #a8d58a33;border-radius:10px;color:#e6f2dc;padding:12px 8px;font:700 15px monospace;letter-spacing:1px;cursor:pointer;min-height:76px;text-align:center}
+.duel-characters button small{display:block;font:10px/1.45 monospace;font-weight:400;color:#a9c39a;margin-top:5px;letter-spacing:.3px}
+.duel-characters button:hover,.duel-characters button:focus-visible{border-color:#a8d58a}
+.duel-characters button.selected{border-color:#a8d58a;background:#1d3322;box-shadow:inset 0 0 0 1px #a8d58a}
+.duel-characters button:disabled{opacity:.55;cursor:default}
+@media(max-width:650px){.duel-characters{grid-template-columns:1fr}.duel-characters button{min-height:0;padding:10px 8px}}
 @media(max-width:650px){#duel-hud{top:10px;padding:6px 14px 8px}.duel-score b{font-size:22px}}
 
 /* Audit fixes: masthead never covers radar/GYRO/PAUSE in touch play;
@@ -256,6 +263,7 @@ body.touch-active #touch-smoke{left:calc(60px + env(safe-area-inset-left));top:c
 body.touch-active #touch-molotov{left:calc(112px + env(safe-area-inset-left));top:calc(143px + env(safe-area-inset-top));width:44px;height:44px}
 body.touch-active #touch-sprint{left:calc(134px + env(safe-area-inset-left));bottom:calc(16px + env(safe-area-inset-bottom));width:46px;height:46px}
 body.touch-active #touch-dash{left:calc(134px + env(safe-area-inset-left));bottom:calc(70px + env(safe-area-inset-bottom));width:46px;height:46px}
+body.touch-active #touch-ability{left:calc(134px + env(safe-area-inset-left));bottom:calc(70px + env(safe-area-inset-bottom));width:46px;height:46px;font-size:9px;background:conic-gradient(rgba(168,213,138,.55) calc(var(--cd,1)*1turn),rgba(16,33,48,.6) 0)}
 body.touch-active #touch-pause{right:calc(10px + env(safe-area-inset-right));top:calc(8px + env(safe-area-inset-top));width:52px;height:36px;border-radius:8px}
 body.touch-active #touch-gyro{right:calc(70px + env(safe-area-inset-right));top:calc(8px + env(safe-area-inset-top));width:52px;height:36px;border-radius:8px}
 body.touch-active #touch-look{top:0;left:50%}

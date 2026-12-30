@@ -29,6 +29,6 @@ test('bar follows real hold progress and resets when not engaged',()=>{
 test('touch prompt says USE and bar hides for press-only prompts',()=>{
   assert.ok(game.includes("touchEnabled()?'USE':'F'"));
   assert.ok(game.includes("$('interact-progress').hidden=!task"));
-  assert.ok(html.includes('./game.js?v=40.4'));
-  assert.ok(html.includes('./style.css?v=40.4'));
+  assert.ok(html.includes('./game.js?v=40.5'));
+  assert.ok(html.includes('./style.css?v=40.5'));
 });

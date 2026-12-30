@@ -1,8 +1,9 @@
 // Duel mode rules (Phase 1): 1v1 against one AI on Green Hollow.
 // Pure round logic lives here so it is testable without the engine;
 // engine.js wires it to the simulation (spawn, reset, AI, HUD events).
-import {WEAPONS,weaponById} from './operations.js?v=40.4';
-import {DUEL_SPAWNS,DUEL_ZONE,DUEL_SEARCH,DUEL_WORLD,DUEL_BUSHES} from './world-duel.js?v=40.4';
+import {WEAPONS,weaponById} from './operations.js?v=40.5';
+import {DUEL_SPAWNS,DUEL_ZONE,DUEL_SEARCH,DUEL_WORLD,DUEL_BUSHES} from './world-duel.js?v=40.5';
+import {cleanCharacter,createAbilityState} from './characters.js?v=40.5';
 
 export const DUEL=Object.freeze({
  winRounds:5,roundCap:120,zoneAt:30,zoneHold:5,zoneRadius:DUEL_ZONE.radius,
@@ -38,9 +39,15 @@ export function duelWeaponProfile(weaponId){
  };
 }
 
-export function createDuel(primary='rifle'){
+export function createDuel(primary='rifle',character='operator',aiCharacter=null){
+ const picked=cleanCharacter(character);
  return{
   state:'kit',round:1,scoreYou:0,scoreAi:0,draws:0,
+  // Characters (step 3): player picks before the match, locked once
+  // round 1 starts. The AI character is drawn separately (engine) and
+  // revealed at round start; defaults to the player's pick for tests.
+  character:picked,aiCharacter:cleanCharacter(aiCharacter??picked),characterLocked:false,
+  ability:createAbilityState(picked),reveal:null,
   primary:DUEL_PRIMARIES.includes(primary)?primary:'rifle',
   timer:0,countdown:0,pause:0,zoneOpen:false,holdYou:0,holdAi:0,
   lastRound:null,result:null,

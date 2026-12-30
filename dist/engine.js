@@ -1,23 +1,24 @@
-import {startStory,updateStory,finishStory,storyChapter,STORY_CHAPTERS} from './story.js?v=40.4';
-import {FRAG,fragDamage} from './frag.js?v=40.4';
-import {startFrontline,updateFrontline,recordFrontlineKill,finishFrontline,FRONTLINE_LIMITS} from './frontline.js?v=40.4';
-import {startTraining,updateTraining,trainingCanShoot,recordTrainingShot,trainingTargetDown,trainingBlast} from './training.js?v=40.4';
-import {startCombatTraining,updateCombatTraining,downCombatPlayer,recordCombatKill,COMBAT_LIMITS,combatCanFight} from './combat-training.js?v=40.4';
+import {startStory,updateStory,finishStory,storyChapter,STORY_CHAPTERS} from './story.js?v=40.5';
+import {FRAG,fragDamage} from './frag.js?v=40.5';
+import {startFrontline,updateFrontline,recordFrontlineKill,finishFrontline,FRONTLINE_LIMITS} from './frontline.js?v=40.5';
+import {startTraining,updateTraining,trainingCanShoot,recordTrainingShot,trainingTargetDown,trainingBlast} from './training.js?v=40.5';
+import {startCombatTraining,updateCombatTraining,downCombatPlayer,recordCombatKill,COMBAT_LIMITS,combatCanFight} from './combat-training.js?v=40.5';
 // Fixed-step combat simulation. Metres; yaw 0 faces north (-Z).
-import {MAP,ARENA,PLAYER_SPAWN,ZONES,zoneAt,COVER,PLATFORMS,RAMPS,ROOFS,SUPPLIES,BARRELS,SPAWNS,floorHeight} from './world.js?v=40.4';
+import {MAP,ARENA,PLAYER_SPAWN,ZONES,zoneAt,COVER,PLATFORMS,RAMPS,ROOFS,SUPPLIES,BARRELS,SPAWNS,floorHeight} from './world.js?v=40.5';
 export {ARENA,PLAYER_SPAWN,ZONES,zoneAt,COVER,PLATFORMS,RAMPS,ROOFS,SUPPLIES,BARRELS,SPAWNS,floorHeight};
-import { MISSIONS, WEAPONS, weaponById, configuredWeapon, missionAt, DIFFICULTIES } from './operations.js?v=40.4';
-import {recoilKick,handlingFor,settleWeapon,playerBulletDamage,stoppingTime} from './combat-feel.js?v=40.4';
-import {polygonPlanes,overlapsSolid,rayPrism} from './rock-shape.js?v=40.4';
-import {enemyProfile} from './enemy-profiles.js?v=40.4';
-import {DUEL,createDuel,duelSpawns,duelInZone,duelZoneStep,duelDeathWinner,duelCapWinner,duelApplyRound,duelWeaponProfile,duelSearchPoints,duelChooseCover,duelFlankRoute,duelCampStep,duelTactic,DUEL_KIT,duelUtilityDecision,duelBushBlocks} from './duel.js?v=40.4';
-export {DUEL,duelWeaponProfile,MOLOTOV};
-import {SMOKE,smokeObscures,smokeExposure} from './smoke.js?v=40.4';
-import {MOLOTOV,molotovDamage,molotovSmokeOut} from './molotov.js?v=40.4';
-import {PATROLS} from './world.js?v=40.4';
-import {rampPlane,coverVolumes} from './terrain.js?v=40.4';
-import {createObjectives,objectiveGoal,objectiveInRange,updateObjectives} from './objectives.js?v=40.4';
-import {LIVE_GRID,GRID_SECTORS,createLiveGrid,updateLiveGrid,breakerNear,tripSector,visionRange,muzzleReveal,aiBreakerDecision,createAiHold,stepAiHold,floorDamage,floorEscape,inFloorZone} from './live-grid.js?v=40.4';
+import { MISSIONS, WEAPONS, weaponById, configuredWeapon, missionAt, DIFFICULTIES } from './operations.js?v=40.5';
+import {recoilKick,handlingFor,settleWeapon,playerBulletDamage,stoppingTime} from './combat-feel.js?v=40.5';
+import {polygonPlanes,overlapsSolid,rayPrism} from './rock-shape.js?v=40.5';
+import {enemyProfile} from './enemy-profiles.js?v=40.5';
+import {DUEL,createDuel,duelSpawns,duelInZone,duelZoneStep,duelDeathWinner,duelCapWinner,duelApplyRound,duelWeaponProfile,duelSearchPoints,duelChooseCover,duelFlankRoute,duelCampStep,duelTactic,DUEL_KIT,duelUtilityDecision,duelBushBlocks} from './duel.js?v=40.5';
+export {DUEL,duelWeaponProfile,MOLOTOV,CHARACTERS};
+import {CHARACTERS,cleanCharacter,randomCharacter,createAbilityState,tickAbility,tryUseAbility,pingReveal,isSilent,kitForCharacter,aiAbilityDecision} from './characters.js?v=40.5';
+import {SMOKE,smokeObscures,smokeExposure} from './smoke.js?v=40.5';
+import {MOLOTOV,molotovDamage,molotovSmokeOut} from './molotov.js?v=40.5';
+import {PATROLS} from './world.js?v=40.5';
+import {rampPlane,coverVolumes} from './terrain.js?v=40.5';
+import {createObjectives,objectiveGoal,objectiveInRange,updateObjectives} from './objectives.js?v=40.5';
+import {LIVE_GRID,GRID_SECTORS,createLiveGrid,updateLiveGrid,breakerNear,tripSector,visionRange,muzzleReveal,aiBreakerDecision,createAiHold,stepAiHold,floorDamage,floorEscape,inFloorZone} from './live-grid.js?v=40.5';
 export {LIVE_GRID};
 export {objectiveGoal,objectiveInRange};
 export { MISSIONS, WEAPONS, weaponById, missionAt, DIFFICULTIES };
@@ -29,7 +30,8 @@ export const RULES=Object.freeze({speed:6.9,sprint:9.6,crouchSpeed:3.5,radius:.3
 export const AWARENESS=Object.freeze({visionDot:.16,proximity:9,presence:3.5,sprintHear:15,walkHear:10,slowHear:7,crouchHear:5,landHear:14,gunshotHear:46,suppressedHear:18,radioRadius:32,retreatHp:.35});
 // Footsteps are sound, not vision: heard through cover/walls, direction
 // investigated. Sprint loudest, walk medium, crouch quiet but point-blank heard.
-export function footstepHearing({speed=0,crouching=false,grounded=true,landNoise=0,dash=false}={}){
+export function footstepHearing({speed=0,crouching=false,grounded=true,landNoise=0,dash=false,silent=false}={}){
+ if(silent)return 0; // HUSH silent steps: no footstep sound at all
  if(landNoise>0)return AWARENESS.landHear;
  if(!grounded)return 0;
  if(dash||speed>8)return AWARENESS.sprintHear;
@@ -79,14 +81,14 @@ export function traceShot(g,origin,dir){const surface=worldImpact(origin,dir);le
 }
 export function currentWeapon(g){return configuredWeapon(g.player.weapon,g.player.extendedMags);}
 export function currentMission(g){return g.duel?.plan||g.story?.plan||g.frontline?.plan||g.combat?.plan||missionAt(g.missionIndex);}
-export function createGame({difficulty='standard',seed=Date.now()>>>0,practice=false,missionIndex=0,weapon='rifle',extendedMags=false,practiceArea='deployment',runMode='campaign',daily=false,wave=false,day,runSeed=seed,storyCheckpoint=null}={}){
+export function createGame({difficulty='standard',seed=Date.now()>>>0,practice=false,missionIndex=0,weapon='rifle',extendedMags=false,practiceArea='deployment',runMode='campaign',daily=false,wave=false,day,runSeed=seed,storyCheckpoint=null,duelCharacter='operator'}={}){
  practice=practice||MAP.training===true||MAP.combatTraining===true||(MAP.duel===true&&runMode!=='duel');
  const index=practice?0:clamp(Math.floor(Number(missionIndex)||0),0,MISSIONS.length-1);
  const player={...PLAYER_SPAWN,y:0,yaw:0,pitch:0,vx:0,vz:0,vy:0,eye:RULES.eye,grounded:true,hp:100,weapon:weaponById(weapon).id,inventory:Object.fromEntries(WEAPONS.map(w=>[w.id,{ammo:w.magazine,reserve:w.reserve}])),reload:0,fire:0,switching:0,dash:0,dashCooldown:0,damageAgo:99,ads:false,crouching:false,lean:0,peek:0,medkits:2,healing:0,smokes:2,molotovs:0};
  Object.assign(player,{extendedMags:!!extendedMags,shotChain:0,lastShotAt:-99,reloadTotal:0,shellTimer:0,reloadShells:0,reloadCue:0,recoilPitch:0,recoilYaw:0,bloom:0,sprintRecovery:0,sprinting:false});
  Object.defineProperties(player,{ammo:{enumerable:true,get(){return this.inventory[this.weapon].ammo;},set(n){this.inventory[this.weapon].ammo=n;}},reserve:{enumerable:true,get(){return this.inventory[this.weapon].reserve;},set(n){this.inventory[this.weapon].reserve=n;}}});
  const g={seed,difficulty:DIFFICULTIES[difficulty]?difficulty:'standard',practice,time:0,round:index+1,missionIndex:index,missionKills:0,missionSpawned:0,missionTime:0,phase:'ready',phaseTime:3,reinforcementTime:2,player,enemies:[],pickups:[],supplies:[],barrels:[],smokes:[],fires:[],events:[],stats:{kills:0,headshots:0,shots:0,hits:0,damage:0,score:0,distance:0,healed:0,medkitsUsed:0,barrelKills:0},jumpHeld:false,triggerHeld:false,serial:0,results:[]};
- g.mapId=MAP.id;g.practiceArea=practiceArea;prepareMission(g);if(practice){g.phase='active';g.enemies=[];g.events=[];if(practiceArea==='foundry'&&MAP.id==='district')Object.assign(g.player,{x:-34,z:-10.5,y:0,yaw:0});}if(MAP.training)startTraining(g);if(MAP.combatTraining)startCombatTraining(g);if(runMode==='frontline'&&!practice)startFrontline(g,{daily,wave,day,seed:runSeed});if(runMode==='story'&&!practice)startStory(g,storyCheckpoint);if(runMode==='duel'&&MAP.duel)startDuel(g,weapon);return g;
+ g.mapId=MAP.id;g.practiceArea=practiceArea;prepareMission(g);if(practice){g.phase='active';g.enemies=[];g.events=[];if(practiceArea==='foundry'&&MAP.id==='district')Object.assign(g.player,{x:-34,z:-10.5,y:0,yaw:0});}if(MAP.training)startTraining(g);if(MAP.combatTraining)startCombatTraining(g);if(runMode==='frontline'&&!practice)startFrontline(g,{daily,wave,day,seed:runSeed});if(runMode==='story'&&!practice)startStory(g,storyCheckpoint);if(runMode==='duel'&&MAP.duel)startDuel(g,weapon,duelCharacter);return g;
 }
 function prepareMission(g){
  const m=currentMission(g),p=g.player;Object.assign(p,{...m.spawn,y:floorHeight(m.spawn.x,m.spawn.z),pitch:0,vx:0,vz:0,vy:0,hp:100,medkits:2,smokes:2,reload:0,healing:0,fire:0,switching:0,lean:0,peek:0,dash:0,dashCooldown:0,eye:RULES.eye,grounded:true,damageAgo:99,shotChain:0,lastShotAt:-99,reloadTotal:0,shellTimer:0,reloadShells:0,reloadCue:0,recoilPitch:0,recoilYaw:0,bloom:0,sprintRecovery:0,sprinting:false});
@@ -141,7 +143,7 @@ export function nearbySupply(g){return g.supplies.find(s=>!s.used&&Math.hypot(s.
 export function resupply(g){if(g.duel)return false;const s=nearbySupply(g),p=g.player;if(!s||!['active','ready','countdown'].includes(g.phase))return false;if(p.medkits>=3&&ammoFull(p)&&p.smokes>=2&&p.frags>=2){g.events.push({type:'notice',message:'SUPPLIES ALREADY FULL'});return false;}s.used=true;if(g.combat||g.frontline)s.cooldown=g.frontline?FRONTLINE_LIMITS.cache:COMBAT_LIMITS.cache;p.medkits=Math.min(3,p.medkits+1);replenishAmmo(p,2);p.smokes=Math.min(2,p.smokes+1);p.frags=Math.min(2,p.frags+1);g.events.push({type:'resupply',name:s.name});return true;}
 export function throwSmoke(g){
  const p=g.player;if(g.phase!=='active'||!canFight(g))return false;if(g.training?.active){g.events.push({type:'notice',message:'TIMED DRILL · bullets only. T opens practice settings.'});return false;}if(g.training&&g.smokes.length>=3){g.events.push({type:'notice',message:'THREE CLOUDS ACTIVE · wait for smoke to clear'});return false;}
- if(p.smokes<=0){g.events.push({type:'notice',message:g.duel?'NO SMOKE LEFT THIS ROUND':'NO SMOKE · RESUPPLY AT A FIELD CACHE'});return false;}
+ if(p.smokes<=0){g.events.push({type:'notice',message:g.duel?.character==='hush'?'HUSH CARRIES NO SMOKE':g.duel?'NO SMOKE LEFT THIS ROUND':'NO SMOKE · RESUPPLY AT A FIELD CACHE'});return false;}
  cancelHeal(g);p.smokes--;
  const o=eye(p),d=direction(p.yaw,p.pitch),hit=worldImpact(o,d,14);
  // Never force a minimum throw past a nearby wall. Looking down gives a short drop.
@@ -405,7 +407,7 @@ function moveDefensively(g,e,dt){
   e.yaw=Math.atan2(-e.vx,-e.vz);
  }else if(e.defendKind==='retreating')e.defendUntil=Math.min(e.defendUntil,g.time+.45);
  e.stepTravel=(e.stepTravel||0)+Math.hypot(e.vx,e.vz)*dt;
- if(e.stepTravel>=1.55){e.stepTravel=0;g.events.push({type:'enemyStep',x:e.x,y:e.y+.12,z:e.z,surface:MAP.id==='quarry'?'sand':e.y>.3?'metal':'concrete',heavy:e.role==='heavy'});}
+ if(e.stepTravel>=1.55){e.stepTravel=0;if(!isSilent(e.ability))g.events.push({type:'enemyStep',x:e.x,y:e.y+.12,z:e.z,surface:MAP.id==='quarry'?'sand':e.y>.3?'metal':'concrete',heavy:e.role==='heavy'});}
  return true;
 }
 // Duel Phase 3 utility: the AI throws only at seen/heard positions.
@@ -462,6 +464,12 @@ function duelBrainStep(g,e,dt,canSee){
    distance:len(e,g.player),hp:e.hp,maxHp:e.maxHp,zoneOpen:g.duel.zoneOpen,inZone:duelInZone(e),crossing});
   if(kind)duelThrowUtility(g,e,kind);
  }
+ // Character ability (step 3): same cooldowns/costs as the player, decided
+ // only from seen/heard knowledge (lastSeen age/distance, tactic, clock).
+ const abilityKind=aiAbilityDecision({character:e.character,ready:(e.ability?.cooldownLeft||0)<=0,
+  canSee,contactAge:e.contactAge,roundTime:g.duel.timer,mode:tactic,
+  lastSeenDistance:e.lastSeen?len(e,e.lastSeen):null,zoneOpen:g.duel.zoneOpen});
+ if(abilityKind)aiUseAbility(g,e,abilityKind);
  // Player hiding in smoke with fresh contact: push through it, do not wait.
  if(!canSee&&e.lastSeen&&e.contactAge<5&&smokeExposure(g.smokes,{x:e.lastSeen.x,y:e.y+1,z:e.lastSeen.z})>.3){
   const dx=e.lastSeen.x-e.x,dz=e.lastSeen.z-e.z,d=Math.max(1,Math.hypot(dx,dz));
@@ -507,7 +515,7 @@ function updateEnemies(g,dt){
   e.cooldown=Math.max(0,e.cooldown-dt);e.pathTimer-=dt;e.decision-=dt;e.radio=Math.max(0,(e.radio||0)-dt);e.contactAge=(e.contactAge??99)+dt;e.tacticTime=Math.max(0,(e.tacticTime||0)-dt);e.vx=e.vz=0;
   if(canSee){const centre=.45+.55*Math.max(0,e.seenDot??1),distRate=distance<8?2.8:distance<18?1.85:distance<32?1.3:.9;
    e.alert=Math.min(1,e.alert+dt*(awareMap()?distRate*centre:1.8)*(g.duel?2.4:1)/tuning.reaction);e.lastSeen={x:p.x,z:p.z};e.contactAge=0;if(!e.radio)shareContact(g,e);}
-  else if(awareMap()&&(()=>{const hear=footstepHearing({speed:Math.hypot(p.vx||0,p.vz||0),crouching:p.crouching,grounded:p.grounded,landNoise:p.landNoise||0,dash:p.dash>0});
+  else if(awareMap()&&(()=>{const hear=footstepHearing({speed:Math.hypot(p.vx||0,p.vz||0),crouching:p.crouching,grounded:p.grounded,landNoise:p.landNoise||0,dash:p.dash>0,silent:isSilent(g.duel?.ability)});
    e.hearRadius=hear;return distance<AWARENESS.presence||distance<hear;})()){
    // Footsteps beside/behind/through a wall: turn toward the sound and
    // investigate its direction. Closer steps alert much faster.
@@ -605,15 +613,16 @@ function updateEnemies(g,dt){
   // Separation prevents a squad from standing inside one another at a corner.
   for(const ally of g.enemies){if(ally===e||ally.hp<=0)continue;const d=len(e,ally);if(d>.01&&d<.85){e.vx+=(e.x-ally.x)/d*(.85-d)*3;e.vz+=(e.z-ally.z)/d*(.85-d)*3;}}
   const oldX=e.x,oldZ=e.z;moveBody(e,e.vx*dt,e.vz*dt,.36);e.y=supportHeight(e.x,e.z);e.vx=(e.x-oldX)/dt;e.vz=(e.z-oldZ)/dt;
-  e.stepTravel=(e.stepTravel||0)+Math.hypot(e.x-oldX,e.z-oldZ);if(e.stepTravel>=1.55){e.stepTravel%=1.55;g.events.push({type:'enemyStep',x:e.x,y:e.y+.12,z:e.z,surface:MAP.id==='quarry'?'sand':e.y>.3?'metal':'concrete',heavy:e.role==='heavy'});}
+  e.stepTravel=(e.stepTravel||0)+Math.hypot(e.x-oldX,e.z-oldZ);if(e.stepTravel>=1.55){e.stepTravel%=1.55;if(!isSilent(e.ability))g.events.push({type:'enemyStep',x:e.x,y:e.y+.12,z:e.z,surface:MAP.id==='quarry'?'sand':e.y>.3?'metal':'concrete',heavy:e.role==='heavy'});}
   const separation=len(e,p);if(separation<.85&&separation>.001)moveBody(e,(e.x-p.x)/separation*(.85-separation),(e.z-p.z)/separation*(.85-separation),.36);
  }
 }
 
 // ---- Duel (Phase 1): 1v1 rounds vs one AI on Green Hollow ----
 function resetDuelRound(g){
- const d=g.duel,p=g.player,spawns=duelSpawns(d.round);
- Object.assign(p,{x:spawns.you.x,z:spawns.you.z,y:floorHeight(spawns.you.x,spawns.you.z),yaw:spawns.you.yaw,pitch:0,vx:0,vz:0,vy:0,hp:DUEL.hp,medkits:0,smokes:DUEL_KIT.smoke,frags:DUEL_KIT.frag,molotovs:DUEL_KIT.molotov,throwCooldown:0,reload:0,reloadTotal:0,reloadShells:0,healing:0,fire:0,switching:0,lean:0,peek:0,dash:0,dashCooldown:0,eye:RULES.eye,grounded:true,damageAgo:99,shotChain:0,lastShotAt:-99,extendedMags:false,weapon:d.primary});
+ const d=g.duel,p=g.player,spawns=duelSpawns(d.round),kit=kitForCharacter(DUEL_KIT,d.character);
+ d.ability=createAbilityState(d.character);d.reveal=null;p.character=d.character;
+ Object.assign(p,{x:spawns.you.x,z:spawns.you.z,y:floorHeight(spawns.you.x,spawns.you.z),yaw:spawns.you.yaw,pitch:0,vx:0,vz:0,vy:0,hp:DUEL.hp,medkits:0,smokes:kit.smoke,frags:kit.frag,molotovs:kit.molotov,throwCooldown:0,reload:0,reloadTotal:0,reloadShells:0,healing:0,fire:0,switching:0,lean:0,peek:0,dash:0,dashCooldown:0,eye:RULES.eye,grounded:true,damageAgo:99,shotChain:0,lastShotAt:-99,extendedMags:false,weapon:d.primary});
  for(const w of WEAPONS)p.inventory[w.id]=(w.id===d.primary||w.id==='sidearm')?{ammo:w.magazine,reserve:w.magazine*4}:{ammo:0,reserve:0};
  g.enemies=[];g.pickups=[];g.smokes=[];g.grenades=[];g.fires=[];g.supplies=[];g.barrels=[];
  d.timer=0;d.zoneOpen=false;d.holdYou=0;d.holdAi=0;g.triggerHeld=false;g.triggerQueued=false;
@@ -625,25 +634,73 @@ function spawnDuelEnemy(g){
  // searches likely spots (hill, house, centre, ditches) and never idles.
  const points=duelSearchPoints(),shift=(d.round*3)%points.length;
  const route=[...points.slice(shift),...points.slice(0,shift)];
- Object.assign(e,{kit:{...DUEL_KIT},utilityAt:2.5,brain:{watch:{anchor:null,time:0},mode:'search',goal:null,waypoints:[],side:d.round%2?1:-1,decideAt:0,movingUntil:0,coverUntil:0,atCover:false,suppressedUntil:0,lastHp:DUEL.hp,lane:null},lastSeen:null,contactAge:99,radio:0,tacticTime:0,tacticGoal:null,searchGoal:{...route[0]},patrolRoute:route,patrolIndex:0,patrolWait:0,reposition:0,stepTravel:0,roundsFired:0,reloadTime:0,stagger:0,staggerCooldown:0,stance:0,aimPitch:0,reloadTotal:0});
+ Object.assign(e,{character:d.aiCharacter,ability:createAbilityState(d.aiCharacter),kit:kitForCharacter(DUEL_KIT,d.aiCharacter),utilityAt:2.5,brain:{watch:{anchor:null,time:0},mode:'search',goal:null,waypoints:[],side:d.round%2?1:-1,decideAt:0,movingUntil:0,coverUntil:0,atCover:false,suppressedUntil:0,lastHp:DUEL.hp,lane:null},lastSeen:null,contactAge:99,radio:0,tacticTime:0,tacticGoal:null,searchGoal:{...route[0]},patrolRoute:route,patrolIndex:0,patrolWait:0,reposition:0,stepTravel:0,roundsFired:0,reloadTime:0,stagger:0,staggerCooldown:0,stance:0,aimPitch:0,reloadTotal:0});
  g.enemies.push(e);return e;
 }
-export function startDuel(g,primary='rifle'){
+export function startDuel(g,primary='rifle',character='operator',aiCharacter=null){
  if(g.mapId!=='duel')return false;
  g.practice=false;g.phase='active';g.missionIndex=0;g.missionKills=0;g.missionSpawned=0;g.missionTime=0;g.results=[];g.events=[];g.nextAttackAt=g.time;
- g.duel=createDuel(primary);
+ // AI character: random Operator/WREN/HUSH each match, same ability
+ // numbers and kit costs as the player would get for that character.
+ g.duel=createDuel(primary,character,aiCharacter??randomCharacter(random(g)));
  for(const key of Object.keys(g.stats))g.stats[key]=0;
  resetDuelRound(g);
  g.events.push({type:'duelKit',round:g.duel.round});
  return true;
 }
+// Character pick happens before the match (first kit screen); once round
+// 1 starts the pick is locked for the whole match, both sides alike.
+export function chooseDuelCharacter(g,id){
+ const d=g.duel;if(!d||d.state!=='kit'||d.characterLocked)return false;
+ d.character=cleanCharacter(id);
+ resetDuelRound(g);
+ g.events.push({type:'duelCharacter',character:d.character,aiCharacter:d.aiCharacter});
+ return true;
+}
 export function chooseDuelPrimary(g,id){
  const d=g.duel;if(!d||d.state!=='kit')return false;
  if(!WEAPONS.some(w=>w.id===id&&id!=='sidearm'))return false;
- d.primary=id;resetDuelRound(g);spawnDuelEnemy(g);
+ d.primary=id;d.characterLocked=true;resetDuelRound(g);spawnDuelEnemy(g);
  d.state='countdown';d.countdown=DUEL.countdown;
- g.events.push({type:'duelRound',round:d.round,primary:id});
+ g.events.push({type:'duelRound',round:d.round,primary:id,character:d.character,aiCharacter:d.aiCharacter});
  return true;
+}
+// ---- Characters (step 3): WREN ping / HUSH silent steps, Duel only ----
+// A ping finds the opponent only inside 20 m and never through active
+// silent steps; the marker is a 2 s snapshot. The cost is symmetric: the
+// opponent learns the pinger's exact position at the ping moment (the AI
+// stores it as lastSeen, the player gets the same 2 s radar marker),
+// however far away they are. Nothing beyond that moment is revealed.
+function resolvePing(g,by){
+ const d=g.duel,p=g.player,e=g.enemies[0];
+ if(by==='you'){
+  const found=e&&e.hp>0?pingReveal(p,[{x:e.x,z:e.z,silent:isSilent(e.ability)}])[0]:null;
+  d.reveal=found?{x:found.x,z:found.z,left:CHARACTERS.wren.revealSeconds}:null;
+  if(e&&e.hp>0){e.lastSeen={x:p.x,z:p.z};e.contactAge=0;e.alert=Math.max(e.alert,.55);}
+  g.events.push({type:'abilityPing',by,found:!!found,x:p.x,z:p.z});
+  return !!found;
+ }
+ const found=pingReveal(e,[{x:p.x,z:p.z,silent:isSilent(d.ability)}])[0];
+ if(found){e.lastSeen={x:p.x,z:p.z};e.contactAge=0;e.alert=Math.max(e.alert,.55);}
+ d.reveal={x:e.x,z:e.z,left:CHARACTERS.wren.revealSeconds};
+ g.events.push({type:'abilityPing',by,found:!!found,x:e.x,z:e.z});
+ return !!found;
+}
+export function useAbility(g){
+ const d=g.duel;
+ if(!d||d.state!=='fighting'||g.player.hp<=0)return false;
+ const kind=tryUseAbility(d.ability);
+ if(!kind)return false;
+ if(kind==='ping')resolvePing(g,'you');
+ else g.events.push({type:'abilitySilent',by:'you',x:g.player.x,z:g.player.z});
+ return kind;
+}
+function aiUseAbility(g,e,kind){
+ if(!g.duel||g.duel.state!=='fighting'||e.hp<=0)return false;
+ if(tryUseAbility(e.ability)!==kind)return false;
+ if(kind==='ping')resolvePing(g,'ai');
+ else g.events.push({type:'abilitySilent',by:'ai',x:e.x,z:e.z});
+ return kind;
 }
 function endDuelRound(g,winner,reason){
  const d=g.duel;if(d.state!=='fighting')return;
@@ -667,6 +724,9 @@ function updateDuel(g,dt,updateEnemies){
  }
  // fighting
  d.timer+=dt;
+ tickAbility(d.ability,dt);
+ const foe=g.enemies[0];if(foe)tickAbility(foe.ability,dt);
+ if(d.reveal){d.reveal.left-=dt;if(d.reveal.left<=0)d.reveal=null;}
  if(!d.zoneOpen&&d.timer>=DUEL.zoneAt){d.zoneOpen=true;g.events.push({type:'duelZoneOpen'});}
  const e=g.enemies[0];
  if(e&&e.hp>0&&d.zoneOpen&&(!e.lastSeen||e.contactAge>6)){

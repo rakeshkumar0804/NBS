@@ -1,18 +1,30 @@
 // Duel HUD + kit/result/pause panel. The panel opens between rounds
 // (kit choice), on pause, and at match end; the score HUD stays in play.
-import {WEAPONS} from './operations.js?v=40.4';
-import {DUEL,DUEL_PRIMARIES} from './duel.js?v=40.4';
+// Characters (step 3) are picked on the first kit screen, before the
+// match; the choice locks for the match. The AI draws its own character
+// (revealed at round start, so there is no free counter-pick).
+import {WEAPONS} from './operations.js?v=40.5';
+import {DUEL,DUEL_PRIMARIES} from './duel.js?v=40.5';
+import {CHARACTERS,CHARACTER_IDS} from './characters.js?v=40.5';
 const $=id=>document.getElementById(id);
 const clock=s=>{s=Math.max(0,Math.ceil(s));return Math.floor(s/60)+':'+String(s%60).padStart(2,'0');};
 
-export function createDuelUI({getGame,getMode,onChoose,onResume,onRematch,onTitle}){
- const kit=$('duel-kit');
+export function createDuelUI({getGame,getMode,onChoose,onChooseCharacter,onResume,onRematch,onTitle}){
+ const kit=$('duel-kit'),chars=$('duel-characters');
  kit.replaceChildren(...DUEL_PRIMARIES.map(id=>{
   const w=WEAPONS.find(x=>x.id===id),b=document.createElement('button');
   b.dataset.weapon=id;
   b.innerHTML=`${w.name}<small>${w.type} · ${w.magazine} RDS · STANDARD MAG</small>`;
   b.setAttribute('aria-label',`Choose ${w.name} ${w.type}`);
   b.onclick=()=>onChoose(id);
+  return b;
+ }));
+ chars.replaceChildren(...CHARACTER_IDS.map(id=>{
+  const c=CHARACTERS[id],b=document.createElement('button');
+  b.dataset.character=id;
+  b.innerHTML=`${c.name}<small>${c.tag}</small>`;
+  b.setAttribute('aria-label',`Play as ${c.name}. ${c.tag} ${c.detail}`);
+  b.onclick=()=>onChooseCharacter?.(id);
   return b;
  }));
  $('duel-resume').onclick=onResume;
@@ -22,13 +34,21 @@ export function createDuelUI({getGame,getMode,onChoose,onResume,onRematch,onTitl
   show(kind){
    const g=getGame(),d=g.duel;if(!d)return;
    const kitMode=kind==='kit',done=kind==='complete';
+   const c=CHARACTERS[d.character],aiC=CHARACTERS[d.aiCharacter];
    $('duel-panel-status').textContent=done?'DUEL / MATCH COMPLETE':kitMode?`DUEL / ROUND ${d.round} · YOU ${d.scoreYou} — ${d.scoreAi} AI · ${(g.difficulty||'standard').toUpperCase()}`:'DUEL / PAUSED';
-   $('duel-panel-title').textContent=done?(d.result.winner==='you'?'You win the duel.':'The AI takes it.'):kitMode?'Pick your primary.':'Take a breath.';
+   $('duel-panel-title').textContent=done?(d.result.winner==='you'?'You win the duel.':'The AI takes it.'):kitMode?(d.characterLocked?'Pick your primary.':'Pick your character, then your primary.'):'Take a breath.';
    $('duel-panel-detail').textContent=done
     ?`Final score ${d.scoreYou} — ${d.scoreAi}${d.draws?` · ${d.draws} drawn round${d.draws>1?'s':''}`:''}. ${d.result.winner==='you'?'Green Hollow is yours.':'Run it back.'}`
-    :kitMode?'Same primary for the AI, P-9 pistol, 1 frag (V), 1 smoke (G), 1 molotov (B) for both. No medkits, no regen. Centre zone opens at 1:00.'
-    :`Round ${d.round} · YOU ${d.scoreYou} — ${d.scoreAi} AI · first to ${DUEL.winRounds}.`;
+    :kitMode?`You play ${c.name}. ${c.tag} ${c.detail} The AI draws its own character (Operator, WREN or HUSH) with the same ability numbers — revealed when the round starts. Same primary for the AI, P-9 pistol, 1 frag (V), ${d.character==='hush'?'no smoke for you':'1 smoke (G)'}, 1 molotov (B). Ability on P. No medkits, no regen. Centre zone opens at 0:30.${d.characterLocked?` Characters locked: you ${c.name}, AI ${aiC.name}.`:''}`
+    :`Round ${d.round} · YOU ${d.scoreYou} — ${d.scoreAi} AI · first to ${DUEL.winRounds}. You: ${c.name} · AI: ${aiC.name}.`;
    kit.hidden=!kitMode;
+   chars.hidden=!kitMode;
+   for(const b of chars.children){
+    const selected=b.dataset.character===d.character;
+    b.classList.toggle('selected',selected);
+    b.setAttribute('aria-pressed',String(selected));
+    b.disabled=!!d.characterLocked;
+   }
    $('duel-resume').hidden=kind!=='pause';
    $('duel-rematch').hidden=!done;
    $('duel-feedback').hidden=!done;
@@ -58,7 +78,7 @@ export function createDuelUI({getGame,getMode,onChoose,onResume,onRematch,onTitl
    $('objective').textContent=d.zoneOpen?'Hold the centre zone':'Win the round';
    $('remaining').textContent=`${d.scoreYou} — ${d.scoreAi}`;
    $('target-label').textContent='DUEL SCORE';
-   $('enemy-pressure').textContent=d.state==='fighting'?'1V1 · SAME KIT BOTH SIDES':d.state==='countdown'?'GET READY':'';
+   $('enemy-pressure').textContent=d.state==='fighting'?`1V1 · ${CHARACTERS[d.character].name} vs ${CHARACTERS[d.aiCharacter].name}`:d.state==='countdown'?'GET READY':'';
   }
  };
 }

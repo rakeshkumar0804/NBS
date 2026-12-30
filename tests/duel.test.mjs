@@ -139,7 +139,7 @@ test('duel wiring: lobby button, direct link, no pickups/regen, honest AI search
  assert.match(nav,/'duel'/);
  assert.match(engine,/if\(!g\.duel\)g\.pickups\.push/,'no pickup drops in duel');
  assert.match(engine,/!g\.duel&&p\.damageAgo>=RULES\.regenDelay/,'no regen in duel');
- assert.match(engine,/medkits:0,smokes:DUEL_KIT\.smoke/,'no medkits, utility kit from phase 3');
+ assert.match(engine,/medkits:0,smokes:kit\.smoke,frags:kit\.frag,molotovs:kit\.molotov/,'no medkits, character kit (HUSH: no smoke)');
  assert.match(engine,/lastSeen:null,contactAge:99/,'AI starts with no player knowledge');
  assert.match(engine,/duelSearchPoints\(\)/,'AI actively searches likely spots');
  assert.match(game,/game\.duel\|\|smokeObscures/,'AI hidden from radar in duel');
@@ -302,8 +302,8 @@ test('duel phase3 molotov in engine: throw arc, break, burn both sides, smoke-ou
 test('duel phase3 kit: 1 frag, 1 smoke, 1 molotov both sides, reset each round',()=>{
  assert.deepEqual({...DUEL_KIT},{frag:1,smoke:1,molotov:1});
  const engine=readSrc(new URL('../dist/engine.js',import.meta.url),'utf8');
- assert.match(engine,/smokes:DUEL_KIT\.smoke,frags:DUEL_KIT\.frag,molotovs:DUEL_KIT\.molotov/,'player kit reset every round');
- assert.match(engine,/kit:\{\.\.\.DUEL_KIT\}/,'AI kit reset every round');
+ assert.match(engine,/kit=kitForCharacter\(DUEL_KIT,d\.character\)/,'player kit from character, reset every round');
+ assert.match(engine,/kit:kitForCharacter\(DUEL_KIT,d\.aiCharacter\)/,'AI kit from its character, reset every round');
  assert.match(engine,/g\.fires=\[\]/,'fires cleared between rounds');
  const game=readSrc(new URL('../dist/game.js',import.meta.url),'utf8');
  assert.match(game,/throwMolotov\(game\)/,'molotov key wired');
