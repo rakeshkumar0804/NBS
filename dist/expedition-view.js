@@ -1,9 +1,9 @@
-import {batchMeshSiblings} from './render-budget.js?v=40.7';
-import {buildSky,buildMotes,buildFlag,ambienceClock,lampFlicker,beaconPulse} from './ambience.js?v=40.7';
-import {buildRamp} from './terrain-view.js?v=40.7';
-import {coverVolumes} from './terrain.js?v=40.7';
-import {buildRockMesh} from './rock-view.js?v=40.7';
-import {MAP,ARENA as G_ARENA,COVER as G_COVER,PLATFORMS as G_PLATFORMS,RAMPS as G_RAMPS,ROOFS as G_ROOFS,ZONES as G_ZONES} from './world.js?v=40.7';
+import {batchMeshSiblings} from './render-budget.js?v=40.9';
+import {buildSky,buildMotes,buildFlag,ambienceClock,lampFlicker,beaconPulse} from './ambience.js?v=40.9';
+import {buildRamp} from './terrain-view.js?v=40.9';
+import {coverVolumes} from './terrain.js?v=40.9';
+import {buildRockMesh} from './rock-view.js?v=40.9';
+import {MAP,ARENA as G_ARENA,COVER as G_COVER,PLATFORMS as G_PLATFORMS,RAMPS as G_RAMPS,ROOFS as G_ROOFS,ZONES as G_ZONES} from './world.js?v=40.9';
 
 export function buildExpedition({THREE,scene,box,cylinder,ring,label,mat,materials,hazardMat,layout,mapId}){
  // layout/mapId let the lobby render a real preview of a non-loaded map;
@@ -100,7 +100,7 @@ export function buildExpedition({THREE,scene,box,cylinder,ring,label,mat,materia
   for(const z of[1.25,2.75])box(43.3,1.6,z,.14,3.2,.14,materials.dark);
   box(43.3,3.05,2,.14,.16,1.65,materials.dark);
   for(const z of[1.45,2.55])box(42.75,.1,z,1.3,.09,.22,materials.edge);
-  for(const [x,z]of [[40.9,1.25],[40.9,2.75]])box(x,2.35,z,.12,.55,.12,materials.dark);
+  for(const [x,z]of [[40.8,1.25],[40.8,2.75]])box(x,2.35,z,.12,.55,.12,materials.dark);
   box(42.1,2.66,2,2.6,.1,1.65,materials.yellow);
   for(const x of[2,12,24,36]){cylinder(x,3.58,-28,.26,.76,materials.dark);cylinder(x,3.98,-28,.34,.12,materials.edge);}
  }else{

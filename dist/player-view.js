@@ -1,5 +1,5 @@
 import * as THREE from './vendor/three.module.js';
-import {buildWeaponModels} from './weapons-view.js?v=40.7';
+import {buildWeaponModels} from './weapons-view.js?v=40.9';
 // GLTFLoader + MeshoptDecoder are dynamically imported inside
 // loadRiggedOperator() so ~190KB of loader code stays off the
 // title-screen critical path; the model itself is already deferred.
@@ -238,6 +238,75 @@ export function updateRiggedWeaponMount(THREE,mount,root,leftHand,rightHand,pose
   mount.quaternion.toArray().every(Number.isFinite);
 }
 
+
+// The animated clips hold an invisible rifle angled down at low-ready, so
+// aligning the gun to the hands points it at the floor. Instead the gun is
+// placed forward at the shoulder and both arms are IK-solved onto its grips
+// every frame: right hand on the trigger grip, left hand on the support
+// point. Grip/support are weapon-model local points (see weapons-view.js).
+export const TPP_GRIPS={
+ rifle:{scale:.52,grip:[0,-.20,.04],support:[-.02,-.07,-.38]},
+ smg:{scale:.46,grip:[0,-.20,.04],support:[-.02,-.10,-.44]},
+ shotgun:{scale:.48,grip:[0,-.20,.04],support:[-.02,-.06,-.46]},
+ marksman:{scale:.50,grip:[0,-.20,.04],support:[-.02,-.07,-.40]},
+ lmg:{scale:.48,grip:[0,-.20,.04],support:[-.02,-.07,-.44]},
+ sidearm:{scale:.50,grip:[0,-.20,.04],support:[-.03,-.26,.07]}
+};
+// Analytic two-bone IK: shoulder aims at the target, elbow bends by the
+// law of cosines, pole direction taken from the animated elbow position so
+// elbows point down/out naturally. Works regardless of bone axis conventions
+// because rotations are applied in world space.
+const _ikS=new THREE.Vector3(),_ikE=new THREE.Vector3(),_ikH=new THREE.Vector3(),_ikT=new THREE.Vector3(),_ikQ=new THREE.Quaternion(),_ikP=new THREE.Quaternion();
+function rotateJointWorld(joint,quat){
+ const worldQ=joint.getWorldQuaternion(new THREE.Quaternion());
+ const parentQ=joint.parent.getWorldQuaternion(_ikP);
+ joint.quaternion.copy(parentQ.invert().multiply(quat).multiply(worldQ)).normalize();
+ joint.updateWorldMatrix(true,true);
+}
+export function solveArmIK(THREE,shoulder,elbow,hand,target){
+ if(!shoulder||!elbow||!hand)return false;
+ shoulder.updateWorldMatrix(true,true);
+ const sPos=shoulder.getWorldPosition(_ikS.clone()),ePos=elbow.getWorldPosition(_ikE.clone()),hPos=hand.getWorldPosition(_ikH.clone());
+ const upper=sPos.distanceTo(ePos),fore=ePos.distanceTo(hPos);
+ if(upper<1e-4||fore<1e-4)return false;
+ const toTarget=_ikT.copy(target).sub(sPos);
+ const dist=Math.max(.05,Math.min(upper+fore-.005,toTarget.length()));
+ const dir=toTarget.normalize();
+ // Desired elbow position: along dir at law-of-cosines offset, pushed out
+ // toward the animated elbow's pole side.
+ const a=(upper*upper-fore*fore+dist*dist)/(2*dist);
+ const h=Math.sqrt(Math.max(0,upper*upper-a*a));
+ const pole=ePos.clone().sub(sPos).addScaledVector(dir,-ePos.clone().sub(sPos).dot(dir));
+ if(pole.lengthSq()<1e-6)pole.set(0,-1,0);else pole.normalize();
+ const elbowTarget=sPos.clone().addScaledVector(dir,a).addScaledVector(pole,h);
+ // 1) Shoulder: swing current elbow direction onto desired elbow direction.
+ const curElbowDir=ePos.clone().sub(sPos).normalize(),wantElbowDir=elbowTarget.clone().sub(sPos).normalize();
+ rotateJointWorld(shoulder,_ikQ.setFromUnitVectors(curElbowDir,wantElbowDir));
+ // 2) Elbow: swing forearm onto the target.
+ elbow.updateWorldMatrix(true,true);hand.updateWorldMatrix(true,true);
+ const eNow=elbow.getWorldPosition(new THREE.Vector3()),hNow=hand.getWorldPosition(new THREE.Vector3());
+ const curFore=hNow.sub(eNow),wantFore=target.clone().sub(eNow);
+ if(curFore.lengthSq()>1e-6&&wantFore.lengthSq()>1e-6)
+  rotateJointWorld(elbow,_ikQ.setFromUnitVectors(curFore.normalize(),wantFore.normalize()));
+ hand.updateWorldMatrix(true,false);
+ return hand.getWorldPosition(new THREE.Vector3()).distanceTo(target)<.03;
+}
+// Place the TPP gun forward at the shoulder; hands are IK'd onto it after.
+export function placeTppWeapon(THREE,mount,weaponId,pose={}){
+ const spec=TPP_GRIPS[weaponId]||TPP_GRIPS.rifle;
+ const ads=!!pose.ads,sprint=!!pose.sprinting;
+ const pitch=clampRange(pose.pitch,-1.15,1.15);
+ const gunPitch=ads?pitch:sprint?-.42:pitch*.35-.18;
+ mount.position.set(.10+(pose.peek||0)*.10,(ads?1.44:sprint?1.20:1.32)-(pose.crouchDrop||0),-.12);
+ mount.rotation.set(gunPitch,sprint?.18:0,-(pose.lean||0)*.10);
+ mount.scale.setScalar(1);
+ return spec;
+}
+export function gripWorldPoint(THREE,mount,spec,point){
+ mount.updateWorldMatrix(true,false);
+ return mount.localToWorld(new THREE.Vector3(...point).multiplyScalar(spec.scale));
+}
+
 function findRigBone(root,...names){
  const wanted=new Set(names.map(rigBoneKey));let found=null;
  root.traverse(object=>{
@@ -449,14 +518,7 @@ export function buildPlayerView({THREE,scene,agents,muzzleMat,renderer,camera}){
  for(const [w,h]of [[.12,.025],[.025,.10]])add(medkit,box,medical,'player-medkit-cross',[0,0,.064],[w,h,.008]);
  medkit.visible=false;
 
- const TPP_WEAPON_POSE={
-  rifle:{scale:.62,pos:[.20,-.02,-.44]},
-  smg:{scale:.64,pos:[.19,-.02,-.40]},
-  shotgun:{scale:.58,pos:[.20,-.02,-.44]},
-  marksman:{scale:.58,pos:[.20,-.02,-.46]},
-  lmg:{scale:.54,pos:[.21,-.03,-.46]},
-  sidearm:{scale:.58,pos:[.18,-.02,-.34]}
- };
+ const TPP_WEAPON_POSE=Object.fromEntries(Object.entries(TPP_GRIPS).map(([id,g])=>[id,{scale:g.scale,pos:[0,0,0]}]));
  let active=guns.get('rifle'),fireUntil=0;
  const riggedLoadStarted=typeof performance!=='undefined'?performance.now():0;const rigged={root:new THREE.Group(),ready:false,prewarmed:false,prewarmMs:0,mixer:null,lowerActions:{},upperActions:{},actionWeights:new Map(),weaponMount:null,body:null,leftHand:null,rightHand:null,handDriven:false,parts:[],animationSource:'none',loadError:null,debugMetrics:null};
  rigged.root.name='player-rigged-operator';rigged.root.visible=false;scene.add(rigged.root);
@@ -504,6 +566,8 @@ export function buildPlayerView({THREE,scene,agents,muzzleMat,renderer,camera}){
   const upperAction=mixer.clipAction(upper);
   upperAction.setLoop(THREE.LoopRepeat,Infinity);upperAction.play();upperAction.setEffectiveWeight(1);
   if(lowerActions.idle)lowerActions.idle.setEffectiveWeight(1);
+  const reloadClip=pick('reload');
+  if(reloadClip){const rSplit=splitRigClip(reloadClip,true);if(rSplit.tracks.length){const rAction=mixer.clipAction(rSplit);rAction.setLoop(THREE.LoopRepeat,Infinity);rAction.play();rAction.setEffectiveWeight(0);upperActions.reload=rAction;}}
   rigged.mixer=mixer;rigged.lowerActions=lowerActions;rigged.upperActions={...upperActions,weaponReady:upperAction};
   rigged.upperAction=upperAction;rigged.weaponReadyPose=weaponReadyClip.name;
   for(const action of new Set([...Object.values(lowerActions),...Object.values(rigged.upperActions)]))rigged.actionWeights.set(action,action.getEffectiveWeight());
@@ -512,8 +576,8 @@ export function buildPlayerView({THREE,scene,agents,muzzleMat,renderer,camera}){
   let source=null,bodyScene=null;
   try{
    const [{GLTFLoader},{MeshoptDecoder}]=await Promise.all([
-    import('./vendor/GLTFLoader.js?v=40.7'),
-    import('./vendor/meshopt_decoder.module.js?v=40.7')
+    import('./vendor/GLTFLoader.js?v=40.9'),
+    import('./vendor/meshopt_decoder.module.js?v=40.9')
    ]);
    const loader=new GLTFLoader();loader.setMeshoptDecoder(MeshoptDecoder);
    // Use the complete soldier with its own native animation rig. The separate
@@ -543,6 +607,9 @@ export function buildPlayerView({THREE,scene,agents,muzzleMat,renderer,camera}){
    rigged.leftHand=findRigBone(bodyScene,'LeftHand','hand_l');
    rigged.rightHand=findRigBone(bodyScene,'RightHand','hand_r');
    rigged.leftArm=findRigBone(bodyScene,'LeftArm','upperarm_l');
+   rigged.leftFore=findRigBone(bodyScene,'LeftForeArm','lowerarm_l');
+   rigged.rightArm=findRigBone(bodyScene,'RightArm','upperarm_r');
+   rigged.rightFore=findRigBone(bodyScene,'RightForeArm','lowerarm_r');
    rigged.handDriven=!!(rigged.leftHand&&rigged.rightHand);
    bodyScene.rotation.y=Math.PI;
    bodyScene.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true;if(o.isSkinnedMesh)o.frustumCulled=false;}});
@@ -650,8 +717,11 @@ export function buildPlayerView({THREE,scene,agents,muzzleMat,renderer,camera}){
     for(const [name,action]of Object.entries(rigged.lowerActions)){
      targets.set(action,Math.max(targets.get(action)||0,wts[name]||0));
     }
-    const firingReady=time<fireUntil;
-    if(firingReady){
+    const firingReady=time<fireUntil||p.ads;
+    if(p.reload>0&&rigged.upperActions.reload){
+     targets.set(rigged.upperActions.reload,1);
+     rigged.upperActions.reload.timeScale=Math.max(.5,Math.min(2,(rigged.upperActions.reload.getClip().duration||1)/Math.max(.4,p.reloadTotal||2)));
+    }else if(firingReady){
      targets.set(rigged.upperAction,1);
     }else{
      for(const [name,action]of Object.entries(rigged.upperActions)){
@@ -671,10 +741,13 @@ export function buildPlayerView({THREE,scene,agents,muzzleMat,renderer,camera}){
     };
     scaleTime('walk',2.6,.78,1.15);scaleTime('run',5.6,.85,1.20);scaleTime('sprint',7.5,.90,1.25);scaleTime('crouchWalk',1.8,.82,1.15);scaleTime('walkBack',2.6,.78,1.15);scaleTime('strafeLeft',2.8,.80,1.15);scaleTime('strafeRight',2.8,.80,1.15);
     rigged.mixer.update(dt);
+    // Gun sits forward at the shoulder; both arms IK onto its grips so the
+    // hands actually hold it in every pose. Reload frees the left hand.
     const crouchDrop=Math.max(0,1.64-(p.eye||1.64))*.48;
-    const sprintDrop=p.sprinting&&!firingReady?.05:0;
-    rigged.weaponMount.position.set((p.peek||0)*.18,1.24-crouchDrop-sprintDrop,0);
-    rigged.weaponMount.rotation.set(clampRange(p.pitch,-.7,1.1)-(p.sprinting&&!firingReady?.10:0),0,-(p.lean||0)*.10);
+    const spec=placeTppWeapon(THREE,rigged.weaponMount,w.id,{ads:firingReady,sprinting:p.sprinting&&!firingReady,pitch:p.pitch,peek:p.peek,lean:p.lean,crouchDrop});
+    rigged.root.updateMatrixWorld(true);
+    solveArmIK(THREE,rigged.rightArm,rigged.rightFore,rigged.rightHand,gripWorldPoint(THREE,rigged.weaponMount,spec,spec.grip));
+    if(!(p.reload>0))solveArmIK(THREE,rigged.leftArm,rigged.leftFore,rigged.leftHand,gripWorldPoint(THREE,rigged.weaponMount,spec,spec.support));
 
    }else{
     rigged.root.visible=false;agent.root.visible=true;
@@ -688,10 +761,9 @@ export function buildPlayerView({THREE,scene,agents,muzzleMat,renderer,camera}){
    const cycle=Math.max(0,w.interval-p.fire);active.animateBolt(p.fire>0?Math.max(0,1-cycle/.07):0);
    const reloadT=p.reload>0?1-p.reload/Math.max(.001,p.reloadTotal):0;
    active.magazine.position.y=-.19-(p.reload>0&&w.id!=='shotgun'?Math.sin(Math.PI*reloadT)*.25:0);
-   const pose=TPP_WEAPON_POSE[w.id]||TPP_WEAPON_POSE.rifle,firing=time<fireUntil;
-   const baseZ=rigged.ready?pose.pos[2]:-.23;
-   active.root.position.x=rigged.ready?pose.pos[0]:0;
-   active.root.position.z=baseZ+(firing?.02:0);
+   const firing=time<fireUntil;
+   if(rigged.ready){active.root.position.set(0,0,firing?.015:0);}
+   else{active.root.position.x=0;active.root.position.z=-.23+(firing?.02:0);}
    if(active.handguard&&w.id==='shotgun')active.handguard.position.z=p.fire>0&&cycle>.10&&cycle<.42?Math.sin((cycle-.10)/.32*Math.PI)*.18:0;
    if(p.sprinting){agent.pose.rotation.x=-.4;agent.upper.rotation.x=-.12;}
    if(p.healing){agent.pose.rotation.x=-.55;agent.head.rotation.x=.25;}

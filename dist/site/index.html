@@ -796,7 +796,7 @@ footer{background:#04070b;padding:clamp(44px,6vw,64px) 0 0}
       <article class="mode reveal"><span class="no">Mode 03</span><h3>Wave Defense</h3><p>Guard one point against growing waves. How many waves can you hold? <a class="mode-go" href="https://rakeshkumar0804.github.io/NBS/?map=district&mode=frontline&challenge=wave">Play →</a></p></article>
       <article class="mode reveal"><span class="no">Mode 04</span><h3>Daily Challenge</h3><p>The same seeded fight on the same map and difficulty, fresh every day. Beat your best and come back tomorrow. <a class="mode-go" href="https://rakeshkumar0804.github.io/NBS/?map=district&mode=frontline&challenge=daily">Play →</a></p></article>
       <article class="mode reveal"><span class="no">Mode 05</span><h3>40 Missions</h3><p>Eight short missions on each of the five maps. Clear one to unlock the next. <a class="mode-go" href="https://rakeshkumar0804.github.io/NBS/?map=district&mode=campaign">Play →</a></p></article>
-      <article class="mode reveal"><span class="no">Mode 06</span><h3>Duel — 1v1 vs AI</h3><p>First to 5 rounds on Green Hollow, a grassland arena with a hill, a broken house and a centre zone. Pick a character — Operator, WREN (sonar ping that also gives you away), HUSH (silent steps, no smoke), VOLT (80 HP, shock trap) or BRICK (frontal shield, slower) — the AI draws its own. The same five also play in Missions and Endless modes. Same primary both sides, a pistol, frag, smoke and molotov. No medkits, no regen. <a class="mode-go" href="https://rakeshkumar0804.github.io/NBS/?map=duel&amp;mode=duel&amp;play=1">Play →</a></p></article>
+      <article class="mode reveal"><span class="no">Mode 06</span><h3>Duel — 1v1 vs AI</h3><p>First to 5 rounds on Green Hollow, a grassland arena with a hill, a broken house and a centre zone. Pick a character — Operator, WREN (sonar ping that also gives you away), HUSH (silent steps, no smoke), VOLT (80 HP, shock trap) or BRICK (frontal shield, slower) — the AI draws its own. The same five also play in Endless modes. Same primary both sides, a pistol, frag, smoke and molotov. No medkits, no regen. <a class="mode-go" href="https://rakeshkumar0804.github.io/NBS/?map=duel&amp;mode=duel&amp;play=1">Play →</a></p></article>
       <article class="mode reveal"><span class="no">Mode 07</span><h3>Combat Academy</h3><p>Live-fire practice with respawns. Movement, aim and cover — learn fast, leave any time. <a class="mode-go" href="https://rakeshkumar0804.github.io/NBS/?map=combat&return=district">Play →</a></p></article>
       <article class="mode reveal"><span class="no">Mode 08</span><h3>Target Range</h3><p>Aim, recoil and grenade drills at 10/25/50 metres. No incoming damage, unlimited ammo. <a class="mode-go" href="https://rakeshkumar0804.github.io/NBS/?map=training&return=district">Play →</a></p></article>
     </div>
@@ -929,7 +929,7 @@ footer{background:#04070b;padding:clamp(44px,6vw,64px) 0 0}
         <img src="media/shot-duel.svg?v=gh2" alt="Green Hollow Duel fight in NBS" loading="lazy">
         <time>30 Dec 2026 · Characters everywhere</time>
         <h3>Characters leave the Duel</h3>
-        <p>Operator, WREN, HUSH, VOLT and BRICK now play in Missions, Endless, Daily Challenge and Wave Defense too — pick in the lobby, ability on P. Some enemies carry characters as well (never more than two at a time), and on Substation VOLT can trigger breakers and floor zones from range. Story stays Operator-only.</p><span class="more">Play it now <i>→</i></span></a>
+        <p>Operator, WREN, HUSH, VOLT and BRICK now play in Endless, Daily Challenge and Wave Defense too — pick in the lobby, ability on P. Some enemies carry characters as well (never more than two at a time), and on Substation VOLT can trigger breakers and floor zones from range. Missions and Story stay Operator-only.</p><span class="more">Play it now <i>→</i></span></a>
       <a class="news-card reveal" href="https://rakeshkumar0804.github.io/NBS/?map=duel&amp;mode=duel&amp;play=1">
         <img src="media/shot-duel.svg?v=gh2" alt="Green Hollow Duel fight in NBS" loading="lazy">
         <time>30 Dec 2026 · Duel characters</time>
@@ -1527,7 +1527,7 @@ footer{background:#04070b;padding:clamp(44px,6vw,64px) 0 0}
   var started=false;
   function start(){
     if(started) return; started=true;
-    Promise.all([import('../vendor/three.module.js'), import('../weapons-view.js?v=40.7')]).then(function(mods){
+    Promise.all([import('../vendor/three.module.js'), import('../weapons-view.js?v=40.9')]).then(function(mods){
       var THREE=mods[0], build=mods[1].buildWeaponModels;
       var art=document.getElementById('weaponArt'); if(!art) return;
       var canvas=document.createElement('canvas');
@@ -1573,7 +1573,7 @@ footer{background:#04070b;padding:clamp(44px,6vw,64px) 0 0}
       art.innerHTML=''; art.appendChild(canvas);
       window.__nbsWeapon3D=function(id){ current=id; if(canvas.parentNode!==art){ art.innerHTML=''; art.appendChild(canvas); } draw(); };
       new ResizeObserver(draw).observe(art);
-      import('../refit.js?v=40.7').then(function(m){ m.watchRefit(draw); }).catch(function(){});
+      import('../refit.js?v=40.9').then(function(m){ m.watchRefit(draw); }).catch(function(){});
       draw();
     }).catch(function(){ /* keep the flat art fallback */ });
   }

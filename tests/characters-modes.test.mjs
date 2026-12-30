@@ -12,8 +12,8 @@ const E=await import('../dist/engine.js');
 const read=p=>readFileSync(new URL('../'+p,import.meta.url),'utf8');
 const fighting=g=>{for(let i=0;i<400&&g.frontline?.state==='countdown';i++)E.step(g,{},1/60);g.events.length=0;return g;};
 
-test('mode gating: campaign/frontline/daily/wave in, story/practice/training out',()=>{
- assert.equal(characterModeEligible('campaign'),true,'Missions');
+test('mode gating: frontline/daily/wave/duel in, campaign/story/practice/training out',()=>{
+ assert.equal(characterModeEligible('campaign'),false,'Missions excluded on purpose');
  assert.equal(characterModeEligible('frontline'),true,'Endless/Daily/Wave');
  assert.equal(characterModeEligible('duel',{duelMap:true}),true);
  assert.equal(characterModeEligible('duel',{duelMap:false}),false,'duel needs Green Hollow');
@@ -21,12 +21,24 @@ test('mode gating: campaign/frontline/daily/wave in, story/practice/training out
  assert.equal(characterModeEligible('campaign',{practice:true}),false);
  assert.equal(characterModeEligible('frontline',{training:true}),false);
  assert.equal(characterModeEligible('frontline',{combatTraining:true}),false);
- for(const opts of [{runMode:'campaign'},{runMode:'frontline'},
+ for(const opts of [{runMode:'frontline'},
    {runMode:'frontline',daily:true,day:'2026-12-30'},{runMode:'frontline',wave:true}]){
   const g=E.createGame({seed:11,duelCharacter:'wren',...opts});
   assert.equal(g.char?.id,'wren',JSON.stringify(opts));
   assert.equal(g.char.locked,true,'locked at start');
   assert.equal(g.player.character,'wren');
+ }
+ // Rakesh's Citadel video (v40.9): VOLT + 80 HP leaked into a
+ // campaign mission. Campaign and Story both play Operator-only.
+ for(const runMode of ['campaign','story']){
+  const g=E.createGame({runMode,seed:11,duelCharacter:'volt'});
+  assert.equal(g.char,undefined,runMode+': no character state');
+  assert.equal(g.player.character,'operator',runMode+': Operator behaviour');
+  assert.equal(g.player.hp,100,runMode+': 100 HP, not VOLT 80');
+  assert.equal(g.player.maxHp,100,runMode+': 100 max HP');
+  assert.ok(g.enemies.every(e=>e.character===undefined&&e.ability===undefined),
+   runMode+' enemies carry no character');
+  assert.equal(E.useAbility(g),false,runMode+': P does nothing');
  }
  const story=E.createGame({runMode:'story',seed:11,duelCharacter:'volt'});
  assert.equal(story.char,undefined,'Story: no character state');
@@ -85,10 +97,10 @@ test('VOLT remote playable in Frontline on Substation, free press, 30s cooldown'
  assert.equal(g.liveGrid.sectors.west.dark,true,'breaker tripped from range');
  assert.equal(g.char.ability.cooldownLeft,30);
  assert.equal(E.useAbility(g),false,'cooldown blocks');
- const g2=fighting(E.createGame({runMode:'campaign',seed:44,duelCharacter:'volt'}));
+ const g2=fighting(E.createGame({runMode:'frontline',seed:44,duelCharacter:'volt'}));
  g2.phase='active';
  Object.assign(g2.player,{x:0,z:34});
- assert.equal(E.useAbility(g2),'volt','Missions on Substation too');
+ assert.equal(E.useAbility(g2),'volt','floor zone from range in Frontline too');
  assert.equal(g2.liveGrid.floor.phase,'warning','floor zone triggered');
  // No target in 15 m: press is free, no cooldown spent.
  const g3=fighting(E.createGame({runMode:'frontline',seed:44,duelCharacter:'volt'}));
@@ -100,7 +112,7 @@ test('VOLT remote playable in Frontline on Substation, free press, 30s cooldown'
 });
 
 test('player kits beyond Duel: HUSH no smoke ever, VOLT heal cap, BRICK slow',()=>{
- const hush=E.createGame({runMode:'campaign',seed:3,duelCharacter:'hush'});
+ const hush=fighting(E.createGame({runMode:'frontline',seed:3,duelCharacter:'hush'}));
  assert.equal(hush.player.smokes,0);
  hush.phase='active';
  assert.equal(E.throwSmoke(hush),false,'no smoke to throw');
@@ -114,9 +126,9 @@ test('player kits beyond Duel: HUSH no smoke ever, VOLT heal cap, BRICK slow',()
  assert.equal(volt.player.hp,80,'medkit stops at VOLT 80 HP cap');
  volt.player.hp=80;
  assert.equal(E.heal(volt),false,'full at 80');
- // BRICK sprint is 90% of Operator in campaign too.
+ // BRICK sprint is 90% of Operator beyond Duel too.
  const sprint=id=>{
-  const g=E.createGame({runMode:'campaign',seed:3,duelCharacter:id});
+  const g=fighting(E.createGame({runMode:'frontline',seed:3,duelCharacter:id}));
   g.phase='active';g.enemies=[];
   Object.assign(g.player,{x:0,z:20,yaw:0});
   const z0=g.player.z;
@@ -128,7 +140,7 @@ test('player kits beyond Duel: HUSH no smoke ever, VOLT heal cap, BRICK slow',()
 });
 
 test('WREN ping in squad modes: marks in range, misses silent HUSH, cost paid',()=>{
- const g=E.createGame({runMode:'campaign',seed:5,duelCharacter:'wren'});
+ const g=fighting(E.createGame({runMode:'frontline',seed:5,duelCharacter:'wren'}));
  g.phase='active';
  const [a,b,c]=g.enemies;
  Object.assign(g.player,{x:0,z:10});
@@ -165,8 +177,7 @@ test('AI WREN pings on lost contact, reveals itself, same cooldown',()=>{
 });
 
 test('AI BRICK shield in squad modes blocks player fire from the front',()=>{
- const g=E.createGame({runMode:'campaign',seed:6,duelCharacter:'operator'});
- g.phase='active';
+ const g=fighting(E.createGame({runMode:'frontline',seed:6,duelCharacter:'operator'}));
  const e=g.enemies[0];
  e.character='brick';e.ability=createAbilityState('brick');
  e.hp=e.maxHp*.5;e.spawnedAt=g.time-10;e.abilityAt=0;
@@ -196,8 +207,8 @@ test('AI VOLT remote-triggers Substation grid in Frontline',()=>{
 });
 
 test('VOLT trap in squad modes triggers on the opposing side only',()=>{
- const g=E.createGame({runMode:'campaign',seed:7,duelCharacter:'volt'});
- g.phase='active';g.liveGrid=null; // off Substation: trap instead of remote
+ const g=fighting(E.createGame({runMode:'frontline',seed:7,duelCharacter:'volt'}));
+ g.liveGrid=null; // off Substation: trap instead of remote
  Object.assign(g.player,{x:0,z:10,yaw:0});
  assert.equal(E.useAbility(g),'volt');
  assert.equal(g.traps.length,1);
@@ -212,8 +223,8 @@ test('VOLT trap in squad modes triggers on the opposing side only',()=>{
  assert.ok(e.slowLeft>0,'slow applied');
 });
 
-test('campaign chain keeps the locked pick on the next mission',()=>{
- const g=E.createGame({runMode:'campaign',seed:4,duelCharacter:'volt'});
+test('frontline chain keeps the locked pick on the next mission',()=>{
+ const g=fighting(E.createGame({runMode:'frontline',seed:4,duelCharacter:'volt'}));
  g.char.ability.cooldownLeft=12;
  g.phase='missionComplete';
  assert.equal(E.advanceMission(g),true);
@@ -222,12 +233,12 @@ test('campaign chain keeps the locked pick on the next mission',()=>{
  assert.equal(g.char.ability.cooldownLeft,0,'ability refreshed per mission');
 });
 
-test('lobby pick wiring: cards for Missions/Endless, never Story, shared save',()=>{
+test('lobby pick wiring: cards for Endless only, never Missions/Story, shared save',()=>{
  const html=read('dist/index.html'),lobby=read('dist/lobby.js'),game=read('dist/game.js');
  assert.match(html,/id="lobby-characters"/);
  assert.match(html,/id="lobby-character-wrap" hidden/);
- assert.match(lobby,/charWrap\.hidden=!\s*\(frontline\|\|missions\)/,
-  'pick shows for Endless/Daily/Wave + Missions only (Story excluded)');
+ assert.match(lobby,/charWrap\.hidden=!frontline/,
+  'pick shows for Endless/Daily/Wave only (Missions and Story excluded)');
  assert.match(game,/buildCharacterCards\(lobbyCharacters,\{compact:true/,
   'lobby reuses the Duel character cards');
  assert.match(game,/settings\.duelCharacter=id;saveSettings\(\);renderMenu\(\)/,

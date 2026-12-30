@@ -222,3 +222,30 @@ test('native soldier jump clip is optional and falls back without rejecting the 
  assert.equal(chooseNativeJumpClip([clip('jump_loop'),clip('jump')]).name,'jump_loop');
  assert.equal(chooseNativeJumpClip([]),null);
 });
+
+test('TPP arms IK onto the gun grips for every weapon and pose',async()=>{
+ const {solveArmIK,placeTppWeapon,gripWorldPoint,TPP_GRIPS}=await import('../dist/player-view.js');
+ // Synthetic arm chain with Mixamo-like proportions.
+ const makeArm=(side)=>{
+  const shoulder=new THREE.Bone();shoulder.position.set(.19*side,1.46,0);
+  const elbow=new THREE.Bone();elbow.position.set(.04*side,-.25,.02);shoulder.add(elbow);
+  const hand=new THREE.Bone();hand.position.set(.02*side,-.25,-.04);elbow.add(hand);
+  return{shoulder,elbow,hand};
+ };
+ for(const id of Object.keys(TPP_GRIPS)){
+  for(const pose of [{ads:true,pitch:0},{ads:true,pitch:.5},{sprinting:true},{pitch:-.3},{ads:false,crouchDrop:.2}]){
+   const root=new THREE.Group(),mount=new THREE.Group();root.add(mount);
+   const spec=placeTppWeapon(THREE,mount,id,pose);
+   root.updateMatrixWorld(true);
+   const forward=new THREE.Vector3(0,0,-1).applyQuaternion(mount.quaternion);
+   if(pose.ads)assert(forward.z<-.8,`${id} ADS gun must point forward, z=${forward.z.toFixed(2)}`);
+   const right=makeArm(1),left=makeArm(-1);const drop=(pose.crouchDrop||0)+(pose.sprinting?.16:0);right.shoulder.position.y-=drop;left.shoulder.position.y-=drop;if(pose.sprinting){right.shoulder.position.z-=.10;left.shoulder.position.z-=.10;}root.add(right.shoulder,left.shoulder);
+   root.updateMatrixWorld(true);
+   const grip=gripWorldPoint(THREE,mount,spec,spec.grip),support=gripWorldPoint(THREE,mount,spec,spec.support);
+   assert(solveArmIK(THREE,right.shoulder,right.elbow,right.hand,grip),id+' right hand reaches grip '+JSON.stringify(pose));
+   assert(solveArmIK(THREE,left.shoulder,left.elbow,left.hand,support),id+' left hand reaches support '+JSON.stringify(pose));
+   assert(right.hand.getWorldPosition(new THREE.Vector3()).distanceTo(grip)<.03,id+' grip held');
+   assert(left.hand.getWorldPosition(new THREE.Vector3()).distanceTo(support)<.03,id+' support held');
+  }
+ }
+});
