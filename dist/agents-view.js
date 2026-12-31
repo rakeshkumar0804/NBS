@@ -1,6 +1,6 @@
-import {enemyProfile,ENEMY_PROFILES} from './enemy-profiles.js?v=41.8';
-import {guardedFlash} from './flash-guard.js?v=41.8';
-import {buildCharacterGear,attachCharacterGear,detachCharacterGear,lookFor} from './character-models.js?v=41.8';
+import {enemyProfile,ENEMY_PROFILES} from './enemy-profiles.js?v=41.9';
+import {guardedFlash} from './flash-guard.js?v=41.9';
+import {buildCharacterGear,attachCharacterGear,detachCharacterGear,lookFor} from './character-models.js?v=41.9';
 
 // Original stylized human agents. Templates share their geometry and materials
 // across reinforcements; articulated limbs remain separate for live posing.

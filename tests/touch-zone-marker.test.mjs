@@ -2,7 +2,7 @@ import test from 'node:test';import assert from 'node:assert/strict';import {rea
 import {clampWaypoint,waypointExclusions} from '../dist/waypoint-clamp.js';
 const ui=readFileSync(new URL('../dist/objective-ui.js',import.meta.url),'utf8');
 function assertClears(width,height,touch){
- const halfW=touch?32:34,halfH=touch?36:40,rects=waypointExclusions(width,height,touch);
+ const halfW=38,halfH=touch?46:48,rects=waypointExclusions(width,height,touch);
  for(let lp=0;lp<=100;lp+=4)for(let tp=0;tp<=100;tp+=4){
   const{left,top}=clampWaypoint(lp,tp,{width,height,touch});
   const x=left/100*width,y=top/100*height;
@@ -15,7 +15,7 @@ test('zone marker never overlaps HUD areas on phone landscape sizes',()=>{
  for(const[w,h]of[[844,390],[740,360],[932,430]])assertClears(w,h,true);
  // the reported case: far right + low projection must leave the ammo/buttons corner
  const{left,top}=clampWaypoint(84,72,{width:844,height:390,touch:true});
- assert.ok(left/100*844+32<=844-275||top/100*390+36<=390-255,'marker clear of ammo counter corner');
+ assert.ok(left/100*844+38<=844-300||top/100*390+46<=390-270,'marker clear of K-30 ammo label corner');
 });
 test('zone marker stays directionally useful and desktop clears its HUD too',()=>{
  const right=clampWaypoint(95,50,{width:844,height:390,touch:true});
