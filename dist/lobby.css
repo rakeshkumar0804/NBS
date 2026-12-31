@@ -362,3 +362,115 @@ body:has(#opening[data-state=playing]:not([hidden])) #menu{opacity:0;pointer-eve
 .map-hero{height:150px}
 @media(max-width:900px){.character-hero{height:440px}.character-hero-copy{max-width:62%}}
 @media(max-width:560px){.character-hero{height:380px}.character-hero-copy{left:16px;bottom:16px;max-width:72%}.character-hero-copy h2{font-size:36px}.character-hero-copy p{font-size:11px}.character-hero .character-showcase{width:62%}.character-hero-copy{max-width:52%}.character-portrait{height:82px}.duel-characters.lobby-characters{grid-template-columns:repeat(5,1fr)}.duel-characters.lobby-characters button{font-size:9px}.duel-characters.lobby-characters button small{font-size:7px}.map-hero{height:150px}}
+
+/* Lobby redesign (Rakesh sketch): top bar = LV/XP/streak + sound/settings,
+   left vertical nav, centre 3D agent on a podium, right character rail,
+   bottom Mode·Map selector + START. The map/mode/weapon controls keep
+   their old grid inside the expandable setup panel above the bottom bar.
+   Appended last so it wins the cascade over the old two-column rules. */
+body:not(.playing) #masthead{gap:18px}
+#lobby-profile-slot{flex:1;min-width:0;display:flex}
+body.playing #lobby-profile-slot{display:none}
+#masthead .lobby-profile{flex:1;min-width:0;margin:0;padding:0;border:0;background:none;gap:8px 20px;flex-wrap:nowrap}
+#masthead .profile-level b,#masthead .profile-streak b{font-size:17px}
+#masthead .profile-xp{flex:0 1 300px;min-width:120px}
+#masthead .profile-xp-row{margin-bottom:4px}
+#masthead .profile-last{margin-top:3px;font-size:9px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#masthead .profile-badges{margin-left:0;flex-wrap:nowrap;overflow:hidden}
+#masthead .profile-badge{min-height:22px;padding:1px 6px;font-size:10px;white-space:nowrap}
+@media(max-width:1280px){#masthead .profile-badge{display:none}}
+@media(max-width:980px){#masthead .profile-streak small{display:none}#masthead .profile-badges{display:none}}
+.lobby-shell{width:min(1440px,96%);padding:76px 0 122px;display:grid;grid-template-columns:176px minmax(0,1fr) 304px;grid-template-areas:'rail stage chars' 'footer footer footer';gap:18px;align-items:start}
+.lobby-rail{grid-area:rail;position:sticky;top:76px;min-width:0}
+.lobby-rail .lobby-heading{display:block;margin:0 0 6px}
+.lobby-rail .lobby-heading h1{font-size:22px;letter-spacing:-.5px;margin:6px 0 12px}
+.lobby-rail .solo-label{display:inline-flex}
+.lobby-rail .lobby-navigation{display:flex;flex-direction:column;align-items:stretch;gap:6px;margin:18px 0 0}
+.lobby-rail .lobby-navigation>button,.lobby-rail .lobby-navigation #controls-button{display:block;width:100%;height:auto;padding:13px 14px;text-align:left;font:700 12px Arial;letter-spacing:1.2px;color:#a5b3bb;background:#0d1821aa;border:1px solid #72e8ff1c;border-left:3px solid transparent;border-radius:3px;white-space:nowrap}
+.lobby-rail .lobby-navigation>span{display:block}
+.lobby-rail .lobby-navigation button:hover{color:#fff;border-color:#72e8ff55}
+.lobby-rail .lobby-navigation>button.active,.lobby-rail .lobby-navigation>button[aria-expanded="true"]{color:var(--lobby-amber);border-left-color:var(--lobby-amber);background:linear-gradient(90deg,#f3b27e1f,transparent)}
+.lobby-rail .lobby-navigation>button.active:after{display:none}
+.lobby-stage{grid-area:stage;min-width:0;margin:0}
+.lobby-stage .character-hero{height:clamp(440px,calc(100dvh - 184px),620px)}
+.lobby-stage .character-hero>img{opacity:.3}
+.lobby-stage .character-hero-copy{max-width:44%;z-index:3}
+.lobby-stage .character-hero .character-showcase{width:72%}
+.podium-ring{position:absolute;right:9%;bottom:6%;width:54%;height:15%;border:2px solid #f3b27e99;border-radius:50%;background:radial-gradient(ellipse at center,#f3b27e26,transparent 68%);box-shadow:0 0 34px #f3b27e33,inset 0 0 24px #72e8ff22;z-index:1;pointer-events:none}
+.lobby-character-rail{grid-area:chars;min-width:0}
+.lobby-character-rail .character-heading{margin:2px 0 10px}
+.lobby-character-rail .duel-characters.lobby-characters{display:flex;flex-direction:column;gap:8px;margin:0}
+.lobby-character-rail .character-card{position:relative}
+.lobby-character-rail .duel-characters.lobby-characters button{display:grid;grid-template-columns:72px minmax(0,1fr);align-content:center;column-gap:12px;width:100%;min-height:86px;padding:0 12px 0 0;text-align:left;font-size:13px;letter-spacing:.6px;border-radius:6px}
+.lobby-character-rail .character-portrait{grid-row:1/5;width:72px;height:100%;min-height:86px;margin:0;object-position:center 18%}
+.lobby-character-rail .duel-characters.lobby-characters button small{font-size:9px;line-height:1.4;margin-top:3px;padding-right:52px}
+.lobby-character-rail .character-try{position:absolute;right:9px;bottom:8px;padding:3px 7px;background:#0c171fd9}
+.lobby-bottombar{position:fixed;left:calc(50% - min(720px,48%) + 194px);width:calc(min(1440px,96%) - 194px);bottom:max(12px,env(safe-area-inset-bottom));z-index:16;display:flex;gap:12px;padding:10px;background:#0a141ce6;border:1px solid #72e8ff33;border-radius:6px;backdrop-filter:blur(14px);box-shadow:0 18px 50px #000a}
+.lobby-setup-toggle{flex:1;min-width:0;display:flex;align-items:center;gap:14px;min-height:56px;padding:0 18px;text-align:left;background:#101e28;border:1px solid #72e8ff2b;border-radius:4px;color:#edf0ed;cursor:pointer}
+.lobby-setup-toggle:hover{border-color:#72e8ff77}
+.setup-toggle-label{font:700 9px monospace;letter-spacing:1.6px;color:var(--lobby-amber);text-transform:uppercase;white-space:nowrap}
+#lobby-setup-summary{font:600 15px Arial;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lobby-setup-toggle>b{margin-left:auto;font-size:18px;color:var(--lobby-amber);transition:transform .18s ease}
+.lobby-setup-toggle[aria-expanded="true"]>b{transform:rotate(90deg)}
+.lobby-bottombar #lobby-start-slot{flex:0 0 min(340px,40%)}
+.lobby-bottombar #lobby-start-slot #start{min-height:56px}
+.lobby-setup-panel{position:fixed;left:calc(50% - min(720px,48%) + 194px);width:calc(min(1440px,96%) - 194px);bottom:calc(max(12px,env(safe-area-inset-bottom)) + 88px);z-index:15;max-height:calc(100dvh - 176px);overflow:auto;padding:18px;background:linear-gradient(165deg,#0d1a24f2,#081017f5);border:1px solid #72e8ff38;border-radius:6px;backdrop-filter:blur(16px);box-shadow:0 24px 70px #000c;animation:setup-arrive .2s ease-out;scrollbar-width:thin;scrollbar-color:#51606a #0c151b}
+.lobby-setup-panel[hidden]{display:none}
+@keyframes setup-arrive{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+.lobby-setup-panel .lobby-grid{grid-template-columns:minmax(0,1fr) 354px;gap:22px}
+.lobby-footer{grid-area:footer}
+@media(max-width:1180px){
+ .lobby-shell{grid-template-columns:150px minmax(0,1fr) 264px}
+ .lobby-bottombar,.lobby-setup-panel{left:calc(50% - min(720px,48%) + 168px);width:calc(min(1440px,96%) - 168px)}
+ .lobby-character-rail .duel-characters.lobby-characters button{grid-template-columns:60px minmax(0,1fr);min-height:78px}
+ .lobby-character-rail .character-portrait{width:60px;min-height:78px}
+ .lobby-rail .lobby-heading h1{font-size:19px}
+}
+@media(max-width:900px){
+ .lobby-shell{width:94%;max-width:none;padding-top:72px;grid-template-columns:minmax(0,1fr);grid-template-areas:'rail' 'stage' 'chars' 'footer';gap:14px}
+ .lobby-rail{position:static}
+ .lobby-rail .lobby-heading{display:flex;align-items:center;justify-content:space-between;margin:0}
+ .lobby-rail .lobby-heading h1{font-size:24px;margin:5px 0 0}
+ .lobby-rail .lobby-navigation{flex-direction:row;margin-top:12px}
+ .lobby-rail .lobby-navigation>button,.lobby-rail .lobby-navigation>span{flex:1;min-width:0}
+ .lobby-rail .lobby-navigation>button,.lobby-rail .lobby-navigation #controls-button{display:block;padding:11px 4px;text-align:center;font-size:10px;letter-spacing:.8px;border-left:1px solid #72e8ff1c;border-bottom:3px solid transparent}
+ .lobby-rail .lobby-navigation>button.active,.lobby-rail .lobby-navigation>button[aria-expanded="true"]{border-bottom-color:var(--lobby-amber)}
+ .lobby-stage .character-hero{height:460px}
+ .lobby-character-rail .duel-characters.lobby-characters{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}
+ .lobby-character-rail .duel-characters.lobby-characters button{display:block;min-height:0;padding:0 2px 26px;text-align:center;font-size:10px}
+ .lobby-character-rail .character-portrait{width:100%;height:74px;min-height:0;margin-bottom:6px}
+ .lobby-character-rail .duel-characters.lobby-characters button small{font-size:7.5px;padding-right:0}
+ .lobby-character-rail .character-try{right:auto;left:50%;transform:translateX(-50%);bottom:5px;white-space:nowrap}
+ .lobby-bottombar{left:3%;width:94%}
+ .lobby-setup-panel{left:3%;width:94%;max-height:calc(100dvh - 164px)}
+ .lobby-setup-panel .lobby-grid{grid-template-columns:minmax(0,1fr);gap:18px}
+ .lobby-setup-panel .deploy-panel{order:-1}
+ .lobby-footer{padding-bottom:8px}
+}
+@media(max-width:560px){
+ body:not(.playing) #masthead{gap:10px;padding:0 3%}
+ body:not(.playing) #masthead .wordmark{font-size:13px}
+ body:not(.playing) #masthead .wordmark img{height:32px!important;width:32px!important}
+ #lobby-profile-slot{margin:0}
+ #masthead .lobby-profile{gap:6px 12px}
+ #masthead .profile-level span,#masthead .profile-streak span{display:none}
+ #masthead .profile-xp{flex:1 1 auto;order:0;min-width:70px}
+ #masthead .profile-last{display:none}
+ .lobby-rail .lobby-navigation>button,.lobby-rail .lobby-navigation #controls-button{font-size:9px;padding:10px 2px}
+ .lobby-stage .character-hero{height:400px}
+ .lobby-stage .character-hero-copy{max-width:58%}
+ .lobby-stage .character-hero-copy h2{font-size:34px}
+ .lobby-stage .character-hero .character-showcase{width:68%}
+ .lobby-character-rail .character-portrait{height:58px}
+ .lobby-character-rail .duel-characters.lobby-characters button{font-size:8.5px;padding-bottom:24px}
+ .lobby-character-rail .duel-characters.lobby-characters button small{font-size:6.5px}
+ .lobby-character-rail .character-try{font-size:8px;padding:2px 5px}
+ .lobby-bottombar{gap:8px;padding:8px}
+ .lobby-setup-toggle{gap:8px;padding:0 12px;min-height:52px}
+ .setup-toggle-label{font-size:8px}
+ #lobby-setup-summary{font-size:12px}
+ .lobby-bottombar #lobby-start-slot{flex-basis:44%}
+ .lobby-bottombar #lobby-start-slot #start{min-height:52px;padding:0 12px}
+ .lobby-bottombar #lobby-start-slot #start>span:first-child{font-size:12px}
+ .lobby-setup-panel{padding:14px;bottom:calc(max(12px,env(safe-area-inset-bottom)) + 80px)}
+}
