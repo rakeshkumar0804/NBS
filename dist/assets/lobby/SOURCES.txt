@@ -1,0 +1,13 @@
+Lobby character models (converted: textures resized, posed at run time)
+
+hush.glb: "Apocalypse: Geared Survivor [Female]" by CatBYTE Studio (https://sketchfab.com/K3NMA)
+  https://sketchfab.com/3d-models/apocalypse-geared-survivor-female-d1c1e02a06aa40978d9e9d27ba0c6157
+  CC-BY-NC-4.0 (http://creativecommons.org/licenses/by-nc/4.0/)
+
+wren.glb: "FREE [Military Soldier Female Warrior] RIGGED" by BAMEN (https://sketchfab.com/bamenwo05)
+  https://sketchfab.com/3d-models/free-military-soldier-female-warrior-rigged-ba5ad50a7a2f457a8b5ed7a84328027f
+  CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)
+
+brick.glb: "Modern Army Soldier with +24 pro Animations" by abdlilah ben (https://sketchfab.com/m152027350)
+  https://sketchfab.com/3d-models/modern-army-soldier-with-24-pro-animations-37566d930fa7404f87847b7fca8dca97
+  CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)

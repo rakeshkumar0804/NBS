@@ -6,9 +6,9 @@
 // Step 5 reuses the same character cards in the lobby for Missions and
 // Endless/Daily/Wave (compact variant: name + ability, detail line
 // underneath), so both pickers always show identical numbers.
-import {WEAPONS} from './operations.js?v=41.6';
-import {DUEL,DUEL_PRIMARIES} from './duel.js?v=41.6';
-import {CHARACTERS,CHARACTER_IDS,characterLine,deathCauseLabel} from './characters.js?v=41.6';
+import {WEAPONS} from './operations.js?v=41.7';
+import {DUEL,DUEL_PRIMARIES} from './duel.js?v=41.7';
+import {CHARACTERS,CHARACTER_IDS,characterLine,deathCauseLabel} from './characters.js?v=41.7';
 const $=id=>document.getElementById(id);
 const clock=s=>{s=Math.max(0,Math.ceil(s));return Math.floor(s/60)+':'+String(s%60).padStart(2,'0');};
 
@@ -19,7 +19,7 @@ export function buildCharacterCards(container,{onPick,compact=false,tryHref=null
   b.type='button';
   b.dataset.character=id;
   const rec=recordFor?.(id);
-  b.innerHTML=`<img class="character-portrait" src="./characters/${id}.svg?v=41.6" alt="" loading="lazy">${c.name}<small>${characterLine(id)}</small>${rec?`<small class="character-record">${rec}</small>`:''}`;
+  b.innerHTML=`<img class="character-portrait" src="./characters/${id}.svg?v=41.7" alt="" loading="lazy">${c.name}<small>${characterLine(id)}</small>${rec?`<small class="character-record">${rec}</small>`:''}`;
   b.setAttribute('aria-label',`Play as ${c.name}. ${characterLine(id)}. ${c.detail}`);
   b.onclick=()=>onPick?.(id);
   wrap.append(b);
@@ -50,7 +50,7 @@ export function createDuelUI({getGame,getMode,onChoose,onChooseCharacter,onResum
   b.onclick=()=>onChoose(id);
   return b;
  }));
- buildCharacterCards(chars,{onPick:onChooseCharacter,tryHref:id=>`?map=training&return=district&char=${id}&play=1&v=41.6`});
+ buildCharacterCards(chars,{onPick:onChooseCharacter,tryHref:id=>`?map=training&return=district&char=${id}&play=1&v=41.7`});
  $('duel-resume').onclick=onResume;
  $('duel-rematch').onclick=onRematch;
  $('duel-title').onclick=onTitle;
