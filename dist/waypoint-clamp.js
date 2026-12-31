@@ -20,6 +20,9 @@ export function waypointExclusions(width,height,touch){
  ];
 }
 export function clampWaypoint(leftPct,topPct,{width=1280,height=720,touch=false}={}){
+ // A non-finite projection (degenerate camera math) must park the marker
+ // at screen centre, never at a NaN-scored edge candidate.
+ if(!Number.isFinite(leftPct)||!Number.isFinite(topPct)||!(width>0)||!(height>0))return{left:50,top:50};
  const halfW=touch?38:38,halfH=touch?46:48;
  const minX=touch?width*.20:width*.16,maxX=touch?width*.80:width*.84;
  const minY=touch?height*.24:height*.23,maxY=touch?height*.68:height*.72;

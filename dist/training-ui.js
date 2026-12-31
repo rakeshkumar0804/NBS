@@ -1,6 +1,6 @@
-import {TRAINING_DRILLS,RANGE_SPEEDS,cleanRangeRecords,saveRangeRecord,rangeRecordKey,nearbyTrainingStation} from './training.js?v=41.9';
-import {MAPS} from './map-catalog.js?v=41.9';
-import {weaponById} from './operations.js?v=41.9';
+import {TRAINING_DRILLS,RANGE_SPEEDS,cleanRangeRecords,saveRangeRecord,rangeRecordKey,nearbyTrainingStation} from './training.js?v=42.0';
+import {MAPS} from './map-catalog.js?v=42.0';
+import {weaponById} from './operations.js?v=42.0';
 const $=id=>document.getElementById(id),recordStorage='kinetic-training-records-v1';
 export function createTrainingUI({map,getGame,getMode,onOpen,onLaunch,onResume,onClear,onRefill}){
  const fresh=new URLSearchParams(location.search).get('fresh')==='1'; // brand-new player simulation: ignore + never write records

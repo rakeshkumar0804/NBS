@@ -29,3 +29,11 @@ test('zone marker stays directionally useful and desktop clears its HUD too',()=
 test('objective UI routes marker through the clamp with touch detection',()=>{
  assert.match(ui,/clampWaypoint\(left,top,\{width:innerWidth,height:innerHeight,touch:document\.body\.classList\.contains\('touch-active'\)\}\)/);
 });
+
+test('marker clamp survives non-finite projections and more screen sizes',()=>{
+ for(const bad of [[NaN,50],[50,Infinity],[-Infinity,NaN]])
+  assert.deepEqual(clampWaypoint(bad[0],bad[1],{width:844,height:390,touch:true}),{left:50,top:50});
+ assert.deepEqual(clampWaypoint(50,50,{width:0,height:0}),{left:50,top:50});
+ for(const[w,h]of[[667,375],[1024,768],[1180,820]])assertClears(w,h,true);
+ for(const[w,h]of[[2560,1080],[1024,600]])assertClears(w,h,false);
+});

@@ -1,7 +1,7 @@
-import {objectiveGoal,objectiveInRange} from './objectives.js?v=41.9';
-import {missionAt} from './operations.js?v=41.9';
-import {clampWaypoint} from './waypoint-clamp.js?v=41.9';
-import {GRID_SECTORS} from './live-grid.js?v=41.9';
+import {objectiveGoal,objectiveInRange} from './objectives.js?v=42.0';
+import {missionAt} from './operations.js?v=42.0';
+import {clampWaypoint} from './waypoint-clamp.js?v=42.0';
+import {GRID_SECTORS} from './live-grid.js?v=42.0';
 const $=id=>document.getElementById(id);
 export function updateObjectiveUI(g,mode,camera,THREE){
  const s=g.objectives,m=g.duel?.plan||g.story?.plan||g.frontline?.plan||missionAt(g.missionIndex),goal=objectiveGoal(g),playing=mode==='play';
