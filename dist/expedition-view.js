@@ -1,9 +1,9 @@
-import {batchMeshSiblings} from './render-budget.js?v=42.0';
-import {buildSky,buildMotes,buildFlag,ambienceClock,lampFlicker,beaconPulse} from './ambience.js?v=42.0';
-import {buildRamp} from './terrain-view.js?v=42.0';
-import {coverVolumes} from './terrain.js?v=42.0';
-import {buildRockMesh} from './rock-view.js?v=42.0';
-import {MAP,ARENA as G_ARENA,COVER as G_COVER,PLATFORMS as G_PLATFORMS,RAMPS as G_RAMPS,ROOFS as G_ROOFS,ZONES as G_ZONES} from './world.js?v=42.0';
+import {batchMeshSiblings} from './render-budget.js?v=42.1';
+import {buildSky,buildMotes,buildFlag,ambienceClock,lampFlicker,beaconPulse} from './ambience.js?v=42.1';
+import {buildRamp} from './terrain-view.js?v=42.1';
+import {coverVolumes} from './terrain.js?v=42.1';
+import {buildRockMesh} from './rock-view.js?v=42.1';
+import {MAP,ARENA as G_ARENA,COVER as G_COVER,PLATFORMS as G_PLATFORMS,RAMPS as G_RAMPS,ROOFS as G_ROOFS,ZONES as G_ZONES} from './world.js?v=42.1';
 
 export function buildExpedition({THREE,scene,box,cylinder,ring,label,mat,materials,hazardMat,layout,mapId}){
  // layout/mapId let the lobby render a real preview of a non-loaded map;
@@ -158,7 +158,7 @@ export function buildExpedition({THREE,scene,box,cylinder,ring,label,mat,materia
    box(-23.98,y,-10,.04,.34,40,m);
   const archLamp=new THREE.PointLight('#ffb36b',16,16,2);archLamp.position.set(26,4.5,27);scene.add(archLamp);
  }
- if(harbor)label('PIER / CHECKPOINT',37,2.5,27.56,6,.5,'#dbe9ed','#36576c',80);else label('SURVEY OUTPOST',43,1.8,42.08,5,.45,'#ead7b6','#6c5946',80);
+ if(harbor)label('PIER / CHECKPOINT',37,2.5,27.56,6,.5,'#dbe9ed','#36576c',80);else label('SURVEY OUTPOST',43,1.8,42.18,5,.45,'#ead7b6','#6c5946',80);
  const flags=harbor?[
   buildFlag(THREE,scene,{x:44,y:18.6,z:-47,w:2.2,h:.65,color:'#c65a28',stripe:'#dbe9ed',seed:5}),
   buildFlag(THREE,scene,{x:-51,y:3.4,z:26,w:1.8,h:.55,color:'#3c6b74',stripe:'#dbe9ed',seed:6,pole:3.4}),
