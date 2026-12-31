@@ -214,3 +214,11 @@ test('website maps: hidden still/video stays hidden (no black box)', () => {
   assert.match(site, /still\.hidden = false; mapClip\.hidden = true;/);
   assert.match(site, /still\.hidden = true; mapClip\.hidden = false;/);
 });
+
+test('website has a skip-to-content link for keyboard users',()=>{
+ const site=readFileSync(new URL('../dist/site/index.html',import.meta.url),'utf8');
+ assert.match(site,/<a class="skip-link" href="#game">Skip to content<\/a>/);
+ assert.match(site,/\.skip-link\{position:absolute;left:-9999px/);
+ assert.match(site,/\.skip-link:focus\{left:0\}/);
+ assert.ok(site.indexOf('skip-link')<site.indexOf('<header'),'skip link is first focusable element');
+});

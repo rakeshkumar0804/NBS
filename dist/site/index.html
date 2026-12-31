@@ -46,6 +46,8 @@ b,strong{font-weight:600}
 button{font:inherit;cursor:pointer;min-height:44px}
 ::selection{background:var(--orange);color:#160d05}
 :focus-visible{outline:2px solid var(--orange);outline-offset:3px}
+.skip-link{position:absolute;left:-9999px;top:0;z-index:200;background:var(--orange);color:#1c1005;font-weight:600;padding:.7rem 1.2rem;border-radius:0 0 9px 0}
+.skip-link:focus{left:0}
 html{scrollbar-width:thin;scrollbar-color:var(--panel2) var(--bg)}
 ::-webkit-scrollbar{width:10px;height:10px}
 ::-webkit-scrollbar-track{background:var(--bg)}
@@ -597,6 +599,7 @@ footer{background:#04070b;padding:clamp(44px,6vw,64px) 0 0}
 </style>
 </head>
 <body>
+<a class="skip-link" href="#game">Skip to content</a>
 
 <header class="nav" id="nav">
   <a class="logo" href="#top" aria-label="NBS: Nine Blocks Silent — home">
