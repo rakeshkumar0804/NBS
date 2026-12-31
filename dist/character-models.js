@@ -18,7 +18,7 @@
 //   BRICK    heavy, tall and very wide, layered armour plates, visor
 //            helmet, shield pack on the back
 import * as THREE from './vendor/three.module.js';
-import {watchRefit} from './refit.js?v=41.7';
+import {watchRefit} from './refit.js?v=41.8';
 
 export const CHARACTER_LOOKS=Object.freeze({
  operator:Object.freeze({id:'operator',gender:'male',role:'Rifleman',height:1.80,width:1.00,depth:1.00,

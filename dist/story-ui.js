@@ -1,5 +1,5 @@
-import {STORY_ID,STORY_SAVE_KEY,STORY_STAGES,STORY_CHAPTERS,storyChapter,cleanStorySave,STORY_ID_CH04} from './story.js?v=41.7';
-import {deathCauseLabel} from './characters.js?v=41.7';
+import {STORY_ID,STORY_SAVE_KEY,STORY_STAGES,STORY_CHAPTERS,storyChapter,cleanStorySave,STORY_ID_CH04} from './story.js?v=41.8';
+import {deathCauseLabel} from './characters.js?v=41.8';
 const $=id=>document.getElementById(id);
 const clock=t=>`${String(Math.floor(t/60)).padStart(2,'0')}:${String(Math.floor(t%60)).padStart(2,'0')}`;
 export function createStoryUI({map,getGame,getMode,getDifficulty,onStart,onResume,onTitle,onOpen,onFrontline,sound}){
@@ -45,7 +45,13 @@ export function createStoryUI({map,getGame,getMode,getDifficulty,onStart,onResum
    const nextLink=$('story-next').querySelector('a'),hasNext=won&&!$('story-next').hidden&&!!nextLink;
    if(nextLink)nextLink.className=hasNext?'primary':'secondary';$('story-replay').className=hasNext?'secondary':'primary';
   },
-  update(){const g=getGame(),s=g.story,playing=getMode()==='play';$('story-hud').hidden=!s||!playing;$('story-radio').hidden=!s||!playing||s.elapsed>radioUntil;if(!s)return;
+  update(){const g=getGame(),s=g.story,playing=getMode()==='play';$('story-hud').hidden=!s||!playing;
+   // Round start: the countdown banner owns the top centre. Defer (never
+   // drop) a radio line that lands during it, so Mira's text, the daily
+   // toast and the title never stack on each other.
+   const bannerUp=!!s&&playing&&s.state==='countdown';
+   if(bannerUp&&s.elapsed<=radioUntil)radioUntil=Math.max(radioUntil,s.elapsed+2);
+   $('story-radio').hidden=!s||!playing||bannerUp||s.elapsed>radioUntil;if(!s)return;
    $('round').innerHTML=`${s.stage+1} <small>/ 4</small>`;document.querySelector('.round-chip > span').textContent='CHECKPOINT';$('objective').textContent=stages[s.stage].name;$('remaining').textContent=`CH. ${chapter.number}`;$('target-label').textContent='CHAPTER';$('objective-fill').style.width=(s.stage+Math.min(1,g.objectives.progress/stages[s.stage].seconds))/4*100+'%';$('enemy-pressure').textContent=s.stage===2?`${Math.max(0,s.plan.target-g.missionSpawned)+g.enemies.filter(e=>e.hp>0).length} ATTACKERS LEFT · HOLD THE UPLINK`:'FOLLOW THE OBJECTIVE DIAMOND · M FOR MAP';$('timer').textContent=clock(s.elapsed);
    $('story-hud-stage').textContent=`CHAPTER ${chapter.number} / ${chapter.name} · CHECKPOINT ${s.stage+1} / 4`;$('story-checkpoint-flash').hidden=s.elapsed>Number($('story-checkpoint-flash').dataset.until||0);
    $('round-banner').hidden=s.state!=='countdown';if(s.state==='countdown'){$('banner-label').textContent=`BLACK SIGNAL / ${chapter.mapName}`;$('banner-main').textContent=Math.ceil(s.timer);$('banner-detail').textContent='WASD to move · Follow the diamond · Hold F to interact · T to pause';}

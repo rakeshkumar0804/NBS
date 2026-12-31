@@ -12,6 +12,8 @@ test('touch round start shows only heading and countdown, bounded centre',()=>{
    assert.ok(84+50<h-178-46||w===932,`${w}x${h} banner above peek buttons`);
    assert.ok(x+bw<w-122,`${w} banner clears right cluster`);
  }
+ // daily-reward toast sits below the banner band (84..~134), clear of radio (42..~86)
+ assert.match(css,/body\.touch-active #toast\{top:calc\(140px/);
  // desktop rules untouched: base banner still has detail styling
  assert.match(css,/#round-banner>small\{display:block/);
 });
