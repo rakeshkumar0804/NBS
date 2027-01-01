@@ -1,24 +1,24 @@
-import {startStory,updateStory,finishStory,storyChapter,STORY_CHAPTERS} from './story.js?v=42.2';
-import {FRAG,fragDamage} from './frag.js?v=42.2';
-import {startFrontline,updateFrontline,recordFrontlineKill,finishFrontline,FRONTLINE_LIMITS} from './frontline.js?v=42.2';
-import {startTraining,updateTraining,trainingCanShoot,recordTrainingShot,trainingTargetDown,trainingBlast} from './training.js?v=42.2';
-import {startCombatTraining,updateCombatTraining,downCombatPlayer,recordCombatKill,COMBAT_LIMITS,combatCanFight} from './combat-training.js?v=42.2';
+import {startStory,updateStory,finishStory,storyChapter,STORY_CHAPTERS} from './story.js?v=42.3';
+import {FRAG,fragDamage} from './frag.js?v=42.3';
+import {startFrontline,updateFrontline,recordFrontlineKill,finishFrontline,FRONTLINE_LIMITS} from './frontline.js?v=42.3';
+import {startTraining,updateTraining,trainingCanShoot,recordTrainingShot,trainingTargetDown,trainingBlast} from './training.js?v=42.3';
+import {startCombatTraining,updateCombatTraining,downCombatPlayer,recordCombatKill,COMBAT_LIMITS,combatCanFight} from './combat-training.js?v=42.3';
 // Fixed-step combat simulation. Metres; yaw 0 faces north (-Z).
-import {MAP,ARENA,PLAYER_SPAWN,ZONES,zoneAt,COVER,PLATFORMS,RAMPS,ROOFS,SUPPLIES,BARRELS,SPAWNS,floorHeight} from './world.js?v=42.2';
+import {MAP,ARENA,PLAYER_SPAWN,ZONES,zoneAt,COVER,PLATFORMS,RAMPS,ROOFS,SUPPLIES,BARRELS,SPAWNS,floorHeight} from './world.js?v=42.3';
 export {ARENA,PLAYER_SPAWN,ZONES,zoneAt,COVER,PLATFORMS,RAMPS,ROOFS,SUPPLIES,BARRELS,SPAWNS,floorHeight};
-import { MISSIONS, WEAPONS, weaponById, configuredWeapon, missionAt, DIFFICULTIES } from './operations.js?v=42.2';
-import {recoilKick,handlingFor,settleWeapon,playerBulletDamage,stoppingTime} from './combat-feel.js?v=42.2';
-import {polygonPlanes,overlapsSolid,rayPrism} from './rock-shape.js?v=42.2';
-import {enemyProfile} from './enemy-profiles.js?v=42.2';
-import {DUEL,createDuel,duelSpawns,duelInZone,duelZoneStep,duelDeathWinner,duelCapWinner,duelApplyRound,duelWeaponProfile,duelSearchPoints,duelChooseCover,duelFlankRoute,duelCampStep,duelTactic,DUEL_KIT,duelUtilityDecision,duelBushBlocks} from './duel.js?v=42.2';
+import { MISSIONS, WEAPONS, weaponById, configuredWeapon, missionAt, DIFFICULTIES } from './operations.js?v=42.3';
+import {recoilKick,handlingFor,settleWeapon,playerBulletDamage,stoppingTime} from './combat-feel.js?v=42.3';
+import {polygonPlanes,overlapsSolid,rayPrism} from './rock-shape.js?v=42.3';
+import {enemyProfile} from './enemy-profiles.js?v=42.3';
+import {DUEL,createDuel,duelSpawns,duelInZone,duelZoneStep,duelDeathWinner,duelCapWinner,duelApplyRound,duelWeaponProfile,duelSearchPoints,duelChooseCover,duelFlankRoute,duelCampStep,duelTactic,DUEL_KIT,duelUtilityDecision,duelBushBlocks} from './duel.js?v=42.3';
 export {DUEL,duelWeaponProfile,MOLOTOV,CHARACTERS};
-import {CHARACTERS,cleanCharacter,randomCharacter,createAbilityState,tickAbility,tryUseAbility,pingReveal,isSilent,kitForCharacter,aiAbilityDecision,characterHp,characterSpeedScale,electricDamage,shieldActive,shieldHitDistance,damageShield,characterModeEligible,aiCharacterForSpawn,characterHpScale} from './characters.js?v=42.2';
-import {SMOKE,smokeObscures,smokeExposure} from './smoke.js?v=42.2';
-import {MOLOTOV,molotovDamage,molotovSmokeOut} from './molotov.js?v=42.2';
-import {PATROLS} from './world.js?v=42.2';
-import {rampPlane,coverVolumes} from './terrain.js?v=42.2';
-import {createObjectives,objectiveGoal,objectiveInRange,updateObjectives} from './objectives.js?v=42.2';
-import {LIVE_GRID,GRID_SECTORS,createLiveGrid,updateLiveGrid,breakerNear,tripSector,visionRange,muzzleReveal,aiBreakerDecision,createAiHold,stepAiHold,floorDamage,floorEscape,inFloorZone,voltRemoteTarget,voltRemoteTrigger} from './live-grid.js?v=42.2';
+import {CHARACTERS,cleanCharacter,randomCharacter,createAbilityState,tickAbility,tryUseAbility,pingReveal,isSilent,kitForCharacter,aiAbilityDecision,characterHp,characterSpeedScale,electricDamage,shieldActive,shieldHitDistance,damageShield,characterModeEligible,aiCharacterForSpawn,characterHpScale} from './characters.js?v=42.3';
+import {SMOKE,smokeObscures,smokeExposure} from './smoke.js?v=42.3';
+import {MOLOTOV,molotovDamage,molotovSmokeOut} from './molotov.js?v=42.3';
+import {PATROLS} from './world.js?v=42.3';
+import {rampPlane,coverVolumes} from './terrain.js?v=42.3';
+import {createObjectives,objectiveGoal,objectiveInRange,updateObjectives} from './objectives.js?v=42.3';
+import {LIVE_GRID,GRID_SECTORS,createLiveGrid,updateLiveGrid,breakerNear,tripSector,visionRange,muzzleReveal,aiBreakerDecision,createAiHold,stepAiHold,floorDamage,floorEscape,inFloorZone,voltRemoteTarget,voltRemoteTrigger} from './live-grid.js?v=42.3';
 export {LIVE_GRID};
 export {objectiveGoal,objectiveInRange};
 export { MISSIONS, WEAPONS, weaponById, missionAt, DIFFICULTIES };
@@ -107,6 +107,10 @@ export function createGame({difficulty='standard',seed=Date.now()>>>0,practice=f
  if(!g.classic&&runMode!=='duel'&&(tryId||characterModeEligible(runMode,{practice,training:MAP.training===true,combatTraining:MAP.combatTraining===true,duelMap:MAP.duel===true})))
   g.char={id:tryId||cleanCharacter(duelCharacter),ability:createAbilityState(tryId||duelCharacter),reveals:[],locked:true,mode:tryId?'training':runMode};
  player.character=g.char?g.char.id:'operator';player.maxHp=characterHp(player.character);
+ // Visual model = the lobby pick in EVERY mode, Missions/Story/training
+ // included. Abilities/HP stay gated above (g.char); only the body the
+ // player sees follows the pick. Classic mode is all-Operator by design.
+ player.modelCharacter=g.classic?'operator':cleanCharacter(tryId||duelCharacter);
  prepareMission(g);if(practice){g.phase='active';g.enemies=[];g.events=[];if(practiceArea==='foundry'&&MAP.id==='district')Object.assign(g.player,{x:-34,z:-10.5,y:0,yaw:0});}if(MAP.training)startTraining(g);if(MAP.combatTraining)startCombatTraining(g);if(runMode==='frontline'&&!practice)startFrontline(g,{daily,wave,day,seed:runSeed});if(runMode==='story'&&!practice)startStory(g,storyCheckpoint);if(runMode==='duel'&&MAP.duel)startDuel(g,weapon,g.classic?'operator':duelCharacter,g.classic?'operator':null);
  if(g.char)applyPlayerCharacter(g);return g;
 }
@@ -666,7 +670,7 @@ function updateEnemies(g,dt){
 // ---- Duel (Phase 1): 1v1 rounds vs one AI on Green Hollow ----
 function resetDuelRound(g){
  const d=g.duel,p=g.player,spawns=duelSpawns(d.round),kit=kitForCharacter(DUEL_KIT,d.character);
- d.ability=createAbilityState(d.character);d.reveal=null;p.character=d.character;g.traps=[];p.slowLeft=0;p.maxHp=characterHp(d.character);
+ d.ability=createAbilityState(d.character);d.reveal=null;p.character=d.character;p.modelCharacter=d.character;g.traps=[];p.slowLeft=0;p.maxHp=characterHp(d.character);
  Object.assign(p,{x:spawns.you.x,z:spawns.you.z,y:floorHeight(spawns.you.x,spawns.you.z),yaw:spawns.you.yaw,pitch:0,vx:0,vz:0,vy:0,hp:characterHp(d.character),medkits:0,smokes:kit.smoke,frags:kit.frag,molotovs:kit.molotov,throwCooldown:0,reload:0,reloadTotal:0,reloadShells:0,healing:0,fire:0,switching:0,lean:0,peek:0,dash:0,dashCooldown:0,eye:RULES.eye,grounded:true,damageAgo:99,shotChain:0,lastShotAt:-99,extendedMags:false,weapon:d.primary});
  for(const w of WEAPONS)p.inventory[w.id]=(w.id===d.primary||w.id==='sidearm')?{ammo:w.magazine,reserve:w.magazine*4}:{ammo:0,reserve:0};
  g.enemies=[];g.pickups=[];g.smokes=[];g.grenades=[];g.fires=[];g.supplies=[];g.barrels=[];

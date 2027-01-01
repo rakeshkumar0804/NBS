@@ -1,15 +1,23 @@
-// WREN in-match model: the lobby GLB (dist/assets/lobby/wren.glb, CC BY
-// 4.0 by BAMEN — see dist/assets/lobby/SOURCES.txt) driven by the soldier
-// animation library retargeted onto its Mixamo rig. WREN is the only
-// character with an in-match GLB in this step; every other character uses
-// the standard soldier/enemy model in matches and its lobby GLB or 2D
-// artwork on the podium (VOLT artwork until it has a model). The old
-// procedural character bodies are gone and are never shown anywhere.
+// In-match character models: the lobby GLBs (dist/assets/lobby/*.glb —
+// WREN CC BY 4.0 by BAMEN, BRICK CC BY, HUSH CC BY-NC; see
+// dist/assets/lobby/SOURCES.txt) driven by the soldier animation library
+// retargeted onto their Mixamo rigs. WREN, HUSH and BRICK all appear in
+// matches (player TPP and AI). VOLT has no model yet: standard soldier
+// with VOLT gear tint in matches, 2D artwork on the podium. Operator is
+// the standard soldier. The old procedural character bodies are gone
+// and are never shown anywhere.
 import * as THREE from './vendor/three.module.js';
 import {clone as cloneSkinned} from './vendor/utils/SkeletonUtils.js';
 
 export const WREN_HEIGHT=1.70;
 export const WREN_MODEL_URL='./assets/lobby/wren.glb';
+// Every character with a real GLB, with in-match height and accent.
+export const CHARACTER_GLB=Object.freeze({
+ wren:Object.freeze({height:1.70,url:'./assets/lobby/wren.glb',accent:'#39d3c0'}),
+ hush:Object.freeze({height:1.68,url:'./assets/lobby/hush.glb',accent:'#9a7bff'}),
+ brick:Object.freeze({height:1.88,url:'./assets/lobby/brick.glb',accent:'#ff7a2f'})
+});
+export const hasCharacterGlb=id=>id in CHARACTER_GLB;
 
 export const rigBoneKey=name=>name.replace(/^mixamorig:?/,'').replace(/_\d+$/,'');
 const RIG_UPPER=/(Spine|Neck|Head|Shoulder|Arm|Hand|Thumb|Index|Middle|Ring|Pinky|spine_|neck_|head|clavicle_|upperarm_|lowerarm_|hand_|thumb_|index_|middle_|ring_|pinky_)/i;
@@ -237,29 +245,35 @@ export function skinnedBounds(root){
 // Prepare a loaded WREN scene: reset to bind pose, retarget the soldier
 // clips onto her rig while both rigs are still untransformed, then wrap
 // her facing -Z (game forward) at WREN_HEIGHT with feet at y=0.
-export function prepareWrenScene(scene,soldierScene,soldierClips){
+export function prepareCharacterScene(scene,soldierScene,soldierClips,{height=WREN_HEIGHT,name='character'}={}){
  scene.traverse(o=>{if(o.isSkinnedMesh)o.frustumCulled=false;});
  poseToBind(scene);
  const clips=retargetBindPoseClips(soldierClips,soldierScene,scene);
  const bounds=skinnedBounds(scene);
- if(!bounds)throw new Error('WREN model has no skinned mesh');
+ if(!bounds)throw new Error(name+' model has no skinned mesh');
  const size=bounds.getSize(new THREE.Vector3()),mid=bounds.getCenter(new THREE.Vector3());
- const height=Math.max(.1,size.y),scale=WREN_HEIGHT/height;
+ const rawHeight=Math.max(.1,size.y),scale=height/rawHeight;
  scene.position.set(-mid.x,-bounds.min.y,-mid.z);
- const body=new THREE.Group();body.name='wren-body';
+ const body=new THREE.Group();body.name=name+'-body';
  body.rotation.y=Math.PI;body.scale.setScalar(scale);body.add(scene);
  body.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true;if(o.isSkinnedMesh)o.frustumCulled=false;}});
- return{body,clips,scale,height,bones:rigBones(body)};
+ return{body,clips,scale,height:rawHeight,bones:rigBones(body)};
 }
-// A fresh WREN instance (own skeleton) sharing the retargeted clips.
-export function cloneWrenBody(template){
+export const prepareWrenScene=(scene,soldierScene,soldierClips)=>prepareCharacterScene(scene,soldierScene,soldierClips,{height:WREN_HEIGHT,name:'wren'});
+// A fresh character instance (own skeleton) sharing the retargeted clips.
+export function cloneCharacterBody(template){
  const body=cloneSkinned(template.body);
  body.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true;if(o.isSkinnedMesh)o.frustumCulled=false;}});
  return{body,bones:rigBones(body)};
 }
+export const cloneWrenBody=cloneCharacterBody;
+export async function loadCharacterTemplate(loader,soldierScene,soldierClips,id,url){
+ const spec=CHARACTER_GLB[id];if(!spec)throw new Error('No GLB model for character '+id);
+ const gltf=await loader.loadAsync(url||new URL(spec.url,import.meta.url).href);
+ return prepareCharacterScene(gltf.scene,soldierScene,soldierClips,{height:spec.height,name:id});
+}
 export async function loadWrenTemplate(loader,soldierScene,soldierClips,wrenUrl){
- const gltf=await loader.loadAsync(wrenUrl);
- return prepareWrenScene(gltf.scene,soldierScene,soldierClips);
+ return loadCharacterTemplate(loader,soldierScene,soldierClips,'wren',wrenUrl);
 }
 
 // Shared rig animator: lower-body locomotion + upper-body weapon-ready /
@@ -331,11 +345,11 @@ export function createRigAnimator(body,clips){
 
 // Simple rifle for AI WREN, built in weapon-local space (barrel -Z, grips
 // at the TPP_GRIPS.rifle points) so the same IK targets hold it.
-export function buildWrenRifle(){
+export function buildCharacterRifle(accentColor='#39d3c0'){
  const gun=new THREE.Group();gun.name='wren-rifle';
  const metal=new THREE.MeshStandardMaterial({color:'#232a30',roughness:.42,metalness:.62});
  const dark=new THREE.MeshStandardMaterial({color:'#151a1d',roughness:.9});
- const accent=new THREE.MeshStandardMaterial({color:'#39d3c0',roughness:.5,metalness:.1});
+ const accent=new THREE.MeshStandardMaterial({color:accentColor,roughness:.5,metalness:.1});
  const box=(name,m,x,y,z,w,h,d,rx=0)=>{const o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);o.name=name;o.position.set(x,y,z);o.rotation.x=rx;o.castShadow=true;gun.add(o);return o;};
  box('receiver',metal,0,0,-.08,.13,.20,.88);
  box('handguard',dark,0,-.01,-.62,.12,.16,.46);
@@ -435,7 +449,7 @@ export function retargetBindPoseClips(clips,sourceRoot,targetRoot){
  const sB=decompose(sBind),tB=decompose(tBind);
  const leg=(b)=>b.p.get('Hips').y-b.p.get('LeftFoot').y;
  const ratio=leg(tB)/leg(sB);
- if(!(ratio>.2&&ratio<5))throw new Error('Could not measure rig proportions for retarget');
+ if(!(ratio>.05&&ratio<20))throw new Error('Could not measure rig proportions for retarget');
  const depth=o=>{let n=0;while(o.parent){n++;o=o.parent;}return n;};
  const sOrdered=[...sBones.entries()].sort((a,b)=>depth(a[1])-depth(b[1]));
  const tOrdered=[...tBones.entries()].sort((a,b)=>depth(a[1])-depth(b[1]));
@@ -484,3 +498,5 @@ export function retargetBindPoseClips(clips,sourceRoot,targetRoot){
   return new THREE.AnimationClip(clip.name,clip.duration,tracks);
  });
 }
+
+export const buildWrenRifle=()=>buildCharacterRifle('#39d3c0');

@@ -1,7 +1,7 @@
-import {CITADEL} from './world-citadel.js?v=42.2';
-import {batchMeshSiblings} from './render-budget.js?v=42.2';
-import {buildSky,buildMotes,buildFlag,ambienceClock,lampFlicker,beaconPulse} from './ambience.js?v=42.2';
-import {buildRamp} from './terrain-view.js?v=42.2';
+import {CITADEL} from './world-citadel.js?v=42.3';
+import {batchMeshSiblings} from './render-budget.js?v=42.3';
+import {buildSky,buildMotes,buildFlag,ambienceClock,lampFlicker,beaconPulse} from './ambience.js?v=42.3';
+import {buildRamp} from './terrain-view.js?v=42.3';
 export function buildCitadel({THREE,scene,box,cylinder,ring,label:makeLabel,mat,materials}){
  const root=new THREE.Group();root.name='citadel-garrison';scene.add(root);
  const label=(...args)=>{const sign=makeLabel(...args);sign.traverse(o=>{if(o.isMesh)o.material.side=THREE.FrontSide;});return sign;};

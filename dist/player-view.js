@@ -1,7 +1,7 @@
 import * as THREE from './vendor/three.module.js';
-import {buildWeaponModels} from './weapons-view.js?v=42.2';
-import {lookFor} from './character-models.js?v=42.2';
-import {rigBoneKey,splitRigClip,retargetRigClips,TPP_GRIPS,solveArmIK,placeTppWeapon,gripWorldPoint,rigBones,createRigAnimator,loadWrenTemplate,attachGunToRightHand,updateGunOnRightHand} from './wren-model.js?v=42.2';
+import {buildWeaponModels} from './weapons-view.js?v=42.3';
+import {lookFor} from './character-models.js?v=42.3';
+import {rigBoneKey,splitRigClip,retargetRigClips,TPP_GRIPS,solveArmIK,placeTppWeapon,gripWorldPoint,rigBones,createRigAnimator,loadCharacterTemplate,CHARACTER_GLB,attachGunToRightHand,updateGunOnRightHand} from './wren-model.js?v=42.3';
 export {splitRigClip,retargetRigClips,TPP_GRIPS,solveArmIK,placeTppWeapon,gripWorldPoint};
 // GLTFLoader + MeshoptDecoder are dynamically imported inside
 // loadRiggedOperator() so ~190KB of loader code stays off the
@@ -330,18 +330,27 @@ export function buildPlayerView({THREE,scene,agents,muzzleMat,renderer,camera}){
 
  const TPP_WEAPON_POSE=Object.fromEntries(Object.entries(TPP_GRIPS).map(([id,g])=>[id,{scale:g.scale,pos:[0,0,0]}]));
  let active=guns.get('rifle'),fireUntil=0;
- const riggedLoadStarted=typeof performance!=='undefined'?performance.now():0;const rigged={root:new THREE.Group(),ready:false,prewarmed:false,prewarmMs:0,weaponMount:null,soldier:null,wren:null,wrenError:null,character:'operator',parts:[],animationSource:'none',loadError:null,debugMetrics:null,weaponReadyPose:null};
+ const riggedLoadStarted=typeof performance!=='undefined'?performance.now():0;const rigged={root:new THREE.Group(),ready:false,prewarmed:false,prewarmMs:0,weaponMount:null,soldier:null,glb:{},glbErrors:{},wren:null,wrenError:null,character:'operator',parts:[],animationSource:'none',loadError:null,debugMetrics:null,weaponReadyPose:null};
  rigged.root.name='player-rigged-operator';rigged.root.visible=false;scene.add(rigged.root);
- // Character body switch: WREN gets her GLB, every other character the
- // standard soldier model unchanged. No procedural gear overlay, no
- // recolouring one body into five people.
+ // Character body switch: WREN/HUSH/BRICK get their GLB, VOLT the
+ // standard soldier with VOLT gear (yellow pack + cables, no model yet),
+ // Operator the standard soldier unchanged. No procedural bodies.
  let currentCharacter='operator';
- const activeRig=()=>currentCharacter==='wren'&&rigged.wren?rigged.wren:rigged.soldier;
+ const activeRig=()=>rigged.glb[currentCharacter]||rigged.soldier;
+ const voltGear=new THREE.Group();voltGear.name='volt-gear';voltGear.visible=false;
+ {const packMat=new THREE.MeshStandardMaterial({color:'#2b2f26',roughness:.85});
+  const voltMat=new THREE.MeshStandardMaterial({color:'#ffc233',roughness:.45,metalness:.15,emissive:'#6b4e00',emissiveIntensity:.35});
+  const pack=new THREE.Mesh(new THREE.BoxGeometry(.34,.44,.16),packMat);pack.position.set(0,1.28,.24);voltGear.add(pack);
+  for(const x of[-.09,.09]){const cell=new THREE.Mesh(new THREE.CylinderGeometry(.045,.045,.3,10),voltMat);cell.position.set(x,1.3,.35);voltGear.add(cell);}
+  const stripe=new THREE.Mesh(new THREE.BoxGeometry(.36,.07,.02),voltMat);stripe.position.set(0,1.42,-.21);voltGear.add(stripe);
+  voltGear.traverse(o=>{if(o.isMesh){o.castShadow=true;o.frustumCulled=false;}});}
+ rigged.root.add(voltGear);
  function setCharacter(id){
   currentCharacter=lookFor(id).id;rigged.character=currentCharacter;
   const rig=activeRig();if(!rig)return;
   if(rigged.soldier)rigged.soldier.body.visible=rig===rigged.soldier;
-  if(rigged.wren)rigged.wren.body.visible=rig===rigged.wren;
+  for(const[glbId,glbRig]of Object.entries(rigged.glb))glbRig.body.visible=rig===glbRig;
+  voltGear.visible=currentCharacter==='volt'&&rig===rigged.soldier;
   if(rigged.weaponMount)attachGunToRightHand(rig.bones,rigged.weaponMount);
  }
  // Weapon-attached grip hands: glove shells sitting exactly on the
@@ -361,8 +370,8 @@ export function buildPlayerView({THREE,scene,agents,muzzleMat,renderer,camera}){
   let source=null,bodyScene=null;
   try{
    const [{GLTFLoader},{MeshoptDecoder}]=await Promise.all([
-    import('./vendor/GLTFLoader.js?v=42.2'),
-    import('./vendor/meshopt_decoder.module.js?v=42.2')
+    import('./vendor/GLTFLoader.js?v=42.3'),
+    import('./vendor/meshopt_decoder.module.js?v=42.3')
    ]);
    const loader=new GLTFLoader();loader.setMeshoptDecoder(MeshoptDecoder);
    // Use the complete soldier with its own native animation rig. The separate
@@ -375,13 +384,16 @@ export function buildPlayerView({THREE,scene,agents,muzzleMat,renderer,camera}){
    if(!hasAny('aim_walk','walk'))throw new Error('Soldier model is missing a walking clip');
    rigged.animationSource='soldier-native';
    rigged.parts=['soldier character'];
-   // WREN GLB with soldier clips retargeted to her Mixamo rig, while both
-   // rigs are still in rest pose. A WREN load failure keeps the soldier.
-   let wrenTemplate=null;
-   try{
-    wrenTemplate=await loadWrenTemplate(loader,bodyScene,clips,new URL('./assets/lobby/wren.glb',import.meta.url).href);
-    rigged.parts.push('wren character');
-   }catch(error){rigged.wrenError=String(error);console.error('WREN model failed to load; soldier model stays.',error);}
+   // Character GLBs with soldier clips retargeted to their Mixamo rigs,
+   // while all rigs are still in rest pose. A load failure for one
+   // character keeps the soldier for that character only.
+   const glbTemplates={};
+   for(const glbId of Object.keys(CHARACTER_GLB)){
+    try{
+     glbTemplates[glbId]=await loadCharacterTemplate(loader,bodyScene,clips,glbId);
+     rigged.parts.push(glbId+' character');
+    }catch(error){rigged.glbErrors[glbId]=String(error);if(glbId==='wren')rigged.wrenError=String(error);console.error(glbId.toUpperCase()+' model failed to load; soldier model stays for that character.',error);}
+   }
    bodyScene.updateMatrixWorld(true);
    const bounds=new THREE.Box3().setFromObject(bodyScene);
    let minY=bounds.min.y,maxY=bounds.max.y;
@@ -400,12 +412,13 @@ export function buildPlayerView({THREE,scene,agents,muzzleMat,renderer,camera}){
    bodyScene.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true;if(o.isSkinnedMesh)o.frustumCulled=false;}});
    rigged.soldier={body:bodyScene,bones:rigBones(bodyScene),animator:createRigAnimator(bodyScene,clips)};
    rigged.root.add(bodyScene);
-   if(wrenTemplate){
-    rigged.wren={body:wrenTemplate.body,bones:wrenTemplate.bones,animator:createRigAnimator(wrenTemplate.body,wrenTemplate.clips)};
-    rigged.wren.body.visible=false;rigged.root.add(rigged.wren.body);
+   for(const[glbId,template]of Object.entries(glbTemplates)){
+    rigged.glb[glbId]={body:template.body,bones:template.bones,animator:createRigAnimator(template.body,template.clips)};
+    rigged.glb[glbId].body.visible=false;rigged.root.add(template.body);
    }
+   rigged.wren=rigged.glb.wren||null;
    rigged.weaponReadyPose=rigged.soldier.animator.weaponReadyPose;
-   for(const rig of [rigged.soldier,rigged.wren])if(rig){rig.animator.mixer.update(1/60);rig.animator.mixer.setTime(0);}
+   for(const rig of [rigged.soldier,...Object.values(rigged.glb)])if(rig){rig.animator.mixer.update(1/60);rig.animator.mixer.setTime(0);}
    const missingActions=['idle','walk','run','jump'].filter(name=>!rigged.soldier.animator.lowerActions[name]);
    if(missingActions.length)throw new Error('Soldier model is missing required locomotion clips: '+missingActions.join(', '));
    rigged.weaponMount=new THREE.Group();
@@ -421,7 +434,7 @@ export function buildPlayerView({THREE,scene,agents,muzzleMat,renderer,camera}){
    }
    setCharacter(currentCharacter);
    const warmStarted=performance.now();
-   rigged.root.visible=true;if(rigged.wren)rigged.wren.body.visible=true;rigged.soldier.body.visible=true;
+   rigged.root.visible=true;for(const r of Object.values(rigged.glb))r.body.visible=true;rigged.soldier.body.visible=true;voltGear.visible=true;
    const hiddenMeshes=[];
    const isOperatorMesh=object=>rigged.root.getObjectById(object.id)===object;
    try{
@@ -457,7 +470,7 @@ export function buildPlayerView({THREE,scene,agents,muzzleMat,renderer,camera}){
    agent.root.visible=false;
    if(typeof window!=='undefined')window.dispatchEvent(new CustomEvent('kinetic:operator-ready',{detail:{
     parts:rigged.parts.slice(),weaponReadyPose:rigged.weaponReadyPose,animationSource:rigged.animationSource,
-    prewarmed:rigged.prewarmed,prewarmMs:rigged.prewarmMs,actions:Object.keys(rigged.soldier.animator.lowerActions),upperActions:Object.keys(rigged.soldier.animator.upperActions),wren:!!rigged.wren
+    prewarmed:rigged.prewarmed,prewarmMs:rigged.prewarmMs,actions:Object.keys(rigged.soldier.animator.lowerActions),upperActions:Object.keys(rigged.soldier.animator.upperActions),wren:!!rigged.wren,glb:Object.keys(rigged.glb)
    }}));
   }catch(error){
    rigged.loadError=String(error);
@@ -479,7 +492,7 @@ export function buildPlayerView({THREE,scene,agents,muzzleMat,renderer,camera}){
   isOperatorReady(){return rigged.ready&&rigged.prewarmed;},
   debugState(){const rig=activeRig(),anim=rig?.animator;return{
    ready:rigged.ready,prewarmed:rigged.prewarmed,prewarmMs:rigged.prewarmMs,rootVisible:rigged.root.visible,
-   character:currentCharacter,wrenReady:!!rigged.wren,wrenError:rigged.wrenError,
+   character:currentCharacter,wrenReady:!!rigged.wren,wrenError:rigged.wrenError,glbReady:Object.keys(rigged.glb),glbErrors:rigged.glbErrors,
    rootPosition:rigged.root.position.toArray(),rootRotationY:rigged.root.rotation.y,
    bodyScale:rig?.body.scale.toArray()||null,bodyPosition:rig?.body.position.toArray()||null,
    metrics:rigged.debugMetrics,weaponReadyPose:rigged.weaponReadyPose,
@@ -497,7 +510,7 @@ export function buildPlayerView({THREE,scene,agents,muzzleMat,renderer,camera}){
    if(rigged.ready){
     agent.root.visible=false;rigged.root.visible=distance>.72;
     rigged.root.position.set(p.x||0,p.y||0,p.z||0);rigged.root.rotation.y=p.yaw||0;
-    setCharacter(p.character||'operator');
+    setCharacter(p.modelCharacter||p.character||'operator');
     const rig=activeRig(),anim=rig.animator;
     const motion=riggedMotionWeights(p);rigged.currentMotion=motion;const targets=new Map();
     rig.body.rotation.y=Math.PI;
@@ -543,7 +556,7 @@ export function buildPlayerView({THREE,scene,agents,muzzleMat,renderer,camera}){
     supportHand.visible=supportHand.visible&&!(p.reload>0);
 
    }else{
-    setCharacter(p.character||'operator');
+    setCharacter(p.modelCharacter||p.character||'operator');
     rigged.root.visible=false;agent.root.visible=true;
     // Standard soldier fallback body only — never a procedural character.
     agents.update(agent,{...p,character:'operator',id:0,role:'rifleman',state:'active',stance:Math.max(0,(1.64-p.eye)/.4),reloadTime:p.reload,reloadTotal:p.reloadTotal,aimPitch:p.pitch,hit:0},dt,time,camera,reducedMotion);

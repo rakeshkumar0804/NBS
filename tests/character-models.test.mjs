@@ -4,7 +4,7 @@ import {readFileSync} from 'node:fs';
 import * as THREE from '../dist/vendor/three.module.js';
 import {GLTFLoader} from '../dist/vendor/GLTFLoader.js';
 import {CHARACTER_LOOKS,CHARACTER_MODELS,characterModelFor,lookFor} from '../dist/character-models.js';
-import {prepareWrenScene,createRigAnimator,cloneWrenBody,buildWrenRifle,attachGunToRightHand,updateGunOnRightHand,skinnedBounds,TPP_GRIPS,WREN_HEIGHT} from '../dist/wren-model.js';
+import {prepareWrenScene,prepareCharacterScene,CHARACTER_GLB,createRigAnimator,cloneWrenBody,cloneCharacterBody,buildWrenRifle,buildCharacterRifle,attachGunToRightHand,updateGunOnRightHand,skinnedBounds,TPP_GRIPS,WREN_HEIGHT} from '../dist/wren-model.js';
 
 const read=p=>readFileSync(new URL('../'+p,import.meta.url),'utf8');
 const ids=Object.keys(CHARACTER_LOOKS);
@@ -17,12 +17,14 @@ test('five characters keep distinct identity metadata',()=>{
  assert.equal(lookFor('nope').id,'operator');
 });
 
-test('model sources: WREN GLB in matches, VOLT art in lobby, others standard soldier in matches',()=>{
- assert.equal(characterModelFor('wren','match'),'glb');
- assert.equal(characterModelFor('wren','lobby'),'glb');
+test('model sources: WREN/HUSH/BRICK GLB in matches, VOLT art in lobby + soldier in matches',()=>{
+ for(const id of ['wren','hush','brick']){
+  assert.equal(characterModelFor(id,'match'),'glb',id+' GLB in matches');
+  assert.equal(characterModelFor(id,'lobby'),'glb',id+' lobby podium GLB');
+ }
  assert.equal(characterModelFor('volt','lobby'),'art','VOLT keeps 2D art until it has a model');
- for(const id of ['operator','hush','volt','brick'])
-  assert.equal(characterModelFor(id,'match'),'soldier',id+' uses the standard soldier/enemy model in matches this step');
+ for(const id of ['operator','volt'])
+  assert.equal(characterModelFor(id,'match'),'soldier',id+' uses the standard soldier/enemy model in matches');
  for(const id of ['operator','hush','brick'])
   assert.equal(characterModelFor(id,'lobby'),'glb',id+' lobby podium GLB');
 });
@@ -47,6 +49,10 @@ test('lobby podium GLBs wired, VOLT artwork fallback, credits kept',()=>{
  assert.match(readme,/CC BY-NC/,'README keeps the HUSH NC warning');
 });
 
+// HUSH/BRICK carry embedded textures; node has no image decoder, and the
+// retarget test only needs geometry/bones, so stub the bitmap decode.
+globalThis.self??=globalThis;
+globalThis.createImageBitmap??=async()=>({width:1,height:1,close(){}});
 async function loadGlb(path){
  const bytes=readFileSync(new URL('../'+path,import.meta.url));
  return new GLTFLoader().parseAsync(bytes.buffer.slice(bytes.byteOffset,bytes.byteOffset+bytes.byteLength),'');
@@ -106,11 +112,45 @@ test('WREN gun attaches to the right-hand bone, points forward, hands on grips',
  assert.ok(muzzle.z<-.5&&muzzle.y>1.1,'muzzle forward at shoulder height');
 });
 
-test('player and AI views switch only WREN to the GLB',()=>{
+test('player and AI views switch every GLB character to its model',()=>{
  const player=read('dist/player-view.js'),agents=read('dist/agents-view.js');
- assert.match(player,/currentCharacter==='wren'&&rigged\.wren/,'player TPP WREN body switch');
- assert.match(player,/loadWrenTemplate/,'player loads WREN GLB');
- assert.match(agents,/e\.character==='wren'/,'AI WREN body switch');
- assert.match(agents,/cloneWrenBody/,'AI WREN instances cloned from template');
- assert.doesNotMatch(player+agents,/character==='hush'|character==='brick'|character==='volt'/,'no other character GLB in matches yet');
+ assert.match(player,/rigged\.glb\[currentCharacter\]/,'player TPP GLB body switch by character id');
+ assert.match(player,/loadCharacterTemplate/,'player loads character GLBs');
+ assert.match(player,/modelCharacter/,'player model follows the lobby pick in every mode');
+ assert.match(agents,/e\.character in CHARACTER_GLB/,'AI GLB body switch by character id');
+ assert.match(agents,/cloneCharacterBody/,'AI GLB instances cloned from template');
+ assert.match(player,/volt-gear/,'VOLT soldier carries VOLT gear until it has a model');
+});
+
+test('HUSH and BRICK GLBs retarget soldier clips upright, gun in both hands',async()=>{
+ const soldier=await loadGlb('dist/assets/characters/soldier.glb');
+ for(const id of ['hush','brick']){
+  const glb=await loadGlb('dist/assets/lobby/'+id+'.glb');
+  const tpl=prepareCharacterScene(glb.scene,soldier.scene,soldier.animations,{height:CHARACTER_GLB[id].height,name:id});
+  assert.ok(Math.abs(tpl.scale*tpl.height-CHARACTER_GLB[id].height)<.01,id+' scaled to height');
+  const {body,bones}=cloneCharacterBody(tpl);
+  const root=new THREE.Group();root.add(body);
+  const anim=createRigAnimator(body,tpl.clips);
+  for(const name of ['idle','walk','run','jump'])assert.ok(anim.lowerActions[name],id+' '+name+' lower action');
+  assert.ok(anim.upperActions.reload,id+' reload upper action');
+  for(const weights of [{idle:1},{run:1}]){
+   const targets=new Map();
+   for(const [n,w]of Object.entries(weights))targets.set(anim.lowerActions[n],w);
+   targets.set(anim.upperAction,1);
+   for(let i=0;i<30;i++){anim.blend(targets,1/30);anim.mixer.update(1/30);}
+   root.updateMatrixWorld(true);
+   const bounds=skinnedBounds(body);
+   assert.ok(bounds.min.y>-.15&&bounds.min.y<.3,id+' feet near ground, minY='+bounds.min.y.toFixed(2));
+   assert.ok(bounds.max.y>1.3&&bounds.max.y<2.1,id+' head height sane, maxY='+bounds.max.y.toFixed(2));
+  }
+  const holder=new THREE.Group(),rifle=buildCharacterRifle(CHARACTER_GLB[id].accent);
+  rifle.scale.setScalar(TPP_GRIPS.rifle.scale);holder.add(rifle);
+  assert.ok(attachGunToRightHand(bones,holder),id+' gun on right hand');
+  const spec=updateGunOnRightHand({root,bones,holder,weaponId:'rifle',pose:{ads:true,pitch:0}});
+  root.updateMatrixWorld(true);
+  const gripWorld=holder.localToWorld(new THREE.Vector3(...spec.grip).multiplyScalar(spec.scale));
+  const supportWorld=holder.localToWorld(new THREE.Vector3(...spec.support).multiplyScalar(spec.scale));
+  assert.ok(bones.rightHand.getWorldPosition(new THREE.Vector3()).distanceTo(gripWorld)<.03,id+' right hand on grip');
+  assert.ok(bones.leftHand.getWorldPosition(new THREE.Vector3()).distanceTo(supportWorld)<.03,id+' left hand on support');
+ }
 });

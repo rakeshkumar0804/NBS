@@ -1,6 +1,6 @@
-import {enemyProfile,ENEMY_PROFILES} from './enemy-profiles.js?v=42.2';
-import {guardedFlash} from './flash-guard.js?v=42.2';
-import {cloneWrenBody,createRigAnimator,loadWrenTemplate,buildWrenRifle,attachGunToRightHand,updateGunOnRightHand,TPP_GRIPS} from './wren-model.js?v=42.2';
+import {enemyProfile,ENEMY_PROFILES} from './enemy-profiles.js?v=42.3';
+import {guardedFlash} from './flash-guard.js?v=42.3';
+import {cloneCharacterBody,createRigAnimator,loadCharacterTemplate,buildCharacterRifle,CHARACTER_GLB,attachGunToRightHand,updateGunOnRightHand,TPP_GRIPS} from './wren-model.js?v=42.3';
 
 // Standard enemy agents. Templates share their geometry and materials
 // across reinforcements; articulated limbs remain separate for live posing.
@@ -151,7 +151,7 @@ export function buildAgentModels({THREE,scene}){
  }
  function applyAppearance(agent){
   const on=agent.highlightOn,dark=agent.darkSector,intensity=agent.highlightIntensity;
-  for(const band of agent.bands)band.visible=on&&!dark&&(!band.name.startsWith('duel-outline')||(intensity>=.3&&!agent.wrenOn)); // leg outline strips ride the standard rig; on WREN they would float
+  for(const band of agent.bands)band.visible=((on&&!dark)||(agent.characterId==='volt'&&!dark&&band.name==='highlight-shoulder-band'))&&(!band.name.startsWith('duel-outline')||(intensity>=.3&&!agent.glbOn)); // leg outline strips ride the standard rig; on WREN they would float
   const grow=on&&!dark?(intensity>=.3?1.08:1.04):1;
   agent.root.scale.setScalar(agent.baseScale*grow);
   if(!on&&!dark){if(agent.originalMats)for(const[o,original]of agent.originalMats)o.material=original;return;}
@@ -169,45 +169,54 @@ export function buildAgentModels({THREE,scene}){
   // Faint eye glow in darkness/blackout: depth-tested, cover still hides.
   if(agent.eyeGlow)for(const eye of agent.eyeGlow)eye.visible=on;
  }
- // WREN GLB template, loaded once (soldier clips retargeted to her rig).
- // Until it arrives a WREN enemy shows the standard enemy model.
- let wrenTemplate=null,wrenLoading=false,wrenError=null;
- function ensureWrenLoad(){
-  if(wrenTemplate||wrenLoading||typeof window==='undefined')return;
-  wrenLoading=true;
+ // Character GLB templates (WREN/HUSH/BRICK), loaded once with soldier
+ // clips retargeted to their rigs. Until one arrives that enemy shows
+ // the standard enemy model. VOLT: standard model + yellow chest band.
+ const glbTemplates={},glbErrors={};let glbLoading=false;
+ function ensureGlbLoad(){
+  if(glbLoading||typeof window==='undefined')return;
+  if(Object.keys(glbTemplates).length+Object.keys(glbErrors).length>=Object.keys(CHARACTER_GLB).length)return;
+  glbLoading=true;
   (async()=>{
    try{
     const [{GLTFLoader},{MeshoptDecoder}]=await Promise.all([
-     import('./vendor/GLTFLoader.js?v=42.2'),
-     import('./vendor/meshopt_decoder.module.js?v=42.2')]);
+     import('./vendor/GLTFLoader.js?v=42.3'),
+     import('./vendor/meshopt_decoder.module.js?v=42.3')]);
     const loader=new GLTFLoader();loader.setMeshoptDecoder(MeshoptDecoder);
     const soldier=await loader.loadAsync(new URL('./assets/characters/soldier.glb',import.meta.url).href);
-    wrenTemplate=await loadWrenTemplate(loader,soldier.scene,soldier.animations,new URL('./assets/lobby/wren.glb',import.meta.url).href);
-   }catch(error){wrenError=String(error);console.error('WREN enemy model failed to load; standard enemy stays.',error);}
-   wrenLoading=false;
+    for(const glbId of Object.keys(CHARACTER_GLB)){
+     if(glbTemplates[glbId]||glbErrors[glbId])continue;
+     try{glbTemplates[glbId]=await loadCharacterTemplate(loader,soldier.scene,soldier.animations,glbId);}
+     catch(error){glbErrors[glbId]=String(error);console.error(glbId.toUpperCase()+' enemy model failed to load; standard enemy stays.',error);}
+    }
+   }catch(error){for(const glbId of Object.keys(CHARACTER_GLB))glbErrors[glbId]=String(error);console.error('Character enemy models failed to load; standard enemies stay.',error);}
+   glbLoading=false;
   })();
  }
  if(typeof window!=='undefined'){
-  const preload=()=>ensureWrenLoad();
+  const preload=()=>ensureGlbLoad();
   if(typeof requestIdleCallback==='function')requestIdleCallback(preload,{timeout:4000});else setTimeout(preload,2500);
  }
- function setWren(b,on){
-  if(on&&!b.wren&&wrenTemplate){
-   const {body,bones}=cloneWrenBody(wrenTemplate);
-   const holder=new THREE.Group();holder.name='wren-gun-holder';
-   const rifle=buildWrenRifle();rifle.scale.setScalar(TPP_GRIPS.rifle.scale);
+ function setGlb(b,characterId){
+  const template=glbTemplates[characterId];
+  if(template&&b.glbId!==characterId){
+   if(b.glb){b.root.remove(b.glb.body);}
+   const {body,bones}=cloneCharacterBody(template);
+   const holder=new THREE.Group();holder.name=characterId+'-gun-holder';
+   const rifle=buildCharacterRifle(CHARACTER_GLB[characterId].accent);rifle.scale.setScalar(TPP_GRIPS.rifle.scale);
    rifle.traverse(o=>{if(o.isMesh)o.userData.noHighlight=true;});
    holder.add(rifle);
-   const flash=new THREE.Mesh(flashGeo,flashMat);flash.name='wren-flash';
+   const flash=new THREE.Mesh(flashGeo,flashMat);flash.name=characterId+'-flash';
    flash.position.set(0,.02,-.68);flash.castShadow=flash.receiveShadow=false;flash.visible=false;
    flash.userData.noHighlight=true;holder.add(flash);
    b.root.add(body);attachGunToRightHand(bones,holder);
-   b.wren={body,bones,holder,rifle,flash,animator:createRigAnimator(body,wrenTemplate.clips)};
+   b.glb={body,bones,holder,rifle,flash,animator:createRigAnimator(body,template.clips)};
+   b.glbId=characterId;
   }
-  const show=!!(on&&b.wren);
-  if(b.wrenOn===show)return show;
-  b.wrenOn=show;
-  if(b.wren)b.wren.body.visible=show;
+  const show=!!(template&&b.glb&&b.glbId===characterId);
+  if(b.glbOn===show&&(!show||b.glbShownId===characterId))return show;
+  b.glbOn=show;b.glbShownId=show?characterId:null;
+  if(b.glb)b.glb.body.visible=show;
   // Standard rig hides except highlight bands / eye glow riding on it.
   b.rig.traverse(o=>{if(o.isMesh)o.visible=!show||b.bands.includes(o)||b.eyeGlow.includes(o);});
   if(show)b.fire.visible=false;
@@ -240,17 +249,18 @@ export function buildAgentModels({THREE,scene}){
   for(const band of bands)band.visible=false;
   const eyeGlow=[-.062,.062].map(x=>block(head,eyeGlowMat,x,.038,-.145,.03,.014,.01,'eye-glow'));
   for(const eye of eyeGlow)eye.visible=false;
-  const get=name=>root.getObjectByName(name),agent={root,rig:get('rig'),upper:get('upper'),hips:get('hips'),head:get('head'),pose:get('pose'),weapon:get('weapon'),magazine:get('magazine'),fire:get('fire'),indicator:get('indicator'),leftHand:get('left-hand'),leftArm:get('left-forearm'),leftUpper:get('left-upper-arm'),legs:[get('left-thigh'),get('right-thigh')],knees:[get('left-knee'),get('right-knee')],fireUntil:0,yaw:e.yaw,gait:0,posePitch:0,poseRoll:0,flinch:0,flinchVel:0,prevHit:0,leanF:0,leanS:0,prevVx:0,prevVz:0,idle:{breath:0,sway:0,weightShift:0,scan:0,headTilt:0},flinchPose:{pitch:0,roll:0,headPitch:0,headRoll:0,armDrop:0,drop:0},death:{fall:0,roll:0,pitch:0,drop:0,knee:0,armDrop:0,headLoll:0,visible:true},bands,baseScale:root.scale.x,highlightOn:false,highlightIntensity:0,darkSector:false,eyeGlow,darkFlashUntil:0,highlightMats:null,dimMats:null,darkHighlightMats:null,originalMats:null,characterId:null,wren:null,wrenOn:false};
+  const get=name=>root.getObjectByName(name),agent={root,rig:get('rig'),upper:get('upper'),hips:get('hips'),head:get('head'),pose:get('pose'),weapon:get('weapon'),magazine:get('magazine'),fire:get('fire'),indicator:get('indicator'),leftHand:get('left-hand'),leftArm:get('left-forearm'),leftUpper:get('left-upper-arm'),legs:[get('left-thigh'),get('right-thigh')],knees:[get('left-knee'),get('right-knee')],fireUntil:0,yaw:e.yaw,gait:0,posePitch:0,poseRoll:0,flinch:0,flinchVel:0,prevHit:0,leanF:0,leanS:0,prevVx:0,prevVz:0,idle:{breath:0,sway:0,weightShift:0,scan:0,headTilt:0},flinchPose:{pitch:0,roll:0,headPitch:0,headRoll:0,armDrop:0,drop:0},death:{fall:0,roll:0,pitch:0,drop:0,knee:0,armDrop:0,headLoll:0,visible:true},bands,baseScale:root.scale.x,highlightOn:false,highlightIntensity:0,darkSector:false,eyeGlow,darkFlashUntil:0,highlightMats:null,dimMats:null,darkHighlightMats:null,originalMats:null,characterId:null,glb:null,glbId:null,glbOn:false,glbShownId:null};
   root.rotation.y=e.yaw;if(e.duelOpponent)setHighlight(agent,true,.52);return agent;
  }
  return {
   create,
-  wrenState:()=>({loaded:!!wrenTemplate,loading:wrenLoading,error:wrenError}),
+  wrenState:()=>({loaded:!!glbTemplates.wren,loading:glbLoading,error:glbErrors.wren||null}),
+  glbState:()=>({loaded:Object.keys(glbTemplates),loading:glbLoading,errors:glbErrors}),
   remove(agent){scene.remove(agent.root);live.delete(agent.root);},
   update(b,e,dt,time,camera,reducedMotion=false,highlight=false){
-   // WREN enemies get the GLB; every other character the standard enemy.
-   const wantWren=e.character==='wren';
-   if(wantWren)ensureWrenLoad();
+   // WREN/HUSH/BRICK enemies get their GLB; VOLT/Operator standard enemy.
+   const wantGlb=e.character in CHARACTER_GLB;
+   if(wantGlb)ensureGlbLoad();
    if(b.characterId!==(e.character||'operator')){
     b.characterId=e.character||'operator';
     b.baseScale=e.role==='juggernaut'?1.16:1;
@@ -258,13 +268,13 @@ export function buildAgentModels({THREE,scene}){
     b.originalMats=null;b.highlightMats=null;b.dimMats=null;b.darkHighlightMats=null;
     applyAppearance(b);
    }
-   const wrenOn=setWren(b,wantWren);
+   const glbOn=setGlb(b,wantGlb?e.character:null);
    // Duel opponent keeps its stronger rim; touch play gets a lighter one.
    if(e.duelOpponent)setHighlight(b,true,.52);else setHighlight(b,!!highlight,.22);
    setDark(b,!!b.darkSector);
    b.root.position.set(e.x+Math.cos(e.yaw)*(e.peek||0),e.y,e.z-Math.sin(e.yaw)*(e.peek||0));const turn=Math.atan2(Math.sin(e.yaw-b.yaw),Math.cos(e.yaw-b.yaw));b.yaw+=turn*(1-Math.exp(-dt*14));b.root.rotation.y=b.yaw;
-   if(wrenOn){
-    const w=b.wren,anim=w.animator,targets=new Map();
+   if(glbOn){
+    const w=b.glb,anim=w.animator,targets=new Map();
     if(e.hp<=0){
      if(anim.deathAction)targets.set(anim.deathAction,1);
      anim.blend(targets,dt,10);anim.mixer.update(dt);

@@ -241,7 +241,7 @@ test('lobby pick wiring: podium GLB/art always visible, pick applies Duel/Endles
  assert.match(html,/lobby-3d\.js\?v=/,'GLB podium script wired');
  assert.match(lobby,/charWrap\.hidden=false/,
   'characters visible in the lobby in every mode');
- assert.match(game,/Missions and Story play as Operator/,
+ assert.match(game,/Your character shows in every mode/,
   'detail line states where the pick applies');
  assert.match(game,/buildCharacterCards\(lobbyCharacters,\{compact:true/,
   'lobby reuses the Duel character cards');
@@ -251,4 +251,18 @@ test('lobby pick wiring: podium GLB/art always visible, pick applies Duel/Endles
   'remembered pick passed at run start');
  assert.match(game,/touchDash\.hidden=inDuel\|\|!!charAbility/,
   'phone ability button reuses the dash slot, no overlap');
+});
+
+test('picked character model shows in every mode, abilities stay gated',()=>{
+ for(const opts of [{runMode:'campaign'},{runMode:'story'},{runMode:'frontline'},{runMode:'frontline',daily:true},{runMode:'frontline',wave:true}]){
+  const g=E.createGame({seed:7,duelCharacter:'brick',...opts});
+  assert.equal(g.player.modelCharacter,'brick',JSON.stringify(opts)+' shows BRICK body');
+ }
+ const missions=E.createGame({seed:7,runMode:'campaign',duelCharacter:'hush'});
+ assert.equal(missions.player.modelCharacter,'hush');
+ assert.equal(missions.player.character,'operator','Missions ability/HP still Operator');
+ assert.equal(missions.player.maxHp,100);
+ assert.equal(missions.char,undefined,'no ability state in Missions');
+ const classic=E.createGame({seed:7,runMode:'frontline',duelCharacter:'brick',classic:true});
+ assert.equal(classic.player.modelCharacter,'operator','Classic mode is all-Operator');
 });

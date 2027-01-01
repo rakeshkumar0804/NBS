@@ -5,12 +5,12 @@
 // Where each character's visible model comes from now:
 //   OPERATOR lobby GLB (soldier.glb)      match: standard soldier model
 //   WREN     lobby GLB (wren.glb)         match: wren.glb (see wren-model.js)
-//   HUSH     lobby GLB (hush.glb)         match: standard soldier/enemy model
-//   VOLT     lobby 2D artwork (no model)  match: standard soldier/enemy model
-//   BRICK    lobby GLB (brick.glb)        match: standard soldier/enemy model
-// WREN is the first in-match GLB; HUSH/BRICK join in matches only when
-// their retarget step is done, VOLT when it has a model at all. Until
-// then the standard soldier is the honest placeholder, never a
+//   HUSH     lobby GLB (hush.glb)         match: hush.glb
+//   VOLT     lobby 2D artwork (no model)  match: standard soldier + VOLT gear
+//   BRICK    lobby GLB (brick.glb)        match: brick.glb
+// The picked character's model shows in EVERY mode (Missions and Story
+// included); abilities stay gated to Duel/Endless/Daily/Wave/Try-it.
+// VOLT's soldier placeholder is honest until it has a model, never a
 // procedural stand-in wearing their colours.
 export const CHARACTER_LOOKS=Object.freeze({
  operator:Object.freeze({id:'operator',gender:'male',role:'Rifleman',height:1.80,accent:'#c86d42'}),
@@ -25,8 +25,8 @@ export const lookFor=id=>CHARACTER_LOOKS[id]||CHARACTER_LOOKS.operator;
 export const CHARACTER_MODELS=Object.freeze({
  operator:Object.freeze({lobby:'glb',match:'soldier'}),
  wren:Object.freeze({lobby:'glb',match:'glb'}),
- hush:Object.freeze({lobby:'glb',match:'soldier'}),
+ hush:Object.freeze({lobby:'glb',match:'glb'}),
  volt:Object.freeze({lobby:'art',match:'soldier'}),
- brick:Object.freeze({lobby:'glb',match:'soldier'})
+ brick:Object.freeze({lobby:'glb',match:'glb'})
 });
 export const characterModelFor=(id,surface)=>CHARACTER_MODELS[id]?.[surface]||'soldier';
