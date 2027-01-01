@@ -1,9 +1,12 @@
-import {enemyProfile,ENEMY_PROFILES} from './enemy-profiles.js?v=42.1';
-import {guardedFlash} from './flash-guard.js?v=42.1';
-import {buildCharacterGear,attachCharacterGear,detachCharacterGear,lookFor} from './character-models.js?v=42.1';
+import {enemyProfile,ENEMY_PROFILES} from './enemy-profiles.js?v=42.2';
+import {guardedFlash} from './flash-guard.js?v=42.2';
+import {cloneWrenBody,createRigAnimator,loadWrenTemplate,buildWrenRifle,attachGunToRightHand,updateGunOnRightHand,TPP_GRIPS} from './wren-model.js?v=42.2';
 
-// Original stylized human agents. Templates share their geometry and materials
+// Standard enemy agents. Templates share their geometry and materials
 // across reinforcements; articulated limbs remain separate for live posing.
+// Character enemies: WREN uses her GLB (wren-model.js); HUSH/VOLT/BRICK
+// and Operator use this standard enemy model until their in-match GLB
+// step. The old procedural character bodies/gear are never shown.
 
 // Pure pose curves for enemy life. Kept allocation-free at the call site by
 // writing into a caller-owned object; exported so tests can bound them.
@@ -138,7 +141,7 @@ export function buildAgentModels({THREE,scene}){
  function ensureMats(agent){
   if(agent.originalMats)return;
   agent.highlightMats=new Map();agent.dimMats=new Map();agent.darkHighlightMats=new Map();agent.originalMats=new Map();
-  agent.root.traverse(o=>{if(o.isMesh&&o.material&&o.material.isMeshStandardMaterial&&!agent.bands.includes(o)){
+  agent.root.traverse(o=>{if(o.isMesh&&o.material&&o.material.isMeshStandardMaterial&&!agent.bands.includes(o)&&!o.userData.noHighlight){
    agent.originalMats.set(o,o.material);
    if(!agent.highlightMats.has(o.material.uuid)){
     const lit=o.material.clone();lit.emissive=new THREE.Color('#ff6a00');materials.add(lit);agent.highlightMats.set(o.material.uuid,lit);
@@ -148,9 +151,9 @@ export function buildAgentModels({THREE,scene}){
  }
  function applyAppearance(agent){
   const on=agent.highlightOn,dark=agent.darkSector,intensity=agent.highlightIntensity;
-  for(const band of agent.bands)band.visible=on&&!dark&&(!band.name.startsWith('duel-outline')||intensity>=.3);
-  const look=lookFor(agent.characterLook||'operator'),grow=on&&!dark?(intensity>=.3?1.08:1.04):1;
-  agent.root.scale.set(agent.baseScale*look.width*grow,agent.baseScale*grow,agent.baseScale*look.depth*grow);
+  for(const band of agent.bands)band.visible=on&&!dark&&(!band.name.startsWith('duel-outline')||(intensity>=.3&&!agent.wrenOn)); // leg outline strips ride the standard rig; on WREN they would float
+  const grow=on&&!dark?(intensity>=.3?1.08:1.04):1;
+  agent.root.scale.setScalar(agent.baseScale*grow);
   if(!on&&!dark){if(agent.originalMats)for(const[o,original]of agent.originalMats)o.material=original;return;}
   ensureMats(agent);
   const set=dark?(on?agent.darkHighlightMats:agent.dimMats):agent.highlightMats;
@@ -165,6 +168,52 @@ export function buildAgentModels({THREE,scene}){
   agent.darkSector=on;applyAppearance(agent);
   // Faint eye glow in darkness/blackout: depth-tested, cover still hides.
   if(agent.eyeGlow)for(const eye of agent.eyeGlow)eye.visible=on;
+ }
+ // WREN GLB template, loaded once (soldier clips retargeted to her rig).
+ // Until it arrives a WREN enemy shows the standard enemy model.
+ let wrenTemplate=null,wrenLoading=false,wrenError=null;
+ function ensureWrenLoad(){
+  if(wrenTemplate||wrenLoading||typeof window==='undefined')return;
+  wrenLoading=true;
+  (async()=>{
+   try{
+    const [{GLTFLoader},{MeshoptDecoder}]=await Promise.all([
+     import('./vendor/GLTFLoader.js?v=42.2'),
+     import('./vendor/meshopt_decoder.module.js?v=42.2')]);
+    const loader=new GLTFLoader();loader.setMeshoptDecoder(MeshoptDecoder);
+    const soldier=await loader.loadAsync(new URL('./assets/characters/soldier.glb',import.meta.url).href);
+    wrenTemplate=await loadWrenTemplate(loader,soldier.scene,soldier.animations,new URL('./assets/lobby/wren.glb',import.meta.url).href);
+   }catch(error){wrenError=String(error);console.error('WREN enemy model failed to load; standard enemy stays.',error);}
+   wrenLoading=false;
+  })();
+ }
+ if(typeof window!=='undefined'){
+  const preload=()=>ensureWrenLoad();
+  if(typeof requestIdleCallback==='function')requestIdleCallback(preload,{timeout:4000});else setTimeout(preload,2500);
+ }
+ function setWren(b,on){
+  if(on&&!b.wren&&wrenTemplate){
+   const {body,bones}=cloneWrenBody(wrenTemplate);
+   const holder=new THREE.Group();holder.name='wren-gun-holder';
+   const rifle=buildWrenRifle();rifle.scale.setScalar(TPP_GRIPS.rifle.scale);
+   rifle.traverse(o=>{if(o.isMesh)o.userData.noHighlight=true;});
+   holder.add(rifle);
+   const flash=new THREE.Mesh(flashGeo,flashMat);flash.name='wren-flash';
+   flash.position.set(0,.02,-.68);flash.castShadow=flash.receiveShadow=false;flash.visible=false;
+   flash.userData.noHighlight=true;holder.add(flash);
+   b.root.add(body);attachGunToRightHand(bones,holder);
+   b.wren={body,bones,holder,rifle,flash,animator:createRigAnimator(body,wrenTemplate.clips)};
+  }
+  const show=!!(on&&b.wren);
+  if(b.wrenOn===show)return show;
+  b.wrenOn=show;
+  if(b.wren)b.wren.body.visible=show;
+  // Standard rig hides except highlight bands / eye glow riding on it.
+  b.rig.traverse(o=>{if(o.isMesh)o.visible=!show||b.bands.includes(o)||b.eyeGlow.includes(o);});
+  if(show)b.fire.visible=false;
+  b.originalMats=null;b.highlightMats=null;b.dimMats=null;b.darkHighlightMats=null;
+  applyAppearance(b);
+  return show;
  }
  function create(e){
   const root=(templates.get(e.role)||templates.get('rifleman')).clone(true);scene.add(root);live.add(root);
@@ -191,33 +240,65 @@ export function buildAgentModels({THREE,scene}){
   for(const band of bands)band.visible=false;
   const eyeGlow=[-.062,.062].map(x=>block(head,eyeGlowMat,x,.038,-.145,.03,.014,.01,'eye-glow'));
   for(const eye of eyeGlow)eye.visible=false;
-  const get=name=>root.getObjectByName(name),agent={root,rig:get('rig'),upper:get('upper'),hips:get('hips'),head:get('head'),pose:get('pose'),weapon:get('weapon'),magazine:get('magazine'),fire:get('fire'),indicator:get('indicator'),leftHand:get('left-hand'),leftArm:get('left-forearm'),leftUpper:get('left-upper-arm'),legs:[get('left-thigh'),get('right-thigh')],knees:[get('left-knee'),get('right-knee')],fireUntil:0,yaw:e.yaw,gait:0,posePitch:0,poseRoll:0,flinch:0,flinchVel:0,prevHit:0,leanF:0,leanS:0,prevVx:0,prevVz:0,idle:{breath:0,sway:0,weightShift:0,scan:0,headTilt:0},flinchPose:{pitch:0,roll:0,headPitch:0,headRoll:0,armDrop:0,drop:0},death:{fall:0,roll:0,pitch:0,drop:0,knee:0,armDrop:0,headLoll:0,visible:true},bands,baseScale:root.scale.x,highlightOn:false,highlightIntensity:0,darkSector:false,eyeGlow,darkFlashUntil:0,highlightMats:null,dimMats:null,darkHighlightMats:null,originalMats:null,characterLook:null,gearGroup:null};
+  const get=name=>root.getObjectByName(name),agent={root,rig:get('rig'),upper:get('upper'),hips:get('hips'),head:get('head'),pose:get('pose'),weapon:get('weapon'),magazine:get('magazine'),fire:get('fire'),indicator:get('indicator'),leftHand:get('left-hand'),leftArm:get('left-forearm'),leftUpper:get('left-upper-arm'),legs:[get('left-thigh'),get('right-thigh')],knees:[get('left-knee'),get('right-knee')],fireUntil:0,yaw:e.yaw,gait:0,posePitch:0,poseRoll:0,flinch:0,flinchVel:0,prevHit:0,leanF:0,leanS:0,prevVx:0,prevVz:0,idle:{breath:0,sway:0,weightShift:0,scan:0,headTilt:0},flinchPose:{pitch:0,roll:0,headPitch:0,headRoll:0,armDrop:0,drop:0},death:{fall:0,roll:0,pitch:0,drop:0,knee:0,armDrop:0,headLoll:0,visible:true},bands,baseScale:root.scale.x,highlightOn:false,highlightIntensity:0,darkSector:false,eyeGlow,darkFlashUntil:0,highlightMats:null,dimMats:null,darkHighlightMats:null,originalMats:null,characterId:null,wren:null,wrenOn:false};
   root.rotation.y=e.yaw;if(e.duelOpponent)setHighlight(agent,true,.52);return agent;
  }
  return {
   create,
+  wrenState:()=>({loaded:!!wrenTemplate,loading:wrenLoading,error:wrenError}),
   remove(agent){scene.remove(agent.root);live.delete(agent.root);},
   update(b,e,dt,time,camera,reducedMotion=false,highlight=false){
-   // Character identity: signature gear + build, so a WREN/HUSH/VOLT/
-   // BRICK enemy reads apart from Operator at a glance.
-   const lookId=e.character&&e.character!=='operator'?e.character:null;
-   if(b.characterLook!==lookId){
-    b.characterLook=lookId;
-    if(b.gearGroup){detachCharacterGear(b.gearGroup);b.gearGroup=null;}
-    if(lookId){b.gearGroup=buildCharacterGear(THREE,lookId);
-     // Body half rides the animated upper body, head half the scanning
-     // head — the overlay can no longer float while the agent crouches.
-     attachCharacterGear(b.gearGroup,{body:b.upper,head:b.head});}
-    const look=lookFor(lookId||'operator');
-    b.baseScale=(e.role==='juggernaut'?1.16:1)*look.height/1.8;
-    b.root.scale.set(b.baseScale*look.width,b.baseScale,b.baseScale*look.depth);
+   // WREN enemies get the GLB; every other character the standard enemy.
+   const wantWren=e.character==='wren';
+   if(wantWren)ensureWrenLoad();
+   if(b.characterId!==(e.character||'operator')){
+    b.characterId=e.character||'operator';
+    b.baseScale=e.role==='juggernaut'?1.16:1;
+    b.root.scale.setScalar(b.baseScale);
     b.originalMats=null;b.highlightMats=null;b.dimMats=null;b.darkHighlightMats=null;
     applyAppearance(b);
    }
+   const wrenOn=setWren(b,wantWren);
    // Duel opponent keeps its stronger rim; touch play gets a lighter one.
    if(e.duelOpponent)setHighlight(b,true,.52);else setHighlight(b,!!highlight,.22);
    setDark(b,!!b.darkSector);
    b.root.position.set(e.x+Math.cos(e.yaw)*(e.peek||0),e.y,e.z-Math.sin(e.yaw)*(e.peek||0));const turn=Math.atan2(Math.sin(e.yaw-b.yaw),Math.cos(e.yaw-b.yaw));b.yaw+=turn*(1-Math.exp(-dt*14));b.root.rotation.y=b.yaw;
+   if(wrenOn){
+    const w=b.wren,anim=w.animator,targets=new Map();
+    if(e.hp<=0){
+     if(anim.deathAction)targets.set(anim.deathAction,1);
+     anim.blend(targets,dt,10);anim.mixer.update(dt);
+     const sink=Math.max(0,Math.min(1,(e.deadFor-3.05)/.8));
+     w.body.position.y=-sink*sink*.6;
+     b.root.visible=e.deadFor<3.9;b.indicator.visible=false;w.flash.visible=false;return;
+    }
+    w.body.position.y=0;b.root.visible=true;
+    const speed=Math.hypot(e.vx,e.vz),stance=e.stance||0,loading=e.reloadTime>0;
+    const forward=speed>.01?(-Math.sin(e.yaw)*e.vx-Math.cos(e.yaw)*e.vz)/speed:1;
+    const loco=stance>.5?(speed<.28?'crouchIdle':'crouchWalk')
+     :speed<.28?'idle':forward<-.58?'walkBack':speed<4.4?'walk':'run';
+    if(anim.lowerActions[loco])targets.set(anim.lowerActions[loco],1);
+    const aiming=e.ads||e.state==='aiming'||time<b.fireUntil;
+    if(loading&&anim.upperActions.reload){
+     targets.set(anim.upperActions.reload,1);
+     const profile=enemyProfile(e.role);
+     anim.upperActions.reload.timeScale=Math.max(.5,Math.min(2,(anim.upperActions.reload.getClip().duration||1)/Math.max(.4,e.reloadTotal||profile.reload)));
+    }else if(aiming)targets.set(anim.upperAction,1);
+    else if(anim.upperActions[loco])targets.set(anim.upperActions[loco],1);
+    anim.blend(targets,dt);
+    const scaleTime=(name,denominator,min,max)=>{const a=anim.lowerActions[name];if(a&&targets.get(a))a.timeScale=Math.max(min,Math.min(max,speed/denominator));};
+    scaleTime('walk',2.6,.78,1.15);scaleTime('run',5.6,.85,1.20);scaleTime('crouchWalk',1.8,.82,1.15);scaleTime('walkBack',2.6,.78,1.15);
+    anim.mixer.update(dt);
+    // Gun on the right-hand bone, solved forward; arms IK onto grips.
+    updateGunOnRightHand({root:b.root,bones:w.bones,holder:w.holder,weaponId:'rifle',
+     pose:{ads:aiming,sprinting:speed>5.5&&!aiming,pitch:e.aimPitch||0,peek:e.peek||0,crouchDrop:stance*.25},
+     reload:loading});
+    const darkFlash=time<(b.darkFlashUntil||0);
+    w.flash.visible=time<b.fireUntil;w.flash.scale.setScalar(darkFlash?2.8:1);
+    b.indicator.visible=e.state==='aiming'||e.deploy>0||darkFlash;
+    b.indicator.lookAt(camera.position);b.indicator.scale.setScalar(.80+Math.min(1,e.aim||0)*.45);
+    return;
+   }
    if(e.hp<=0){
     const d=deathPose(e.deadFor,e.id,b.death);
     b.rig.rotation.z=d.roll;b.rig.rotation.x=d.pitch;b.rig.position.y=-d.drop;

@@ -331,11 +331,6 @@ body:has(#opening[data-state=playing]:not([hidden])) #menu{opacity:0;pointer-eve
 .drawer-header h2{line-height:1.15;padding-bottom:2px}
 /* Step 5 lobby character pick: compact Duel cards, plain detail line. */
 #lobby-character-wrap{margin-top:14px}
-.character-showcase{position:relative;background:radial-gradient(ellipse at 50% 78%,#f3b27e22,transparent 62%),linear-gradient(180deg,#101d26,#0b141c);border:1px solid var(--lobby-line);margin:0 0 10px}
-.character-showcase canvas{display:block;width:100%;height:270px;touch-action:pan-y;cursor:grab}
-.character-showcase canvas:active{cursor:grabbing}
-.character-showcase>span{position:absolute;left:12px;bottom:10px;font:9px monospace;letter-spacing:1.6px;color:#e6c7a3}
-@media(max-width:560px){.character-showcase canvas{height:220px}}
 #lobby-character-wrap .character-heading{margin:0 0 9px}
 .duel-characters.lobby-characters{grid-template-columns:repeat(5,1fr);gap:6px;margin:0}
 .duel-characters.lobby-characters button{min-height:52px;padding:8px 3px;font-size:11px;letter-spacing:.4px;border-radius:8px}
@@ -352,16 +347,13 @@ body:has(#opening[data-state=playing]:not([hidden])) #menu{opacity:0;pointer-eve
 .character-hero-copy span{font:10px monospace;letter-spacing:1.8px;color:#f3b27e;text-transform:uppercase}
 .character-hero-copy h2{font:800 54px/1 Arial;letter-spacing:1px;margin:8px 0;color:#fff}
 .character-hero-copy p{font:13px/1.55 Arial;color:#d7e2e6;margin:0}
-.character-hero .character-showcase{position:absolute;right:0;top:0;width:min(580px,58%);height:100%;margin:0;z-index:2;background:radial-gradient(ellipse at 50% 82%,#f3b27e26,transparent 62%);border:0}
-.character-hero .character-showcase canvas{height:100%}
-.character-hero .character-showcase>span{left:auto;right:14px;bottom:12px;font-size:9px}
 .duel-characters.lobby-characters{margin-top:10px}
 .duel-characters.lobby-characters button{position:relative;overflow:hidden;padding:0 0 8px;text-align:center;background:#0c171f}
 .character-portrait{display:block;width:100%;height:118px;object-fit:cover;object-position:center 18%;margin-bottom:7px}
 .duel-characters.lobby-characters button.selected{border-color:#f3b27e;box-shadow:0 0 0 1px #f3b27e,0 10px 26px #0007}
 .map-hero{height:150px}
 @media(max-width:900px){.character-hero{height:440px}.character-hero-copy{max-width:62%}}
-@media(max-width:560px){.character-hero{height:380px}.character-hero-copy{left:16px;bottom:16px;max-width:72%}.character-hero-copy h2{font-size:36px}.character-hero-copy p{font-size:11px}.character-hero .character-showcase{width:62%}.character-hero-copy{max-width:52%}.character-portrait{height:82px}.duel-characters.lobby-characters{grid-template-columns:repeat(5,1fr)}.duel-characters.lobby-characters button{font-size:9px}.duel-characters.lobby-characters button small{font-size:7px}.map-hero{height:150px}}
+@media(max-width:560px){.character-hero{height:380px}.character-hero-copy{left:16px;bottom:16px;max-width:72%}.character-hero-copy h2{font-size:36px}.character-hero-copy p{font-size:11px}.character-hero-copy{max-width:52%}.character-portrait{height:82px}.duel-characters.lobby-characters{grid-template-columns:repeat(5,1fr)}.duel-characters.lobby-characters button{font-size:9px}.duel-characters.lobby-characters button small{font-size:7px}.map-hero{height:150px}}
 
 /* Lobby redesign (Rakesh sketch): top bar = LV/XP/streak + sound/settings,
    left vertical nav, centre 3D agent on a podium, right character rail,
@@ -395,7 +387,7 @@ body.playing #lobby-profile-slot{display:none}
 .lobby-stage .character-hero{height:clamp(440px,calc(100dvh - 184px),620px)}
 .lobby-stage .character-hero>img{opacity:.3}
 .lobby-stage .character-hero-copy{max-width:44%;z-index:3}
-.lobby-stage .character-hero .character-showcase{width:72%}
+
 .podium-ring{position:absolute;right:9%;bottom:6%;width:54%;height:15%;border:2px solid #f3b27e99;border-radius:50%;background:radial-gradient(ellipse at center,#f3b27e26,transparent 68%);box-shadow:0 0 34px #f3b27e33,inset 0 0 24px #72e8ff22;z-index:1;pointer-events:none}
 .lobby-character-rail{grid-area:chars;min-width:0}
 .lobby-character-rail .character-heading{margin:2px 0 10px}
@@ -460,7 +452,6 @@ body.playing #lobby-profile-slot{display:none}
  .lobby-stage .character-hero{height:400px}
  .lobby-stage .character-hero-copy{max-width:58%}
  .lobby-stage .character-hero-copy h2{font-size:34px}
- .lobby-stage .character-hero .character-showcase{width:68%}
  .lobby-character-rail .character-portrait{height:58px}
  .lobby-character-rail .duel-characters.lobby-characters button{font-size:8.5px;padding-bottom:24px}
  .lobby-character-rail .duel-characters.lobby-characters button small{font-size:6.5px}

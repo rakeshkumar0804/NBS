@@ -1,126 +1,12 @@
 import * as THREE from './vendor/three.module.js';
-import {buildWeaponModels} from './weapons-view.js?v=42.1';
-import {buildCharacterGear,attachCharacterGear,detachCharacterGear,lookFor} from './character-models.js?v=42.1';
+import {buildWeaponModels} from './weapons-view.js?v=42.2';
+import {lookFor} from './character-models.js?v=42.2';
+import {rigBoneKey,splitRigClip,retargetRigClips,TPP_GRIPS,solveArmIK,placeTppWeapon,gripWorldPoint,rigBones,createRigAnimator,loadWrenTemplate,attachGunToRightHand,updateGunOnRightHand} from './wren-model.js?v=42.2';
+export {splitRigClip,retargetRigClips,TPP_GRIPS,solveArmIK,placeTppWeapon,gripWorldPoint};
 // GLTFLoader + MeshoptDecoder are dynamically imported inside
 // loadRiggedOperator() so ~190KB of loader code stays off the
 // title-screen critical path; the model itself is already deferred.
 
-const rigBoneKey=name=>name.replace(/^mixamorig:?/,'').replace(/_\\d+$/,'');
-const RIG_UPPER=/(Spine|Neck|Head|Shoulder|Arm|Hand|Thumb|Index|Middle|Ring|Pinky|spine_|neck_|head|clavicle_|upperarm_|lowerarm_|hand_|thumb_|index_|middle_|ring_|pinky_)/i;
-export function splitRigClip(clip,upper,baseHips=null){
- const tracks=[];
- for(const track of clip.tracks){
-  const dot=track.name.lastIndexOf('.');
-  const bone=track.name.slice(0,dot),property=track.name.slice(dot+1);
-  // KINETIC physics owns player translation. Root-motion translation from a
-  // baked animation double-translates the mesh and creates sliding/puppet gait.
-  if(/^root$/i.test(bone)&&property==='position')continue;
-  const isHips=bone.includes('Hips')||bone.toLowerCase().includes('pelvis');
-  if(isHips){
-   if(upper)continue;
-   if(property==='position'&&track.values.length>=3){
-    const values=track.values.slice(),y0=baseHips?baseHips[1]:values[1],z0=baseHips?baseHips[2]:values[2];
-    for(let i=0;i<values.length;i+=3){
-     values[i]=0;values[i+1]=y0;values[i+2]=Math.max(z0-2,Math.min(z0+2,values[i+2]));
-    }
-    tracks.push(new THREE.VectorKeyframeTrack(track.name,track.times.slice(),values));
-    continue;
-   }
-   tracks.push(track);continue;
-  }
-  if(upper?RIG_UPPER.test(bone):!RIG_UPPER.test(bone)){
-   if(property==='quaternion'&&track.values.length>=8){
-    const values=track.values.slice(),n=values.length-4;
-    for(let i=4;i<values.length;i+=4){
-     const dot=values[i-4]*values[i]+values[i-3]*values[i+1]+values[i-2]*values[i+2]+values[i-1]*values[i+3];
-     if(dot<0){values[i]=-values[i];values[i+1]=-values[i+1];values[i+2]=-values[i+2];values[i+3]=-values[i+3];}
-    }
-    if(/Leg|Foot|Toe/i.test(bone)){
-     const wDot=values[n-4]*values[0]+values[n-3]*values[1]+values[n-2]*values[2]+values[n-1]*values[3];
-     const s=wDot<0?-1:1;
-     for(let k=0;k<4;k++)values[n+k]=values[k]*s;
-     const count=values.length/4;
-     if(count>=4){
-      for(let pass=0;pass<2;pass++){
-       const src=values.slice();
-       for(let idx=0;idx<count-1;idx++){
-        const prev=(idx===0?count-2:idx-1)*4,curr=idx*4,next=(idx+1)*4;
-        for(let k=0;k<4;k++)values[curr+k]=src[prev+k]*.25+src[curr+k]*.5+src[next+k]*.25;
-        const len=Math.hypot(values[curr],values[curr+1],values[curr+2],values[curr+3])||1;
-        for(let k=0;k<4;k++)values[curr+k]/=len;
-       }
-       for(let k=0;k<4;k++)values[n+k]=values[k];
-      }
-     }
-    }
-    tracks.push(new THREE.QuaternionKeyframeTrack(track.name,track.times.slice(),values));
-   }else tracks.push(track);
-  }
- }
- return new THREE.AnimationClip(clip.name+(upper?'_up':'_lo'),clip.duration,tracks);
-}
-export function retargetRigClips(clips,sourceRoot,targetRoot){
- sourceRoot.updateMatrixWorld(true);targetRoot.updateMatrixWorld(true);
- const source=new Map(),target=new Map();
- const targetToSource={
-  pelvis:'Hips',spine_01:'Spine',spine_02:'Spine1',spine_03:'Spine2',
-  neck_01:'Neck',head:'Head',
-  clavicle_l:'LeftShoulder',upperarm_l:'LeftArm',lowerarm_l:'LeftForeArm',hand_l:'LeftHand',
-  thumb_01_l:'LeftHandThumb1',thumb_02_l:'LeftHandThumb2',thumb_03_l:'LeftHandThumb3',
-  index_01_l:'LeftHandIndex1',index_02_l:'LeftHandIndex2',index_03_l:'LeftHandIndex3',
-  middle_01_l:'LeftHandMiddle1',middle_02_l:'LeftHandMiddle2',middle_03_l:'LeftHandMiddle3',
-  ring_01_l:'LeftHandRing1',ring_02_l:'LeftHandRing2',ring_03_l:'LeftHandRing3',
-  pinky_01_l:'LeftHandPinky1',pinky_02_l:'LeftHandPinky2',pinky_03_l:'LeftHandPinky3',
-  clavicle_r:'RightShoulder',upperarm_r:'RightArm',lowerarm_r:'RightForeArm',hand_r:'RightHand',
-  thumb_01_r:'RightHandThumb1',thumb_02_r:'RightHandThumb2',thumb_03_r:'RightHandThumb3',
-  index_01_r:'RightHandIndex1',index_02_r:'RightHandIndex2',index_03_r:'RightHandIndex3',
-  middle_01_r:'RightHandMiddle1',middle_02_r:'RightHandMiddle2',middle_03_r:'RightHandMiddle3',
-  ring_01_r:'RightHandRing1',ring_02_r:'RightHandRing2',ring_03_r:'RightHandRing3',
-  pinky_01_r:'RightHandPinky1',pinky_02_r:'RightHandPinky2',pinky_03_r:'RightHandPinky3',
-  thigh_l:'LeftUpLeg',calf_l:'LeftLeg',foot_l:'LeftFoot',ball_l:'LeftToeBase',
-  thigh_r:'RightUpLeg',calf_r:'RightLeg',foot_r:'RightFoot',ball_r:'RightToeBase'
- };
- sourceRoot.traverse(o=>{if(o.isBone&&!source.has(rigBoneKey(o.name)))source.set(rigBoneKey(o.name),o);});
- targetRoot.traverse(o=>{if(o.isBone){const key=targetToSource[rigBoneKey(o.name)]||rigBoneKey(o.name);if(!target.has(key))target.set(key,o);}});
- const sh=source.get('Hips'),dh=target.get('Hips'),sf=source.get('LeftFoot'),df=target.get('LeftFoot');
- if(!sh?.parent||!dh?.parent||!sf||!df)throw new Error('Source and target rigs require Hips/pelvis and LeftFoot/foot_l bones');
- const world=o=>o.getWorldPosition(new THREE.Vector3());
- const sourceLeg=world(sh).y-world(sf).y,targetLeg=world(dh).y-world(df).y;
- if(!(sourceLeg>.1&&targetLeg>.1))throw new Error('Could not measure soldier rig proportions');
- const sourceParentQ=sh.parent.getWorldQuaternion(new THREE.Quaternion());
- const targetParentQ=dh.parent.getWorldQuaternion(new THREE.Quaternion());
- const convertQ=targetParentQ.clone().invert().multiply(sourceParentQ);
- const sourceParent=sh.parent.matrixWorld.clone(),targetParentInv=dh.parent.matrixWorld.clone().invert();
- const q=new THREE.Quaternion(),v=new THREE.Vector3(),ratio=targetLeg/sourceLeg;
- return clips.map(clip=>{
-  const tracks=[];
-  for(const track of clip.tracks){
-   const dot=track.name.lastIndexOf('.'),node=track.name.slice(0,dot),property=track.name.slice(dot+1);
-   const destination=target.get(rigBoneKey(node));if(!destination)continue;
-   if(property==='quaternion'){
-    const values=track.values.slice(),sourceBone=source.get(rigBoneKey(node));
-    if(!sourceBone?.parent||!destination.parent)continue;
-    const sourceParentQ=sourceBone.parent.getWorldQuaternion(new THREE.Quaternion());
-    const targetParentQ=destination.parent.getWorldQuaternion(new THREE.Quaternion());
-    const sourceRestWorld=sourceParentQ.clone().multiply(sourceBone.quaternion).normalize();
-    const targetRestWorld=targetParentQ.clone().multiply(destination.quaternion).normalize();
-    const inverseSourceRest=sourceRestWorld.clone().invert(),inverseTargetParent=targetParentQ.clone().invert();
-    for(let i=0;i<values.length;i+=4){
-     const sourceAnimatedWorld=sourceParentQ.clone().multiply(q.fromArray(values,i)).normalize();
-     const deltaWorld=inverseSourceRest.clone().multiply(sourceAnimatedWorld).normalize();
-     const targetAnimatedWorld=targetRestWorld.clone().multiply(deltaWorld).normalize();
-     inverseTargetParent.clone().multiply(targetAnimatedWorld).normalize().toArray(values,i);
-    }
-    tracks.push(new THREE.QuaternionKeyframeTrack(destination.name+'.quaternion',track.times.slice(),values));
-   }else if(property==='position'&&rigBoneKey(node)==='Hips'){
-    const values=track.values.slice();
-    for(let i=0;i<values.length;i+=3)v.fromArray(values,i).applyMatrix4(sourceParent).multiplyScalar(ratio).applyMatrix4(targetParentInv).toArray(values,i);
-    tracks.push(new THREE.VectorKeyframeTrack(destination.name+'.position',track.times.slice(),values));
-   }
-  }
-  return new THREE.AnimationClip(clip.name,clip.duration,tracks);
- });
-}
 export function chooseOperatorAnimationClips(nativeClips=[],retargetedClips=[]){
  const required=['idle','walk','run','jump'];
  const supports=clips=>required.every(name=>clips.some(clip=>clip.name===name));
@@ -240,83 +126,6 @@ export function updateRiggedWeaponMount(THREE,mount,root,leftHand,rightHand,pose
 }
 
 
-// The animated clips hold an invisible rifle angled down at low-ready, so
-// aligning the gun to the hands points it at the floor. Instead the gun is
-// placed forward at the shoulder and both arms are IK-solved onto its grips
-// every frame: right hand on the trigger grip, left hand on the support
-// point. Grip/support are weapon-model local points (see weapons-view.js).
-export const TPP_GRIPS={
- rifle:{scale:.52,grip:[0,-.20,.04],support:[-.02,-.07,-.38]},
- smg:{scale:.46,grip:[0,-.20,.04],support:[-.02,-.10,-.44]},
- shotgun:{scale:.48,grip:[0,-.20,.04],support:[-.02,-.06,-.46]},
- marksman:{scale:.50,grip:[0,-.20,.04],support:[-.02,-.07,-.40]},
- lmg:{scale:.48,grip:[0,-.20,.04],support:[-.02,-.07,-.44]},
- sidearm:{scale:.50,grip:[0,-.20,.04],support:[-.03,-.26,.07]}
-};
-// Analytic two-bone IK: shoulder aims at the target, elbow bends by the
-// law of cosines, pole direction taken from the animated elbow position so
-// elbows point down/out naturally. Works regardless of bone axis conventions
-// because rotations are applied in world space.
-const _ikS=new THREE.Vector3(),_ikE=new THREE.Vector3(),_ikH=new THREE.Vector3(),_ikT=new THREE.Vector3(),_ikQ=new THREE.Quaternion(),_ikP=new THREE.Quaternion();
-function rotateJointWorld(joint,quat){
- const worldQ=joint.getWorldQuaternion(new THREE.Quaternion());
- const parentQ=joint.parent.getWorldQuaternion(_ikP);
- joint.quaternion.copy(parentQ.invert().multiply(quat).multiply(worldQ)).normalize();
- joint.updateWorldMatrix(true,true);
-}
-export function solveArmIK(THREE,shoulder,elbow,hand,target){
- if(!shoulder||!elbow||!hand)return false;
- shoulder.updateWorldMatrix(true,true);
- const sPos=shoulder.getWorldPosition(_ikS.clone()),ePos=elbow.getWorldPosition(_ikE.clone()),hPos=hand.getWorldPosition(_ikH.clone());
- const upper=sPos.distanceTo(ePos),fore=ePos.distanceTo(hPos);
- if(upper<1e-4||fore<1e-4)return false;
- const toTarget=_ikT.copy(target).sub(sPos);
- const dist=Math.max(.05,Math.min(upper+fore-.005,toTarget.length()));
- const dir=toTarget.normalize();
- // Desired elbow position: along dir at law-of-cosines offset, pushed out
- // toward the animated elbow's pole side.
- const a=(upper*upper-fore*fore+dist*dist)/(2*dist);
- const h=Math.sqrt(Math.max(0,upper*upper-a*a));
- const pole=ePos.clone().sub(sPos).addScaledVector(dir,-ePos.clone().sub(sPos).dot(dir));
- if(pole.lengthSq()<1e-6)pole.set(0,-1,0);else pole.normalize();
- const elbowTarget=sPos.clone().addScaledVector(dir,a).addScaledVector(pole,h);
- // 1) Shoulder: swing current elbow direction onto desired elbow direction.
- const curElbowDir=ePos.clone().sub(sPos).normalize(),wantElbowDir=elbowTarget.clone().sub(sPos).normalize();
- rotateJointWorld(shoulder,_ikQ.setFromUnitVectors(curElbowDir,wantElbowDir));
- // 2) Elbow: swing forearm onto the target.
- elbow.updateWorldMatrix(true,true);hand.updateWorldMatrix(true,true);
- const eNow=elbow.getWorldPosition(new THREE.Vector3()),hNow=hand.getWorldPosition(new THREE.Vector3());
- const curFore=hNow.sub(eNow),wantFore=target.clone().sub(eNow);
- if(curFore.lengthSq()>1e-6&&wantFore.lengthSq()>1e-6)
-  rotateJointWorld(elbow,_ikQ.setFromUnitVectors(curFore.normalize(),wantFore.normalize()));
- hand.updateWorldMatrix(true,false);
- return hand.getWorldPosition(new THREE.Vector3()).distanceTo(target)<.03;
-}
-// Place the TPP gun forward at the shoulder; hands are IK'd onto it after.
-export function placeTppWeapon(THREE,mount,weaponId,pose={}){
- const spec=TPP_GRIPS[weaponId]||TPP_GRIPS.rifle;
- const ads=!!pose.ads,sprint=!!pose.sprinting;
- const pitch=clampRange(pose.pitch,-1.15,1.15);
- const gunPitch=ads?pitch:sprint?-.42:pitch*.35-.18;
- mount.position.set(.10+(pose.peek||0)*.10,(ads?1.44:sprint?1.20:1.32)-(pose.crouchDrop||0),-.12);
- mount.rotation.set(gunPitch,sprint?.18:0,-(pose.lean||0)*.10);
- mount.scale.setScalar(1);
- return spec;
-}
-export function gripWorldPoint(THREE,mount,spec,point){
- mount.updateWorldMatrix(true,false);
- return mount.localToWorld(new THREE.Vector3(...point).multiplyScalar(spec.scale));
-}
-
-function findRigBone(root,...names){
- const wanted=new Set(names.map(rigBoneKey));let found=null;
- root.traverse(object=>{
-  if(!found&&object.isBone&&wanted.has(rigBoneKey(object.name)))found=object;
- });
- return found;
-}
-
-
 export function rebindSkinnedPart(THREE,bodyScene,mesh){
  bodyScene.updateWorldMatrix(true,true);
  mesh.updateWorldMatrix(true,false);
@@ -381,7 +190,7 @@ function addOperatorPlateCarrier(THREE,bodyScene){
  return true;
 }
 
-// Player-only human rig. The imported tactical soldier is preferred; the procedural rig remains a fallback.
+// Player-only human rig. The imported tactical soldier is preferred; the standard soldier body remains a fallback.
 export function buildPlayerView({THREE,scene,agents,muzzleMat,renderer,camera}){
  const agent=agents.create({role:'rifleman',yaw:0});
  agent.root.name='player-agent';agent.root.visible=false;
@@ -521,37 +330,19 @@ export function buildPlayerView({THREE,scene,agents,muzzleMat,renderer,camera}){
 
  const TPP_WEAPON_POSE=Object.fromEntries(Object.entries(TPP_GRIPS).map(([id,g])=>[id,{scale:g.scale,pos:[0,0,0]}]));
  let active=guns.get('rifle'),fireUntil=0;
- const riggedLoadStarted=typeof performance!=='undefined'?performance.now():0;const rigged={root:new THREE.Group(),ready:false,prewarmed:false,prewarmMs:0,mixer:null,lowerActions:{},upperActions:{},actionWeights:new Map(),weaponMount:null,body:null,leftHand:null,rightHand:null,handDriven:false,parts:[],animationSource:'none',loadError:null,debugMetrics:null};
+ const riggedLoadStarted=typeof performance!=='undefined'?performance.now():0;const rigged={root:new THREE.Group(),ready:false,prewarmed:false,prewarmMs:0,weaponMount:null,soldier:null,wren:null,wrenError:null,character:'operator',parts:[],animationSource:'none',loadError:null,debugMetrics:null,weaponReadyPose:null};
  rigged.root.name='player-rigged-operator';rigged.root.visible=false;scene.add(rigged.root);
- // Distinct character look: signature gear overlay + proportions +
- // palette, rebuilt only when the picked character changes.
- let currentCharacter=null,gearGroup=null,bodyBaseScale=1;
- const paletteCache=new Map();
- function applyCharacterLook(id){
-  const look=lookFor(id);
-  if(currentCharacter===look.id)return;currentCharacter=look.id;
-  if(gearGroup)detachCharacterGear(gearGroup);
-  gearGroup=buildCharacterGear(THREE,look.id);
-  if(rigged.ready)rigged.root.add(gearGroup);
-  else attachCharacterGear(gearGroup,{body:agent.upper,head:agent.head});
-  gloveMat.color.set(look.id==='volt'?'#d9a51f':'#202c27');
-  if(rigged.body)rigged.body.scale.set(bodyBaseScale*look.width,bodyBaseScale*look.height/1.8,bodyBaseScale*look.depth);
-  if(rigged.body)rigged.body.traverse(o=>{
-   if(!o.isMesh||!o.material)return;
-   const wasArray=Array.isArray(o.material),mats=wasArray?o.material:[o.material];
-   const labels=(o.name+' '+mats.map(m=>m?.name||'').join(' ')).toLowerCase();
-   const color=/skin|face|hand|head/.test(labels)?look.skin
-    :/hair/.test(labels)?look.hair
-    :/patch|insignia|elements/.test(labels)?look.accent
-    :/armor|vest|carrier|plate/.test(labels)?look.vest
-    :/fabric|clothes|jacket|shirt|sleeve|uniform/.test(labels)?look.outfit
-    :/trouser|pants|boot|glove|belt|pack|bag/.test(labels)?look.pants:null;
-   if(!color)return;
-   const styled=mats.map(m=>{if(!m)return m;const k=m.uuid+':'+look.id;
-    if(!paletteCache.has(k)){const c=m.clone();if(c.color)c.color.set(color);paletteCache.set(k,c);}
-    return paletteCache.get(k);});
-   o.material=wasArray?styled:styled[0];
-  });
+ // Character body switch: WREN gets her GLB, every other character the
+ // standard soldier model unchanged. No procedural gear overlay, no
+ // recolouring one body into five people.
+ let currentCharacter='operator';
+ const activeRig=()=>currentCharacter==='wren'&&rigged.wren?rigged.wren:rigged.soldier;
+ function setCharacter(id){
+  currentCharacter=lookFor(id).id;rigged.character=currentCharacter;
+  const rig=activeRig();if(!rig)return;
+  if(rigged.soldier)rigged.soldier.body.visible=rig===rigged.soldier;
+  if(rigged.wren)rigged.wren.body.visible=rig===rigged.wren;
+  if(rigged.weaponMount)attachGunToRightHand(rig.bones,rigged.weaponMount);
  }
  // Weapon-attached grip hands: glove shells sitting exactly on the
  // trigger grip and support point, so the gun is visibly held even
@@ -564,63 +355,14 @@ export function buildPlayerView({THREE,scene,agents,muzzleMat,renderer,camera}){
    f.position.set(-.03+i*.02,-.045,-.035);f.rotation.x=.7;h.add(f);}
   h.traverse(o=>{if(o.isMesh){o.castShadow=true;o.frustumCulled=false;}});gripHands.add(h);return h;};
  const triggerHand=makeGripHand('trigger-grip-hand'),supportHand=makeGripHand('support-grip-hand');
- applyCharacterLook('operator');
  const assetRoot=new URL('./assets/characters/',import.meta.url);
 
- function createRiggedActions(body,clips){
-  const clipMap=new Map(clips.map(clip=>[clip.name,clip]));
-  const pick=(...names)=>names.map(name=>clipMap.get(name)).find(Boolean)||null;
-  const full={
-   idle:pick('idle','aim_idle'),walk:pick('walk','aim_walk'),
-   run:pick('run','aim_run','walk'),sprint:pick('sprint','run','aim_sprint'),
-   crouchIdle:pick('crouch_idle','aim_crouch_idle','idle'),
-   crouchWalk:pick('crouch_walk','aim_crouch_walk','walk'),
-   walkBack:pick('walk_back','aim_walk_back','walk'),
-   strafeLeft:pick('strafe_left','aim_strafe_left','walk'),
-   strafeRight:pick('strafe_right','aim_strafe_right','walk'),
-   jump:chooseNativeJumpClip(clips)
-  };
-  const idleRef=pick('aim_idle','idle');
-  const hipsTrack=idleRef?.tracks.find(t=>/Hips\.position$/i.test(t.name));
-  const baseHips=hipsTrack&&hipsTrack.values.length>=3?[hipsTrack.values[0],hipsTrack.values[1],hipsTrack.values[2]]:null;
-  const mixer=new THREE.AnimationMixer(body),lowerActions={},uniqueLower=new Map();
-  for(const [name,clip]of Object.entries(full)){
-   if(!clip)continue;
-   const lower=splitRigClip(clip,false,baseHips);if(!lower.tracks.length)continue;
-   const key=clip.name+'_lower';
-   let action=uniqueLower.get(key);
-   if(!action){action=mixer.clipAction(lower);action.setLoop(THREE.LoopRepeat,Infinity);action.play();action.setEffectiveWeight(0);uniqueLower.set(key,action);}
-   lowerActions[name]=action;
-  }
-  const upperActions={},uniqueUpper=new Map();
-  for(const [name,clip]of Object.entries(full)){
-   if(!clip)continue;
-   const uClip=name==='sprint'?pick('ready_sprint','aim_sprint','sprint'):name==='run'?pick('ready_run','aim_run','run'):name==='walk'?pick('ready_walk','aim_walk','walk'):name==='crouchIdle'?pick('aim_crouch_idle','crouch_idle','ready_idle'):name==='crouchWalk'?pick('aim_crouch_walk','crouch_walk','ready_walk'):pick('ready_idle','aim_idle','idle');
-   const upperSplit=splitRigClip(uClip,true);if(!upperSplit.tracks.length)continue;
-   const key=uClip.name+'_upper';
-   let uAction=uniqueUpper.get(key);
-   if(!uAction){uAction=mixer.clipAction(upperSplit);uAction.setLoop(THREE.LoopRepeat,Infinity);uAction.play();uAction.setEffectiveWeight(0);uniqueUpper.set(key,uAction);}
-   upperActions[name]=uAction;
-  }
-  const weaponReadyClip=pick('aim_idle');
-  if(!weaponReadyClip)throw new Error('Tactical soldier animation library is missing aim_idle weapon-ready pose');
-  const upper=splitRigClip(weaponReadyClip,true);
-  if(!upper.tracks.length)throw new Error('Tactical soldier aim_idle clip has no upper-body tracks');
-  const upperAction=mixer.clipAction(upper);
-  upperAction.setLoop(THREE.LoopRepeat,Infinity);upperAction.play();upperAction.setEffectiveWeight(1);
-  if(lowerActions.idle)lowerActions.idle.setEffectiveWeight(1);
-  const reloadClip=pick('reload');
-  if(reloadClip){const rSplit=splitRigClip(reloadClip,true);if(rSplit.tracks.length){const rAction=mixer.clipAction(rSplit);rAction.setLoop(THREE.LoopRepeat,Infinity);rAction.play();rAction.setEffectiveWeight(0);upperActions.reload=rAction;}}
-  rigged.mixer=mixer;rigged.lowerActions=lowerActions;rigged.upperActions={...upperActions,weaponReady:upperAction};
-  rigged.upperAction=upperAction;rigged.weaponReadyPose=weaponReadyClip.name;
-  for(const action of new Set([...Object.values(lowerActions),...Object.values(rigged.upperActions)]))rigged.actionWeights.set(action,action.getEffectiveWeight());
- }
  async function loadRiggedOperator(){
   let source=null,bodyScene=null;
   try{
    const [{GLTFLoader},{MeshoptDecoder}]=await Promise.all([
-    import('./vendor/GLTFLoader.js?v=42.1'),
-    import('./vendor/meshopt_decoder.module.js?v=42.1')
+    import('./vendor/GLTFLoader.js?v=42.2'),
+    import('./vendor/meshopt_decoder.module.js?v=42.2')
    ]);
    const loader=new GLTFLoader();loader.setMeshoptDecoder(MeshoptDecoder);
    // Use the complete soldier with its own native animation rig. The separate
@@ -633,6 +375,13 @@ export function buildPlayerView({THREE,scene,agents,muzzleMat,renderer,camera}){
    if(!hasAny('aim_walk','walk'))throw new Error('Soldier model is missing a walking clip');
    rigged.animationSource='soldier-native';
    rigged.parts=['soldier character'];
+   // WREN GLB with soldier clips retargeted to her Mixamo rig, while both
+   // rigs are still in rest pose. A WREN load failure keeps the soldier.
+   let wrenTemplate=null;
+   try{
+    wrenTemplate=await loadWrenTemplate(loader,bodyScene,clips,new URL('./assets/lobby/wren.glb',import.meta.url).href);
+    rigged.parts.push('wren character');
+   }catch(error){rigged.wrenError=String(error);console.error('WREN model failed to load; soldier model stays.',error);}
    bodyScene.updateMatrixWorld(true);
    const bounds=new THREE.Box3().setFromObject(bodyScene);
    let minY=bounds.min.y,maxY=bounds.max.y;
@@ -647,29 +396,22 @@ export function buildPlayerView({THREE,scene,agents,muzzleMat,renderer,camera}){
    rigged.debugMetrics={unscaledHeight:height,scale,bounds:{x:size.x,y:size.y,z:size.z},minY,maxY};
    bodyScene.scale.setScalar(scale);
    bodyScene.position.y=-minY*scale;
-   rigged.leftHand=findRigBone(bodyScene,'LeftHand','hand_l');
-   rigged.rightHand=findRigBone(bodyScene,'RightHand','hand_r');
-   rigged.leftArm=findRigBone(bodyScene,'LeftArm','upperarm_l');
-   rigged.leftFore=findRigBone(bodyScene,'LeftForeArm','lowerarm_l');
-   rigged.rightArm=findRigBone(bodyScene,'RightArm','upperarm_r');
-   rigged.rightFore=findRigBone(bodyScene,'RightForeArm','lowerarm_r');
-   rigged.handDriven=!!(rigged.leftHand&&rigged.rightHand);
    bodyScene.rotation.y=Math.PI;
    bodyScene.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true;if(o.isSkinnedMesh)o.frustumCulled=false;}});
-   rigged.body=bodyScene;
+   rigged.soldier={body:bodyScene,bones:rigBones(bodyScene),animator:createRigAnimator(bodyScene,clips)};
    rigged.root.add(bodyScene);
-   createRiggedActions(bodyScene,clips);
-   rigged.mixer.update(1/60);
-   rigged.mixer.setTime(0);
-   const missingActions=['idle','walk','run','jump'].filter(name=>!rigged.lowerActions[name]);
+   if(wrenTemplate){
+    rigged.wren={body:wrenTemplate.body,bones:wrenTemplate.bones,animator:createRigAnimator(wrenTemplate.body,wrenTemplate.clips)};
+    rigged.wren.body.visible=false;rigged.root.add(rigged.wren.body);
+   }
+   rigged.weaponReadyPose=rigged.soldier.animator.weaponReadyPose;
+   for(const rig of [rigged.soldier,rigged.wren])if(rig){rig.animator.mixer.update(1/60);rig.animator.mixer.setTime(0);}
+   const missingActions=['idle','walk','run','jump'].filter(name=>!rigged.soldier.animator.lowerActions[name]);
    if(missingActions.length)throw new Error('Soldier model is missing required locomotion clips: '+missingActions.join(', '));
-   bodyBaseScale=rigged.body.scale.x;
-   if(gearGroup&&gearGroup.parent!==rigged.root){detachCharacterGear(gearGroup);rigged.root.add(gearGroup);}
-   const keepCharacter=currentCharacter;currentCharacter=null;applyCharacterLook(keepCharacter||'operator');
    rigged.weaponMount=new THREE.Group();
    rigged.weaponMount.name='operator-weapon-mount';
    rigged.weaponMount.position.set(0,1.30,0);
-   rigged.root.add(rigged.weaponMount);rigged.weaponMount.add(gripHands);
+   rigged.weaponMount.add(gripHands);
    for(const [id,model]of guns.entries()){
     const pose=TPP_WEAPON_POSE[id]||TPP_WEAPON_POSE.rifle;
     model.root.position.set(...pose.pos);
@@ -677,8 +419,9 @@ export function buildPlayerView({THREE,scene,agents,muzzleMat,renderer,camera}){
     model.root.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true;o.frustumCulled=false;}});
     rigged.weaponMount.add(model.root);
    }
+   setCharacter(currentCharacter);
    const warmStarted=performance.now();
-   rigged.root.visible=true;
+   rigged.root.visible=true;if(rigged.wren)rigged.wren.body.visible=true;rigged.soldier.body.visible=true;
    const hiddenMeshes=[];
    const isOperatorMesh=object=>rigged.root.getObjectById(object.id)===object;
    try{
@@ -706,7 +449,7 @@ export function buildPlayerView({THREE,scene,agents,muzzleMat,renderer,camera}){
     rigged.prewarmed=!!renderer;
    }finally{
     for(const [object,visible]of hiddenMeshes)object.visible=visible;
-    rigged.root.visible=false;
+    rigged.root.visible=false;setCharacter(currentCharacter);
    }
    rigged.prewarmMs=performance.now()-warmStarted;
    if(!rigged.prewarmed)throw new Error('Operator renderer warm-up could not be completed');
@@ -714,11 +457,11 @@ export function buildPlayerView({THREE,scene,agents,muzzleMat,renderer,camera}){
    agent.root.visible=false;
    if(typeof window!=='undefined')window.dispatchEvent(new CustomEvent('kinetic:operator-ready',{detail:{
     parts:rigged.parts.slice(),weaponReadyPose:rigged.weaponReadyPose,animationSource:rigged.animationSource,
-    prewarmed:rigged.prewarmed,prewarmMs:rigged.prewarmMs,actions:Object.keys(rigged.lowerActions),upperActions:Object.keys(rigged.upperActions)
+    prewarmed:rigged.prewarmed,prewarmMs:rigged.prewarmMs,actions:Object.keys(rigged.soldier.animator.lowerActions),upperActions:Object.keys(rigged.soldier.animator.upperActions),wren:!!rigged.wren
    }}));
   }catch(error){
    rigged.loadError=String(error);
-   console.error('KINETIC human operator failed to load; keeping the complete procedural fallback.',error);
+   console.error('KINETIC human operator failed to load; keeping the standard soldier fallback.',error);
    if(typeof window!=='undefined')window.dispatchEvent(new CustomEvent('kinetic:operator-fallback',{detail:{reason:rigged.loadError}}));
   }
  }
@@ -734,15 +477,17 @@ export function buildPlayerView({THREE,scene,agents,muzzleMat,renderer,camera}){
   agent,
   isAvailable(){if(!rigged.ready&&!rigged.loadError&&performance.now()-riggedLoadStarted>9000)rigged.loadError='operator load timeout';return rigged.ready||!!rigged.loadError;},
   isOperatorReady(){return rigged.ready&&rigged.prewarmed;},
-  debugState(){return{
+  debugState(){const rig=activeRig(),anim=rig?.animator;return{
    ready:rigged.ready,prewarmed:rigged.prewarmed,prewarmMs:rigged.prewarmMs,rootVisible:rigged.root.visible,
+   character:currentCharacter,wrenReady:!!rigged.wren,wrenError:rigged.wrenError,
    rootPosition:rigged.root.position.toArray(),rootRotationY:rigged.root.rotation.y,
-   bodyScale:rigged.body?.scale.toArray()||null,bodyPosition:rigged.body?.position.toArray()||null,
+   bodyScale:rig?.body.scale.toArray()||null,bodyPosition:rig?.body.position.toArray()||null,
    metrics:rigged.debugMetrics,weaponReadyPose:rigged.weaponReadyPose,
    motion:rigged.currentMotion?{speed:rigged.currentMotion.speed,forward:rigged.currentMotion.forward,lateral:rigged.currentMotion.lateral,weights:{...rigged.currentMotion.weights}}:null,
-   lowerActions:Object.keys(rigged.lowerActions),lowerWeights:Object.fromEntries(Object.entries(rigged.lowerActions).map(([name,action])=>[name,action.getEffectiveWeight()])),upperActions:Object.keys(rigged.upperActions),upperWeights:Object.fromEntries(Object.entries(rigged.upperActions).map(([name,action])=>[name,action.getEffectiveWeight()])),
-   leftHand:rigged.leftHand?.getWorldPosition(new THREE.Vector3()).toArray()||null,
-   rightHand:rigged.rightHand?.getWorldPosition(new THREE.Vector3()).toArray()||null
+   lowerActions:anim?Object.keys(anim.lowerActions):[],lowerWeights:anim?Object.fromEntries(Object.entries(anim.lowerActions).map(([name,action])=>[name,action.getEffectiveWeight()])):{},upperActions:anim?Object.keys(anim.upperActions):[],upperWeights:anim?Object.fromEntries(Object.entries(anim.upperActions).map(([name,action])=>[name,action.getEffectiveWeight()])):{},
+   leftHand:rig?.bones.leftHand?.getWorldPosition(new THREE.Vector3()).toArray()||null,
+   rightHand:rig?.bones.rightHand?.getWorldPosition(new THREE.Vector3()).toArray()||null,
+   gunParent:rigged.weaponMount?.parent?.name||null
   };},
   muzzlePosition(out){(rigged.ready?rigged.root:agent.root).updateMatrixWorld(true);return active.muzzle.getWorldPosition(out);},
   fire(time){fireUntil=time+.35;},
@@ -752,63 +497,56 @@ export function buildPlayerView({THREE,scene,agents,muzzleMat,renderer,camera}){
    if(rigged.ready){
     agent.root.visible=false;rigged.root.visible=distance>.72;
     rigged.root.position.set(p.x||0,p.y||0,p.z||0);rigged.root.rotation.y=p.yaw||0;
-    const motion=riggedMotionWeights(p);rigged.currentMotion=motion;const blend=1-Math.exp(-Math.max(0,dt)*14),targets=new Map();
-    rigged.body.rotation.y=Math.PI;
-    rigged.body.rotation.x=p.sprinting?-.06:0;
+    setCharacter(p.character||'operator');
+    const rig=activeRig(),anim=rig.animator;
+    const motion=riggedMotionWeights(p);rigged.currentMotion=motion;const targets=new Map();
+    rig.body.rotation.y=Math.PI;
+    rig.body.rotation.x=p.sprinting?-.06:0;
     const wts={...motion.weights};
-    if((wts.run>0||wts.sprint>0)&&rigged.lowerActions.strafeLeft===rigged.lowerActions.walk){
+    if((wts.run>0||wts.sprint>0)&&anim.lowerActions.strafeLeft===anim.lowerActions.walk){
      const s=wts.strafeLeft+wts.strafeRight;
      if(s>0){if(wts.sprint>0)wts.sprint+=s;else wts.run+=s;wts.strafeLeft=0;wts.strafeRight=0;}
     }
-    for(const [name,action]of Object.entries(rigged.lowerActions)){
+    for(const [name,action]of Object.entries(anim.lowerActions)){
      targets.set(action,Math.max(targets.get(action)||0,wts[name]||0));
     }
     const firingReady=time<fireUntil||p.ads;
-    if(p.reload>0&&rigged.upperActions.reload){
-     targets.set(rigged.upperActions.reload,1);
-     rigged.upperActions.reload.timeScale=Math.max(.5,Math.min(2,(rigged.upperActions.reload.getClip().duration||1)/Math.max(.4,p.reloadTotal||2)));
+    if(p.reload>0&&anim.upperActions.reload){
+     targets.set(anim.upperActions.reload,1);
+     anim.upperActions.reload.timeScale=Math.max(.5,Math.min(2,(anim.upperActions.reload.getClip().duration||1)/Math.max(.4,p.reloadTotal||2)));
     }else if(firingReady){
-     targets.set(rigged.upperAction,1);
+     targets.set(anim.upperAction,1);
     }else{
-     for(const [name,action]of Object.entries(rigged.upperActions)){
+     for(const [name,action]of Object.entries(anim.upperActions)){
       if(name==='weaponReady')continue;
       targets.set(action,Math.max(targets.get(action)||0,wts[name]||0));
      }
     }
-    for(const [action,current]of rigged.actionWeights){
-     const next=current+((targets.get(action)||0)-current)*blend;
-     action.setEffectiveWeight(next);rigged.actionWeights.set(action,next);
-    }
+    anim.blend(targets,dt);
     const scaleTime=(name,denominator,min,max)=>{
      if(wts[name]<=0)return;
      const value=Math.max(min,Math.min(max,motion.speed/denominator));
-     const lower=rigged.lowerActions[name];if(lower)lower.timeScale=value;
-     const upper=rigged.upperActions[name];if(upper){upper.timeScale=value;if(lower&&Math.abs(upper.getClip().duration-lower.getClip().duration)<.02)upper.time=lower.time;}
+     const lower=anim.lowerActions[name];if(lower)lower.timeScale=value;
+     const upper=anim.upperActions[name];if(upper){upper.timeScale=value;if(lower&&Math.abs(upper.getClip().duration-lower.getClip().duration)<.02)upper.time=lower.time;}
     };
     scaleTime('walk',2.6,.78,1.15);scaleTime('run',5.6,.85,1.20);scaleTime('sprint',7.5,.90,1.25);scaleTime('crouchWalk',1.8,.82,1.15);scaleTime('walkBack',2.6,.78,1.15);scaleTime('strafeLeft',2.8,.80,1.15);scaleTime('strafeRight',2.8,.80,1.15);
-    rigged.mixer.update(dt);
+    anim.mixer.update(dt);
     // Gun sits forward at the shoulder; both arms IK onto its grips so the
     // hands actually hold it in every pose. Reload frees the left hand.
     const crouchDrop=Math.max(0,1.64-(p.eye||1.64))*.48;
-    applyCharacterLook(p.character||'operator');
-    if(gearGroup)gearGroup.position.y=-crouchDrop;
-    const spec=placeTppWeapon(THREE,rigged.weaponMount,w.id,{ads:firingReady,sprinting:p.sprinting&&!firingReady,pitch:p.pitch,peek:p.peek,lean:p.lean,crouchDrop});
-    rigged.root.updateMatrixWorld(true);
-    // Two IK passes: the first swings the arm, the second settles the
-    // hand bone onto the grip after the elbow pole moves.
-    for(let pass=0;pass<2;pass++){
-     solveArmIK(THREE,rigged.rightArm,rigged.rightFore,rigged.rightHand,gripWorldPoint(THREE,rigged.weaponMount,spec,spec.grip));
-     if(!(p.reload>0))solveArmIK(THREE,rigged.leftArm,rigged.leftFore,rigged.leftHand,gripWorldPoint(THREE,rigged.weaponMount,spec,spec.support));
-    }
+    // Gun holder is attached to the right-hand bone; its transform is
+    // solved forward at the shoulder and both arms IK onto the grips.
+    const spec=updateGunOnRightHand({root:rigged.root,bones:rig.bones,holder:rigged.weaponMount,weaponId:w.id,pose:{ads:firingReady,sprinting:p.sprinting&&!firingReady,pitch:p.pitch,peek:p.peek,lean:p.lean,crouchDrop},reload:p.reload>0});
     triggerHand.position.set(spec.grip[0]*spec.scale,spec.grip[1]*spec.scale,spec.grip[2]*spec.scale);
     supportHand.position.set(spec.support[0]*spec.scale,spec.support[1]*spec.scale,spec.support[2]*spec.scale);
     triggerHand.visible=supportHand.visible=!p.healing;
     supportHand.visible=supportHand.visible&&!(p.reload>0);
 
    }else{
-    applyCharacterLook(p.character||'operator');
+    setCharacter(p.character||'operator');
     rigged.root.visible=false;agent.root.visible=true;
-    agents.update(agent,{...p,id:0,role:'rifleman',state:'active',stance:Math.max(0,(1.64-p.eye)/.4),reloadTime:p.reload,reloadTotal:p.reloadTotal,aimPitch:p.pitch,hit:0},dt,time,camera,reducedMotion);
+    // Standard soldier fallback body only — never a procedural character.
+    agents.update(agent,{...p,character:'operator',id:0,role:'rifleman',state:'active',stance:Math.max(0,(1.64-p.eye)/.4),reloadTime:p.reload,reloadTotal:p.reloadTotal,aimPitch:p.pitch,hit:0},dt,time,camera,reducedMotion);
     agent.root.rotation.y=p.yaw;agent.upper.rotation.z=-p.lean*.18;agent.upper.position.x=(p.peek||0)*.18;
     agent.weapon.visible=false;agent.indicator.visible=false;agent.root.visible=distance>.72;
    }

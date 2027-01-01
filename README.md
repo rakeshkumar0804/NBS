@@ -30,7 +30,7 @@ Gameplay rules are separated from browser rendering, so navigation, combat, obje
 | --- | --- | --- |
 | Simulation | `dist/engine.js`, `dist/operations.js`, `dist/combat-feel.js` | Movement, collision, enemy behavior, weapon state, damage, difficulty, mission progression |
 | World data | `dist/world.js`, `dist/map-catalog.js`, `dist/world-*.js` | Map geometry, spawns, ramps, supply caches, routes |
-| Game modes | `dist/objectives.js`, `dist/story.js`, `dist/frontline.js`, `dist/training.js`, `dist/duel.js`, `dist/characters.js`, `dist/molotov.js`, `dist/live-grid.js` | Objective rules, checkpoints, endless encounters, drills, 1v1 duel rounds/zone/utility AI, characters in Duel and Endless/Daily/Wave — Operator, WREN ping, HUSH silent steps, VOLT shock trap/grid trigger, BRICK frontal shield; Missions and Story stay Operator-only, squad AI draws are capped at two ability enemies alive, Substation Live Grid breakers, electric floor and blackout, Classic mode toggle (Live Grid + abilities off), per-character win/loss records, death-cause reporting, five distinct procedural character designs (female WREN/HUSH, bulky BRICK) with a rotating lobby showcase |
+| Game modes | `dist/objectives.js`, `dist/story.js`, `dist/frontline.js`, `dist/training.js`, `dist/duel.js`, `dist/characters.js`, `dist/molotov.js`, `dist/live-grid.js` | Objective rules, checkpoints, endless encounters, drills, 1v1 duel rounds/zone/utility AI, characters in Duel and Endless/Daily/Wave — Operator, WREN ping, HUSH silent steps, VOLT shock trap/grid trigger, BRICK frontal shield; Missions and Story stay Operator-only, squad AI draws are capped at two ability enemies alive, Substation Live Grid breakers, electric floor and blackout, Classic mode toggle (Live Grid + abilities off), per-character win/loss records, death-cause reporting, GLB character models on the lobby podium (VOLT 2D artwork until it has a model); in matches WREN uses her GLB with soldier animations retargeted to her Mixamo rig, other characters use the standard soldier/enemy model until their GLB step |
 | Rendering | `dist/level.js`, `dist/weapons-view.js`, `dist/agents-view.js`, `dist/player-view.js`, `dist/ambience.js` | Procedural environments, animated weapons and opponents, effects, third-person operator whose hands IK-grip the held weapon in every pose |
 | Interface | `dist/game.js`, `dist/lobby.js`, `dist/opening.js` | Input, lifecycle, lobby, HUD, menus, local persistence |
 | Progression | `dist/progression.js` | XP/levels, cosmetic badges, daily streak/reward, local profile |
@@ -62,7 +62,7 @@ npm run check
 npm test
 ```
 
-No dependency installation needed. The suite has **518 passing automated tests** plus a source check (module syntax, relative imports, interface IDs, duplicate HTML IDs). Coverage includes weapon cadence and reload interruption, enemy perception and cover behavior, reachable spawns and full campaign progression, story checkpoints, lobby routing, bounded render resources, and HUD geometry (the marker, banner, radio and toast bands swept across phone sizes; see [docs/hud-layout.md](docs/hud-layout.md)).
+No dependency installation needed. The suite has **517 passing automated tests** plus a source check (module syntax, relative imports, interface IDs, duplicate HTML IDs). Coverage includes weapon cadence and reload interruption, enemy perception and cover behavior, reachable spawns and full campaign progression, story checkpoints, lobby routing, bounded render resources, and HUD geometry (the marker, banner, radio and toast bands swept across phone sizes; see [docs/hud-layout.md](docs/hud-layout.md)).
 
 Focused traversal checks:
 
@@ -81,7 +81,7 @@ Single-player versus AI; no online multiplayer. Settings, unlocks, story checkpo
 
 ## Credits and notices
 
-The visible operator is "FREE [Military Soldier] RIGGED" by BAMEN, licensed CC BY 4.0 (provenance in `dist/assets/characters/SOURCES.txt`). Three.js is bundled with its [MIT license notice](dist/vendor/THREE-LICENSE.txt). The project does not currently include an open-source license for the original game code or assets.
+The visible operator is "FREE [Military Soldier] RIGGED" by BAMEN, licensed CC BY 4.0 (provenance in `dist/assets/characters/SOURCES.txt`). Lobby/in-match character models (provenance in `dist/assets/lobby/SOURCES.txt`): WREN is "FREE [Military Soldier Female Warrior] RIGGED" by BAMEN, CC BY 4.0; BRICK is "Modern Army Soldier with +24 pro Animations" by abdlilah ben, CC BY 4.0; HUSH is "Apocalypse: Geared Survivor [Female]" by CatBYTE Studio, CC BY-NC 4.0 — non-commercial only, so that model must be replaced before NBS earns any money. Three.js is bundled with its [MIT license notice](dist/vendor/THREE-LICENSE.txt). The project does not currently include an open-source license for the original game code or assets.
 
 ---
 

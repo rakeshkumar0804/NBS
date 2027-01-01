@@ -43,7 +43,7 @@ test('every pre-redesign lobby control survives inside the setup panel or bottom
   'lobby-difficulty-slot','lobby-deployment-note','lobby-configure','lobby-configure-label'])
   assert.ok(panel.includes(`id="${id}"`),id+' reachable in setup panel');
  for(const id of ['lobby-character-art','lobby-character-role','lobby-character-title',
-  'lobby-character-detail','lobby-character-canvas','lobby-character-name','lobby-characters',
+  'lobby-character-detail','lobby-characters',
   'lobby-replay-slot','lobby-drawer','lobby-armory-pane','lobby-training-pane','lobby-deployment-pane'])
   assert.ok(html.includes(`id="${id}"`),id+' preserved');
  // Toggle wiring + summary follows mode/map; drawer/Play close the panel.

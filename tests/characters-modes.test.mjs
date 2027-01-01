@@ -233,10 +233,12 @@ test('frontline chain keeps the locked pick on the next mission',()=>{
  assert.equal(g.char.ability.cooldownLeft,0,'ability refreshed per mission');
 });
 
-test('lobby pick wiring: showcase always visible, pick applies Duel/Endless, shared save',()=>{
+test('lobby pick wiring: podium GLB/art always visible, pick applies Duel/Endless, shared save',()=>{
  const html=read('dist/index.html'),lobby=read('dist/lobby.js'),game=read('dist/game.js');
  assert.match(html,/id="lobby-characters"/);
- assert.match(html,/id="lobby-character-canvas"/,'rotating 3D character showcase in the lobby');
+ assert.match(html,/id="lobby-character-art"/,'character artwork behind the GLB podium');
+ assert.doesNotMatch(html,/lobby-character-canvas/,'procedural showcase canvas removed');
+ assert.match(html,/lobby-3d\.js\?v=/,'GLB podium script wired');
  assert.match(lobby,/charWrap\.hidden=false/,
   'characters visible in the lobby in every mode');
  assert.match(game,/Missions and Story play as Operator/,

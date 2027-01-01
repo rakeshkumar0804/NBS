@@ -1,113 +1,116 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
 import * as THREE from '../dist/vendor/three.module.js';
-import {CHARACTER_LOOKS,buildCharacterModel,buildCharacterGear,attachCharacterGear,detachCharacterGear,poseCharacterModel,SHOWCASE_POSES,SHOWCASE_GRIPS} from '../dist/character-models.js';
+import {GLTFLoader} from '../dist/vendor/GLTFLoader.js';
+import {CHARACTER_LOOKS,CHARACTER_MODELS,characterModelFor,lookFor} from '../dist/character-models.js';
+import {prepareWrenScene,createRigAnimator,cloneWrenBody,buildWrenRifle,attachGunToRightHand,updateGunOnRightHand,skinnedBounds,TPP_GRIPS,WREN_HEIGHT} from '../dist/wren-model.js';
 
+const read=p=>readFileSync(new URL('../'+p,import.meta.url),'utf8');
 const ids=Object.keys(CHARACTER_LOOKS);
-const names=root=>{const out=[];root.traverse(o=>{if(o.name)out.push(o.name);});return out;};
 
-test('five characters have distinct silhouettes, not one recolour',()=>{
+test('five characters keep distinct identity metadata',()=>{
  assert.deepEqual(ids,['operator','wren','hush','volt','brick']);
- const builds=new Set(ids.map(id=>{const l=CHARACTER_LOOKS[id];return `${l.height}/${l.width}/${l.depth}`;}));
- assert.equal(builds.size,5,'every build differs');
- assert.ok(CHARACTER_LOOKS.brick.width>1.25&&CHARACTER_LOOKS.brick.height>1.85,'BRICK is tall and bulky');
- assert.ok(CHARACTER_LOOKS.wren.width<.9&&CHARACTER_LOOKS.hush.width<.9,'WREN/HUSH are slim');
- const outfits=new Set(ids.map(id=>CHARACTER_LOOKS[id].outfit));
- assert.equal(outfits.size,5,'every outfit palette differs');
- const gear=new Set(ids.map(id=>CHARACTER_LOOKS[id].gear.join(',')));
- assert.equal(gear.size,5,'every gear set differs');
-});
-
-test('WREN and HUSH are female characters with their own hair/hood',()=>{
  assert.equal(CHARACTER_LOOKS.wren.gender,'female');
  assert.equal(CHARACTER_LOOKS.hush.gender,'female');
- assert.ok(names(buildCharacterModel(THREE,'wren')).includes('ponytail'));
- assert.ok(names(buildCharacterModel(THREE,'hush')).includes('hood'));
- assert.ok(names(buildCharacterModel(THREE,'hush')).includes('face-mask'));
+ assert.equal(new Set(ids.map(id=>CHARACTER_LOOKS[id].accent)).size,5);
+ assert.equal(lookFor('nope').id,'operator');
 });
 
-test('each showcase model carries its signature gear',()=>{
- const want={operator:'helmet',wren:'sonar-dish',hush:'cloak',volt:'battery-cell',brick:'shield-pack'};
- for(const id of ids)assert.ok(names(buildCharacterModel(THREE,id)).includes(want[id]),`${id} has ${want[id]}`);
- for(const id of ids)assert.ok(names(buildCharacterGear(THREE,id)).includes(want[id]),`in-game gear ${id} has ${want[id]}`);
+test('model sources: WREN GLB in matches, VOLT art in lobby, others standard soldier in matches',()=>{
+ assert.equal(characterModelFor('wren','match'),'glb');
+ assert.equal(characterModelFor('wren','lobby'),'glb');
+ assert.equal(characterModelFor('volt','lobby'),'art','VOLT keeps 2D art until it has a model');
+ for(const id of ['operator','hush','volt','brick'])
+  assert.equal(characterModelFor(id,'match'),'soldier',id+' uses the standard soldier/enemy model in matches this step');
+ for(const id of ['operator','hush','brick'])
+  assert.equal(characterModelFor(id,'lobby'),'glb',id+' lobby podium GLB');
 });
 
-test('showcase hands sit exactly on the rifle grips',()=>{
- for(const id of ids){
-  const model=buildCharacterModel(THREE,id);
-  model.updateMatrixWorld(true);
-  const right=model.getObjectByName('right-hand'),left=model.getObjectByName('left-hand');
-  assert.ok(right&&left,`${id} has both hands`);
-  assert.ok(right.position.distanceTo(new THREE.Vector3(...SHOWCASE_GRIPS.trigger))<.001,`${id} right hand on trigger grip`);
-  assert.ok(left.position.distanceTo(new THREE.Vector3(...SHOWCASE_GRIPS.support))<.001,`${id} left hand on support grip`);
-  // Forearms end at the hands: link midpoint + half-length reaches grip.
-  for(const[name,grip]of[['right-forearm',SHOWCASE_GRIPS.trigger],['left-forearm',SHOWCASE_GRIPS.support]]){
-   const arm=model.getObjectByName(name),dir=new THREE.Vector3(0,1,0).applyQuaternion(arm.quaternion);
-   const end=arm.position.clone().addScaledVector(dir,arm.scale.y);
-   assert.ok(end.distanceTo(new THREE.Vector3(...grip))<.01,`${id} ${name} reaches its grip`);
-  }
+test('procedural character bodies are gone from every surface',()=>{
+ for(const file of ['dist/character-models.js','dist/player-view.js','dist/agents-view.js','dist/game.js','dist/index.html']){
+  const src=read(file);
+  assert.doesNotMatch(src,/buildCharacterModel|buildCharacterGear|attachCharacterGear|poseCharacterModel|createCharacterShowcase|characterShowcase|lobby-character-canvas/,file+' shows no procedural character');
+ }
+ assert.doesNotMatch(read('dist/player-view.js'),/gearGroup|applyCharacterLook/,'no gear overlay or recolouring in TPP');
+ assert.doesNotMatch(read('dist/agents-view.js'),/gearGroup/,'no gear overlay on AI');
+});
+
+test('lobby podium GLBs wired, VOLT artwork fallback, credits kept',()=>{
+ const agents=read('dist/lobby-agents.js'),sources=read('dist/assets/lobby/SOURCES.txt'),readme=read('README.md');
+ for(const id of ['operator','wren','hush','brick'])assert.match(agents,new RegExp(id+':'));
+ assert.doesNotMatch(agents,/volt:/,'VOLT keeps artwork');
+ assert.match(sources,/wren\.glb[\s\S]*CC-BY-4\.0/);
+ assert.match(sources,/brick\.glb[\s\S]*CC-BY-4\.0/);
+ assert.match(sources,/hush\.glb[\s\S]*CC-BY-NC-4\.0/,'HUSH non-commercial note stays');
+ assert.match(readme,/CC BY/);
+ assert.match(readme,/CC BY-NC/,'README keeps the HUSH NC warning');
+});
+
+async function loadGlb(path){
+ const bytes=readFileSync(new URL('../'+path,import.meta.url));
+ return new GLTFLoader().parseAsync(bytes.buffer.slice(bytes.byteOffset,bytes.byteOffset+bytes.byteLength),'');
+}
+let templatePromise=null;
+function wrenTemplate(){
+ templatePromise??=(async()=>{
+  const soldier=await loadGlb('dist/assets/characters/soldier.glb');
+  const wren=await loadGlb('dist/assets/lobby/wren.glb');
+  return prepareWrenScene(wren.scene,soldier.scene,soldier.animations);
+ })();
+ return templatePromise;
+}
+
+test('WREN GLB retargets soldier clips: idle/run/aim poses stay upright with feet on the ground',async()=>{
+ const tpl=await wrenTemplate();
+ assert.ok(Math.abs(tpl.scale*tpl.height-WREN_HEIGHT)<.01,'scaled to WREN height');
+ const root=new THREE.Group();root.add(tpl.body);
+ const anim=createRigAnimator(tpl.body,tpl.clips);
+ for(const name of ['idle','walk','run','jump'])assert.ok(anim.lowerActions[name],name+' lower action');
+ assert.ok(anim.upperActions.reload,'reload upper action');
+ assert.ok(anim.deathAction,'death action for AI');
+ for(const [label,weights] of [['idle',{idle:1}],['run',{run:1}],['aim',{idle:1}]]){
+  const targets=new Map();
+  for(const [n,w]of Object.entries(weights))targets.set(anim.lowerActions[n],w);
+  targets.set(anim.upperAction,1);
+  for(let i=0;i<30;i++){anim.blend(targets,1/30);anim.mixer.update(1/30);}
+  root.updateMatrixWorld(true);
+  const bounds=skinnedBounds(tpl.body);
+  assert.ok(bounds.min.y>-.12&&bounds.min.y<.25,label+' feet near ground, minY='+bounds.min.y.toFixed(2));
+  assert.ok(bounds.max.y>1.35&&bounds.max.y<1.85,label+' head height sane, maxY='+bounds.max.y.toFixed(2));
+  const head=tpl.bones.head.getWorldPosition(new THREE.Vector3());
+  assert.ok(Math.abs(head.x)<.25&&head.y>1.25,label+' head upright over hips');
  }
 });
 
-test('character hero owns the main lobby area with original art portraits',async()=>{
- const {readFile}=await import('node:fs/promises');
- const html=await readFile(new URL('../dist/index.html',import.meta.url),'utf8');
- const css=await readFile(new URL('../dist/lobby.css',import.meta.url),'utf8');
- assert.ok(html.indexOf('character-hero')<html.indexOf('map-hero'),'character hero before map hero');
- assert.ok(html.indexOf('lobby-character-wrap')<html.indexOf('deploy-panel'),'character not squeezed in side panel');
- assert.match(css,/\.character-hero\{[^}]*height:520px/);
- for(const id of ids){
-  const svg=await readFile(new URL(`../dist/characters/${id}.svg`,import.meta.url),'utf8');
-  assert.match(svg,/data:image\/jpeg;base64,/);
-  assert.ok(svg.length<90000,`${id} portrait stays small`);
- }
+test('WREN gun attaches to the right-hand bone, points forward, hands on grips',async()=>{
+ const tpl=await wrenTemplate();
+ const {body,bones}=cloneWrenBody(tpl);
+ const root=new THREE.Group();root.add(body);
+ const anim=createRigAnimator(body,tpl.clips);
+ const targets=new Map([[anim.lowerActions.idle,1],[anim.upperAction,1]]);
+ for(let i=0;i<30;i++){anim.blend(targets,1/30);anim.mixer.update(1/30);}
+ const holder=new THREE.Group(),rifle=buildWrenRifle();
+ rifle.scale.setScalar(TPP_GRIPS.rifle.scale);holder.add(rifle);
+ assert.ok(attachGunToRightHand(bones,holder));
+ assert.equal(holder.parent,bones.rightHand,'gun holder parented to right-hand bone');
+ const spec=updateGunOnRightHand({root,bones,holder,weaponId:'rifle',pose:{ads:true,pitch:0}});
+ root.updateMatrixWorld(true);
+ const gripWorld=holder.localToWorld(new THREE.Vector3(...spec.grip).multiplyScalar(spec.scale));
+ const supportWorld=holder.localToWorld(new THREE.Vector3(...spec.support).multiplyScalar(spec.scale));
+ assert.ok(bones.rightHand.getWorldPosition(new THREE.Vector3()).distanceTo(gripWorld)<.03,'right hand on trigger grip');
+ assert.ok(bones.leftHand.getWorldPosition(new THREE.Vector3()).distanceTo(supportWorld)<.03,'left hand on support grip');
+ const forward=new THREE.Vector3(0,0,-1).applyQuaternion(holder.getWorldQuaternion(new THREE.Quaternion()));
+ assert.ok(forward.z<-.85,'gun points forward, z='+forward.z.toFixed(2));
+ const muzzle=rifle.userData.muzzle.getWorldPosition(new THREE.Vector3());
+ assert.ok(muzzle.z<-.5&&muzzle.y>1.1,'muzzle forward at shoulder height');
 });
 
-test('in-game bodies are detailed figures, not capsule mannequins',()=>{
- for(const id of ids){
-  const model=buildCharacterModel(THREE,id);let meshes=0;
-  model.traverse(o=>{if(o.isMesh)meshes++;});
-  assert.ok(meshes>150,`${id} has layered detail (${meshes} parts)`);
-  const all=names(model);
-  for(const part of ['skull','jaw','nose-tip','lips','torso','vest-front','belt','radio',
-   'left-hip','right-knee','left-boot-sole','pistol-grip','magazine','optic-lens','sling'])
-   assert.ok(all.includes(part),`${id} has ${part}`);
-  // Fingers: four curled fingers + thumb per hand.
-  for(const hand of['right-hand','left-hand']){
-   const fingers=[];model.getObjectByName(hand).traverse(o=>{if(o.name.startsWith('finger'))fingers.push(o);});
-   assert.ok(fingers.length>=8,`${id} ${hand} has finger segments`);
-  }
- }
- // Female silhouette is geometry: narrower waist than hips in the profile.
- const wren=buildCharacterModel(THREE,'wren');
- assert.ok(wren.getObjectByName('hair-side-left')||wren.getObjectByName('ponytail'));
- assert.ok(names(buildCharacterModel(THREE,'hush')).includes('cloak-cape'));
-});
-
-test('poses move legs and head while hands stay welded to grips',()=>{
- const model=buildCharacterModel(THREE,'wren');
- const hip=model.getObjectByName('left-hip'),head=model.getObjectByName('head');
- const seen=new Set();
- for(const pose of SHOWCASE_POSES){
-  poseCharacterModel(model,pose,1.1);
-  seen.add(hip.rotation.x.toFixed(3)+'/'+head.rotation.x.toFixed(3));
-  const right=model.getObjectByName('right-hand'),left=model.getObjectByName('left-hand');
-  assert.ok(right.position.distanceTo(new THREE.Vector3(...SHOWCASE_GRIPS.trigger))<.001,`${pose} trigger grip held`);
-  assert.ok(left.position.distanceTo(new THREE.Vector3(...SHOWCASE_GRIPS.support))<.001,`${pose} support grip held`);
- }
- assert.ok(seen.size>=3,'idle/walk/ads/run are distinct poses');
-});
-
-test('gear overlay attaches to animated body/head and detaches cleanly',()=>{
- const gear=buildCharacterGear(THREE,'hush');
- const upper=new THREE.Group(),head=new THREE.Group();head.position.y=1.63;
- attachCharacterGear(gear,{body:upper,head});
- assert.equal(gear.userData.parts.body.parent,upper,'body half rides upper body');
- assert.equal(gear.userData.parts.head.parent,head,'head half rides head');
- assert.equal(gear.userData.parts.head.position.y,0,'head half in head-local space');
- let meshes=0;gear.traverse(o=>{if(o.isMesh)meshes++;});
- assert.ok(meshes<30,`merged overlay stays cheap (${meshes} draw parts)`);
- detachCharacterGear(gear);
- assert.equal(gear.userData.parts.body.parent,gear);
- assert.ok(Math.abs(gear.userData.parts.head.position.y-1.665)<.001,'reassembled at head height');
+test('player and AI views switch only WREN to the GLB',()=>{
+ const player=read('dist/player-view.js'),agents=read('dist/agents-view.js');
+ assert.match(player,/currentCharacter==='wren'&&rigged\.wren/,'player TPP WREN body switch');
+ assert.match(player,/loadWrenTemplate/,'player loads WREN GLB');
+ assert.match(agents,/e\.character==='wren'/,'AI WREN body switch');
+ assert.match(agents,/cloneWrenBody/,'AI WREN instances cloned from template');
+ assert.doesNotMatch(player+agents,/character==='hush'|character==='brick'|character==='volt'/,'no other character GLB in matches yet');
 });
