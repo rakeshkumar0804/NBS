@@ -1,8 +1,8 @@
-import {enemyProfile,ENEMY_PROFILES} from './enemy-profiles.js?v=43.3';
-import {buildMolotovModel,animateMolotovFlame} from './molotov-model.js?v=43.3';
-import {buildFragModel,applyFragPin} from './frag-model.js?v=43.3';
-import {guardedFlash} from './flash-guard.js?v=43.3';
-import {cloneCharacterBody,createRigAnimator,loadCharacterTemplate,buildCharacterRifle,CHARACTER_GLB,attachGunToRightHand,updateGunOnRightHand,TPP_GRIPS} from './wren-model.js?v=43.3';
+import {enemyProfile,ENEMY_PROFILES} from './enemy-profiles.js?v=43.4';
+import {buildMolotovModel,animateMolotovFlame} from './molotov-model.js?v=43.4';
+import {buildFragModel,applyFragPin} from './frag-model.js?v=43.4';
+import {guardedFlash} from './flash-guard.js?v=43.4';
+import {cloneCharacterBody,createRigAnimator,loadCharacterTemplate,buildCharacterRifle,CHARACTER_GLB,attachGunToRightHand,updateGunOnRightHand,TPP_GRIPS} from './wren-model.js?v=43.4';
 
 // Standard enemy agents. Templates share their geometry and materials
 // across reinforcements; articulated limbs remain separate for live posing.
@@ -182,8 +182,8 @@ export function buildAgentModels({THREE,scene}){
   (async()=>{
    try{
     const [{GLTFLoader},{MeshoptDecoder}]=await Promise.all([
-     import('./vendor/GLTFLoader.js?v=43.3'),
-     import('./vendor/meshopt_decoder.module.js?v=43.3')]);
+     import('./vendor/GLTFLoader.js?v=43.4'),
+     import('./vendor/meshopt_decoder.module.js?v=43.4')]);
     const loader=new GLTFLoader();loader.setMeshoptDecoder(MeshoptDecoder);
     const soldier=await loader.loadAsync(new URL('./assets/characters/soldier.glb',import.meta.url).href);
     for(const glbId of Object.keys(CHARACTER_GLB)){

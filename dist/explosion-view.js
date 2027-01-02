@@ -1,5 +1,5 @@
 // Pooled layered blasts: fireball, glowing embers, ground wave, debris, and lingering dust.
-import {guardedFlash,flashScale} from './flash-guard.js?v=43.3';
+import {guardedFlash,flashScale} from './flash-guard.js?v=43.4';
 export function buildExplosionView({THREE,scene,floorHeight}){
  const poolSize=4,fragmentCount=36,cloudCount=32,lifetime=3.8,slots=[],root=new THREE.Group();root.name='explosion-pool';scene.add(root);
  const flashGeo=new THREE.SphereGeometry(1,14,8),cloudGeo=new THREE.PlaneGeometry(1,1),fragmentGeo=new THREE.IcosahedronGeometry(1,0),fireGeo=new THREE.PlaneGeometry(1,1),waveGeo=new THREE.TorusGeometry(1,.055,6,48),outerWaveGeo=new THREE.TorusGeometry(1,.028,5,48);
@@ -44,7 +44,7 @@ export function buildExplosionView({THREE,scene,floorHeight}){
   s.flash.visible=t<.12;s.flash.scale.set(.18+t*12,.18+t*10,.18+t*12);s.flash.material.opacity=guardedFlash('blast',Math.max(0,1-t/.12),s.reducedMotion);
   s.fireGroup.visible=t<1.05;
   if(s.fireGroup.visible){const growth=t<.15?.35+(t/.15)*3.6:3.95*Math.max(.04,1-(t-.15)/1.12),fade=t<.12?1:Math.max(0,1-(t-.12)/.82);s.fireGroup.position.y=.05+Math.min(t,.22)*.85;
-   for(let n=0;n<s.firePlanes.length;n++){const f=[1,.82,.73][n],plane=s.firePlanes[n];plane.scale.set(growth*f,growth*f*1.13,1);plane.rotation.z=[0,.42,-.36][n]+t*[0,.75,-.58][n];s.fireMaterials[n].opacity=s.fireBases[n]*fade*flashScale('fire',s.reducedMotion);}
+   for(let n=0;n<s.firePlanes.length;n++){const f=[1,.82,.73][n],plane=s.firePlanes[n];plane.scale.set(growth*f,growth*f*1.13,1);plane.rotation.z=[0,.42,-.36][n]+(s.reducedMotion?0:t*[0,.75,-.58][n]);s.fireMaterials[n].opacity=s.fireBases[n]*fade*flashScale('fire',s.reducedMotion);}
   }
   const grounded=s.point.y-s.ground<1.6;
   s.shockwave.visible=t<.9&&grounded;s.shockwave.position.y=s.ground-s.point.y+.035;s.shockwave.scale.setScalar(.18+t*7.2);s.shockwave.material.opacity=Math.max(0,.9*(1-t/.9));

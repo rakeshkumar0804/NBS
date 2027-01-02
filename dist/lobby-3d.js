@@ -1,6 +1,6 @@
 // 3D agent on the lobby podium. Agents without a model keep the existing artwork.
 import * as THREE from './vendor/three.module.js';
-import {loadAgent,LOBBY_AGENTS} from './lobby-agents.js?v=43.3';
+import {loadAgent,LOBBY_AGENTS} from './lobby-agents.js?v=43.4';
 const wrap=document.getElementById('lobby-character-wrap'),art=wrap?.querySelector('img');
 if(wrap&&art){
  const canvas=document.createElement('canvas');canvas.style.cssText='position:absolute;inset:0;width:100%;height:100%;z-index:1;touch-action:pan-y;cursor:grab';canvas.setAttribute('aria-hidden','true');art.after(canvas);
@@ -28,7 +28,7 @@ if(wrap&&art){
  renderer.setAnimationLoop(t=>{
   const w=wrap.clientWidth,h=wrap.clientHeight;if(!w||!h||!wrap.offsetParent||!current)return;
   if(canvas.width!==Math.floor(w*renderer.getPixelRatio())||canvas.height!==Math.floor(h*renderer.getPixelRatio())){renderer.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix();}
-  current.rotation.y=turn+(calm.matches?0:Math.sin(t/1800)*.12);renderer.render(scene,cam);
+  current.rotation.y=turn+((calm.matches||document.body.classList.contains('reduced-motion')||document.body.classList.contains('lobby-reduced'))?0:Math.sin(t/1800)*.12);renderer.render(scene,cam);
  });
  sync();
 }

@@ -1,9 +1,9 @@
-import {batchMeshSiblings} from './render-budget.js?v=43.3';
-import {buildSky,buildMotes,buildFlag,ambienceClock,lampFlicker,beaconPulse} from './ambience.js?v=43.3';
-import {buildRamp} from './terrain-view.js?v=43.3';
-import {coverVolumes} from './terrain.js?v=43.3';
-import {buildRockMesh} from './rock-view.js?v=43.3';
-import {MAP,ARENA as G_ARENA,COVER as G_COVER,PLATFORMS as G_PLATFORMS,RAMPS as G_RAMPS,ROOFS as G_ROOFS,ZONES as G_ZONES} from './world.js?v=43.3';
+import {batchMeshSiblings} from './render-budget.js?v=43.4';
+import {buildSky,buildMotes,buildFlag,ambienceClock,lampFlicker,beaconPulse} from './ambience.js?v=43.4';
+import {buildRamp} from './terrain-view.js?v=43.4';
+import {coverVolumes} from './terrain.js?v=43.4';
+import {buildRockMesh} from './rock-view.js?v=43.4';
+import {MAP,ARENA as G_ARENA,COVER as G_COVER,PLATFORMS as G_PLATFORMS,RAMPS as G_RAMPS,ROOFS as G_ROOFS,ZONES as G_ZONES} from './world.js?v=43.4';
 
 export function buildExpedition({THREE,scene,box,cylinder,ring,label,mat,materials,hazardMat,layout,mapId}){
  // layout/mapId let the lobby render a real preview of a non-loaded map;
@@ -97,8 +97,8 @@ export function buildExpedition({THREE,scene,box,cylinder,ring,label,mat,materia
   // inside the deck-edge barrier footprint. All inside solid cover bounds.
   for(const [x,z,top,w]of [[18,2,1.25,5],[30,-15,1.25,3.5],[-12,29,1.2,5],[52,11,1.25,4],[15,-19,4.45,4],[38,-20,4.35,3]])
    for(const off of[-.55,0,.55])box(x,top+.05,z+off,w-.3,.1,.34,materials.yellow);
-  for(const z of[1.25,2.75])box(43.3,1.6,z,.14,3.2,.14,materials.dark);
-  box(43.3,3.05,2,.14,.16,1.65,materials.dark);
+  for(const z of[1.25,2.75])box(43.4,1.6,z,.14,3.2,.14,materials.dark);
+  box(43.4,3.05,2,.14,.16,1.65,materials.dark);
   for(const z of[1.45,2.55])box(42.85,.1,z,1.3,.09,.22,materials.edge);
   for(const [x,z]of [[40.8,1.25],[40.8,2.75]])box(x,2.35,z,.12,.55,.12,materials.dark);
   box(42.1,2.66,2,2.6,.1,1.65,materials.yellow);

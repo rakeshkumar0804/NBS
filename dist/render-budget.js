@@ -1,5 +1,5 @@
 // Fixed graphics work, independent of simulation difficulty or combat accuracy.
-import {lampFlicker} from './ambience.js?v=43.3';
+import {lampFlicker} from './ambience.js?v=43.4';
 export class AdaptiveResolution{
  constructor(){this.reset();}
  reset(){this.scale=1;this.total=0;this.samples=[];this.slow=0;this.fast=0;this.warmup=2;}
@@ -66,7 +66,7 @@ export function buildLocalLighting(THREE,scene,authored){
  const isSelected=source=>{for(let i=0;i<slots.length;i++)if(sources[order[i]]===source)return true;return false;};
  return {
   sourceCount:sources.length,lightCount:slots.length,
-  update(position,dt,time){
+  update(position,dt,time,reducedMotion=false){
    if(time>=next){next=time+.2;
     for(let i=0;i<sources.length;i++){const source=sources[i];scores[i]=source.position.distanceToSquared(position)/(source.distance*source.distance||1);}
     order.sort((a,b)=>scores[a]-scores[b]);
@@ -76,7 +76,7 @@ export function buildLocalLighting(THREE,scene,authored){
    for(const {light,source}of slots){if(!source)continue;light.position.copy(source.position);light.color.copy(source.color);light.distance=source.distance;light.decay=source.decay;
     // Practical lamps breathe with a faint mains flicker; the smoothing
     // keeps slot hand-overs and dips from popping.
-    const target=source.intensity*lampFlicker(time,source.seed);
+    const target=source.intensity*(reducedMotion?1:lampFlicker(time,source.seed));
     light.intensity+=(target-light.intensity)*(1-Math.exp(-dt*9));}
   }
  };

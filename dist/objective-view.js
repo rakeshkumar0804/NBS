@@ -1,7 +1,8 @@
-import {objectiveGoal} from './objectives.js?v=43.3';
-import {buildMolotovModel,animateMolotovFlame,molotovSpin} from './molotov-model.js?v=43.3';
-import {buildFragModel,applyFragPin,fragSpin} from './frag-model.js?v=43.3';
-import {MOLOTOV,molotovRadiusAt} from './molotov.js?v=43.3';
+import {objectiveGoal} from './objectives.js?v=43.4';
+import {buildMolotovModel,animateMolotovFlame,molotovSpin} from './molotov-model.js?v=43.4';
+import {buildFragModel,applyFragPin,fragSpin} from './frag-model.js?v=43.4';
+import {MOLOTOV,molotovRadiusAt} from './molotov.js?v=43.4';
+import {fireCountsFor,flameFlicker} from './reduced-motion.js?v=43.4';
 // Small world markers and visible fused projectiles. No global enemy outlines.
 export function buildObjectiveView({THREE,scene,box,cylinder,ring,materials}){
  const root=new THREE.Group();scene.add(root);const amber=new THREE.MeshBasicMaterial({color:'#ffca78'}),green=new THREE.MeshBasicMaterial({color:'#93efbc'}),grenadeMat=new THREE.MeshStandardMaterial({color:'#5a634b',roughness:.85,metalness:.2}),lightMat=new THREE.MeshBasicMaterial({color:'#ff8d58'});
@@ -23,7 +24,7 @@ export function buildObjectiveView({THREE,scene,box,cylinder,ring,materials}){
  const smokeMat=new THREE.MeshBasicMaterial({map:softTex,color:'#3d3d3d',transparent:true,opacity:.20,depthWrite:false,side:THREE.DoubleSide});
  const glowMat=new THREE.SpriteMaterial({map:softTex,color:'#ff6a12',transparent:true,opacity:.20,blending:THREE.AdditiveBlending,depthWrite:false,toneMapped:false});
  const groundGlowMat=new THREE.MeshBasicMaterial({map:softTex,color:'#e64a12',transparent:true,opacity:.5,blending:THREE.AdditiveBlending,depthWrite:false,side:THREE.DoubleSide,toneMapped:false});
- const fires=new Map(),scorches=new Map();
+ const fires=new Map(),scorches=new Map();let fireCounts=fireCountsFor('high',false); // full allocation; game setQuality scales count down
  const shardMat=new THREE.MeshBasicMaterial({color:'#7fd8a0',transparent:true,opacity:.9});
  const splashMat=new THREE.MeshBasicMaterial({color:'#ff8a30',transparent:true,opacity:.85,blending:THREE.AdditiveBlending,depthWrite:false,toneMapped:false});
  const shardGeo=new THREE.TetrahedronGeometry(.035);const shards=[];
@@ -65,9 +66,9 @@ export function buildObjectiveView({THREE,scene,box,cylinder,ring,materials}){
   mesh.userData={flames,flameSeeds,embers,emberSeeds,smoke,smokeSeeds,glow,light,edge,ground};
   root.add(mesh);fires.set(f.id,mesh);return mesh;
  }
- return{update(g,time,visible,camera,reducedMotion=false){
+ return{setQuality(quality,touch=false){fireCounts=fireCountsFor(quality,touch);},fireCounts:()=>fireCounts,update(g,time,visible,camera,reducedMotion=false){
   root.visible=visible;const goal=objectiveGoal(g);marker.visible=!!goal&&visible;
-  if(goal){marker.position.set(goal.x,goal.y||0,goal.z);const exfil=goal.kind==='extract';ground.scale.setScalar(goal.radius/2.5);disc.scale.setScalar(goal.radius/2.5);beam.scale.set(goal.radius*.62,1,goal.radius*.62);beamMat.color.set(exfil?'#57e89a':'#ffb347');discMat.color.set(exfil?'#57e89a':'#ffb347');beamMat.opacity=.13+Math.sin(time*2.4)*.035;ground.material=diamond.material=exfil?green:amber;device.visible=!exfil;diamond.rotation.y=time*.8;diamond.position.y=1.5+Math.sin(time*2)*.08;}
+  if(goal){marker.position.set(goal.x,goal.y||0,goal.z);const exfil=goal.kind==='extract';ground.scale.setScalar(goal.radius/2.5);disc.scale.setScalar(goal.radius/2.5);beam.scale.set(goal.radius*.62,1,goal.radius*.62);beamMat.color.set(exfil?'#57e89a':'#ffb347');discMat.color.set(exfil?'#57e89a':'#ffb347');beamMat.opacity=reducedMotion?.15:.13+Math.sin(time*2.4)*.035;ground.material=diamond.material=exfil?green:amber;device.visible=!exfil;diamond.rotation.y=reducedMotion?.6:time*.8;diamond.position.y=reducedMotion?1.5:1.5+Math.sin(time*2)*.08;}
   const ids=new Set(g.grenades.map(b=>b.id));
   for(const [id,mesh] of fuses)if(!ids.has(id)){if(mesh.userData.kind==='molotov')burstShards(mesh.position.x,mesh.position.y,mesh.position.z);root.remove(mesh);fuses.delete(id);}
   for(let i=shards.length-1;i>=0;i--){const m=shards[i],u=m.userData;u.life-=.016;u.vy-=12*.016;m.position.x+=u.vx*.016;m.position.y+=u.vy*.016;m.position.z+=u.vz*.016;
@@ -83,8 +84,8 @@ export function buildObjectiveView({THREE,scene,box,cylinder,ring,materials}){
    mesh.position.set(b.x,b.y,b.z);
    if(b.kind==='molotov'){const spin=molotovSpin(time,b.id);mesh.rotation.set(spin.x,spin.y,spin.z);animateMolotovFlame(mesh.children[0],time,b.id);}
    else if(b.kind==='frag'){const spin=fragSpin(time,b.id);mesh.rotation.set(spin.x,spin.y,spin.z);
-    const light=mesh.getObjectByName('fuse-light');if(light)light.visible=Math.sin(time*(b.fuse<.35?44:b.fuse<1?26:14))>0;}
-   else{mesh.rotation.set(time*7,time*4,0);}}
+    const light=mesh.getObjectByName('fuse-light');if(light)light.visible=reducedMotion?true:Math.sin(time*(b.fuse<.35?44:b.fuse<1?26:14))>0;}
+   else{mesh.rotation.set(reducedMotion?0:time*7,reducedMotion?0:time*4,0);const light=mesh.getObjectByName('fuse-light');if(light)light.visible=reducedMotion?true:Math.sin(time*10)>0;}}
   const fireIds=new Set((g.fires||[]).map(f=>f.id));
   for(const [id,mesh] of fires)if(!fireIds.has(id)){root.remove(mesh);mesh.userData.embers.geometry.dispose();fires.delete(id);const sc=scorches.get(id);if(sc&&!sc.deadAt)sc.deadAt=time;}
   for(const [id,sc] of scorches){if(sc.deadAt){const left=1-(time-sc.deadAt)/MOLOTOV.scorchSeconds;if(left<=0){root.remove(sc.mesh);sc.mesh.material.dispose();sc.mesh.geometry.dispose();scorches.delete(id);}else sc.mesh.material.opacity=.88*left;}}
@@ -100,25 +101,28 @@ export function buildObjectiveView({THREE,scene,box,cylinder,ring,materials}){
    const sc=scorches.get(f.id);if(sc&&!sc.deadAt)sc.mesh.scale.setScalar(Math.max(sc.mesh.scale.x||0,grow));
    u.edge.material.opacity=.55*fade;u.edge.visible=fade>.02;
    const camX=camera?camera.position.x:f.x,camZ=camera?camera.position.z:f.z+10;
-   for(let i=0;i<FLAMES;i++){
-    const s=u.flameSeeds[i],cycle=(time*s.speed+s.phase)%1;
-    const flickAmp=reducedMotion?.45:1,flick=.84+(Math.sin(time*s.flick+s.phase*17)*.18+Math.sin(time*(s.flick*2.1)+s.phase*29)*.08)*flickAmp;
-    const lx=s.x+Math.sin(time*3.1+s.sway+cycle*4)*.14*cycle,lz=s.z+Math.cos(time*2.7+s.sway)*.08*cycle;
+   u.flames.count=fireCounts.flames;
+   for(let i=0;i<fireCounts.flames;i++){
+    const s=u.flameSeeds[i],cycle=reducedMotion?s.phase:(time*s.speed+s.phase)%1;
+    const flick=flameFlicker(time,s,reducedMotion);
+    const lx=s.x+(reducedMotion?0:Math.sin(time*3.1+s.sway+cycle*4)*.14*cycle),lz=s.z+(reducedMotion?0:Math.cos(time*2.7+s.sway)*.08*cycle);
     const yaw=Math.atan2(camX-(f.x+lx*grow),camZ-(f.z+lz*grow));
-    euler.set(0,yaw,Math.sin(time*6+s.sway)*.10);quat.setFromEuler(euler);
+    euler.set(0,yaw,reducedMotion?0:Math.sin(time*6+s.sway)*.10);quat.setFromEuler(euler);
     pos.set(lx,cycle*.5,lz);
     scl.set(s.w*(1-cycle*.35),s.h*flick*fade*(1-cycle*.42),1);
     matrix.compose(pos,quat,scl);u.flames.setMatrixAt(i,matrix);
    }
    u.flames.instanceMatrix.needsUpdate=true;u.flames.visible=fade>.02;
    const ep=u.embers.geometry.attributes.position;
-   for(let i=0;i<EMBERS;i++){
-    const s=u.emberSeeds[i],cycle=(time*s.speed+s.phase)%1;
-    ep.setXYZ(i,s.x+Math.sin(time*2+s.drift+cycle*5)*.35*cycle,.25+cycle*2.7,s.z+Math.cos(time*1.7+s.drift)*.3*cycle);
+   u.embers.geometry.setDrawRange(0,fireCounts.embers);
+   for(let i=0;i<fireCounts.embers;i++){
+    const s=u.emberSeeds[i],cycle=reducedMotion?s.phase:(time*s.speed+s.phase)%1;
+    ep.setXYZ(i,s.x+(reducedMotion?0:Math.sin(time*2+s.drift+cycle*5)*.35*cycle),.25+cycle*2.7,s.z+(reducedMotion?0:Math.cos(time*1.7+s.drift)*.3*cycle));
    }
    ep.needsUpdate=true;u.embers.visible=fade>.05;
-   for(let i=0;i<SMOKE;i++){
-    const s=u.smokeSeeds[i],cycle=(time*s.speed+s.phase)%1;
+   u.smoke.count=fireCounts.smoke;
+   for(let i=0;i<fireCounts.smoke;i++){
+    const s=u.smokeSeeds[i],cycle=reducedMotion?s.phase:(time*s.speed+s.phase)%1;
     const lx=s.x+cycle*1.1,lz=s.z-cycle*.5,yaw=Math.atan2(camX-(f.x+lx*grow),camZ-(f.z+lz*grow));
     euler.set(0,yaw,0);quat.setFromEuler(euler);
     pos.set(lx,1.35+cycle*2.6,lz);const w=1.1+cycle*2.3;scl.set(w,w*1.15,1);
@@ -126,7 +130,7 @@ export function buildObjectiveView({THREE,scene,box,cylinder,ring,materials}){
    }
    u.smoke.instanceMatrix.needsUpdate=true;u.smoke.visible=fade>.12;
    u.glow.material.opacity=.20*fade;u.glow.visible=fade>.02;
-   u.light.intensity=18*fade*(0.85+Math.sin(time*13+f.id)*.15);
+   u.light.intensity=fireCounts.light*fade*(reducedMotion?.92:0.85+Math.sin(time*13+f.id)*.15);
   }
  }};
 }
