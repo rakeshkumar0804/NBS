@@ -1,4 +1,4 @@
-import {batchMeshSiblings} from './render-budget.js?v=42.6';
+import {batchMeshSiblings} from './render-budget.js?v=42.7';
 // Detailed weapon models share sight and reload anchors with the simulation view.
 export function buildWeaponModels({THREE,camera,muzzleMat,displayOnly=false}){
  const models=new Map(),geometries=new Map();
@@ -111,6 +111,23 @@ export function buildWeaponModels({THREE,camera,muzzleMat,displayOnly=false}){
   const moving=new Set([bolt,supportArm,reloadArm,heldShell]);
   const parents=[];root.traverse(o=>{if(o.children.length)parents.push(o);});
   for(const parent of parents.reverse())batchMeshSiblings(THREE,parent,moving);
+ }
+ // Knife (Part 4): blade, guard, grip and the hand that holds it.
+ {
+  const root=new THREE.Group();root.name='weapon-knife';root.scale.setScalar(.9);root.visible=false;camera.add(root);
+  profile([[.02,.035],[-.30,.028],[-.44,.002],[-.32,-.030],[.02,-.032]],.014,edge,root,0,0,-.06);
+  part(root,0,.012,-.20,.016,.008,.30,steel,.002);
+  part(root,0,0,-.045,.10,.028,.03,black,.004);
+  const grip=part(root,0,-.01,.045,.052,.075,.17,rubber,.012);grip.rotation.x=.12;
+  for(let j=0;j<4;j++)part(root,0,-.01,-.005+j*.035,.056,.08,.008,black,.002);
+  part(root,0,-.01,.14,.058,.08,.025,steel,.004);
+  if(!displayOnly){hand(root,.01,-.03,.05,-.2);arm(root,[.05,-.08,.12],[.14,-.34,.44],.046,sleeve);}
+  const magazine=new THREE.Group();root.add(magazine);
+  const muzzle=new THREE.Group();muzzle.position.set(0,0,-.5);root.add(muzzle);muzzle.visible=false;
+  const flash=mesh(new THREE.ConeGeometry(.02,.05,6),muzzleMat,muzzle,0,0,-.03);flash.rotation.x=-Math.PI/2;flash.visible=false;
+  const eject=new THREE.Group();root.add(eject);
+  models.set('knife',{root,magazine,muzzle,flash,light:sharedLight,handguard:null,bolt:null,eject,
+   setExtended(){},animateBolt(){},animateReload(){}});
  }
  return models;
 }

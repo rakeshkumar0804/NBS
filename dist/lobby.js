@@ -1,8 +1,8 @@
-import {createArmoryPreview} from './armory-preview.js?v=42.6';
-import {mapDestination,trainingDestination,STORY_MAPS} from './lobby-navigation.js?v=42.6';
-import {MAPS,DUEL_MAP,progressStorageKey} from './map-catalog.js?v=42.6';
-import {STORY_CHAPTERS,STORY_ORDER,storyChapterAccess,cleanStorySave} from './story.js?v=42.6';
-import {loadProfile,profileSummary} from './progression.js?v=42.6';
+import {createArmoryPreview} from './armory-preview.js?v=42.7';
+import {mapDestination,trainingDestination,STORY_MAPS} from './lobby-navigation.js?v=42.7';
+import {MAPS,DUEL_MAP,progressStorageKey} from './map-catalog.js?v=42.7';
+import {STORY_CHAPTERS,STORY_ORDER,storyChapterAccess,cleanStorySave} from './story.js?v=42.7';
+import {loadProfile,profileSummary} from './progression.js?v=42.7';
 const $=id=>document.getElementById(id);
 // Banner line follows the selected mode so it never describes story flow
 // while Endless/Missions is selected.
@@ -93,7 +93,7 @@ export function createLobbyUI({map,settings,getRunMode,getStartHere,sound,onWeap
   const runMode=getRunMode(),headerMap=runMode==='duel'?DUEL_MAP:selectedMap();
   const titles={armory:'Weapon details',training:'Training',deployment:map.training?'Target range':map.combatTraining?'Combat academy':runMode==='duel'?'Duel briefing':runMode==='story'?'Black Signal':runMode==='frontline'?'Endless: rules & records':'Mission briefing'};
   $('lobby-drawer-title').textContent=titles[which];$('lobby-drawer-eyebrow').textContent='NBS / '+(map.training||map.combatTraining?map.name:headerMap.name).toUpperCase();
-  $('lobby-drawer-summary').textContent=which==='armory'?'Choose your weapon in the lobby. Switch with 1–6 in a match.':which==='training'?'Choose a dedicated aim range, live-fire arena or free-roam route.':'Your progress is saved on this browser.';
+  $('lobby-drawer-summary').textContent=which==='armory'?'Choose your weapon in the lobby. Switch with 1–7 in a match (7 is the knife).':which==='training'?'Choose a dedicated aim range, live-fire arena or free-roam route.':'Your progress is saved on this browser.';
   $('lobby-armory').setAttribute('aria-expanded',String(which==='armory'));$('lobby-training').setAttribute('aria-expanded',String(which==='training'));
   $('lobby-drawer-close').focus();$('lobby-drawer').querySelector('.drawer-scroll').scrollTop=0;
   if(which==='armory'){preview??=createArmoryPreview($('lobby-weapon-canvas'));preview.show(settings.weapon,settings.extendedMags);}

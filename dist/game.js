@@ -1,63 +1,63 @@
-import {buildAfterActionReport,renderAfterActionReport} from './after-action.js?v=42.6';
-import {ShoulderCamera,thirdPersonLookTarget,thirdPersonClearanceSafe,cameraTerrainY} from './perspective.js?v=42.6';
-import {buildPlayerView} from './player-view.js?v=42.6';
-import {drawMapCard,drawMapBanner} from './map-preview.js?v=42.6';
-import {createLobbyUI} from './lobby.js?v=42.6';
-import {playDestination,STORY_MAPS} from './lobby-navigation.js?v=42.6';
-import {createTouchControls,isTouchDevice} from './touch.js?v=42.6';
-import {watchRefit} from './refit.js?v=42.6';
-import {installHomeScreenHint} from './home-screen-hint.js?v=42.6';
-import {createStoryUI} from './story-ui.js?v=42.6';
-import {STORY_CHAPTERS,STORY_ORDER,storyChapterAccess} from './story.js?v=42.6';
-import {createOpening} from './opening.js?v=42.6';
-import {createFrontlineUI} from './frontline-ui.js?v=42.6';
-import {createDuelUI,buildCharacterCards,syncCharacterCards} from './duel-ui.js?v=42.6';
-import {chooseDuelPrimary,chooseDuelCharacter,useAbility,CHARACTERS} from './engine.js?v=42.6';
-import {finishFrontline} from './frontline.js?v=42.6';
-import {CITADEL} from './world-citadel.js?v=42.6';
-import {SUBSTATION} from './world-substation.js?v=42.6';
-import {startTraining,refillTraining,nearbyTrainingStation} from './training.js?v=42.6';
-import {buildTrainingTargets} from './training-view.js?v=42.6';
-import {createCombatTrainingUI} from './combat-training-ui.js?v=42.6';
-import {finishCombatTraining,refillCombatTraining,nearCombatExit} from './combat-training.js?v=42.6';
-import {createTrainingUI} from './training-ui.js?v=42.6';
-import {AdaptiveResolution,ShadowBudget,renderProfile,buildLocalLighting} from './render-budget.js?v=42.6';
-import {FrameMeter} from './frame-meter.js?v=42.6';
-import {buildAgentModels} from './agents-view.js?v=42.6';
-import {enemyProfile} from './enemy-profiles.js?v=42.6';
-import {buildExplosionView} from './explosion-view.js?v=42.6';
-import {guardedFlash,flashScale} from './flash-guard.js?v=42.6';
-import {FIRST_CONTACT_HINT_KEY,firstContactMessage,shouldShowFirstContact} from './onboarding.js?v=42.6';
-import {buildSmokeView} from './smoke-view.js?v=42.6';
-import {smokeVolume,smokeExposure,smokeObscures} from './smoke.js?v=42.6';
-import {buildObjectiveView} from './objective-view.js?v=42.6';
-import {buildThrowArcView} from './throw-arc-view.js?v=42.6';
-import {simulateThrow} from './throwables.js?v=42.6';
-import {updateObjectiveUI,drawObjectiveMap} from './objective-ui.js?v=42.6';
-import {GRID_SECTORS,sectorDark,FLOOR_ZONES} from './live-grid.js?v=42.6';
-import { SPAWNS } from './world.js?v=42.6';
+import {buildAfterActionReport,renderAfterActionReport} from './after-action.js?v=42.7';
+import {ShoulderCamera,thirdPersonLookTarget,thirdPersonClearanceSafe,cameraTerrainY} from './perspective.js?v=42.7';
+import {buildPlayerView} from './player-view.js?v=42.7';
+import {drawMapCard,drawMapBanner} from './map-preview.js?v=42.7';
+import {createLobbyUI} from './lobby.js?v=42.7';
+import {playDestination,STORY_MAPS} from './lobby-navigation.js?v=42.7';
+import {createTouchControls,isTouchDevice} from './touch.js?v=42.7';
+import {watchRefit} from './refit.js?v=42.7';
+import {installHomeScreenHint} from './home-screen-hint.js?v=42.7';
+import {createStoryUI} from './story-ui.js?v=42.7';
+import {STORY_CHAPTERS,STORY_ORDER,storyChapterAccess} from './story.js?v=42.7';
+import {createOpening} from './opening.js?v=42.7';
+import {createFrontlineUI} from './frontline-ui.js?v=42.7';
+import {createDuelUI,buildCharacterCards,syncCharacterCards} from './duel-ui.js?v=42.7';
+import {chooseDuelPrimary,chooseDuelCharacter,useAbility,CHARACTERS} from './engine.js?v=42.7';
+import {finishFrontline} from './frontline.js?v=42.7';
+import {CITADEL} from './world-citadel.js?v=42.7';
+import {SUBSTATION} from './world-substation.js?v=42.7';
+import {startTraining,refillTraining,nearbyTrainingStation} from './training.js?v=42.7';
+import {buildTrainingTargets} from './training-view.js?v=42.7';
+import {createCombatTrainingUI} from './combat-training-ui.js?v=42.7';
+import {finishCombatTraining,refillCombatTraining,nearCombatExit} from './combat-training.js?v=42.7';
+import {createTrainingUI} from './training-ui.js?v=42.7';
+import {AdaptiveResolution,ShadowBudget,renderProfile,buildLocalLighting} from './render-budget.js?v=42.7';
+import {FrameMeter} from './frame-meter.js?v=42.7';
+import {buildAgentModels} from './agents-view.js?v=42.7';
+import {enemyProfile} from './enemy-profiles.js?v=42.7';
+import {buildExplosionView} from './explosion-view.js?v=42.7';
+import {guardedFlash,flashScale} from './flash-guard.js?v=42.7';
+import {FIRST_CONTACT_HINT_KEY,firstContactMessage,shouldShowFirstContact} from './onboarding.js?v=42.7';
+import {buildSmokeView} from './smoke-view.js?v=42.7';
+import {smokeVolume,smokeExposure,smokeObscures} from './smoke.js?v=42.7';
+import {buildObjectiveView} from './objective-view.js?v=42.7';
+import {buildThrowArcView} from './throw-arc-view.js?v=42.7';
+import {simulateThrow} from './throwables.js?v=42.7';
+import {updateObjectiveUI,drawObjectiveMap} from './objective-ui.js?v=42.7';
+import {GRID_SECTORS,sectorDark,FLOOR_ZONES} from './live-grid.js?v=42.7';
+import { SPAWNS } from './world.js?v=42.7';
 import * as THREE from './vendor/three.module.js';
-import { RULES, ARENA, COVER, ZONES, PLATFORMS, RAMPS, floorHeight, zoneAt, MISSIONS, WEAPONS, weaponById, currentWeapon, currentMission, advanceMission, switchWeapon, createGame, step, shoot, reload, dash, heal, throwSmoke, throwFrag, throwMolotov, throwLaunch, worldImpact, resupply, nearbySupply, nearbyObjective, nearbyBreaker, objectiveGoal, traceShot, worldDistance, direction, eye, lineOfSight } from './engine.js?v=42.6';
-import { buildLevel,buildDistrict } from './level.js?v=42.6';
-import {buildExpedition} from './expedition-view.js?v=42.6';
-import {buildCitadel} from './citadel-view.js?v=42.6';
-import {buildSubstation} from './substation-view.js?v=42.6';
-import {buildBallistics} from './ballistics-view.js?v=42.6';
-import { CombatAudio,acousticSpace } from './audio.js?v=42.6';
-import {gaitFor,surfaceFor,audibleStep,bearingFor} from './footsteps.js?v=42.6';
-import { cleanProgress, unlockedMission, recordMission, DIFFICULTIES, configuredWeapon } from './operations.js?v=42.6';
-import { buildWeaponModels } from './weapons-view.js?v=42.6';
-import { MovementInput, keyCode, DEFAULT_BINDS, BIND_LABELS, formatBind, cleanBinds, isBindableCode, adsFovForWeapon, lookSensitivityFactor } from './input.js?v=42.6';
-import {MAP,ROOFS} from './world.js?v=42.6';
-import {handlingFor} from './combat-feel.js?v=42.6';
-import {rockOutline} from './rock-shape.js?v=42.6';
-import {MAPS,DUEL_MAP,progressStorageKey} from './map-catalog.js?v=42.6';
-import {DUEL_WORLD} from './world-duel.js?v=42.6';
-import * as districtLayout from './world-district.js?v=42.6';
-import {HARBOR,QUARRY} from './world-expeditions.js?v=42.6';
-import {loadProfile,saveProfile,award as awardXp,recordCharacterResult,characterRecordLine} from './progression.js?v=42.6';
-import {deathCauseLabel,characterLine} from './characters.js?v=42.6';
-import {AIM_ASSIST,angleDelta,targetAngles,lookSlowdown,applyMagnetism} from './aim-assist.js?v=42.6';
+import { RULES, ARENA, COVER, ZONES, PLATFORMS, RAMPS, floorHeight, zoneAt, MISSIONS, WEAPONS, weaponById, currentWeapon, currentMission, advanceMission, switchWeapon, createGame, step, shoot, quickMelee, reload, dash, heal, throwSmoke, throwFrag, throwMolotov, throwLaunch, worldImpact, resupply, nearbySupply, nearbyObjective, nearbyBreaker, objectiveGoal, traceShot, worldDistance, direction, eye, lineOfSight } from './engine.js?v=42.7';
+import { buildLevel,buildDistrict } from './level.js?v=42.7';
+import {buildExpedition} from './expedition-view.js?v=42.7';
+import {buildCitadel} from './citadel-view.js?v=42.7';
+import {buildSubstation} from './substation-view.js?v=42.7';
+import {buildBallistics} from './ballistics-view.js?v=42.7';
+import { CombatAudio,acousticSpace } from './audio.js?v=42.7';
+import {gaitFor,surfaceFor,audibleStep,bearingFor} from './footsteps.js?v=42.7';
+import { cleanProgress, unlockedMission, recordMission, DIFFICULTIES, configuredWeapon } from './operations.js?v=42.7';
+import { buildWeaponModels } from './weapons-view.js?v=42.7';
+import { MovementInput, keyCode, DEFAULT_BINDS, BIND_LABELS, formatBind, cleanBinds, isBindableCode, adsFovForWeapon, lookSensitivityFactor } from './input.js?v=42.7';
+import {MAP,ROOFS} from './world.js?v=42.7';
+import {handlingFor} from './combat-feel.js?v=42.7';
+import {rockOutline} from './rock-shape.js?v=42.7';
+import {MAPS,DUEL_MAP,progressStorageKey} from './map-catalog.js?v=42.7';
+import {DUEL_WORLD} from './world-duel.js?v=42.7';
+import * as districtLayout from './world-district.js?v=42.7';
+import {HARBOR,QUARRY} from './world-expeditions.js?v=42.7';
+import {loadProfile,saveProfile,award as awardXp,recordCharacterResult,characterRecordLine} from './progression.js?v=42.7';
+import {deathCauseLabel,characterLine} from './characters.js?v=42.7';
+import {AIM_ASSIST,angleDelta,targetAngles,lookSlowdown,applyMagnetism} from './aim-assist.js?v=42.7';
 const $=id=>document.getElementById(id),canvas=$('world');
 document.body.classList.toggle('training-world',MAP.training===true);
 document.body.classList.toggle('combat-training-world',MAP.combatTraining===true);
@@ -127,7 +127,7 @@ const combatUI=createCombatTrainingUI({map:MAP,getGame:()=>game,getMode:()=>mode
 const frontlineUI=createFrontlineUI({map:MAP,getGame:()=>game,getMode:()=>mode,onOpen:openFrontline,onResume:resume,onBank:()=>{finishFrontline(game);consumeEvents();updateHud();},onRestart:()=>start(),onTitle:title,onModeChange:renderMenu});
 const duelUI=createDuelUI({getGame:()=>game,getMode:()=>mode,onChooseCharacter:id=>{if(chooseDuelCharacter(game,id)){settings.duelCharacter=id;saveSettings();duelUI.show('kit');document.querySelector(`#duel-characters [data-character="${id}"]`)?.focus();}},onChoose:id=>{settings.weapon=id;saveSettings();if(chooseDuelPrimary(game,id)){clearEffects();mode='play';hidePanels();clearInput();equipView(game.player.weapon);sound.start();lock();consumeEvents();updateHud();checkOrientation();}},onResume:()=>resume(),onRematch:()=>start(),onTitle:title});
 const lobbyCharacters=$('lobby-characters');
-const tryHref=id=>`?map=training&return=${MAP.training||MAP.combatTraining||MAP.duel?'district':MAP.id}&char=${id}&play=1&v=42.6`;
+const tryHref=id=>`?map=training&return=${MAP.training||MAP.combatTraining||MAP.duel?'district':MAP.id}&char=${id}&play=1&v=42.7`;
 const recordFor=id=>{const r=profile.characterStats?.[id];return r?.matches?`${r.wins}W / ${r.matches-r.wins}L`:null;};
 if(lobbyCharacters)buildCharacterCards(lobbyCharacters,{compact:true,tryHref,recordFor,onPick:id=>{settings.duelCharacter=id;saveSettings();renderMenu();document.querySelector(`#lobby-characters [data-character="${id}"]`)?.focus();}});
 const storyUI=createStoryUI({map:MAP,getGame:()=>game,getMode:()=>mode,getDifficulty:()=>settings.difficulty,onStart:()=>start(),onResume:resume,onTitle:title,onOpen:openStory,onFrontline:()=>{frontlineUI.choose('frontline');title();},sound});
@@ -410,7 +410,7 @@ function renderMenu(){
  $('loadout-options').innerHTML=WEAPONS.map(w=>`<button class="loadout-option ${w.id===weapon.id?'selected':''}" data-weapon="${w.id}" aria-pressed="${w.id===weapon.id}" aria-label="${w.name} ${w.type}"><b>${w.name}</b><small>${w.mode} / ${configuredWeapon(w.id,settings.extendedMags).magazine}</small></button>`).join('');
  for(const button of $('loadout-options').querySelectorAll('button'))button.onclick=()=>{settings.weapon=button.dataset.weapon;saveSettings();renderMenu();};
  rangeUI.menu();combatUI.menu(settings.difficulty);frontlineUI.menu(settings.difficulty);storyUI.menu(frontlineUI.options().runMode);lobby.render(weapon);
- if(lobbyCharacters){syncCharacterCards(lobbyCharacters,settings.duelCharacter);const art=$('lobby-character-art');if(art&&art.dataset.character!==settings.duelCharacter){art.dataset.character=settings.duelCharacter;art.src=`./characters/${settings.duelCharacter}.svg?v=42.6`;art.alt=CHARACTERS[settings.duelCharacter].name+' character artwork';}$('lobby-character-title').textContent=CHARACTERS[settings.duelCharacter].name;$('lobby-character-role').textContent=CHARACTERS[settings.duelCharacter].tag||'';const c=CHARACTERS[settings.duelCharacter];const runMode=frontlineUI.options().runMode;const applies=runMode==='frontline'||runMode==='duel';$('lobby-character-detail').textContent=settings.classicMode?'Classic mode is on: Live Grid and abilities are off. Turn it off in Settings to pick a character.':`${c.name} · ${characterLine(c.id)}.${applies?' Locked when the run starts.':' Your character shows in every mode; the ability works in Duel and Endless/Daily/Wave.'} Some enemies carry characters too, at most two at a time. On phone the ability button takes the dash slot. Your record: ${characterRecordLine(profile)}.`;}
+ if(lobbyCharacters){syncCharacterCards(lobbyCharacters,settings.duelCharacter);const art=$('lobby-character-art');if(art&&art.dataset.character!==settings.duelCharacter){art.dataset.character=settings.duelCharacter;art.src=`./characters/${settings.duelCharacter}.svg?v=42.7`;art.alt=CHARACTERS[settings.duelCharacter].name+' character artwork';}$('lobby-character-title').textContent=CHARACTERS[settings.duelCharacter].name;$('lobby-character-role').textContent=CHARACTERS[settings.duelCharacter].tag||'';const c=CHARACTERS[settings.duelCharacter];const runMode=frontlineUI.options().runMode;const applies=runMode==='frontline'||runMode==='duel';$('lobby-character-detail').textContent=settings.classicMode?'Classic mode is on: Live Grid and abilities are off. Turn it off in Settings to pick a character.':`${c.name} · ${characterLine(c.id)}.${applies?' Locked when the run starts.':' Your character shows in every mode; the ability works in Duel and Endless/Daily/Wave.'} Some enemies carry characters too, at most two at a time. On phone the ability button takes the dash slot. Your record: ${characterRecordLine(profile)}.`;}
  if(focusWeapon)$('loadout-options').querySelector('[data-weapon="'+focusWeapon+'"]')?.focus();
  if(focusMission)$('mission-list').querySelector('[data-mission="'+focusMission+'"]')?.focus();
 }
@@ -498,7 +498,10 @@ function consumeEvents(){
   if(e.type==='combatRespawn'){hintsShownAt=time;$('hud').classList.remove('hints-faded');clearInput();shadowBudget.invalidate();sound.sound('heal');say('BACK IN · FULL SUPPLIES · 3s SPAWN PROTECTION',3);}
   if(e.type==='combatComplete'){sound.sound('round');openCombat();}
   if(e.type==='trainingComplete'){rangeUI.completed(e.result);sound.sound('round');openRange();}
-  if(e.type==='weapon'){equipView(e.weapon);sound.sound('weapon');say(`${weaponById(e.weapon).name} · ${weaponById(e.weapon).type}`,1.2);}
+  if(e.type==='weapon'){equipView(e.weapon);sound.sound('weapon');say(e.weapon==='knife'?'KNIFE · MELEE · +13% SPEED':`${weaponById(e.weapon).name} · ${weaponById(e.weapon).type}`,1.2);}
+  if(e.type==='knifeSwing')sound.sound('knifeSwing',e.by==='ai'?audioPosition(e):undefined);
+  if(e.type==='knifeRaise'){sound.sound('knifeRaise',audioPosition(e));say('KNIFE RAISED · MOVE',1);}
+  if(e.type==='knifeHit'){sound.sound('knifeHit',e.by==='ai'?audioPosition(e):undefined);if(e.by==='you'&&e.backstab)say('BACKSTAB · 150',1.4);}
   if(e.type==='hit')burst(e,e.head?'#f6d99a':'#ffb17c',hits.length>1?2:7);
   if(e.type==='kill'){killUntil=time+1.5;$('kill-confirm').querySelector('b').textContent=game.duel?'DUELIST DOWN':e.role==='juggernaut'?'JUGGERNAUT ELIMINATED':e.head?'HEADSHOT':'HOSTILE DOWN';$('kill-confirm').querySelector('span').textContent=`+${e.score}`;addKillFeed(e);sound.sound('kill');if(!game.practice&&!game.duel&&!game.combat&&!MAP.training){pendingKills.count++;if(e.head)pendingKills.headshots++;if(pendingKills.count>=25)flushKillXp();}}
   if(e.type==='enemyShot'){sound.sound('enemy',{...audioPosition(e.origin),weapon:e.weapon});tracer(e.origin,e.point,true);const b=bots.get(e.id);if(b){b.fireUntil=time+(e.dark?.22:.065);if(e.dark)b.darkFlashUntil=time+.22;}if(e.impact){ballistics.impact(e.impact,true);burst(e.point,e.impact.material==='metal'?'#ffd39a':'#a59c88',3);}}
@@ -590,13 +593,13 @@ function updateHud(){
  $('smoke-status').textContent=activeSmoke?`${activeSmoke.life<1.6?'FADING':'COVER'} · ${Math.ceil(activeSmoke.life)}s`:'SMOKE';$('smoke-status').classList.toggle('active',!!activeSmoke);
  $('round').innerHTML=game.practice?'∞':`${String(game.missionIndex+1).padStart(2,'0')} <small>/ ${String(MISSIONS.length).padStart(2,'0')}</small>`;$('remaining').textContent=game.practice?'FREE':`${game.missionKills} / ${m.target}`;$('target-label').textContent=game.practice?'TRAINING':'KILL TARGET';$('objective').textContent=game.practice?'Explore / test your weapons':m.name;
  $('objective-fill').style.width=(game.practice?0:Math.min(1,(game.missionKills/m.target+game.objectives.index/m.tasks.length+Number(game.objectives.extracted))/3)*100)+'%';$('enemy-pressure').textContent=game.practice?MAP.name.toUpperCase()+' · ALL SIX WEAPONS':game.phase==='ready'?'MOVE OUT TO BEGIN':['missionComplete','won'].includes(game.phase)?'EXTRACTION CONFIRMED':`${remaining} ACTIVE · ${game.objectives.index}/${m.tasks.length} OBJECTIVES · ${game.objectives.stage==='extract'?'EXTRACT NOW':'THREAT '+m.threat+'/5'}`;
- $('weapon-name').textContent=w.name;$('weapon-mode').textContent=p.switching>0?'DRAWING':w.mode+(w.extended?' · EXT':'');for(const button of $('weapon-slots').children){button.hidden=inDuel&&button.dataset.weapon!==game.duel.primary&&button.dataset.weapon!=='sidearm';button.classList.toggle('selected',button.dataset.weapon===w.id);button.setAttribute('aria-pressed',button.dataset.weapon===w.id);}
+ $('weapon-name').textContent=w.name;$('weapon-mode').textContent=p.switching>0?'DRAWING':w.mode+(w.extended?' · EXT':'');for(const button of $('weapon-slots').children){button.hidden=inDuel&&button.dataset.weapon!==game.duel.primary&&button.dataset.weapon!=='sidearm'&&button.dataset.weapon!=='knife';button.classList.toggle('selected',button.dataset.weapon===w.id);button.setAttribute('aria-pressed',button.dataset.weapon===w.id);}
  const recovering=p.hp>0&&p.hp<RULES.regenCap&&!p.healing&&p.damageAgo>=RULES.regenDelay;
  $('recovery-state').textContent=game.duel?'NO REGEN · NO MEDKITS':p.healing?'MEDKIT IN PROGRESS':p.hp<=0?'DOWN':p.hp<RULES.regenCap?(recovering?'RECOVERING TO 70':`RECOVERY IN ${Math.max(0,Math.ceil(RULES.regenDelay-p.damageAgo))}s · FIND COVER`):p.hp<(p.maxHp||100)?'H · MEDKIT TO FULL':'HEALTH READY';
  $('recovery-state').classList.toggle('recovering',recovering);
  $('health').textContent=Math.ceil(p.hp);const healthMax=document.querySelector('.health-max');if(healthMax)healthMax.textContent=`/ ${p.maxHp||100}`;$('health-fill').style.width=(p.hp/(p.maxHp||100)*100)+'%';document.body.classList.toggle('low-health',p.hp<=30);
- $('ammo').textContent=String(p.ammo).padStart(2,'0');$('reserve').textContent=`/ ${p.reserve}`;$('ammo-state').textContent=p.reload>0?w.shellTime?'LOADING SHELLS · FIRE TO STOP':'RELOADING…':p.sprintRecovery>0?'RAISING WEAPON':w.id==='shotgun'&&p.fire>0?`PUMP · ${p.fire.toFixed(1)}s`:p.ammo===0?'R · RELOAD':p.ammo<=Math.ceil(w.magazine*.2)?'LOW AMMO · R TO RELOAD':w.ammoLabel;
- $('ammo-panel')?.classList.toggle('low-ammo',p.ammo<=Math.ceil(w.magazine*.2));$('reload-fill').style.width=p.reload>0?`${(1-p.reload/p.reloadTotal)*100}%`:'0%';
+ $('ammo').textContent=w.id==='knife'?'∞':String(p.ammo).padStart(2,'0');$('reserve').textContent=w.id==='knife'?'':`/ ${p.reserve}`;$('ammo-state').textContent=w.id==='knife'?'MELEE · +13% SPEED · BACKSTAB 150':p.reload>0?w.shellTime?'LOADING SHELLS · FIRE TO STOP':'RELOADING…':p.sprintRecovery>0?'RAISING WEAPON':w.id==='shotgun'&&p.fire>0?`PUMP · ${p.fire.toFixed(1)}s`:p.ammo===0?'R · RELOAD':p.ammo<=Math.ceil(w.magazine*.2)?'LOW AMMO · R TO RELOAD':w.ammoLabel;
+ $('ammo-panel')?.classList.toggle('low-ammo',w.id!=='knife'&&p.ammo<=Math.ceil(w.magazine*.2));$('reload-fill').style.width=p.reload>0?`${(1-p.reload/p.reloadTotal)*100}%`:'0%';
  if(charAbility){const a=charAbility;
   $('ability-key').textContent=formatBind(bind('ability'));
   $('ability-name').textContent=`${duelChar.name} · ${duelChar.abilityName}`;
@@ -616,7 +619,7 @@ function updateHud(){
  const degrees=(((-p.yaw*180/Math.PI)%360)+360)%360;$('heading').textContent=`${String(Math.round(degrees)%360).padStart(3,'0')}°`;$('compass').textContent=['N','NE','E','SE','S','SW','W','NW'][Math.round(degrees/45)%8];drawRadar();rangeUI.update();combatUI.update();frontlineUI.update();storyUI.update();duelUI.update();
 }
 $('start').onclick=playFromLobby;$('practice').onclick=()=>start(true);$('lobby-explore-map').onclick=exploreFromLobby;$('foundry-tour').onclick=()=>start(true,0,'foundry');$('resume').onclick=resume;$('restart').onclick=()=>start(game.practice,game.missionIndex,game.practiceArea,game.difficulty);$('play-again').onclick=()=>start(false,game.missionIndex);$('quit').onclick=title;$('result-quit').onclick=title;$('mission-quit').onclick=title;$('next-mission').onclick=nextMission;
-$('weapon-slots').innerHTML=WEAPONS.map(w=>`<button data-weapon="${w.id}" aria-label="Equip ${w.name} ${w.type}"><kbd>${w.key}</kbd>${w.name}</button>`).join('');for(const button of $('weapon-slots').children)button.onclick=()=>{if(mode==='play'){switchWeapon(game,button.dataset.weapon);consumeEvents();canvas.focus();}};
+$('weapon-slots').innerHTML=[...WEAPONS,{id:'knife',name:'KNIFE',type:'MELEE',key:'7'}].map(w=>`<button data-weapon="${w.id}" aria-label="Equip ${w.name} ${w.type}"><kbd>${w.key}</kbd>${w.name}</button>`).join('');for(const button of $('weapon-slots').children)button.onclick=()=>{if(mode==='play'){switchWeapon(game,button.dataset.weapon);consumeEvents();canvas.focus();}};
 $('sound').onclick=()=>setAudio(!settings.sound);addEventListener('pointerdown',()=>sound.start(),{once:true});addEventListener('keydown',()=>sound.start(),{once:true});$('settings-button').onclick=settingsPanel;$('pause-settings').onclick=settingsPanel;$('close-settings').onclick=closeSettings;
 $('map-button').onclick=openMap;$('close-map').onclick=resume;
 $('controls-button').onclick=()=>{mode='help';showPanel('help-panel');$('help-panel').scrollTop=0;$('close-help').focus({preventScroll:true});};$('close-help').onclick=()=>{mode='menu';hidePanels();$('start').focus();};
@@ -709,7 +712,8 @@ const touch=createTouchControls({
  onMolotov:phase=>phase==='up'?releaseThrowAim('molotov'):beginThrowAim('molotov'),
  onDash:()=>{if(mode==='play'&&!endAt){dash(game,movement());consumeEvents();}},
  onAbility:()=>{if(mode==='play'&&!endAt){useAbility(game);consumeEvents();updateHud();}},
- onSwitchWeapon:()=>{if(mode==='play'&&!endAt){const allowed=game.duel?WEAPONS.filter(w=>w.id===game.duel.primary||w.id==='sidearm'):WEAPONS;const idx=allowed.findIndex(w=>w.id===game.player.weapon);switchWeapon(game,allowed[(idx+1)%allowed.length].id);consumeEvents();}},
+ onSwitchWeapon:()=>{if(mode==='play'&&!endAt){const allowed=[...(game.duel?WEAPONS.filter(w=>w.id===game.duel.primary||w.id==='sidearm'):WEAPONS),{id:'knife'}];const idx=allowed.findIndex(w=>w.id===game.player.weapon);switchWeapon(game,allowed[(idx+1)%allowed.length].id);consumeEvents();}},
+ onKnife:()=>{if(mode==='play'&&!endAt){quickMelee(game);consumeEvents();}},
  onPause:()=>{if(mode==='play')pause();},
  onInteractTap:()=>{if(mode!=='play'||endAt)return;if(nearCombatExit(game)){finishCombatTraining(game);consumeEvents();updateHud();return;}const station=nearbyTrainingStation(game);if(station)openRange(station.id);else if(!nearbyObjective(game)&&nearbyBreaker(game)?.dark!==false)resupply(game);consumeEvents();},
  onGyro:(dYaw,dPitch)=>{if(mode!=='play'||endAt)return;const zoomFactor=lookZoomFactor()*(assistActive()?lookSlowdown(assistAngle,aimHeld):1);game.player.yaw+=dYaw*2*settings.sensitivity*zoomFactor;game.player.pitch=THREE.MathUtils.clamp(game.player.pitch+dPitch*1.6*settings.sensitivity*zoomFactor,-1.35,1.35);},
@@ -718,7 +722,7 @@ const touch=createTouchControls({
 });
 const movement=()=>{const m=keys.movement();return{forward:Math.max(-1,Math.min(1,m.forward+touch.state.forward)),strafe:Math.max(-1,Math.min(1,m.strafe+touch.state.strafe))};};
 canvas.addEventListener('contextmenu',e=>e.preventDefault());
-canvas.addEventListener('mousedown',e=>{if(mode!=='play'||endAt)return;sound.start();if(document.pointerLockElement!==canvas){lookDragging=true;lock();}if(e.button===0){fireHeld=true;game.triggerHeld=true;if(game.player.weapon==='marksman'&&game.player.sprintRecovery>0)game.triggerQueued=true;shoot(game,{ads:aimHeld,moving:Math.hypot(game.player.vx,game.player.vz)>1});consumeEvents();}if(e.button===2)aimHeld=true;});
+canvas.addEventListener('mousedown',e=>{if(mode!=='play'||endAt)return;sound.start();if(document.pointerLockElement!==canvas){lookDragging=true;lock();}if(e.button===0){fireHeld=true;game.triggerHeld=true;if(game.player.weapon==='marksman'&&game.player.sprintRecovery>0)game.triggerQueued=true;shoot(game,{ads:aimHeld,moving:Math.hypot(game.player.vx,game.player.vz)>1});consumeEvents();}if(e.button===2)aimHeld=true;if(e.button===1){e.preventDefault();quickMelee(game);consumeEvents();}});
 addEventListener('mouseup',e=>{if(e.button===0){fireHeld=false;game.triggerHeld=false;}if(e.button===2)aimHeld=false;lookDragging=false;});
 addEventListener('wheel',e=>{if(mode!=='play'||endAt||!aimHeld)return;const weapon=game.player.weapon;if(weapon==='marksman'){e.preventDefault();stepScopeZoom(e.deltaY<0?1:-1);return;}if(!['rifle','smg','lmg'].includes(weapon))return;e.preventDefault();const levels=[1,1.5,2],i=levels.indexOf(reflexZoom),next=levels[Math.max(0,Math.min(levels.length-1,(i<0?0:i)+(e.deltaY<0?1:-1)))];if(next!==reflexZoom){reflexZoom=next;say(`REFLEX ${reflexZoom}×`,1.1);}} ,{passive:false});
 addEventListener('mousemove',e=>{if(mode!=='play')return;if(document.pointerLockElement===canvas||lookDragging){const zoomFactor=lookZoomFactor();const scale=.002*settings.sensitivity*zoomFactor;game.player.yaw-=e.movementX*scale;game.player.pitch=THREE.MathUtils.clamp(game.player.pitch-e.movementY*scale,-1.35,1.35);}});
@@ -742,7 +746,7 @@ window.addEventListener('keydown',e=>{
  if(code==='Escape'){if(mode==='map'||mode==='range'||mode==='combat'||mode==='frontline'||mode==='story'||(mode==='duel'&&game.duel?.state!=='kit'&&!game.duel?.result))resume();else if(mode==='play')pause();else if(mode==='pause')resume();else if(mode==='settings')closeSettings();else if(mode==='help')$('close-help').click();return;}
  if(mode!=='play'||endAt)return;
  e.preventDefault();e.stopPropagation();keys.down(e);
- if(e.repeat)return;if(code===bind('shoulder')&&settings.perspective==='tpp'){settings.shoulder*=-1;saveSettings();say(settings.shoulder<0?'LEFT SHOULDER':'RIGHT SHOULDER');}if(code===bind('perspective'))setPerspective(settings.perspective==='fpp'?'tpp':'fpp','KeyN');if(/^Digit[1-6]$/.test(code))switchWeapon(game,WEAPONS[Number(code.slice(-1))-1].id);if(code===bind('reload'))reload(game);if(code===bind('dash'))dash(game,movement());if(code===bind('heal'))heal(game);if(code===bind('smoke'))beginThrowAim('smoke');if(code===bind('frag'))beginThrowAim('frag');if(code===bind('molotov'))beginThrowAim('molotov');if(code===bind('ability')){if((game.duel?.character||game.char?.id)==='operator')say('OPERATOR HAS NO ABILITY · PICK ANOTHER CHARACTER IN THE LOBBY',2);else useAbility(game);}if(code==='KeyB'&&game.training)refillTraining(game);if(code==='KeyB'&&game.combat)refillCombatTraining(game);if(code===bind('interact')){if(nearCombatExit(game)){finishCombatTraining(game);consumeEvents();updateHud();return;}const station=nearbyTrainingStation(game);if(station)openRange(station.id);else if(!nearbyObjective(game)&&nearbyBreaker(game)?.dark!==false)resupply(game);}
+ if(e.repeat)return;if(code===bind('shoulder')&&settings.perspective==='tpp'){settings.shoulder*=-1;saveSettings();say(settings.shoulder<0?'LEFT SHOULDER':'RIGHT SHOULDER');}if(code===bind('perspective'))setPerspective(settings.perspective==='fpp'?'tpp':'fpp','KeyN');if(/^Digit[1-6]$/.test(code))switchWeapon(game,WEAPONS[Number(code.slice(-1))-1].id);if(code==='Digit7')switchWeapon(game,'knife');if(code===bind('melee'))quickMelee(game);if(code===bind('reload'))reload(game);if(code===bind('dash'))dash(game,movement());if(code===bind('heal'))heal(game);if(code===bind('smoke'))beginThrowAim('smoke');if(code===bind('frag'))beginThrowAim('frag');if(code===bind('molotov'))beginThrowAim('molotov');if(code===bind('ability')){if((game.duel?.character||game.char?.id)==='operator')say('OPERATOR HAS NO ABILITY · PICK ANOTHER CHARACTER IN THE LOBBY',2);else useAbility(game);}if(code==='KeyB'&&game.training)refillTraining(game);if(code==='KeyB'&&game.combat)refillCombatTraining(game);if(code===bind('interact')){if(nearCombatExit(game)){finishCombatTraining(game);consumeEvents();updateHud();return;}const station=nearbyTrainingStation(game);if(station)openRange(station.id);else if(!nearbyObjective(game)&&nearbyBreaker(game)?.dark!==false)resupply(game);}
  if((code===bind('peekLeft')||code===bind('peekRight'))&&settings.peekMode==='toggle'){const side=code===bind('peekLeft')?-1:1;peekToggle=peekToggle===side?0:side;}consumeEvents();
 },{capture:true});
 window.addEventListener('keyup',e=>{keys.up(e);const code=keyCode(e);if(code&&mode==='play'){for(const kind of['smoke','frag','molotov'])if(code===bind(kind))releaseThrowAim(kind);}if(mode==='play'&&code){e.preventDefault();e.stopPropagation();}},{capture:true});
@@ -819,6 +823,7 @@ function frame(){
   const pullTarget=thirdPersonActive?0:Math.max(0,Math.min(1,Math.max((1.05-clearance)/.75,(.72-sideClearance)/.5)));
   wallPull+=(pullTarget-wallPull)*(1-Math.exp(-dt*14));
   rifle.position.set(.28*(1-aimBlend)+sway-wallPull*.16,-.25+aimBlend*.055-bob*.4*weight-tilt*.12-p.switching*.7-sprintBlend*.12-wallPull*.10,-.70+aimBlend*.15+recoil+tilt*.09+wallPull*.38);rifle.rotation.set(.14*(1-aimBlend)+recoil*.4+tilt*.35+sprintBlend*.35+sway*.4+wallPull*.55,.16*(1-aimBlend)-tilt*.25+wallPull*.18,tilt*-.45+(settings.reducedMotion?0:Math.sin(time*7)*.004*moving)*(1-aimBlend));
+  const swingPhase=p.knifeSwing>0?1-p.knifeSwing/.28:-1;if(swingPhase>=0&&!thirdPersonActive&&!p.healing){const km=weaponModels.get('knife');if(w.id!=='knife'){rifle.visible=false;km.root.visible=true;}km.root.position.set(.34-swingPhase*.5,-.18+Math.sin(swingPhase*Math.PI)*.16,-.62);km.root.rotation.set(.2,-.5+swingPhase*1.1,-.9+swingPhase*1.7);}else if(w.id!=='knife')weaponModels.get('knife').root.visible=false;
   const model=weaponModels.get(w.id);model.animateBolt(p.fire>0?Math.max(0,1-(w.interval-p.fire)/.07):0);model.animateReload(p,w,reloadT);if(model.handguard){const cycle=w.interval-p.fire;model.handguard.position.z=w.id==='shotgun'&&!p.reload&&p.fire>0&&cycle>.10&&cycle<.42?Math.sin((cycle-.10)/.32*Math.PI)*.18:0;}recoil*=Math.exp(-dt*(20/Math.sqrt(weight)));
   if(moving>1.5&&p.grounded){footsteps+=dt;if(footsteps>(moving>6?.29:.42)){if(!((game.duel?.ability||game.char?.ability)?.silentLeft>0)){const gait=gaitFor({speed:moving,crouching:p.crouching,ads:aimHeld,dash:p.dash>0});sound.sound('step',{surface:surfaceFor(MAP.id,p.y),volume:{crouch:.12,slow:.4,walk:.7,sprint:1}[gait]??.7});}footsteps=0;}}
   ballistics.update(dt);

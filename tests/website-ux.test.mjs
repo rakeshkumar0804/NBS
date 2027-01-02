@@ -144,7 +144,7 @@ test('website: how-to-play accordion at controls location, collapsed with + togg
   assert.match(site, /crouch, peek and gyro aim/);assert.doesNotMatch(site,/crouch and peek are keyboard-only/);
   assert.match(site, /Open the game/);
   // all 12 verified keys, one presentation only (keycaps, no table)
-  for (const kbd of ['W','A','S','D','Mouse','Click','Right-click','Shift','R','C','Q','E','F','1–6','U','Esc']) {
+  for (const kbd of ['W','A','S','D','Mouse','Click','Right-click','Shift','R','C','Q','E','F','1–7','U','Esc']) {
     assert.ok(site.includes(`<kbd>${kbd}</kbd>`), `missing keycap ${kbd}`);
   }
   assert.doesNotMatch(site, /<table/);

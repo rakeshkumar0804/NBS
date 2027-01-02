@@ -842,7 +842,7 @@ footer{background:#04070b;padding:clamp(44px,6vw,64px) 0 0}
       <div class="honest reveal">
         <h3>The honest bit about touch</h3>
         <p>Basic touch controls exist, so you can try NBS on a phone or tablet.</p>
-        <p>Touch has a stick, drag-look, FIRE/AIM, RUN, JMP, RLD, WEAP, USE, HEAL, FRAG, SMK, MOL, DASH, PAUSE, <b>crouch, peek and gyro aim</b> — the full game is still designed around a mouse. For the real fight, play on a computer.</p>
+        <p>Touch has a stick, drag-look, FIRE/AIM, RUN, JMP, RLD, WEAP, KNIFE, USE, HEAL, FRAG, SMK, MOL, DASH, PAUSE, <b>crouch, peek and gyro aim</b> — the full game is still designed around a mouse. For the real fight, play on a computer.</p>
         <p>No download, no account, no payment. Open the link, click <b>Enter Lobby</b>, and you are in.</p>
         <a class="btn btn-orange" href="https://rakeshkumar0804.github.io/NBS/">Open the game →</a>
       </div>
@@ -857,7 +857,8 @@ footer{background:#04070b;padding:clamp(44px,6vw,64px) 0 0}
       <div class="key-row"><span class="key-caps"><kbd>C</kbd></span><span><b>Crouch</b> — smaller target behind cover</span></div>
       <div class="key-row"><span class="key-caps"><kbd>Q</kbd><kbd>E</kbd></span><span><b>Peek</b> left and right around cover</span></div>
       <div class="key-row"><span class="key-caps"><kbd>F</kbd></span><span><b>Interact</b> — objectives and resupply</span></div>
-      <div class="key-row"><span class="key-caps"><kbd>1–6</kbd></span><span><b>Switch weapon</b></span></div>
+      <div class="key-row"><span class="key-caps"><kbd>1–7</kbd></span><span><b>Switch weapon</b> — 7 is the knife, faster on your feet</span></div>
+      <div class="key-row"><span class="key-caps"><kbd>Y</kbd></span><span><b>Quick knife</b> — slash from any weapon, backstab for 150</span></div>
       <div class="key-row"><span class="key-caps"><kbd>U</kbd></span><span><b>Hide HUD</b> — for clean recordings</span></div>
       <div class="key-row"><span class="key-caps"><kbd>Esc</kbd></span><span><b>Pause</b></span></div>
     </div>
@@ -1541,7 +1542,7 @@ footer{background:#04070b;padding:clamp(44px,6vw,64px) 0 0}
   var started=false;
   function start(){
     if(started) return; started=true;
-    Promise.all([import('../vendor/three.module.js'), import('../weapons-view.js?v=42.6')]).then(function(mods){
+    Promise.all([import('../vendor/three.module.js'), import('../weapons-view.js?v=42.7')]).then(function(mods){
       var THREE=mods[0], build=mods[1].buildWeaponModels;
       var art=document.getElementById('weaponArt'); if(!art) return;
       var canvas=document.createElement('canvas');
@@ -1587,7 +1588,7 @@ footer{background:#04070b;padding:clamp(44px,6vw,64px) 0 0}
       art.innerHTML=''; art.appendChild(canvas);
       window.__nbsWeapon3D=function(id){ current=id; if(canvas.parentNode!==art){ art.innerHTML=''; art.appendChild(canvas); } draw(); };
       new ResizeObserver(draw).observe(art);
-      import('../refit.js?v=42.6').then(function(m){ m.watchRefit(draw); }).catch(function(){});
+      import('../refit.js?v=42.7').then(function(m){ m.watchRefit(draw); }).catch(function(){});
       draw();
     }).catch(function(){ /* keep the flat art fallback */ });
   }

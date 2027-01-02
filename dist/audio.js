@@ -1,5 +1,5 @@
-import {spatialMix} from './combat-feel.js?v=42.6';
-import {MusicDirector} from './music.js?v=42.6';
+import {spatialMix} from './combat-feel.js?v=42.7';
+import {MusicDirector} from './music.js?v=42.7';
 // A layered impulse: broadband crack, low body, mechanical action and short reflections.
 // Pure PCM generation keeps the weapon voice testable without an audio device.
 const shotProfiles={
@@ -172,6 +172,9 @@ export class CombatAudio {
    if(metal)this.oscillator(2350,t,.09,'sine',.09*v,bus,1400);else if(!grass)this.oscillator(sand?150:260,t,.06,'triangle',.08*v,bus,110);}
   if(name==='fragBeep'){const bus=this.spatialBus(position),urgent=(position.fuse??.5)<=.35;this.oscillator(urgent?2090:1560,t,.055,'sine',urgent?.17:.12,bus,urgent?2090:1560);}
   if(name==='smokeThrow'){this.noise(t,.06,.12,3000,b,'bandpass');this.noise(t+.12,.1,.07,750,b,'lowpass');}
+  if(name==='knifeSwing'){const bus=position&&Number.isFinite(position.distance)?this.spatialBus(position):b;this.noise(t,.14,.16,2600,bus,'bandpass');this.noise(t+.05,.10,.10,1500,bus,'bandpass');}
+  if(name==='knifeRaise'){const bus=this.spatialBus(position);this.noise(t,.10,.13,3200,bus,'bandpass');this.oscillator(1900,t,.08,'sine',.06,bus,1200);}
+  if(name==='knifeHit'){const bus=position&&Number.isFinite(position.distance)?this.spatialBus(position):b;this.markCombat();this.noise(t,.09,.24,700,bus,'lowpass');this.oscillator(120,t,.12,'sine',.22,bus,55);}
   if(name==='armor'){tone(1800,.08,.12,'sine',1000);this.noise(t,.04,.07,4200,b);}
   if(name==='enemy')this.gunshot(true,position,position?.weapon);
   if(name==='enemyStep'){this.director.duckForStep(t);const bus=this.spatialBus(position),sf=position.surface,metal=sf==='metal',grass=sf==='grass',sand=sf==='sand',weight=(position.heavy?1.2:1)*Math.max(.04,Math.min(1,position.volume??.5));this.noise(t,grass?.13:sand?.11:.085,(grass?.10:sand?.12:.18)*weight,grass?900:sand?1700:metal?1650:650,bus,metal||sand?'bandpass':'lowpass');this.oscillator(metal?180:grass?60:85,t,.085,'sine',(grass?.05:.12)*weight,bus,metal?110:42);}

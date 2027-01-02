@@ -1,26 +1,28 @@
-import {startStory,updateStory,finishStory,storyChapter,STORY_CHAPTERS} from './story.js?v=42.6';
-import {FRAG,fragDamage} from './frag.js?v=42.6';
-import {startFrontline,updateFrontline,recordFrontlineKill,finishFrontline,FRONTLINE_LIMITS} from './frontline.js?v=42.6';
-import {startTraining,updateTraining,trainingCanShoot,recordTrainingShot,trainingTargetDown,trainingBlast} from './training.js?v=42.6';
-import {startCombatTraining,updateCombatTraining,downCombatPlayer,recordCombatKill,COMBAT_LIMITS,combatCanFight} from './combat-training.js?v=42.6';
+import {startStory,updateStory,finishStory,storyChapter,STORY_CHAPTERS} from './story.js?v=42.7';
+import {FRAG,fragDamage} from './frag.js?v=42.7';
+import {startFrontline,updateFrontline,recordFrontlineKill,finishFrontline,FRONTLINE_LIMITS} from './frontline.js?v=42.7';
+import {startTraining,updateTraining,trainingCanShoot,recordTrainingShot,trainingTargetDown,trainingBlast} from './training.js?v=42.7';
+import {startCombatTraining,updateCombatTraining,downCombatPlayer,recordCombatKill,COMBAT_LIMITS,combatCanFight} from './combat-training.js?v=42.7';
 // Fixed-step combat simulation. Metres; yaw 0 faces north (-Z).
-import {MAP,ARENA,PLAYER_SPAWN,ZONES,zoneAt,COVER,PLATFORMS,RAMPS,ROOFS,SUPPLIES,BARRELS,SPAWNS,floorHeight} from './world.js?v=42.6';
+import {MAP,ARENA,PLAYER_SPAWN,ZONES,zoneAt,COVER,PLATFORMS,RAMPS,ROOFS,SUPPLIES,BARRELS,SPAWNS,floorHeight} from './world.js?v=42.7';
 export {ARENA,PLAYER_SPAWN,ZONES,zoneAt,COVER,PLATFORMS,RAMPS,ROOFS,SUPPLIES,BARRELS,SPAWNS,floorHeight};
-import { MISSIONS, WEAPONS, weaponById, configuredWeapon, missionAt, DIFFICULTIES } from './operations.js?v=42.6';
-import {recoilKick,handlingFor,settleWeapon,playerBulletDamage,stoppingTime} from './combat-feel.js?v=42.6';
-import {polygonPlanes,overlapsSolid,rayPrism} from './rock-shape.js?v=42.6';
-import {enemyProfile} from './enemy-profiles.js?v=42.6';
-import {DUEL,createDuel,duelSpawns,duelInZone,duelZoneStep,duelDeathWinner,duelCapWinner,duelApplyRound,duelWeaponProfile,duelSearchPoints,duelChooseCover,duelFlankRoute,duelCampStep,duelTactic,DUEL_KIT,duelUtilityDecision,duelBushBlocks} from './duel.js?v=42.6';
+import { MISSIONS, WEAPONS, weaponById, configuredWeapon, missionAt, DIFFICULTIES } from './operations.js?v=42.7';
+import {recoilKick,handlingFor,settleWeapon,playerBulletDamage,stoppingTime} from './combat-feel.js?v=42.7';
+import {polygonPlanes,overlapsSolid,rayPrism} from './rock-shape.js?v=42.7';
+import {enemyProfile} from './enemy-profiles.js?v=42.7';
+import {DUEL,createDuel,duelSpawns,duelInZone,duelZoneStep,duelDeathWinner,duelCapWinner,duelApplyRound,duelWeaponProfile,duelSearchPoints,duelChooseCover,duelFlankRoute,duelCampStep,duelTactic,DUEL_KIT,duelUtilityDecision,duelBushBlocks} from './duel.js?v=42.7';
 export {DUEL,duelWeaponProfile,MOLOTOV,CHARACTERS};
-import {CHARACTERS,cleanCharacter,randomCharacter,createAbilityState,tickAbility,tryUseAbility,pingReveal,isSilent,kitForCharacter,aiAbilityDecision,characterHp,characterSpeedScale,electricDamage,shieldActive,shieldHitDistance,damageShield,characterModeEligible,aiCharacterForSpawn,characterHpScale} from './characters.js?v=42.6';
-import {SMOKE,smokeObscures,smokeExposure} from './smoke.js?v=42.6';
-import {gaitFor,surfaceFor,aiHearingRadius,GAIT_RADIUS} from './footsteps.js?v=42.6';
-import {MOLOTOV,molotovDamage,molotovSmokeOut} from './molotov.js?v=42.6';
-import {THROW,stepThrow,warningAudible} from './throwables.js?v=42.6';
-import {PATROLS} from './world.js?v=42.6';
-import {rampPlane,coverVolumes} from './terrain.js?v=42.6';
-import {createObjectives,objectiveGoal,objectiveInRange,updateObjectives} from './objectives.js?v=42.6';
-import {LIVE_GRID,GRID_SECTORS,createLiveGrid,updateLiveGrid,breakerNear,tripSector,visionRange,muzzleReveal,aiBreakerDecision,createAiHold,stepAiHold,floorDamage,floorEscape,inFloorZone,voltRemoteTarget,voltRemoteTrigger} from './live-grid.js?v=42.6';
+import {CHARACTERS,cleanCharacter,randomCharacter,createAbilityState,tickAbility,tryUseAbility,pingReveal,isSilent,kitForCharacter,aiAbilityDecision,characterHp,characterSpeedScale,electricDamage,shieldActive,shieldHitDistance,damageShield,characterModeEligible,aiCharacterForSpawn,characterHpScale} from './characters.js?v=42.7';
+import {SMOKE,smokeObscures,smokeExposure} from './smoke.js?v=42.7';
+import {gaitFor,surfaceFor,aiHearingRadius,GAIT_RADIUS} from './footsteps.js?v=42.7';
+import {MOLOTOV,molotovDamage,molotovSmokeOut} from './molotov.js?v=42.7';
+import {THROW,stepThrow,warningAudible} from './throwables.js?v=42.7';
+import {KNIFE,isBackstab,knifeDamage,knifeInArc,knifeSpeedScale} from './knife.js?v=42.7';
+export {KNIFE};
+import {PATROLS} from './world.js?v=42.7';
+import {rampPlane,coverVolumes} from './terrain.js?v=42.7';
+import {createObjectives,objectiveGoal,objectiveInRange,updateObjectives} from './objectives.js?v=42.7';
+import {LIVE_GRID,GRID_SECTORS,createLiveGrid,updateLiveGrid,breakerNear,tripSector,visionRange,muzzleReveal,aiBreakerDecision,createAiHold,stepAiHold,floorDamage,floorEscape,inFloorZone,voltRemoteTarget,voltRemoteTrigger} from './live-grid.js?v=42.7';
 export {LIVE_GRID};
 export {objectiveGoal,objectiveInRange};
 export { MISSIONS, WEAPONS, weaponById, missionAt, DIFFICULTIES };
@@ -83,12 +85,12 @@ export function traceShot(g,origin,dir){const surface=worldImpact(origin,dir);le
  for(const b of g.barrels){if(b.hp<=0)continue;const d=rayBox(origin,dir,{x0:b.x-.4,x1:b.x+.4,z0:b.z-.4,z1:b.z+.4,y0:b.y,y1:b.y+1.15},distance);if(d<distance){distance=d;enemy=null;head=false;barrel=b;}}
  return{distance,enemy,head,barrel,shield,surface:enemy||barrel||shield?null:surface,point:{x:origin.x+dir.x*distance,y:origin.y+dir.y*distance,z:origin.z+dir.z*distance}};
 }
-export function currentWeapon(g){return configuredWeapon(g.player.weapon,g.player.extendedMags);}
+export function currentWeapon(g){return g.player.weapon==='knife'?KNIFE:configuredWeapon(g.player.weapon,g.player.extendedMags);}
 export function currentMission(g){return g.duel?.plan||g.story?.plan||g.frontline?.plan||g.combat?.plan||missionAt(g.missionIndex);}
 export function createGame({difficulty='standard',seed=Date.now()>>>0,practice=false,missionIndex=0,weapon='rifle',extendedMags=false,practiceArea='deployment',runMode='campaign',daily=false,wave=false,day,runSeed=seed,storyCheckpoint=null,duelCharacter='operator',classic=false,tryCharacter=null}={}){
  practice=practice||MAP.training===true||MAP.combatTraining===true||(MAP.duel===true&&runMode!=='duel');
  const index=practice?0:clamp(Math.floor(Number(missionIndex)||0),0,MISSIONS.length-1);
- const player={...PLAYER_SPAWN,y:0,yaw:0,pitch:0,vx:0,vz:0,vy:0,eye:RULES.eye,grounded:true,hp:100,weapon:weaponById(weapon).id,inventory:Object.fromEntries(WEAPONS.map(w=>[w.id,{ammo:w.magazine,reserve:w.reserve}])),reload:0,fire:0,switching:0,dash:0,dashCooldown:0,damageAgo:99,ads:false,crouching:false,lean:0,peek:0,medkits:2,healing:0,smokes:2,molotovs:0};
+ const player={...PLAYER_SPAWN,y:0,yaw:0,pitch:0,vx:0,vz:0,vy:0,eye:RULES.eye,grounded:true,hp:100,weapon:weaponById(weapon).id,inventory:{...Object.fromEntries(WEAPONS.map(w=>[w.id,{ammo:w.magazine,reserve:w.reserve}])),knife:{ammo:0,reserve:0}},reload:0,fire:0,switching:0,dash:0,dashCooldown:0,damageAgo:99,ads:false,crouching:false,lean:0,peek:0,medkits:2,healing:0,smokes:2,molotovs:0};
  Object.assign(player,{extendedMags:!!extendedMags,shotChain:0,lastShotAt:-99,reloadTotal:0,shellTimer:0,reloadShells:0,reloadCue:0,recoilPitch:0,recoilYaw:0,bloom:0,sprintRecovery:0,sprinting:false});
  Object.defineProperties(player,{ammo:{enumerable:true,get(){return this.inventory[this.weapon].ammo;},set(n){this.inventory[this.weapon].ammo=n;}},reserve:{enumerable:true,get(){return this.inventory[this.weapon].reserve;},set(n){this.inventory[this.weapon].reserve=n;}}});
  const g={seed,difficulty:DIFFICULTIES[difficulty]?difficulty:'standard',practice,time:0,round:index+1,missionIndex:index,missionKills:0,missionSpawned:0,missionTime:0,phase:'ready',phaseTime:3,reinforcementTime:2,player,enemies:[],pickups:[],supplies:[],barrels:[],smokes:[],fires:[],events:[],stats:{kills:0,headshots:0,shots:0,hits:0,damage:0,score:0,distance:0,healed:0,medkitsUsed:0,barrelKills:0},jumpHeld:false,triggerHeld:false,serial:0,results:[]};
@@ -122,7 +124,7 @@ function applyPlayerCharacter(g){
 }
 function prepareMission(g){
  const m=currentMission(g),p=g.player;Object.assign(p,{...m.spawn,y:floorHeight(m.spawn.x,m.spawn.z),pitch:0,vx:0,vz:0,vy:0,hp:100,medkits:2,smokes:2,reload:0,healing:0,fire:0,switching:0,lean:0,peek:0,dash:0,dashCooldown:0,eye:RULES.eye,grounded:true,damageAgo:99,shotChain:0,lastShotAt:-99,reloadTotal:0,shellTimer:0,reloadShells:0,reloadCue:0,recoilPitch:0,recoilYaw:0,bloom:0,sprintRecovery:0,sprinting:false});
- for(const base of WEAPONS){const w=configuredWeapon(base.id,p.extendedMags);p.inventory[w.id]={ammo:w.magazine,reserve:w.reserve};}
+ for(const base of WEAPONS){const w=configuredWeapon(base.id,p.extendedMags);p.inventory[w.id]={ammo:w.magazine,reserve:w.reserve};}p.inventory.knife={ammo:0,reserve:0};p.knifeCooldown=0;p.knifeSwing=0;
  g.phase='ready';g.phaseTime=3;g.round=g.missionIndex+1;g.missionKills=0;g.missionSpawned=0;g.missionTime=0;g.reinforcementTime=2;g.nextAttackAt=g.time;g.missionStart={...g.stats};g.readyDistance=g.stats.distance;g.triggerHeld=false;g.triggerQueued=false;g.enemies=[];g.pickups=[];g.smokes=[];
  g.supplies=SUPPLIES.map(s=>({...s,used:false}));g.barrels=BARRELS.map((b,i)=>({...b,y:floorHeight(b.x,b.z),id:i,hp:60}));
  g.objectives=createObjectives();g.liveGrid=createLiveGrid(MAP.id,!g.classic);g.deathCause=null;g.grenades=[];g.fires=[];g.traps=[];p.frags=2;p.molotovs=0;p.throwCooldown=0;p.pumpCue=0;
@@ -170,13 +172,13 @@ function finishMission(g){
  g.results.push(result);g.phase=g.missionIndex===MISSIONS.length-1?'won':'missionComplete';Object.assign(g.player,{vx:0,vz:0,healing:0,reload:0,lean:0,peek:0,dash:0});g.events.push({type:'missionComplete',result,final:g.phase==='won'});return true;
 }
 export function advanceMission(g){if(g.phase!=='missionComplete')return false;g.missionIndex++;prepareMission(g);return true;}
-export function switchWeapon(g,id){if(g.training?.active){g.events.push({type:'notice',message:'TIMED DRILL · finish or stop with T before switching guns'});return false;}const p=g.player,w=WEAPONS.find(w=>w.id===id);if(g.duel&&id!==g.duel.primary&&id!=='sidearm')return false;if(!w||w.id===p.weapon||!['ready','countdown','active'].includes(g.phase))return false;cancelHeal(g);p.reload=0;p.reloadShells=0;p.pumpCue=0;p.shotChain=0;p.lastShotAt=-99;p.recoilPitch=p.recoilYaw=p.bloom=0;g.triggerQueued=false;p.weapon=w.id;p.switching=.25;p.fire=Math.max(p.fire,.25);g.events.push({type:'weapon',weapon:w.id});return true;}
+export function switchWeapon(g,id){if(g.training?.active){g.events.push({type:'notice',message:'TIMED DRILL · finish or stop with T before switching guns'});return false;}const p=g.player,w=id==='knife'?KNIFE:WEAPONS.find(w=>w.id===id);if(g.duel&&id!==g.duel.primary&&id!=='sidearm'&&id!=='knife')return false;if(!w||w.id===p.weapon||!['ready','countdown','active'].includes(g.phase))return false;cancelHeal(g);p.reload=0;p.reloadShells=0;p.pumpCue=0;p.shotChain=0;p.lastShotAt=-99;p.recoilPitch=p.recoilYaw=p.bloom=0;g.triggerQueued=false;p.weapon=w.id;p.switching=.25;p.fire=Math.max(p.fire,.25);g.events.push({type:'weapon',weapon:w.id});return true;}
 function replenishAmmo(p,mags){for(const base of WEAPONS){const w=configuredWeapon(base.id,p.extendedMags),ammo=p.inventory[w.id];ammo.reserve=Math.min(w.maxReserve,ammo.reserve+w.magazine*mags);}}
 function ammoFull(p){return WEAPONS.every(w=>p.inventory[w.id].reserve>=w.maxReserve);}
 
 export function cancelHeal(g,reason='Healing cancelled'){if(!g.player.healing)return false;g.player.healing=0;g.events.push({type:'healCancel',reason});return true;}
 export function heal(g){const p=g.player;if(g.duel||!canFight(g))return false;if(p.healing)return cancelHeal(g);if(!['active','ready','countdown'].includes(g.phase))return false;if(p.hp>=(p.maxHp||100)||p.medkits<=0){g.events.push({type:'notice',message:p.hp>=(p.maxHp||100)?'HEALTH IS FULL':'NO MEDKITS · FIND A FIELD CACHE'});return false;}p.reload=0;p.healing=RULES.healTime;g.events.push({type:'healStart'});return true;}
-export function reload(g){const p=g.player,w=currentWeapon(g);if(g.phase!=='active'||p.reload>0||p.switching>0||p.ammo>=w.magazine||p.reserve<=0)return false;cancelHeal(g);p.reloadShells=w.shellTime?Math.min(w.magazine-p.ammo,p.reserve):0;p.shellTimer=w.shellTime?w.reloadStart+w.shellTime:0;p.reloadTotal=w.shellTime?w.reloadStart+p.reloadShells*w.shellTime+w.reloadEnd:w.reload;p.reload=p.reloadTotal;p.reloadCue=0;g.events.push({type:'reload',weapon:w.id});return true;}
+export function reload(g){const p=g.player,w=currentWeapon(g);if(w.id==='knife')return false;if(g.phase!=='active'||p.reload>0||p.switching>0||p.ammo>=w.magazine||p.reserve<=0)return false;cancelHeal(g);p.reloadShells=w.shellTime?Math.min(w.magazine-p.ammo,p.reserve):0;p.shellTimer=w.shellTime?w.reloadStart+w.shellTime:0;p.reloadTotal=w.shellTime?w.reloadStart+p.reloadShells*w.shellTime+w.reloadEnd:w.reload;p.reload=p.reloadTotal;p.reloadCue=0;g.events.push({type:'reload',weapon:w.id});return true;}
 export function dash(g,input={}){const p=g.player;if(g.duel||g.phase!=='active'||!canFight(g)||p.dashCooldown>0)return false;cancelHeal(g);let f=input.forward??1,s=input.strafe??0;if(f===0&&s===0)f=1;const n=Math.hypot(f,s),a=direction(p.yaw);p.dashVX=(a.x*f+Math.cos(p.yaw)*s)/n*RULES.dashSpeed;p.dashVZ=(a.z*f-Math.sin(p.yaw)*s)/n*RULES.dashSpeed;p.dash=RULES.dashTime;p.dashCooldown=RULES.dashCooldown;g.events.push({type:'dash'});return true;}
 export function nearbySupply(g){return g.supplies.find(s=>!s.used&&Math.hypot(s.x-g.player.x,s.z-g.player.z,(s.y||0)-g.player.y)<2.6&&lineOfSight(eye(g.player),{x:s.x,y:(s.y||0)+.8,z:s.z}))||null;}
 export function resupply(g){if(g.duel)return false;const s=nearbySupply(g),p=g.player;if(!s||!['active','ready','countdown'].includes(g.phase))return false;if(p.medkits>=3&&ammoFull(p)&&(p.smokes>=2||playerCharacterId(g)==='hush')&&p.frags>=2){g.events.push({type:'notice',message:'SUPPLIES ALREADY FULL'});return false;}s.used=true;if(g.combat||g.frontline)s.cooldown=g.frontline?FRONTLINE_LIMITS.cache:COMBAT_LIMITS.cache;p.medkits=Math.min(3,p.medkits+1);replenishAmmo(p,2);if(playerCharacterId(g)!=='hush')p.smokes=Math.min(2,p.smokes+1);p.frags=Math.min(2,p.frags+1);g.events.push({type:'resupply',name:s.name});return true;}
@@ -270,8 +272,34 @@ export function damagePlayer(g,amount,source,cause=null){if(g.training||!canFigh
 function detonate(g,b){if(b.hp<0)return;b.hp=-1;const origin={x:b.x,y:b.y+.7,z:b.z};g.events.push({type:'explosion',...origin});for(const e of g.enemies){const d=Math.hypot(e.x-b.x,e.z-b.z,e.y-b.y);if(e.hp<=0||d>=7||!lineOfSight(origin,{x:e.x,y:e.y+1,z:e.z}))continue;e.hp-=Math.round(150*(1-d/7));e.hit=.2;e.alert=1;if(e.hp<=0){kill(g,e,false);g.stats.barrelKills++;}}
  const p=g.player,d=Math.hypot(p.x-b.x,p.z-b.z,p.y-b.y);if(d<7&&lineOfSight(origin,eye(p)))damagePlayer(g,Math.round(90*(1-d/7)),b,{kind:'barrel'});for(const other of g.barrels)if(other.hp>0&&len(b,other)<4&&lineOfSight(origin,{x:other.x,y:other.y+.7,z:other.z}))detonate(g,other);
 }
+
+// Knife slash (Part 4): same range/arc/damage for player and AI.
+// BRICK's frontal shield eats a front slash; a backstab lands behind
+// the shield and bypasses it.
+export function knifeSlash(g){
+ const p=g.player;
+ if(!canFight(g)||g.phase!=='active'||(p.knifeCooldown||0)>0||p.switching>0)return null;
+ cancelHeal(g);p.knifeCooldown=KNIFE.cooldown;p.knifeSwing=KNIFE.swingSeconds;p.fire=Math.max(p.fire,KNIFE.cooldown);
+ g.events.push({type:'knifeSwing',by:'you',x:p.x,y:p.y+1.2,z:p.z});
+ let best=null,bestD=Infinity;
+ for(const e of g.enemies){if(e.hp<=0)continue;const d=len(e,p);if(d<bestD&&knifeInArc(p,e)&&lineOfSight(eye(p),{x:e.x,y:e.y+1,z:e.z})){best=e;bestD=d;}}
+ if(!best)return {hit:false};
+ const backstab=isBackstab(p,best),damage=knifeDamage(p,best);
+ if(!backstab&&shieldActive(best.ability)){
+  const absorbed=damageShield(best.ability,damage);
+  g.events.push({type:'shieldHit',by:'you',knife:true,damage:Math.round(absorbed),shieldHp:Math.round(best.ability.shieldHp),x:best.x,y:best.y+1,z:best.z});
+  return {hit:true,shield:true,backstab:false,damage:absorbed};
+ }
+ best.hp-=damage;best.hit=.25;best.alert=1;best.lastSeen={x:p.x,z:p.z};best.contactAge=0;best.stagger=Math.max(best.stagger||0,.3);best.aim=0;best.burst=0;
+ g.events.push({type:'hit',head:false,knife:true,backstab,armored:best.role==='heavy',damage,x:best.x,y:best.y+1,z:best.z});
+ g.events.push({type:'knifeHit',by:'you',backstab,x:best.x,y:best.y+1,z:best.z});
+ if(best.hp<=0)kill(g,best,false);
+ return {hit:true,backstab,damage};
+}
+// Quick melee: slash from any weapon, weapon stays equipped.
+export function quickMelee(g){return knifeSlash(g);}
 export function shoot(g,{ads=false,moving=false,perfect=false}={}){
- const p=g.player,w=currentWeapon(g);if(!trainingCanShoot(g)||!canFight(g)||g.phase!=='active'||p.fire>0||p.switching>0||p.sprintRecovery>0)return null;
+ const p=g.player,w=currentWeapon(g);if(w.id==='knife')return knifeSlash(g);if(!trainingCanShoot(g)||!canFight(g)||g.phase!=='active'||p.fire>0||p.switching>0||p.sprintRecovery>0)return null;
  if(p.reload>0){if(w.shellTime&&p.ammo>0){p.reload=0;p.reloadShells=0;p.fire=.08;g.events.push({type:'reloadCancel'});}return null;}
  cancelHeal(g);if(p.ammo<=0){reload(g);return null;}if(!g.training?.infiniteAmmo)p.ammo--;p.fire=w.interval;g.stats.shots++;if(g.time-p.lastShotAt>.32)p.shotChain=0;const kick=recoilKick(w,p.shotChain++,ads,p.crouching);p.lastShotAt=g.time;if(w.id==='shotgun')p.pumpCue=.16;
  // Nearby opponents investigate an approximate gunshot location, even out of sight.
@@ -305,7 +333,7 @@ export function findPath(from,to,{maxVisited=Infinity,maxSteps=Infinity}={}){let
  if(!came.has(goal))return[];const path=[];let k=goal;while(k!==start){path.push(NODES.get(k));k=came.get(k);}path.reverse();if(len(from,a)>.18)path.unshift(a);return path;}
 function supportHeight(x,z){return Math.max(floorHeight(x,z),floorHeight(x-.18,z),floorHeight(x+.18,z),floorHeight(x,z-.18),floorHeight(x,z+.18));}
 function moveBody(p,dx,dz,r){const moveAxis=(axis,delta)=>{const old=p[axis],oldY=p.y;p[axis]+=delta;p.x=clamp(p.x,ARENA.x0+r,ARENA.x1-r);p.z=clamp(p.z,ARENA.z0+r,ARENA.z1-r);const floor=supportHeight(p.x,p.z);if(floor>p.y+.42){p[axis]=old;return;}if(p.grounded!==false&&floor>p.y)p.y=floor;for(const b of SOLIDS){if(p.y>=b.y1-(b.terrain?.42:.03)||p.y+(p.eye||1.64)+.16<=b.y0)continue;if(overlapsSolid(b,p.x,p.z,r)){if(b.planes){const end=p[axis];let lo=0,hi=1;for(let i=0;i<12;i++){const t=(lo+hi)/2,x=axis==='x'?old+(end-old)*t:p.x,z=axis==='z'?old+(end-old)*t:p.z;if(overlapsSolid(b,x,z,r))hi=t;else lo=t;}p[axis]=old+(end-old)*lo;}else if(axis==='x')p.x=delta>0?b.x0-r:b.x1+r;else p.z=delta>0?b.z0-r:b.z1+r;p.y=oldY;}}};if(dx)moveAxis('x',dx);if(dz)moveAxis('z',dz);}
-function updatePlayer(g,input,dt){const p=g.player;p.slowLeft=Math.max(0,(p.slowLeft||0)-dt);p.landNoise=Math.max(0,(p.landNoise||0)-dt);p.fire=Math.max(0,p.fire-dt);p.switching=Math.max(0,p.switching-dt);p.dashCooldown=Math.max(0,p.dashCooldown-dt);p.throwCooldown=Math.max(0,p.throwCooldown-dt);p.damageAgo+=dt;settleWeapon(p,currentWeapon(g),g.time,dt);if(p.pumpCue>0){p.pumpCue=Math.max(0,p.pumpCue-dt);if(!p.pumpCue&&p.weapon==='shotgun'&&!p.reload)g.events.push({type:'shotgunPump'});}
+function updatePlayer(g,input,dt){const p=g.player;p.slowLeft=Math.max(0,(p.slowLeft||0)-dt);p.landNoise=Math.max(0,(p.landNoise||0)-dt);p.fire=Math.max(0,p.fire-dt);p.switching=Math.max(0,p.switching-dt);p.knifeCooldown=Math.max(0,(p.knifeCooldown||0)-dt);p.knifeSwing=Math.max(0,(p.knifeSwing||0)-dt);p.dashCooldown=Math.max(0,p.dashCooldown-dt);p.throwCooldown=Math.max(0,p.throwCooldown-dt);p.damageAgo+=dt;settleWeapon(p,currentWeapon(g),g.time,dt);if(p.pumpCue>0){p.pumpCue=Math.max(0,p.pumpCue-dt);if(!p.pumpCue&&p.weapon==='shotgun'&&!p.reload)g.events.push({type:'shotgunPump'});}
  if(p.healing&&(input.shoot||input.sprint||input.jump||p.dash>0))cancelHeal(g,'Action interrupted healing');
  if(p.healing){p.healing=Math.max(0,p.healing-dt);if(!p.healing){const amount=Math.min(RULES.healAmount,(p.maxHp||100)-p.hp);p.hp+=amount;p.medkits--;g.stats.healed+=amount;g.stats.medkitsUsed++;g.events.push({type:'healed',amount});}}
  if(p.reload>0){const w=currentWeapon(g);p.reload=Math.max(0,p.reload-dt);
@@ -313,11 +341,11 @@ function updatePlayer(g,input,dt){const p=g.player;p.slowLeft=Math.max(0,(p.slow
   else if(p.reloadCue===0&&p.reload<p.reloadTotal*.4){p.reloadCue=1;g.events.push({type:'magInserted'});}
   if(!p.reload){if(!w.shellTime){const n=Math.min(w.magazine-p.ammo,p.reserve);p.ammo+=n;p.reserve-=n;}g.events.push({type:'loaded',weapon:w.id});}
  }
- p.ads=!!input.ads&&!p.healing&&!p.reload;p.crouching=!!input.crouch&&p.grounded;p.eye+=((p.crouching?RULES.crouchEye:RULES.eye)-p.eye)*Math.min(1,dt*14);
+ p.ads=!!input.ads&&!p.healing&&!p.reload&&p.weapon!=='knife';p.crouching=!!input.crouch&&p.grounded;p.eye+=((p.crouching?RULES.crouchEye:RULES.eye)-p.eye)*Math.min(1,dt*14);
  const leanTarget=input.sprint||p.dash>0||p.healing?0:clamp(input.peek||0,-1,1);p.lean+=(leanTarget-p.lean)*(1-Math.exp(-dt*14));
  p.sprinting=!!input.sprint&&!input.shoot&&!input.ads&&!p.crouching&&!p.healing&&Math.hypot(input.forward||0,input.strafe||0)>0;
  p.sprintRecovery=p.sprinting?handlingFor(currentWeapon(g)).sprintOut:Math.max(0,(p.sprintRecovery||0)-dt);
- const speed=(p.healing?2.1:p.crouching?RULES.crouchSpeed:input.sprint&&!p.ads&&!input.shoot?RULES.sprint:p.ads||Math.abs(p.lean)>.2?3.6:RULES.speed)*characterSpeedScale(playerCharacterId(g))*(p.slowLeft>0?CHARACTERS.volt.trapSlowScale:1);
+ const speed=(p.healing?2.1:p.crouching?RULES.crouchSpeed:input.sprint&&!p.ads&&!input.shoot?RULES.sprint:p.ads||Math.abs(p.lean)>.2?3.6:RULES.speed)*characterSpeedScale(playerCharacterId(g))*knifeSpeedScale(p.weapon==='knife')*(p.slowLeft>0?CHARACTERS.volt.trapSlowScale:1);
  let f=input.forward||0,s=input.strafe||0;const length=Math.max(1,Math.hypot(f,s));f/=length;s/=length;const v=direction(p.yaw);let vx=(v.x*f+Math.cos(p.yaw)*s)*speed,vz=(v.z*f-Math.sin(p.yaw)*s)*speed;
  if(p.dash>0){vx=p.dashVX;vz=p.dashVZ;p.dash=Math.max(0,p.dash-dt);}const bx=p.x,bz=p.z;moveBody(p,vx*dt,vz*dt,RULES.radius);p.vx=(p.x-bx)/dt;p.vz=(p.z-bz)/dt;g.stats.distance+=Math.hypot(p.x-bx,p.z-bz);
  const wasGrounded=p.grounded;
@@ -427,7 +455,7 @@ function beginEnemyReload(g,e){
  const path=findPath(e,goal,{maxVisited:350,maxSteps:17});
  if(path.length){e.path=path;e.defendGoal=goal;e.defendUntil=g.time+e.reloadTime;e.defendKind='reloading';}
 }
-const enemySpeedScale=e=>characterSpeedScale(e.character)*((e.slowLeft||0)>0?CHARACTERS.volt.trapSlowScale:1);
+const enemySpeedScale=e=>characterSpeedScale(e.character)*knifeSpeedScale((e.knifeHeld||0)>0)*((e.slowLeft||0)>0?CHARACTERS.volt.trapSlowScale:1);
 const ROLE_STRAFE={rusher:1.45,breacher:1.3,rifleman:1.1,grenadier:1.0,heavy:.75,marksman:.65,juggernaut:.55};
 function strafeBurst(g,e,dt,scale=1){
  const diff=g.difficulty==='veteran'?1.2:g.difficulty==='recruit'?.75:1;
@@ -574,7 +602,7 @@ function updateEnemies(g,dt){
   // Duel elite: scope/ADS like the player at range — tighter aim, slower strafe, crouch-aim far out, peek cycle from cover.
   e.ads=!!(g.duel&&canSee&&e.alert>=.55&&distance>=(profile.adsRange??10));
   e.peek=(g.duel||awareMap())&&canSee&&distance>8?Math.sin(g.time*1.7+e.id)*.32:0;
-  e.cooldown=Math.max(0,e.cooldown-dt);e.pathTimer-=dt;e.decision-=dt;e.radio=Math.max(0,(e.radio||0)-dt);e.contactAge=(e.contactAge??99)+dt;e.tacticTime=Math.max(0,(e.tacticTime||0)-dt);e.vx=e.vz=0;
+  e.cooldown=Math.max(0,e.cooldown-dt);e.knifeCooldown=Math.max(0,(e.knifeCooldown||0)-dt);e.knifeHeld=Math.max(0,(e.knifeHeld||0)-dt);e.knifeSwing=Math.max(0,(e.knifeSwing||0)-dt);e.pathTimer-=dt;e.decision-=dt;e.radio=Math.max(0,(e.radio||0)-dt);e.contactAge=(e.contactAge??99)+dt;e.tacticTime=Math.max(0,(e.tacticTime||0)-dt);e.vx=e.vz=0;
   if(canSee){const centre=.45+.55*Math.max(0,e.seenDot??1),distRate=distance<8?2.8:distance<18?1.85:distance<32?1.3:.9;
    e.alert=Math.min(1,e.alert+dt*(awareMap()?distRate*centre:1.8)*(g.duel?2.4:1)/tuning.reaction);e.lastSeen={x:p.x,z:p.z};e.contactAge=0;if(!e.radio)shareContact(g,e);}
   else if(awareMap()&&(()=>{const hear=footstepHearing({speed:Math.hypot(p.vx||0,p.vz||0),crouching:p.crouching,grounded:p.grounded,landNoise:p.landNoise||0,dash:p.dash>0,silent:isSilent(playerAbilityState(g)),occluded:!lineOfSight({x:e.x,y:e.y+(e.eye||1.62),z:e.z},eye(p))});
@@ -623,6 +651,47 @@ function updateEnemies(g,dt){
    if(sectorId){e.gridHold=createAiHold(sectorId);e.gridReadyAt=g.time+LIVE_GRID.aiCooldown;e.state='tripping';e.aim=0;e.burst=0;continue;}
   }
   if(e.stagger>0){e.stagger=Math.max(0,e.stagger-dt);e.state='staggered';e.aim=0;e.burst=0;e.cooldown=Math.max(e.cooldown,.15);continue;}
+
+  // Knife (Part 4): up close the AI slashes instead of shooting, with a
+  // visible/audible 0.35 s raise first. It only acts on knowledge it
+  // legitimately has (sees the player, or fresh contact), same damage,
+  // range and backstab rules as the player.
+  if((e.knifeWindup||0)>0){
+   e.knifeWindup-=dt;e.state='knife';e.aim=0;e.burst=0;e.yaw=Math.atan2(-(p.x-e.x),-(p.z-e.z));
+   if(e.knifeWindup<=0){
+    e.knifeCooldown=KNIFE.aiCooldown;e.knifeSwing=KNIFE.swingSeconds;
+    g.events.push({type:'knifeSwing',by:'ai',id:e.id,x:e.x,y:e.y+1.2,z:e.z});
+    if(len(e,p)<=KNIFE.range+.3&&Math.abs(e.y-p.y)<=1.2&&lineOfSight({x:e.x,y:e.y+1.2,z:e.z},eye(p))){
+     const backstab=isBackstab(e,p),damage=knifeDamage(e,p);
+     if(!backstab&&shieldActive(playerAbilityState(g))){
+      const absorbed=damageShield(playerAbilityState(g),damage);
+      g.events.push({type:'shieldHit',by:'ai',knife:true,damage:Math.round(absorbed),shieldHp:Math.round(playerAbilityState(g).shieldHp),x:p.x,y:p.y+1,z:p.z});
+     }else{
+      g.events.push({type:'knifeHit',by:'ai',backstab,x:p.x,y:p.y+1,z:p.z});
+      damagePlayer(g,damage,e,{kind:backstab?'backstab':'knife',role:e.role,character:e.character});
+     }
+    }
+   }
+   continue;
+  }
+  const knifeAware=canSee||(e.alert>=.55&&e.contactAge<1.5);
+  if(knifeAware&&(e.knifeCooldown||0)<=0&&distance<=KNIFE.aiApproach&&(distance<=KNIFE.aiRange||e.role==='rusher'||g.duel||e.reloadTime>0)){
+   e.knifeHeld=2.5;
+   if(distance<=KNIFE.aiRange&&Math.abs(e.y-p.y)<=1.2){
+    e.knifeWindup=KNIFE.aiWindup;e.state='knife';e.aim=0;e.burst=0;
+    g.events.push({type:'knifeRaise',by:'ai',id:e.id,x:e.x,y:e.y+1.4,z:e.z});
+    continue;
+   }
+   if(canSee&&distance>KNIFE.range){
+    e.state='knife';e.yaw=Math.atan2(-(p.x-e.x),-(p.z-e.z));
+    const n=Math.max(.01,distance),sp=5.2*enemySpeedScale(e),ox=e.x,oz=e.z;
+    moveBody(e,(p.x-e.x)/n*sp*dt,(p.z-e.z)/n*sp*dt,.36);e.y=supportHeight(e.x,e.z);
+    e.vx=(e.x-ox)/dt;e.vz=(e.z-oz)/dt;
+    e.stepTravel=(e.stepTravel||0)+Math.hypot(e.x-ox,e.z-oz);
+    if(e.stepTravel>=1.55){e.stepTravel%=1.55;if(!isSilent(e.ability))g.events.push({type:'enemyStep',x:e.x,y:e.y+.12,z:e.z,surface:surfaceFor(MAP.id,e.y),gait:gaitFor({speed:Math.hypot(e.vx||0,e.vz||0),crouching:false}),heavy:e.role==='heavy'});}
+    continue;
+   }
+  }
   if(moveDefensively(g,e,dt))continue;
   if(e.reloadTime>0){e.state='reloading';e.reloadTime=Math.max(0,e.reloadTime-dt);e.aim=0;if(canSee)strafeBurst(g,e,dt,.5);if(!e.reloadTime){e.roundsFired=0;e.cooldown=Math.max(e.cooldown,.3);}continue;}
   if(e.burst>0){
@@ -686,7 +755,7 @@ function resetDuelRound(g){
  const d=g.duel,p=g.player,spawns=duelSpawns(d.round),kit=kitForCharacter(DUEL_KIT,d.character);
  d.ability=createAbilityState(d.character);d.reveal=null;p.character=d.character;p.modelCharacter=d.character;g.traps=[];p.slowLeft=0;p.maxHp=characterHp(d.character);
  Object.assign(p,{x:spawns.you.x,z:spawns.you.z,y:floorHeight(spawns.you.x,spawns.you.z),yaw:spawns.you.yaw,pitch:0,vx:0,vz:0,vy:0,hp:characterHp(d.character),medkits:0,smokes:kit.smoke,frags:kit.frag,molotovs:kit.molotov,throwCooldown:0,reload:0,reloadTotal:0,reloadShells:0,healing:0,fire:0,switching:0,lean:0,peek:0,dash:0,dashCooldown:0,eye:RULES.eye,grounded:true,damageAgo:99,shotChain:0,lastShotAt:-99,extendedMags:false,weapon:d.primary});
- for(const w of WEAPONS)p.inventory[w.id]=(w.id===d.primary||w.id==='sidearm')?{ammo:w.magazine,reserve:w.magazine*4}:{ammo:0,reserve:0};
+ for(const w of WEAPONS)p.inventory[w.id]=(w.id===d.primary||w.id==='sidearm')?{ammo:w.magazine,reserve:w.magazine*4}:{ammo:0,reserve:0};p.inventory.knife={ammo:0,reserve:0};p.knifeCooldown=0;p.knifeSwing=0;
  g.enemies=[];g.pickups=[];g.smokes=[];g.grenades=[];g.fires=[];g.supplies=[];g.barrels=[];
  d.timer=0;d.zoneOpen=false;d.holdYou=0;d.holdAi=0;g.triggerHeld=false;g.triggerQueued=false;
 }

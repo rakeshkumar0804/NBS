@@ -62,7 +62,7 @@ npm run check
 npm test
 ```
 
-No dependency installation needed. The suite has **531 passing automated tests** plus a source check (module syntax, relative imports, interface IDs, duplicate HTML IDs). Coverage includes weapon cadence and reload interruption, enemy perception and cover behavior, reachable spawns and full campaign progression, story checkpoints, lobby routing, bounded render resources, and HUD geometry (the marker, banner, radio and toast bands swept across phone sizes; see [docs/hud-layout.md](docs/hud-layout.md)).
+No dependency installation needed. The suite has **538 passing automated tests** plus a source check (module syntax, relative imports, interface IDs, duplicate HTML IDs). Coverage includes weapon cadence and reload interruption, enemy perception and cover behavior, reachable spawns and full campaign progression, story checkpoints, lobby routing, bounded render resources, and HUD geometry (the marker, banner, radio and toast bands swept across phone sizes; see [docs/hud-layout.md](docs/hud-layout.md)).
 
 Focused traversal checks:
 
@@ -73,7 +73,7 @@ node scripts/verify-story.mjs standard
 
 ## Controls (short version)
 
-WASD move · mouse aim · click fire · right-click ADS · R reload · Shift sprint · Space jump · C crouch · X dash · Q/E peek · 1–6 weapons · H medkit · G smoke · V frag · B molotov (Duel) · P character ability (Duel/Endless) · F interact · M tactical map · T pause/bank (Endless) · U hide HUD (for recording; or open with `?hud=0`). Full controls and custom keybinds are in-game.
+WASD move · mouse aim · click fire · right-click ADS · R reload · Shift sprint · Space jump · C crouch · X dash · Q/E peek · 1–7 weapons (7 knife, +13% speed held, Y/middle-mouse quick slash, 55 front / 150 backstab) · H medkit · G smoke · V frag · B molotov (Duel) · P character ability (Duel/Endless) · F interact · M tactical map · T pause/bank (Endless) · U hide HUD (for recording; or open with `?hud=0`). Full controls and custom keybinds are in-game.
 
 ## Scope and saves
 

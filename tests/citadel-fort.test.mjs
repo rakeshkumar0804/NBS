@@ -83,6 +83,6 @@ test('fort dressing is in the view at cache 35.6',()=>{
   assert.ok(view.includes(token),token+' in citadel view');
  const html=readFileSync(new URL('../dist/index.html',import.meta.url),'utf8');
  for(const asset of ['game.js','level.js','world.js','world-citadel.js','citadel-view.js'])
-  assert.ok(html.includes(`./${asset}?v=42.6`),asset+' at 35.6 in index');
+  assert.ok(html.includes(`./${asset}?v=42.7`),asset+' at 35.6 in index');
  assert.ok(!html.includes('?v=35.5'),'no stale 35.5 preloads');
 });

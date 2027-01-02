@@ -75,6 +75,8 @@ export function deathCauseLabel(cause){
   case 'own-frag':return 'Killed by your own frag grenade';
   case 'own-molotov':return 'Killed by your own molotov fire';
   case 'barrel':return 'Killed by an exploding barrel';
+  case 'knife':return `Killed by a knife slash${who}`;
+  case 'backstab':return `Backstabbed with a knife${who}`;
   case 'trap':return 'Killed by a VOLT shock trap (25 damage + slow)';
   case 'electric-floor':return 'Killed by the electric floor (15 damage/s)';
   default:return null;

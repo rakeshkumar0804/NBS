@@ -46,11 +46,11 @@ test('recording mode survives Play navigation to another map',()=>{
 });
 
 test('changed assets carry the 35.0 cache version everywhere they load',()=>{
- assert.ok(html.includes('./input.js?v=42.6'),'input.js versioned in index');
- assert.ok(html.includes('./lobby-navigation.js?v=42.6'),'lobby-navigation.js versioned in index');
- assert.ok(html.includes('./style.css?v=42.6'),'style.css versioned in index');
- assert.ok(html.includes('./lobby.js?v=42.6'),'lobby.js versioned in index');
- assert.match(game,/from '\.\/input\.js\?v=42.6'/);
- assert.match(game,/from '\.\/lobby-navigation\.js\?v=42.6'/);
- assert.match(game,/from '\.\/lobby\.js\?v=42.6'/);
+ assert.ok(html.includes('./input.js?v=42.7'),'input.js versioned in index');
+ assert.ok(html.includes('./lobby-navigation.js?v=42.7'),'lobby-navigation.js versioned in index');
+ assert.ok(html.includes('./style.css?v=42.7'),'style.css versioned in index');
+ assert.ok(html.includes('./lobby.js?v=42.7'),'lobby.js versioned in index');
+ assert.match(game,/from '\.\/input\.js\?v=42.7'/);
+ assert.match(game,/from '\.\/lobby-navigation\.js\?v=42.7'/);
+ assert.match(game,/from '\.\/lobby\.js\?v=42.7'/);
 });

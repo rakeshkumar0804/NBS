@@ -1,6 +1,6 @@
-import {enemyProfile,ENEMY_PROFILES} from './enemy-profiles.js?v=42.6';
-import {guardedFlash} from './flash-guard.js?v=42.6';
-import {cloneCharacterBody,createRigAnimator,loadCharacterTemplate,buildCharacterRifle,CHARACTER_GLB,attachGunToRightHand,updateGunOnRightHand,TPP_GRIPS} from './wren-model.js?v=42.6';
+import {enemyProfile,ENEMY_PROFILES} from './enemy-profiles.js?v=42.7';
+import {guardedFlash} from './flash-guard.js?v=42.7';
+import {cloneCharacterBody,createRigAnimator,loadCharacterTemplate,buildCharacterRifle,CHARACTER_GLB,attachGunToRightHand,updateGunOnRightHand,TPP_GRIPS} from './wren-model.js?v=42.7';
 
 // Standard enemy agents. Templates share their geometry and materials
 // across reinforcements; articulated limbs remain separate for live posing.
@@ -180,8 +180,8 @@ export function buildAgentModels({THREE,scene}){
   (async()=>{
    try{
     const [{GLTFLoader},{MeshoptDecoder}]=await Promise.all([
-     import('./vendor/GLTFLoader.js?v=42.6'),
-     import('./vendor/meshopt_decoder.module.js?v=42.6')]);
+     import('./vendor/GLTFLoader.js?v=42.7'),
+     import('./vendor/meshopt_decoder.module.js?v=42.7')]);
     const loader=new GLTFLoader();loader.setMeshoptDecoder(MeshoptDecoder);
     const soldier=await loader.loadAsync(new URL('./assets/characters/soldier.glb',import.meta.url).href);
     for(const glbId of Object.keys(CHARACTER_GLB)){
@@ -353,7 +353,8 @@ export function buildAgentModels({THREE,scene}){
    b.pose.rotation.x=b.posePitch+aimSway+flinch.armDrop*.6+(staggered?.22:0);
    b.pose.rotation.z=b.poseRoll+idle.sway*.55+flinch.roll*.5;
    b.weapon.position.z=-.25+(time<b.fireUntil?.045:0)+(e.ads?-.06:0);b.weapon.position.x=.18-(e.ads?.10:0);
-   b.weapon.position.y=-.07+(e.ads?.16:0)+Math.sin(stride*2)*.011*moving;
+   b.weapon.position.y=-.07+(e.ads?.16:0)+Math.sin(stride*2)*.011*moving+((e.knifeWindup||0)>0?.28:0);
+   b.weapon.rotation.x=(e.knifeWindup||0)>0?-.9:(e.knifeSwing||0)>0?.7*Math.sin((1-e.knifeSwing/.28)*Math.PI):0;
    b.magazine.position.y=-.13-reach*.10;
    const hx=loading?.13-reach*.10:.12,hy=loading?-.12-reach*.25:-.07,hz=loading?-.30+reach*.20:(e.role==='rusher'?-.44:-.55);
    b.leftHand.position.set(hx,hy,hz);

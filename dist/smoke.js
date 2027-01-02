@@ -1,5 +1,5 @@
 // One volume profile for the cloud, enemy sight, radar and inside-smoke feedback.
-export const SMOKE=Object.freeze({duration:10,radius:5,height:2.5,lift:1.8,bloom:.45,fade:1.6,extinction:1.6});
+export const SMOKE=Object.freeze({duration:10,radius:5,height:2.5,lift:1.8,bloom:.45,fade:1.6,extinction:2.1});
 const clamp=n=>Math.max(0,Math.min(1,n));
 const smooth=n=>{const t=clamp(n);return t*t*(3-2*t);};
 export function smokeVolume(s){

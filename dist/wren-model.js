@@ -149,7 +149,8 @@ export const TPP_GRIPS={
  shotgun:{scale:.48,grip:[0,-.20,.04],support:[-.02,-.06,-.46]},
  marksman:{scale:.50,grip:[0,-.20,.04],support:[-.02,-.07,-.40]},
  lmg:{scale:.48,grip:[0,-.20,.04],support:[-.02,-.07,-.44]},
- sidearm:{scale:.50,grip:[0,-.20,.04],support:[-.03,-.26,.07]}
+ sidearm:{scale:.50,grip:[0,-.20,.04],support:[-.03,-.26,.07]},
+ knife:{scale:.9,grip:[0,-.01,.045],support:[0,-.01,.045]}
 };
 // Analytic two-bone IK: shoulder aims at the target, elbow bends by the
 // law of cosines, pole direction taken from the animated elbow position so

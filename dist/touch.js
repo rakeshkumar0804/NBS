@@ -1,7 +1,7 @@
-import {createGyroTracker,createGyroSensorRace,orientationYawPitch,requestGyroPermissions} from './gyro.js?v=42.6';
+import {createGyroTracker,createGyroSensorRace,orientationYawPitch,requestGyroPermissions} from './gyro.js?v=42.7';
 const $=id=>document.getElementById(id);
 export const isTouchDevice=()=>typeof matchMedia==='function'&&matchMedia('(pointer:coarse)').matches;
-export function createTouchControls({onLook,onShoot,onAim,onReload,onJump,onHeal,onSmoke,onFrag,onMolotov,onDash,onAbility,onSwitchWeapon,onPause,onInteractTap,onGyro,onGyroMessage,onPeek}){
+export function createTouchControls({onLook,onShoot,onAim,onReload,onJump,onHeal,onSmoke,onFrag,onMolotov,onDash,onAbility,onSwitchWeapon,onKnife,onPause,onInteractTap,onGyro,onGyroMessage,onPeek}){
  const root=$('touch-hud'),stick=$('touch-stick'),knob=$('touch-knob'),look=$('touch-look');
  const state={forward:0,strafe:0,interact:false,sprint:false,ads:false,shoot:false,crouch:false,gyro:false,peek:0};
  const gyroTracker=createGyroTracker();let gyroListening=false,gyroActive=false,gyroEventSeen=false,gyroWatchdog=null;
@@ -85,6 +85,7 @@ export function createTouchControls({onLook,onShoot,onAim,onReload,onJump,onHeal
  hold('touch-dash',onDash);
  hold('touch-ability',onAbility);
  hold('touch-weapon',onSwitchWeapon);
+ hold('touch-knife',onKnife);
  hold('touch-pause',onPause);
 
  const setGyroButton=()=>{const el=$('touch-gyro');el?.classList.toggle('active',state.gyro);el?.setAttribute('aria-pressed',String(state.gyro));};

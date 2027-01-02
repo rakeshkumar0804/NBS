@@ -38,8 +38,8 @@ test('boot gates and dead buttons fixed in source',()=>{
  assert.match(css,/body\.touch-active #masthead\{pointer-events:none\}/,'masthead cannot cover PAUSE/GYRO');
  assert.match(game,/touchJumpQueued=true/);assert.match(game,/jump:keys\.has\(bind\('jump'\)\)\|\|touchJumpQueued/);
  assert.doesNotMatch(game,/step\(game,\{\.\.\.movement\(\),jump:true\},0\)/,'zero-delta jump gone');
- assert.match(game,/allowed=game\.duel\?WEAPONS\.filter/,'duel WEAP cycles primary+sidearm only');
+ assert.match(game,/allowed=\[\.\.\.\(game\.duel\?WEAPONS\.filter/,'duel WEAP cycles primary+sidearm+knife');
  assert.match(game,/onInteractTap:[\s\S]{0,400}resupply\(game\)/,'USE works at supply caches');
  assert.match(html,/boot-retry/,'boot watchdog retry');
- assert.match(html,/game\.js\?v=42.6/);
+ assert.match(html,/game\.js\?v=42.7/);
 });
