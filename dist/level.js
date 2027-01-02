@@ -1,15 +1,15 @@
-import {buildCitadel} from './citadel-view.js?v=45.0';
-import {buildSubstation} from './substation-view.js?v=45.0';
-import {buildTrainingGround} from './training-view.js?v=45.0';
-import {buildCombatAcademy} from './combat-training-view.js?v=45.0';
-import {buildDuel} from './duel-view.js?v=45.0';
-import {batchMeshSiblings} from './render-budget.js?v=45.0';
-import {buildRamp} from './terrain-view.js?v=45.0';
-import {ARENA as G_ARENA,COVER as G_COVER,PLATFORMS as G_PLATFORMS,RAMPS as G_RAMPS,ROOFS as G_ROOFS} from './world.js?v=45.0';
-import {buildFoundry} from './foundry.js?v=45.0';
-import {buildEnvironment} from './environment.js?v=45.0';
-import {MAP} from './world.js?v=45.0';
-import {buildExpedition} from './expedition-view.js?v=45.0';
+import {buildCitadel} from './citadel-view.js?v=45.1';
+import {buildSubstation} from './substation-view.js?v=45.1';
+import {buildTrainingGround} from './training-view.js?v=45.1';
+import {buildCombatAcademy} from './combat-training-view.js?v=45.1';
+import {buildDuel} from './duel-view.js?v=45.1';
+import {batchMeshSiblings} from './render-budget.js?v=45.1';
+import {buildRamp} from './terrain-view.js?v=45.1';
+import {ARENA as G_ARENA,COVER as G_COVER,PLATFORMS as G_PLATFORMS,RAMPS as G_RAMPS,ROOFS as G_ROOFS} from './world.js?v=45.1';
+import {buildFoundry} from './foundry.js?v=45.1';
+import {buildEnvironment} from './environment.js?v=45.1';
+import {MAP} from './world.js?v=45.1';
+import {buildExpedition} from './expedition-view.js?v=45.1';
 export function buildLevel(args){
  if(MAP.duel)return buildDuel(args);
  if(MAP.combatTraining)return buildCombatAcademy(args);
@@ -65,10 +65,10 @@ export function buildDistrict(args){
  for(const x of [-39,-29]){cylinder(x,9,-28,1.0,7,materials.brick);cylinder(x,12.6,-28,1.14,.35,materials.edge);}
  for(const x of [32,40]){const pipe=cylinder(x,5.1,9,.19,18,materials.orange);pipe.rotation.x=Math.PI/2;for(const z of [1,17]){box(x,2.5,z,.24,5.0,.24,materials.dark);box(x,4.95,z,.54,.14,.28,materials.edge);}}
  for(const z of [-44,-10,25,48])for(const x of [-46,46]){box(x,5,z,.2,10,.2,materials.dark);box(x-Math.sign(x)*.8,9.9,z,1.8,.16,.6,materials.edge);box(x-Math.sign(x)*.8,9.8,z,1.5,.08,.5,materials.light);}
- for(const x of [-7.2,7.2])box(x,5.5,-45.0,.15,4.0,.15,materials.dark);
+ for(const x of [-7.2,7.2])box(x,5.5,-45.1,.15,4.0,.15,materials.dark);
  label('CARGO OVERLOOK',-41,3.7,35.78,8,.7,'#f2d1ac','#39484b',90);
  label('SERVICE // HIGH GROUND',35.6,4.25,-14.75,8,.75,'#dcefe9','#304b4a',70);label('WEST // COVERED ROUTE',-42.8,3,-.15,7,.65,'#e6e4cc','#354549',74);
- label('RELAY / 09',0,4.15,-3.7,5.8,.8,'#eef0dd','#34434a',100);label('PUMP / SERVICE',22,4.45,-1.3,9,.9,'#edf0de','#39494f',90);label('FOUNDRY',-34,5,-12.1,10,1.1,'#f6dec4','#4a463c',100);label('FREIGHT / 02',36.5,5.65,-25.5,10,1.1,'#e4f1f1','#344c59',100);label('NORTH // OVERLOOK',0,7.3,-45.0,14,1.2,'#f4e8cf','#475057',95);
+ label('RELAY / 09',0,4.15,-3.7,5.8,.8,'#eef0dd','#34434a',100);label('PUMP / SERVICE',22,4.45,-1.3,9,.9,'#edf0de','#39494f',90);label('FOUNDRY',-34,5,-12.1,10,1.1,'#f6dec4','#4a463c',100);label('FREIGHT / 02',36.5,5.65,-25.5,10,1.1,'#e4f1f1','#344c59',100);label('NORTH // OVERLOOK',0,7.3,-45.1,14,1.2,'#f4e8cf','#475057',95);
  for(const [text,x,z,w] of [['DEPLOYMENT',0,51,9],['CARGO / WEST',-23,38,9],['PUMP YARD',30,30,8],['KEEP CLEAR',0,-35,6]]){const sign=label(text,x,.045,z,w,.85,'#ece5cc',null,86);sign.rotation.x=-Math.PI/2;}
  for(const r of [{x:-34,z:-23,y:6.2},{x:36,z:-37,y:6.7},{x:0,z:-10,y:4.9}]){box(r.x,r.y,r.z,3,.08,.6,materials.light);const light=new THREE.PointLight('#ffd3a2',14,14,2);light.position.set(r.x,r.y-.7,r.z);scene.add(light);}
  // Relay turbine stays animated; other repeated boxes are instanced below.

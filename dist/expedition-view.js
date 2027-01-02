@@ -1,10 +1,10 @@
-import {batchMeshSiblings} from './render-budget.js?v=45.0';
-import {buildSky,buildMotes,buildFlag,ambienceClock,lampFlicker,beaconPulse} from './ambience.js?v=45.0';
-import {buildRamp} from './terrain-view.js?v=45.0';
-import {coverVolumes} from './terrain.js?v=45.0';
-import {buildRockMesh} from './rock-view.js?v=45.0';
-import {MAP,ARENA as G_ARENA,COVER as G_COVER,PLATFORMS as G_PLATFORMS,RAMPS as G_RAMPS,ROOFS as G_ROOFS,ZONES as G_ZONES} from './world.js?v=45.0';
-import {WATCHTOWER_ACCESS} from './world-expeditions.js?v=45.0';
+import {batchMeshSiblings} from './render-budget.js?v=45.1';
+import {buildSky,buildMotes,buildFlag,ambienceClock,lampFlicker,beaconPulse} from './ambience.js?v=45.1';
+import {buildRamp} from './terrain-view.js?v=45.1';
+import {coverVolumes} from './terrain.js?v=45.1';
+import {buildRockMesh} from './rock-view.js?v=45.1';
+import {MAP,ARENA as G_ARENA,COVER as G_COVER,PLATFORMS as G_PLATFORMS,RAMPS as G_RAMPS,ROOFS as G_ROOFS,ZONES as G_ZONES} from './world.js?v=45.1';
+import {WATCHTOWER_ACCESS} from './world-expeditions.js?v=45.1';
 
 export function buildExpedition({THREE,scene,box,cylinder,ring,label,mat,materials,hazardMat,layout,mapId}){
  // layout/mapId let the lobby render a real preview of a non-loaded map;
@@ -188,7 +188,7 @@ export function buildExpedition({THREE,scene,box,cylinder,ring,label,mat,materia
   box(45,5.6,9,.18,1.4,.18,materials.dark);box(45,6.4,9,.24,.24,.24,materials.expBeacon);
   label('EXCAVATOR',45,3.2,12.62,6,.55,'#f3e3bc','#6e3f24',80);
   // Watchtower rising from the mesa rock block (-43,-18, top y=8.7).
-  for(const [lx,lz] of [[-45.0,-19.4],[-41.4,-19.4],[-45.0,-16.6],[-41.4,-16.6]])box(lx,10.4,lz,.22,3.6,.22,materials.dark);
+  for(const [lx,lz] of [[-45.1,-19.4],[-41.4,-19.4],[-45.1,-16.6],[-41.4,-16.6]])box(lx,10.4,lz,.22,3.6,.22,materials.dark);
   box(-43,12.4,-18,4.4,.3,4,materials.tealPaint);
   if(!WATCHTOWER_ACCESS)box(-43,13.6,-18,3.6,2.1,3.2,materials.cream);
   box(-43,14.85,-18,4.2,.35,3.8,materials.rust);

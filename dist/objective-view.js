@@ -1,9 +1,9 @@
-import {objectiveGoal} from './objectives.js?v=45.0';
-import {buildMolotovModel,animateMolotovFlame,molotovSpin} from './molotov-model.js?v=45.0';
-import {buildFragModel,applyFragPin,fragSpin} from './frag-model.js?v=45.0';
-import {buildSmokeModel,applySmokePin,smokeSpin} from './smoke-model.js?v=45.0';
-import {MOLOTOV,molotovRadiusAt} from './molotov.js?v=45.0';
-import {fireCountsFor,flameFlicker} from './reduced-motion.js?v=45.0';
+import {objectiveGoal} from './objectives.js?v=45.1';
+import {buildMolotovModel,animateMolotovFlame,molotovSpin} from './molotov-model.js?v=45.1';
+import {buildFragModel,applyFragPin,fragSpin} from './frag-model.js?v=45.1';
+import {buildSmokeModel,applySmokePin,smokeSpin} from './smoke-model.js?v=45.1';
+import {MOLOTOV,molotovRadiusAt} from './molotov.js?v=45.1';
+import {fireCountsFor,flameFlicker} from './reduced-motion.js?v=45.1';
 // Small world markers and visible fused projectiles. No global enemy outlines.
 export function buildObjectiveView({THREE,scene,box,cylinder,ring,materials,floorHeight=()=>0}){
  // Fire conforms to the surface it burns on: flame bases, pool glow,
@@ -66,6 +66,17 @@ export function buildObjectiveView({THREE,scene,box,cylinder,ring,materials,floo
  // edge ring and the point light are built once per slot and reused
  // for the next molotov. Only the per-fire seed values are rewritten.
  const firePool=[],scorchPool=[];let firesAllocated=0;
+ // Fixed fire-light pool, created once at startup at intensity 0 and
+ // added straight to the scene (never under the toggleable root), like
+ // the pooled blast light. A point light appearing/disappearing changes
+ // the light count in every lit material's shader program, so the old
+ // per-rig light forced a full shader recompile on every molotov
+ // impact and again when the fire died. Now the count never changes
+ // during gameplay: fires only move/brighten these four lights, and
+ // fires past the fourth still draw flames, just without a light.
+ const FIRE_LIGHTS=4,FIRE_RIGS=8,fireLights=[];
+ for(let i=0;i<FIRE_LIGHTS;i++){const light=new THREE.PointLight('#ff8a30',0,11,1.6);light.name='pooled-fire-light';scene.add(light);fireLights.push(light);}
+ const lightSlots=Array.from({length:16},()=>({f:null,fade:0,d2:0}));let lightSlotCount=0;
  function buildFireRig(){
   firesAllocated++;
   const mesh=new THREE.Group();mesh.name='molotov-fire';
@@ -83,8 +94,7 @@ export function buildObjectiveView({THREE,scene,box,cylinder,ring,materials,floo
   const smoke=new THREE.InstancedMesh(flameGeo,smokeMat,SMOKE);smoke.name='molotov-smoke';smoke.instanceMatrix.setUsage(THREE.DynamicDrawUsage);smoke.frustumCulled=false;smoke.renderOrder=7;mesh.add(smoke);
   const smokeSeeds=[];for(let i=0;i<SMOKE;i++)smokeSeeds.push({x:0,z:0,phase:0,speed:.2});
   const glow=new THREE.Sprite(glowMat.clone());glow.name='molotov-glow';glow.scale.set(5.4,2.1,1);glow.position.y=.7;glow.renderOrder=6;mesh.add(glow);
-  const light=new THREE.PointLight('#ff8a30',18,11,1.6);light.position.y=1.2;mesh.add(light);
-  mesh.userData={flames,flameSeeds,embers,emberSeeds,smoke,smokeSeeds,glow,light,edge,ground};
+  mesh.userData={flames,flameSeeds,embers,emberSeeds,smoke,smokeSeeds,glow,edge,ground};
   mesh.visible=false;root.add(mesh);return mesh;
  }
  function seedFireRig(mesh,f){
@@ -101,17 +111,26 @@ export function buildObjectiveView({THREE,scene,box,cylinder,ring,materials,floo
   conformPlane(u.edge.geometry,f,1);
   return rand;
  }
+ function buildScorch(){
+  const scorch=new THREE.Mesh(new THREE.PlaneGeometry(1,1,20,20),new THREE.MeshBasicMaterial({map:scorchTex,color:'#17100b',transparent:true,opacity:.88,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-2}));
+  scorch.name='molotov-scorch';scorch.rotation.x=-Math.PI/2;scorch.renderOrder=2;scorch.visible=false;root.add(scorch);return scorch;
+ }
+ // Every rig and scorch (and therefore every fire material/geometry)
+ // is built once here at startup, never on impact. prepare() then
+ // precompiles their shaders at load.
+ for(let i=0;i<FIRE_RIGS;i++)firePool.push(buildFireRig());
+ for(let i=0;i<6;i++)scorchPool.push(buildScorch());
  function buildFire(f){
-  const mesh=firePool.pop()||buildFireRig();
+  let mesh=firePool.pop();
+  if(!mesh){ // more than FIRE_RIGS simultaneous fires: steal the oldest visual rig
+   const oldest=fires.entries().next().value;fires.delete(oldest[0]);mesh=oldest[1];
+  }
   const rand=seedFireRig(mesh,f);
   mesh.visible=true;mesh.scale.set(1,1,1);
   // Scorch is a separate pooled decal: it outlives the fire by 25s,
   // so it cannot ride inside the reused rig.
   let scorch=scorchPool.pop();
-  if(!scorch){
-   scorch=new THREE.Mesh(new THREE.PlaneGeometry(1,1,20,20),new THREE.MeshBasicMaterial({map:scorchTex,color:'#17100b',transparent:true,opacity:.88,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-2}));
-   scorch.name='molotov-scorch';scorch.rotation.x=-Math.PI/2;scorch.renderOrder=2;root.add(scorch);
-  }
+  if(!scorch){const oldest=[...scorches.entries()].find(([,sc])=>sc.deadAt)||scorches.entries().next().value;if(oldest){scorches.delete(oldest[0]);scorch=oldest[1].mesh;}}
   scorch.visible=true;scorch.material.opacity=.88;scorch.rotation.z=0;
   conformPlane(scorch.geometry,f,6.4);
   scorch.scale.setScalar(.01);scorch.position.set(f.x,f.y+.025,f.z);
@@ -119,11 +138,9 @@ export function buildObjectiveView({THREE,scene,box,cylinder,ring,materials,floo
   fires.set(f.id,mesh);return mesh;
  }
  function releaseFire(id,mesh){
-  fires.delete(id);mesh.visible=false;mesh.userData.light.intensity=0;
-  if(firePool.length<4)firePool.push(mesh);
-  else{root.remove(mesh);mesh.userData.embers.geometry.dispose();mesh.userData.ground.geometry.dispose();mesh.userData.edge.geometry.dispose();}
+  fires.delete(id);mesh.visible=false;firePool.push(mesh);
  }
- return{setQuality(quality,touch=false){fireCounts=fireCountsFor(quality,touch);},fireCounts:()=>fireCounts,poolStats:()=>({firesAllocated,firesPooled:firePool.length,shardsAllocated,shardsPooled:shardPool.length,scorchesPooled:scorchPool.length}),update(g,time,visible,camera,reducedMotion=false){
+ return{setQuality(quality,touch=false){fireCounts=fireCountsFor(quality,touch);},fireCounts:()=>fireCounts,poolStats:()=>({firesAllocated,firesPooled:firePool.length,shardsAllocated,shardsPooled:shardPool.length,scorchesPooled:scorchPool.length,fireLights:fireLights.length,fireLightsLit:fireLights.filter(l=>l.intensity>0).length}),prepare(renderer,camera){const rigs=[...firePool,...fires.values()],scs=[...scorchPool,...[...scorches.values()].map(sc=>sc.mesh)],wasRoot=root.visible,was=rigs.map(m=>m.visible),wasSc=scs.map(m=>m.visible);root.visible=true;for(const m of rigs)m.visible=true;for(const m of scs)m.visible=true;const ready=renderer.compileAsync(scene,camera);rigs.forEach((m,i)=>m.visible=was[i]);scs.forEach((m,i)=>m.visible=wasSc[i]);root.visible=wasRoot;return ready;},update(g,time,visible,camera,reducedMotion=false){
   root.visible=visible;const goal=objectiveGoal(g);marker.visible=!!goal&&visible;
   if(goal){marker.position.set(goal.x,goal.y||0,goal.z);const exfil=goal.kind==='extract';ground.scale.setScalar(goal.radius/2.5);disc.scale.setScalar(goal.radius/2.5);beam.scale.set(goal.radius*.62,1,goal.radius*.62);beamMat.color.set(exfil?'#57e89a':'#ffb347');discMat.color.set(exfil?'#57e89a':'#ffb347');beamMat.opacity=reducedMotion?.15:.13+Math.sin(time*2.4)*.035;ground.material=diamond.material=exfil?green:amber;device.visible=!exfil;diamond.rotation.y=reducedMotion?.6:time*.8;diamond.position.y=reducedMotion?1.5:1.5+Math.sin(time*2)*.08;}
   const ids=new Set(g.grenades.map(b=>b.id));
@@ -149,7 +166,7 @@ export function buildObjectiveView({THREE,scene,box,cylinder,ring,materials,floo
    else{const spin=smokeSpin(reducedMotion?0:time,b.id);mesh.rotation.set(spin.x,spin.y,reducedMotion?0:spin.z);}}
   const fireIds=new Set((g.fires||[]).map(f=>f.id));
   for(const [id,mesh] of fires)if(!fireIds.has(id)){releaseFire(id,mesh);const sc=scorches.get(id);if(sc&&!sc.deadAt)sc.deadAt=time;}
-  for(const [id,sc] of scorches){if(sc.deadAt){const left=1-(time-sc.deadAt)/MOLOTOV.scorchSeconds;if(left<=0){sc.mesh.visible=false;scorches.delete(id);if(scorchPool.length<6)scorchPool.push(sc.mesh);else{root.remove(sc.mesh);sc.mesh.material.dispose();sc.mesh.geometry.dispose();}}else sc.mesh.material.opacity=.88*left;}}
+  for(const [id,sc] of scorches){if(sc.deadAt){const left=1-(time-sc.deadAt)/MOLOTOV.scorchSeconds;if(left<=0){sc.mesh.visible=false;scorches.delete(id);scorchPool.push(sc.mesh);}else sc.mesh.material.opacity=.88*left;}}
   for(const f of g.fires||[]){
    const mesh=fires.get(f.id)||buildFire(f),u=mesh.userData;
    mesh.position.set(f.x,f.y,f.z);
@@ -191,8 +208,15 @@ export function buildObjectiveView({THREE,scene,box,cylinder,ring,materials,floo
    }
    u.smoke.instanceMatrix.needsUpdate=true;u.smoke.visible=fade>.12;
    u.glow.material.opacity=.20*fade;u.glow.visible=fade>.02;
-   u.light.intensity=fireCounts.light*fade*(reducedMotion?.92:0.85+Math.sin(time*13+f.id)*.15);
+   if(lightSlotCount<lightSlots.length){const slot=lightSlots[lightSlotCount++];slot.f=f;slot.fade=fade;slot.d2=(f.x-camX)**2+(f.z-camZ)**2;}
   }
+  // Nearest fires get the pooled lights; the rest burn unlit. Only
+  // position/intensity change, so no shader ever recompiles.
+  const order=lightSlots.slice(0,lightSlotCount).sort((a,b)=>a.d2-b.d2);
+  for(let i=0;i<fireLights.length;i++){const light=fireLights[i],slot=visible?order[i]:null;
+   if(slot){light.position.set(slot.f.x,slot.f.y+1.2,slot.f.z);light.intensity=fireCounts.light*slot.fade*(reducedMotion?.92:0.85+Math.sin(time*13+slot.f.id)*.15);}
+   else light.intensity=0;}
+  lightSlotCount=0;
  }};
 }
 

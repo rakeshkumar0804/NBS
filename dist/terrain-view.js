@@ -1,4 +1,4 @@
-import {rampVertices,rampHeight} from './terrain.js?v=45.0';
+import {rampVertices,rampHeight} from './terrain.js?v=45.1';
 export function buildRamp({THREE,scene,box},r,material,stripeMaterial){
  const geo=new THREE.BufferGeometry();geo.setAttribute('position',new THREE.Float32BufferAttribute(rampVertices(r),3));geo.computeVertexNormals();const mesh=new THREE.Mesh(geo,material);mesh.castShadow=mesh.receiveShadow=true;scene.add(mesh);
  const axis=r.axis||'z',rise=r.h-(r.base||0),pitch=Math.atan(rise/(r[axis+'1']-r[axis+'0']))*(r.high==='max'?-1:1);

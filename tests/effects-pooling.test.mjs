@@ -81,8 +81,8 @@ test('two smokes + one fire fit the phone budget',()=>{
 
 test('fire, shards and thrown models are pooled in the objective view',()=>{
  const view=read('dist/objective-view.js');
- assert.match(view,/const mesh=firePool\.pop\(\)\|\|buildFireRig\(\)/,'fire rig reused');
- assert.match(view,/if\(firePool\.length<4\)firePool\.push\(mesh\)/,'fire rig returned to pool');
+ assert.match(view,/let mesh=firePool\.pop\(\)/,'fire rig reused');
+ assert.match(view,/fires\.delete\(id\);mesh\.visible=false;firePool\.push\(mesh\)/,'fire rig returned to pool');
  assert.match(view,/let m=shardPool\.pop\(\)/,'shard pieces reused');
  assert.match(view,/if\(shardPool\.length<96\)shardPool\.push\(m\)/,'shards returned, capped');
  assert.match(view,/mesh=\(projectilePool\[b\.kind\]\|\|\[\]\)\.pop\(\)/,'thrown model reused by kind');

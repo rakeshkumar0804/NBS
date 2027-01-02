@@ -1,5 +1,5 @@
-import {SMOKE,smokeVolume} from './smoke.js?v=45.0';
-import {smokeStepsFor} from './reduced-motion.js?v=45.0';
+import {SMOKE,smokeVolume} from './smoke.js?v=45.1';
+import {smokeStepsFor} from './reduced-motion.js?v=45.1';
 
 // A single bounded volume per smoke: no overlapping solid spheres or flat cards.
 // The small shared 3D noise texture keeps the fragment work bounded on laptops.
