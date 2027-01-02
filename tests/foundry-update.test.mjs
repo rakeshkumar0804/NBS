@@ -21,7 +21,7 @@ test('Switching during shell loading keeps completed shells and cancels future i
 test('Recoil follows a repeatable weapon pattern, settles between bursts and is reduced by ADS/crouching',()=>{
  const kicks=[];const g=createGame({practice:true});g.player.yaw=Math.PI;
  for(let i=0;i<4;i++){shoot(g);kicks.push(g.events.findLast(e=>e.type==='shot').kick);advance(g,.11);}
- assert.equal(kicks[0].yaw,0);assert.ok(kicks[1].yaw>0);assert.ok(kicks[3].pitch>kicks[0].pitch);
+ assert.ok(kicks[0].yaw>0&&kicks[0].yaw<kicks[0].pitch*.35,'hip first shot small smooth drift, climb dominates');assert.ok(kicks[1].yaw>kicks[0].yaw);assert.ok(kicks[3].pitch>kicks[0].pitch);
  advance(g,.4);shoot(g);assert.deepEqual(g.events.findLast(e=>e.type==='shot').kick,kicks[0]);
  const rifle=weaponById('rifle'),hip=recoilKick(rifle,4),ads=recoilKick(rifle,4,true),crouched=recoilKick(rifle,4,true,true);
  assert.ok(hip.pitch>ads.pitch&&ads.pitch>crouched.pitch);assert.deepEqual(recoilKick(rifle,4),hip);

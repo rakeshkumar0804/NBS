@@ -1,4 +1,4 @@
-import {recoilCharacter} from './weapon-feel.js?v=45.1';
+import {recoilCharacter,feelFor} from './weapon-feel.js?v=45.2';
 // Small, deterministic rules shared by combat, sound and regression checks.
 const patterns={
  rifle:[0,.25,.5,.7,.4,-.25,-.55,-.7],
@@ -23,7 +23,13 @@ export function settleWeapon(p,w,time,dt){
 }
 export function recoilKick(weapon,index=0,ads=false,crouched=false){
  const pattern=patterns[weapon.id]||patterns.rifle,scale=(ads?.55:1)*(crouched?.8:1),character=recoilCharacter(weapon.id,index);
- return {pitch:weapon.kick*scale*character.pitchScale,yaw:(pattern[index%pattern.length]*.65+character.yawBias)*weapon.kick*scale};
+ const pitch=weapon.kick*scale*character.pitchScale;
+ // ADS keeps the original pattern exactly. Hip fire climbs mostly up:
+ // one consistent drift direction per gun (its feel drift sign), growing
+ // smoothly with the burst, never flipping left-right per shot.
+ if(ads)return {pitch,yaw:(pattern[index%pattern.length]*.65+character.yawBias)*weapon.kick*scale};
+ const drift=feelFor(weapon.id).drift,sign=drift<0?-1:1,n=Math.min(Math.max(index,0),12);
+ return {pitch,yaw:sign*(.10+n*Math.abs(drift)*.6)*weapon.kick*scale};
 }
 export function spatialMix({distance=0,pan=0,occluded=false}={}){
  const d=Math.max(0,distance);
