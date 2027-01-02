@@ -6,8 +6,8 @@ if(wrap&&art){
  const canvas=document.createElement('canvas');canvas.style.cssText='position:absolute;inset:0;width:100%;height:100%;z-index:1;touch-action:pan-y;cursor:grab';canvas.setAttribute('aria-hidden','true');art.after(canvas);
  wrap.querySelector('.character-hero-copy')?.style.setProperty('z-index','2');
  const renderer=new THREE.WebGLRenderer({canvas,alpha:true,antialias:true});renderer.setPixelRatio(Math.min(devicePixelRatio,1.5));
- const scene=new THREE.Scene(),cam=new THREE.PerspectiveCamera(28,1,.1,30);cam.position.set(0,1.05,4.6);cam.lookAt(0,.9,0);
- scene.add(new THREE.HemisphereLight(0xffffff,0x554a40,2.2));const key=new THREE.DirectionalLight(0xffe8d0,2.5);key.position.set(2,3,4);scene.add(key);const rim=new THREE.DirectionalLight(0x6fa8ff,2.5);rim.position.set(-3,2,-3);scene.add(rim);
+ const scene=new THREE.Scene(),cam=new THREE.PerspectiveCamera(28,1,.1,30);cam.position.set(0,.95,4.05);cam.lookAt(0,.93,0);renderer.toneMappingExposure=1.25;renderer.toneMapping=THREE.ACESFilmicToneMapping;
+ scene.add(new THREE.HemisphereLight(0xffffff,0x8a7a66,3.2));const key=new THREE.DirectionalLight(0xffe8d0,3.2);key.position.set(2,3,4);scene.add(key);const rim=new THREE.DirectionalLight(0x6fa8ff,2.5);rim.position.set(-3,2,-3);scene.add(rim);
  const cache={};let current=null,wanted='',turn=0,drag=null;
  const picked=()=>document.querySelector('#lobby-characters [data-character][aria-pressed="true"],#lobby-characters [data-character][aria-checked="true"],#lobby-characters [data-character].active,#lobby-characters [data-character].selected')?.dataset.character||'operator';
  const show=on=>{canvas.style.display=on?'block':'none';for(const el of wrap.querySelectorAll('img,canvas'))if(el!==canvas)el.style.visibility=on?'hidden':'';};
