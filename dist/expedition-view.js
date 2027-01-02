@@ -1,9 +1,10 @@
-import {batchMeshSiblings} from './render-budget.js?v=44.5';
-import {buildSky,buildMotes,buildFlag,ambienceClock,lampFlicker,beaconPulse} from './ambience.js?v=44.5';
-import {buildRamp} from './terrain-view.js?v=44.5';
-import {coverVolumes} from './terrain.js?v=44.5';
-import {buildRockMesh} from './rock-view.js?v=44.5';
-import {MAP,ARENA as G_ARENA,COVER as G_COVER,PLATFORMS as G_PLATFORMS,RAMPS as G_RAMPS,ROOFS as G_ROOFS,ZONES as G_ZONES} from './world.js?v=44.5';
+import {batchMeshSiblings} from './render-budget.js?v=44.6';
+import {buildSky,buildMotes,buildFlag,ambienceClock,lampFlicker,beaconPulse} from './ambience.js?v=44.6';
+import {buildRamp} from './terrain-view.js?v=44.6';
+import {coverVolumes} from './terrain.js?v=44.6';
+import {buildRockMesh} from './rock-view.js?v=44.6';
+import {MAP,ARENA as G_ARENA,COVER as G_COVER,PLATFORMS as G_PLATFORMS,RAMPS as G_RAMPS,ROOFS as G_ROOFS,ZONES as G_ZONES} from './world.js?v=44.6';
+import {WATCHTOWER_ACCESS} from './world-expeditions.js?v=44.6';
 
 export function buildExpedition({THREE,scene,box,cylinder,ring,label,mat,materials,hazardMat,layout,mapId}){
  // layout/mapId let the lobby render a real preview of a non-loaded map;
@@ -50,8 +51,18 @@ export function buildExpedition({THREE,scene,box,cylinder,ring,label,mat,materia
   else{for(let i=0;i<6;i++)box(-c.w*.35+i*c.w*.14,c.h*.6,c.d/2+.02,.05,c.h*.5,.035,materials.edge,g);box(0,c.h*.85,c.d/2+.03,c.w*.65,.05,.035,materials.teal,g);}
  }
  for(const r of ROOFS){const rock=r.kind==='rock';box(r.x,r.y,r.z,r.w,r.thickness||.3,r.d,rock?materials.rock:materials.roof);if(!rock)for(let x=r.x-r.w/2+1;x<r.x+r.w/2;x+=2)box(x,r.y+.18,r.z,.05,.08,r.d,materials.edge);else box(r.x,r.y+(r.thickness||.3)/2+.2,r.z,r.w*.8,.4,r.d*.8,materials.rock);box(r.x,r.y-(r.thickness||.3)/2-.12,r.z,1.6,.07,.2,materials.expLamp);const light=new THREE.PointLight(harbor?'#ffd4a2':'#dfc195',14,14,2);light.position.set(r.x,r.y-(r.thickness||.3)/2-.7,r.z);scene.add(light);}
- for(const p of PLATFORMS){box((p.x0+p.x1)/2,p.h/2,(p.z0+p.z1)/2,p.x1-p.x0,p.h,p.z1-p.z0,harbor?materials.wall:materials.rock);if(harbor){for(let z=p.z0+.3;z<p.z1;z+=.6)box((p.x0+p.x1)/2,p.h+.008,z,p.x1-p.x0-.2,.016,.03,materials.edge);}else for(let y=.4;y<p.h;y+=.7)box(p.x1+.01,y,(p.z0+p.z1)/2,.02,.04,p.z1-p.z0,materials.stoneBand);}
- for(const r of RAMPS)buildRamp({THREE,scene,box},r,harbor?materials.wall:materials.rock,harbor?materials.yellow:materials.mark);
+ for(const p of PLATFORMS){
+  if(p.watchtower){ // slab on scaffold legs, not a rock pillar
+   box((p.x0+p.x1)/2,p.h-.15,(p.z0+p.z1)/2,p.x1-p.x0,.3,p.z1-p.z0,materials.tealPaint);
+   for(const lx of [p.x0+.25,p.x1-.25])for(const lz of [p.z0+.25,p.z1-.25])box(lx,(p.base+p.h-.3)/2,lz,.22,p.h-.3-p.base,.22,materials.dark);
+   box((p.x0+p.x1)/2,p.base+.5,p.z1-.25,p.x1-p.x0-.3,.12,.12,materials.dark);
+   continue;
+  }
+  box((p.x0+p.x1)/2,p.h/2,(p.z0+p.z1)/2,p.x1-p.x0,p.h,p.z1-p.z0,harbor?materials.wall:materials.rock);if(harbor){for(let z=p.z0+.3;z<p.z1;z+=.6)box((p.x0+p.x1)/2,p.h+.008,z,p.x1-p.x0-.2,.016,.03,materials.edge);}else for(let y=.4;y<p.h;y+=.7)box(p.x1+.01,y,(p.z0+p.z1)/2,.02,.04,p.z1-p.z0,materials.stoneBand);}
+ for(const r of RAMPS){buildRamp({THREE,scene,box},r,harbor?materials.wall:materials.rock,harbor?materials.yellow:materials.mark);
+  if(r.watchtower&&r.base>5.4){ // scaffold legs under the raised flight
+   for(const lx of [-49,-47,-45.5])for(const lz of [r.z0+.25,r.z1-.25]){const top=r.base+(r.h-r.base)*(lx-r.x0)/(r.x1-r.x0);box(lx,(5.4+top)/2,lz,.2,top-5.4,.2,materials.dark);}
+  }}
  if((mapId||MAP.id)==='quarry')label('CRUSHER LOOKOUT',51.5,3.8,5.05,7,.6,'#eadebf','#594e3e',78);
  // Each world has its own edge treatment and landmarks.
  if(harbor){
@@ -171,10 +182,11 @@ export function buildExpedition({THREE,scene,box,cylinder,ring,label,mat,materia
   // Watchtower rising from the mesa rock block (-43,-18, top y=8.7).
   for(const [lx,lz] of [[-44.6,-19.4],[-41.4,-19.4],[-44.6,-16.6],[-41.4,-16.6]])box(lx,10.4,lz,.22,3.6,.22,materials.dark);
   box(-43,12.4,-18,4.4,.3,4,materials.tealPaint);
-  box(-43,13.6,-18,3.6,2.1,3.2,materials.cream);
+  if(!WATCHTOWER_ACCESS)box(-43,13.6,-18,3.6,2.1,3.2,materials.cream);
   box(-43,14.85,-18,4.2,.35,3.8,materials.rust);
   box(-43,13.7,-16.35,3,.9,.08,materials.glass);
   label('WATCHTOWER',-43,11.6,-15.9,6.5,.55,'#f3e3bc','#6e3f24',80);
+  if(WATCHTOWER_ACCESS){box(-50.2,6.5,.4,.12,2.2,.12,materials.dark);label('TOWER STAIRS >',-50.2,7.3,.4,4.6,.5,'#f3e3bc','#6e3f24',80);}
   // Striped silo on the survey rock block (53,32, top y=11).
   cylinder(53,14.5,36,2.1,7,materials.cream);
   for(const sy of [12.2,14.5,16.8])cylinder(53,sy,36,2.16,.7,materials.rust);

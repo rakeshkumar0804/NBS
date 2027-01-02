@@ -80,7 +80,7 @@ test('knife: AI does not slash what it cannot know about',()=>{
  const {g,e}=arena(Math.PI);e.alert=0;e.lastSeen=null;e.contactAge=99;
  // Player behind the enemy, silent: no raise from nowhere.
  Object.assign(g.player,{x:40,z:45});e.yaw=0;
- g.smokes=[{id:1,x:40,y:0,z:44.5,life:10}]; // sight blocked, no contact yet
+ g.smokes=[{id:1,x:40,y:0,z:44.6,life:10}]; // sight blocked, no contact yet
  step(g,{},1/60);
  assert.ok(!g.events.some(ev=>ev.type==='knifeRaise'));
  assert.equal(g.player.hp,100);

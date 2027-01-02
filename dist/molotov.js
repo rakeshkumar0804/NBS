@@ -2,7 +2,7 @@
 // drives BOTH the drawn pool and the damage check, so what burns on
 // screen is exactly what hurts: the pool spreads from a splash to the
 // full radius, and shrinks back when smoke smothers it.
-import {SMOKE,smokeVolume,smokeThick} from './smoke.js?v=44.5';
+import {SMOKE,smokeVolume,smokeThick} from './smoke.js?v=44.6';
 export const MOLOTOV=Object.freeze({radius:3.2,duration:6,centreDps:20,edgeDps:7,spreadSeconds:.8,startRadius:.7,extinguishSeconds:1,scorchSeconds:25});
 const clamp01=n=>Math.max(0,Math.min(1,n));
 const smooth=n=>{const t=clamp01(n);return t*t*(3-2*t);};

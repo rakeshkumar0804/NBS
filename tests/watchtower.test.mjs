@@ -1,0 +1,86 @@
+import {test} from 'node:test';
+import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+import {QUARRY,WATCHTOWER_ACCESS,watchtowerAccessParts} from '../dist/world-expeditions.js';
+import {rampHeight,rampPlane} from '../dist/terrain.js';
+
+// Engine integration on the real Redstone map.
+globalThis.location={search:'?map=quarry'};
+const E=await import('../dist/engine.js');
+const {objectiveInRange}=await import('../dist/objectives.js');
+const read=p=>readFileSync(new URL('../'+p,import.meta.url),'utf8');
+
+test('watchtower: one switch gates the whole feature',()=>{
+ assert.equal(WATCHTOWER_ACCESS,true);
+ assert.deepEqual(watchtowerAccessParts(false),{cover:[],platforms:[],ramps:[]});
+ const parts=watchtowerAccessParts(true);
+ assert.equal(parts.cover.length,4);
+ assert.equal(parts.platforms.length,2);
+ assert.equal(parts.ramps.length,2);
+ // Everything in the live map came from the switch, nothing else moved.
+ for(const c of parts.cover)assert.ok(QUARRY.COVER.some(q=>q.x===c.x&&q.z===c.z&&q.y===c.y));
+ for(const p of parts.platforms)assert.ok(QUARRY.PLATFORMS.some(q=>q.x0===p.x0&&q.h===p.h&&q.watchtower));
+ for(const r of parts.ramps)assert.ok(QUARRY.RAMPS.some(q=>q.x0===r.x0&&q.z0===r.z0&&q.watchtower));
+ assert.match(read('dist/world-expeditions.js'),/WATCHTOWER_ACCESS=true/);
+});
+
+test('watchtower: ramp base offset leaves existing ramps unchanged',()=>{
+ // Old-style ramp (no base): identical heights to the original formula.
+ const old={x0:-49,x1:-42,z0:10,z1:32,h:5.4};
+ assert.equal(rampHeight(old,-45,10),5.4);
+ assert.equal(rampHeight(old,-45,32),0);
+ assert.ok(Math.abs(rampHeight(old,-45,21)-2.7)<1e-9);
+ // New flights: mesa -> landing -> balcony, nav-safe slopes.
+ const [f1,f2]=watchtowerAccessParts(true).ramps;
+ assert.equal(rampHeight(f1,-51.75,0),5.4);
+ assert.equal(rampHeight(f1,-51.75,-13),10.3);
+ assert.equal(rampHeight(f2,-50.5,-14.25),10.3);
+ assert.equal(rampHeight(f2,-44.4,-14.25),12.55);
+ for(const r of [f1,f2]){
+  const axis=r.axis||'z',run=r[axis+'1']-r[axis+'0'];
+  assert.ok((r.h-r.base)/run<=0.4,'slope within AI nav limit');
+  const plane=rampPlane(r);
+  assert.ok(Math.abs(plane.slope)<=0.4);
+ }
+ assert.equal(E.floorHeight(-43,-14),12.55,'balcony floor');
+ assert.equal(E.floorHeight(-51.75,-14.25),10.3,'landing floor');
+});
+
+test('watchtower: player walks mesa -> stairs -> balcony, AI path exists',()=>{
+ const g=E.createGame({practice:true});
+ Object.assign(g.player,{x:-48,z:-8,y:E.floorHeight(-48,-8),yaw:0});
+ const route=E.findPath(g.player,{x:-43,z:-14});
+ assert.ok(route.length,'nav route to balcony');
+ assert.ok(route.some(p=>p.y>12),'route climbs to deck height');
+ let i=0;
+ for(let n=0;n<60*90&&i<route.length;n++){
+  const p=route[i],dx=p.x-g.player.x,dz=p.z-g.player.z;
+  if(Math.hypot(dx,dz)<.16){i++;continue;}
+  g.player.yaw=Math.atan2(-dx,-dz);
+  E.step(g,{forward:1},1/60);
+ }
+ assert.equal(i,route.length,JSON.stringify({next:route[i],player:g.player}));
+ assert.ok(g.player.y>12.4,'standing on the balcony');
+ // AI uses the same nav grid: mesa spawn can path up after the player.
+ assert.ok(E.findPath({x:-48,z:-8},{x:-43,z:-14}).length,'AI path mesa -> deck');
+ // And back down / mesa lanes still connect around the stairs.
+ assert.ok(E.findPath({x:-48,z:-8},{x:-38,z:-23}).length,'mesa spawn -> hold point');
+ assert.ok(E.findPath({x:-48,z:45},{x:-48,z:-8}).length,'base camp -> mesa supply');
+});
+
+test('watchtower: balcony cannot cheese the mesa hold, AI can shoot up',()=>{
+ const g=E.createGame({missionIndex:1,seed:7}); // west-cut: hold -38,-23 y5.4
+ Object.assign(g.player,{x:-43,z:-14,y:12.55});
+ const hold={kind:'hold',x:-38,z:-23,y:5.4,radius:5,seconds:12};
+ assert.equal(objectiveInRange(g,hold),false);
+ // Exposed perch: clear sight from the mesa up to the balcony and back.
+ assert.ok(E.lineOfSight({x:-51.75,y:10.3+1.62,z:-14.25},{x:-42.6,y:12.55+1.62,z:-14})); // AI climbing the stairs sees the perch
+ assert.ok(E.lineOfSight({x:-42.6,y:5.4+1.62,z:-6},{x:-42.6,y:12.55+1.62,z:-13.2})); // at the railing, the player is exposed
+ // Cabin collider blocks through the cabin; railing is only crouch height.
+ assert.equal(E.lineOfSight({x:-43,y:13.6,z:-24},{x:-43,y:13.6,z:-12}),false);
+ const rail=QUARRY.COVER.find(c=>c.z===-12.95);
+ assert.equal(rail.h,1);
+ // No enemy spawn or supply on the deck.
+ for(const s of [...QUARRY.SPAWNS,...QUARRY.SUPPLIES])
+  assert.ok(!(s.x>=-44.4&&s.x<=-40.8&&s.z>=-16.4&&s.z<=-12.8),'nothing spawns on balcony');
+});

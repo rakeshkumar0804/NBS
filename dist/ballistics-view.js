@@ -1,4 +1,4 @@
-import {feelFor} from './weapon-feel.js?v=44.5';
+import {feelFor} from './weapon-feel.js?v=44.6';
 // Fixed pools keep sustained fire, buckshot, impacts and brass at six draw calls.
 export function buildBallistics({THREE,scene,floorHeight}){
  const root=new THREE.Group();root.name='combat-effects';scene.add(root);

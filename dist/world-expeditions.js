@@ -105,6 +105,35 @@ export const QUARRY={
 
 HARBOR.COVER.push(c(-2,-1,2,3,1.1,'barrier'),c(48,8,3,1.2,1.2,'barrier'),c(8,15,1.2,3,1.1,'barrier'));
 QUARRY.COVER.push(c(48,1.5,.25,7,1,'barrier',2.4),c(55,1.5,.25,7,1,'barrier',2.4),c(51.5,-2,7,.25,1,'barrier',2.4));
+// WATCHTOWER ACCESS — one switch for the whole feature. Set this to false
+// (or revert the single commit that added it) and Redstone is exactly the
+// old map: no stairs, no balcony, no cabin collider, tower is decoration.
+// Route: High Mesa (y5.4) -> switchback ramp-stairs up the west edge ->
+// landing (y10.3) -> east flight -> exposed south balcony (y12.55) in
+// front of the cabin. Slopes stay under the AI nav limit (0.4 m per metre),
+// so enemies can climb after the player; the balcony has only a low
+// railing (crouch cover) and no spawn, so it is a perch, not a bunker.
+export const WATCHTOWER_ACCESS=true;
+export function watchtowerAccessParts(enabled=WATCHTOWER_ACCESS){
+ if(!enabled)return{cover:[],platforms:[],ramps:[]};
+ return{
+  cover:[
+   c(-43,-18,3.6,3.2,2.1,'wall',12.55),          // cabin collider
+   c(-42.6,-12.95,3.6,.25,1,'barrier',12.55),      // balcony south railing
+   c(-40.95,-14.6,.25,3.6,1,'barrier',12.55),    // balcony east railing
+   c(-44.25,-15.7,.25,1.4,1,'barrier',12.55)     // balcony west railing (north of the stair arrival)
+  ],
+  platforms:[
+   {x0:-53,x1:-50.5,z0:-15.5,z1:-13,h:10.3,base:5.4,watchtower:true},   // switchback landing
+   {x0:-44.4,x1:-40.8,z0:-16.4,z1:-12.8,h:12.55,base:5.4,watchtower:true} // south balcony
+  ],
+  ramps:[
+   {x0:-53,x1:-50.5,z0:-13,z1:0,h:10.3,base:5.4,watchtower:true},                 // flight 1: mesa -> landing, high at z0
+   {x0:-50.5,x1:-44.4,z0:-15.5,z1:-13,h:12.55,base:10.3,axis:'x',high:'max',watchtower:true} // flight 2: landing -> balcony
+  ]
+ };
+}
+{const parts=watchtowerAccessParts();QUARRY.COVER.push(...parts.cover);QUARRY.PLATFORMS.push(...parts.platforms);QUARRY.RAMPS.push(...parts.ramps);}
 // Redstone is the largest arena (124x112 m), so its missions carry two more
 // hostiles each than the same-tier missions on smaller maps. Caps unchanged.
 for(const mission of QUARRY.MISSIONS)mission.target+=2;

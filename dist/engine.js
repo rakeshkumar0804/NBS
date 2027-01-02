@@ -1,30 +1,30 @@
-import {startStory,updateStory,finishStory,storyChapter,STORY_CHAPTERS} from './story.js?v=44.5';
-import {FRAG,fragDamage} from './frag.js?v=44.5';
-import {startFrontline,updateFrontline,recordFrontlineKill,finishFrontline,FRONTLINE_LIMITS} from './frontline.js?v=44.5';
-import {startTraining,updateTraining,trainingCanShoot,recordTrainingShot,trainingTargetDown,trainingBlast} from './training.js?v=44.5';
-import {startCombatTraining,updateCombatTraining,downCombatPlayer,recordCombatKill,COMBAT_LIMITS,combatCanFight} from './combat-training.js?v=44.5';
+import {startStory,updateStory,finishStory,storyChapter,STORY_CHAPTERS} from './story.js?v=44.6';
+import {FRAG,fragDamage} from './frag.js?v=44.6';
+import {startFrontline,updateFrontline,recordFrontlineKill,finishFrontline,FRONTLINE_LIMITS} from './frontline.js?v=44.6';
+import {startTraining,updateTraining,trainingCanShoot,recordTrainingShot,trainingTargetDown,trainingBlast} from './training.js?v=44.6';
+import {startCombatTraining,updateCombatTraining,downCombatPlayer,recordCombatKill,COMBAT_LIMITS,combatCanFight} from './combat-training.js?v=44.6';
 // Fixed-step combat simulation. Metres; yaw 0 faces north (-Z).
-import {MAP,ARENA,PLAYER_SPAWN,ZONES,zoneAt,COVER,PLATFORMS,RAMPS,ROOFS,SUPPLIES,BARRELS,SPAWNS,floorHeight} from './world.js?v=44.5';
+import {MAP,ARENA,PLAYER_SPAWN,ZONES,zoneAt,COVER,PLATFORMS,RAMPS,ROOFS,SUPPLIES,BARRELS,SPAWNS,floorHeight} from './world.js?v=44.6';
 export {ARENA,PLAYER_SPAWN,ZONES,zoneAt,COVER,PLATFORMS,RAMPS,ROOFS,SUPPLIES,BARRELS,SPAWNS,floorHeight};
-import { MISSIONS, WEAPONS, weaponById, configuredWeapon, missionAt, DIFFICULTIES } from './operations.js?v=44.5';
-import {recoilKick,handlingFor,settleWeapon,playerBulletDamage,stoppingTime} from './combat-feel.js?v=44.5';
-import {polygonPlanes,overlapsSolid,rayPrism} from './rock-shape.js?v=44.5';
-import {enemyProfile} from './enemy-profiles.js?v=44.5';
-import {DUEL,createDuel,duelSpawns,duelInZone,duelZoneStep,duelDeathWinner,duelCapWinner,duelApplyRound,duelWeaponProfile,duelSearchPoints,duelChooseCover,duelFlankRoute,duelCampStep,duelTactic,DUEL_KIT,duelUtilityDecision,duelBushBlocks} from './duel.js?v=44.5';
+import { MISSIONS, WEAPONS, weaponById, configuredWeapon, missionAt, DIFFICULTIES } from './operations.js?v=44.6';
+import {recoilKick,handlingFor,settleWeapon,playerBulletDamage,stoppingTime} from './combat-feel.js?v=44.6';
+import {polygonPlanes,overlapsSolid,rayPrism} from './rock-shape.js?v=44.6';
+import {enemyProfile} from './enemy-profiles.js?v=44.6';
+import {DUEL,createDuel,duelSpawns,duelInZone,duelZoneStep,duelDeathWinner,duelCapWinner,duelApplyRound,duelWeaponProfile,duelSearchPoints,duelChooseCover,duelFlankRoute,duelCampStep,duelTactic,DUEL_KIT,duelUtilityDecision,duelBushBlocks} from './duel.js?v=44.6';
 export {DUEL,duelWeaponProfile,MOLOTOV,CHARACTERS};
-import {CHARACTERS,cleanCharacter,randomCharacter,createAbilityState,tickAbility,tryUseAbility,pingReveal,isSilent,kitForCharacter,aiAbilityDecision,characterHp,characterSpeedScale,electricDamage,shieldActive,shieldHitDistance,damageShield,characterModeEligible,aiCharacterForSpawn,characterHpScale} from './characters.js?v=44.5';
-import {SMOKE,smokeObscures,smokeExposure} from './smoke.js?v=44.5';
-import {gaitFor,surfaceFor,aiHearingRadius,GAIT_RADIUS} from './footsteps.js?v=44.5';
-import {MOLOTOV,molotovDamage,molotovSmokeOut,molotovRadiusAt,molotovBurns} from './molotov.js?v=44.5';
-import {THROW,stepThrow,warningAudible} from './throwables.js?v=44.5';
-import {KNIFE,isBackstab,knifeDamage,knifeInArc,knifeSpeedScale} from './knife.js?v=44.5';
-import {reloadCuesCrossed} from './weapon-feel.js?v=44.5';
-import {healHearingRadius} from './heal-ring.js?v=44.5';
+import {CHARACTERS,cleanCharacter,randomCharacter,createAbilityState,tickAbility,tryUseAbility,pingReveal,isSilent,kitForCharacter,aiAbilityDecision,characterHp,characterSpeedScale,electricDamage,shieldActive,shieldHitDistance,damageShield,characterModeEligible,aiCharacterForSpawn,characterHpScale} from './characters.js?v=44.6';
+import {SMOKE,smokeObscures,smokeExposure} from './smoke.js?v=44.6';
+import {gaitFor,surfaceFor,aiHearingRadius,GAIT_RADIUS} from './footsteps.js?v=44.6';
+import {MOLOTOV,molotovDamage,molotovSmokeOut,molotovRadiusAt,molotovBurns} from './molotov.js?v=44.6';
+import {THROW,stepThrow,warningAudible} from './throwables.js?v=44.6';
+import {KNIFE,isBackstab,knifeDamage,knifeInArc,knifeSpeedScale} from './knife.js?v=44.6';
+import {reloadCuesCrossed} from './weapon-feel.js?v=44.6';
+import {healHearingRadius} from './heal-ring.js?v=44.6';
 export {KNIFE};
-import {PATROLS} from './world.js?v=44.5';
-import {rampPlane,coverVolumes} from './terrain.js?v=44.5';
-import {createObjectives,objectiveGoal,objectiveInRange,updateObjectives} from './objectives.js?v=44.5';
-import {LIVE_GRID,GRID_SECTORS,createLiveGrid,updateLiveGrid,breakerNear,tripSector,visionRange,muzzleReveal,aiBreakerDecision,createAiHold,stepAiHold,floorDamage,floorEscape,inFloorZone,voltRemoteTarget,voltRemoteTrigger} from './live-grid.js?v=44.5';
+import {PATROLS} from './world.js?v=44.6';
+import {rampPlane,coverVolumes} from './terrain.js?v=44.6';
+import {createObjectives,objectiveGoal,objectiveInRange,updateObjectives} from './objectives.js?v=44.6';
+import {LIVE_GRID,GRID_SECTORS,createLiveGrid,updateLiveGrid,breakerNear,tripSector,visionRange,muzzleReveal,aiBreakerDecision,createAiHold,stepAiHold,floorDamage,floorEscape,inFloorZone,voltRemoteTarget,voltRemoteTrigger} from './live-grid.js?v=44.6';
 export {LIVE_GRID};
 export {objectiveGoal,objectiveInRange};
 export { MISSIONS, WEAPONS, weaponById, missionAt, DIFFICULTIES };
@@ -61,12 +61,12 @@ export function rayBox(origin,dir,b,max=160){
  for(const axis of ['x','y','z']){const a=b[axis+'0'],c=b[axis+'1'];if(Math.abs(dir[axis])<1e-8){if(origin[axis]<a||origin[axis]>c)return Infinity;continue;}let t0=(a-origin[axis])/dir[axis],t1=(c-origin[axis])/dir[axis];if(t0>t1)[t0,t1]=[t1,t0];low=Math.max(low,t0);high=Math.min(high,t1);if(low>high)return Infinity;}
  return low>=0&&low<=max?low:Infinity;
 }
-export const SOLIDS=[...COVER.flatMap(coverVolumes).map(c=>({x0:c.x-c.w/2,x1:c.x+c.w/2,y0:c.y||0,y1:(c.y||0)+c.h,z0:c.z-c.d/2,z1:c.z+c.d/2,...(c.polygon?{planes:polygonPlanes(c.polygon)}:{}),surface:['cargo','machine','reactor','tank','wreck','furnace','support'].includes(c.kind)?'metal':'concrete'})),...PLATFORMS.map(p=>({...p,y0:0,y1:p.h,terrain:true})),...ROOFS.map(p=>({x0:p.x-p.w/2,x1:p.x+p.w/2,z0:p.z-p.d/2,z1:p.z+p.d/2,y0:p.y-(p.thickness||.3)/2,y1:p.y+(p.thickness||.3)/2,surface:'metal'}))];
+export const SOLIDS=[...COVER.flatMap(coverVolumes).map(c=>({x0:c.x-c.w/2,x1:c.x+c.w/2,y0:c.y||0,y1:(c.y||0)+c.h,z0:c.z-c.d/2,z1:c.z+c.d/2,...(c.polygon?{planes:polygonPlanes(c.polygon)}:{}),surface:['cargo','machine','reactor','tank','wreck','furnace','support'].includes(c.kind)?'metal':'concrete'})),...PLATFORMS.map(p=>({...p,y0:p.base||0,y1:p.h,terrain:true})),...ROOFS.map(p=>({x0:p.x-p.w/2,x1:p.x+p.w/2,z0:p.z-p.d/2,z1:p.z+p.d/2,y0:p.y-(p.thickness||.3)/2,y1:p.y+(p.thickness||.3)/2,surface:'metal'}))];
 const WALLS=[{x0:ARENA.x0-1,x1:ARENA.x0,y0:-1,y1:12,z0:ARENA.z0-1,z1:ARENA.z1+1},{x0:ARENA.x1,x1:ARENA.x1+1,y0:-1,y1:12,z0:ARENA.z0-1,z1:ARENA.z1+1},{x0:ARENA.x0-1,x1:ARENA.x1+1,y0:-1,y1:12,z0:ARENA.z0-1,z1:ARENA.z0},{x0:ARENA.x0-1,x1:ARENA.x1+1,y0:-1,y1:12,z0:ARENA.z1,z1:ARENA.z1+1},{x0:ARENA.x0-1,x1:ARENA.x1+1,y0:-1,y1:0,z0:ARENA.z0-1,z1:ARENA.z1+1}];
 const SHOT_SOLIDS=[...SOLIDS,...WALLS];
 function raySolid(o,d,b,max){const broad=rayBox(o,d,b,max);return broad===Infinity?broad:b.planes?rayPrism(o,d,b,max):broad;}
 // Clip the ray against the six half-spaces of a solid ramp wedge.
-function rayRamp(o,d,r,max){let lo=0,hi=max;const {axis,slope,intercept}=rampPlane(r);for(const [nx,ny,nz,c] of [[1,0,0,r.x1],[-1,0,0,-r.x0],[0,0,1,r.z1],[0,0,-1,-r.z0],[0,-1,0,0],[axis==='x'?-slope:0,1,axis==='z'?-slope:0,intercept]]){const q=nx*o.x+ny*o.y+nz*o.z-c,v=nx*d.x+ny*d.y+nz*d.z;if(Math.abs(v)<1e-8){if(q>0)return Infinity;continue;}const t=-q/v;if(v>0)hi=Math.min(hi,t);else lo=Math.max(lo,t);if(lo>hi)return Infinity;}return lo>=0&&lo<=max?lo:Infinity;}
+function rayRamp(o,d,r,max){let lo=0,hi=max;const {axis,slope,intercept}=rampPlane(r);for(const [nx,ny,nz,c] of [[1,0,0,r.x1],[-1,0,0,-r.x0],[0,0,1,r.z1],[0,0,-1,-r.z0],[0,-1,0,-(r.base||0)],[axis==='x'?-slope:0,1,axis==='z'?-slope:0,intercept]]){const q=nx*o.x+ny*o.y+nz*o.z-c,v=nx*d.x+ny*d.y+nz*d.z;if(Math.abs(v)<1e-8){if(q>0)return Infinity;continue;}const t=-q/v;if(v>0)hi=Math.min(hi,t);else lo=Math.max(lo,t);if(lo>hi)return Infinity;}return lo>=0&&lo<=max?lo:Infinity;}
 export function worldDistance(origin,dir,max=160){let d=max;for(const b of SHOT_SOLIDS)d=Math.min(d,raySolid(origin,dir,b,d));for(const r of RAMPS)d=Math.min(d,rayRamp(origin,dir,r,d));return d;}
 export function worldImpact(origin,dir,max=160){
  let distance=max,solid=null,ramp=null;
