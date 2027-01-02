@@ -1,7 +1,7 @@
-import {batchMeshSiblings} from './render-budget.js?v=44.4';
-import {buildMolotovModel} from './molotov-model.js?v=44.4';
-import {buildFragModel} from './frag-model.js?v=44.4';
-import {buildSmokeModel} from './smoke-model.js?v=44.4';
+import {batchMeshSiblings} from './render-budget.js?v=44.5';
+import {buildMolotovModel} from './molotov-model.js?v=44.5';
+import {buildFragModel} from './frag-model.js?v=44.5';
+import {buildSmokeModel} from './smoke-model.js?v=44.5';
 // Detailed weapon models share sight and reload anchors with the simulation view.
 export function buildWeaponModels({THREE,camera,muzzleMat,displayOnly=false}){
  const models=new Map(),geometries=new Map();
