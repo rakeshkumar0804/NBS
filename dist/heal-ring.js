@@ -53,3 +53,21 @@ export function healFillState(fromHp,toHp,maxHp,elapsed,reducedMotion=false){
 export const HEAL_SOUND=Object.freeze({loopEvery:.65,loopVolume:.045,startVolume:.11,doneVolume:.09,hearRadius:9,wallFactor:.45});
 export function healHearingRadius(occluded=false){return HEAL_SOUND.hearRadius*(occluded?HEAL_SOUND.wallFactor:1);}
 export function healLoopDue(healing,now,nextAt){return healing>0&&now>=nextAt;}
+
+// Phone layout: ring centred on the crosshair, sized by the smaller
+// screen side so it shrinks on small phones and never reaches the
+// thumb buttons. CSS mirrors this with min(74px,19vmin).
+export function healRingLayout(width,height){
+ const w=Math.max(1,Number(width)||0),h=Math.max(1,Number(height)||0);
+ const size=Math.min(74,Math.max(52,Math.min(w,h)*.19));
+ return{size,left:w/2-size/2,top:h/2-size/2,
+  interruptedTop:h/2+size/2+7,interruptedHeight:16,
+  interruptedDx:h<=340?-22:0}; // small phones: word shifts left, clear of HEAL
+}
+// Tap HEAL again to cancel, but a tap bounce right after starting must
+// not cancel the heal the player just asked for.
+export const HEAL_TAP_DEBOUNCE_SECONDS=.25;
+export function healTapAction(healing,secondsSinceStart){
+ if(!(healing>0))return'start';
+ return (Number(secondsSinceStart)||0)<HEAL_TAP_DEBOUNCE_SECONDS?'ignore':'cancel';
+}

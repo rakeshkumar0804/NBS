@@ -36,7 +36,7 @@ test('big heal box and line are gone; small ring sits on the crosshair',()=>{
  assert.match(css,/body\.hud-hidden #hud/);
  assert.match(css,/#heal-ring\{position:absolute;left:50%;top:50%;width:64px;height:64px/);
  assert.match(css,/#heal-ring\[hidden\]\{display:none\}/);
- assert.match(css,/body\.touch-active #heal-ring\{width:74px;height:74px\}/);
+ assert.match(css,/body\.touch-active #heal-ring\{width:min\(74px,19vmin\);height:min\(74px,19vmin\)\}/);
  // Distinct from the pale footstep arc: heal green fill.
  assert.match(css,/#heal-ring-fill\{stroke:#5eeaa0/);
  assert.match(game,/renderHealRing\(\);/);

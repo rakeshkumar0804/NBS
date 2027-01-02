@@ -14,7 +14,7 @@ test('soft heal sound sequence: start, loop, done, interrupt',()=>{
  assert.ok(HEAL_SOUND.loopVolume<.06,'loop stays under footsteps');
  assert.equal(HEAL_SOUND.loopEvery,.65);
  // Wiring: start on healStart, cancel on healCancel, done on healed.
- assert.match(game,/e\.type==='healStart'\)\{sound\.sound\('healStart'\);nextHealPulse=time\+HEAL_SOUND\.loopEvery/);
+ assert.match(game,/e\.type==='healStart'\)\{healStartedAt=time;sound\.sound\('healStart'\);nextHealPulse=time\+HEAL_SOUND\.loopEvery/);
  assert.match(game,/e\.type==='healCancel'\)\{sound\.sound\('healCancel'\);nextHealPulse=0/);
  assert.match(game,/e\.type==='healed'\)\{sound\.sound\('heal'\);nextHealPulse=0/);
 });
