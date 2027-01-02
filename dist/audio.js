@@ -1,7 +1,7 @@
-import {spatialMix} from './combat-feel.js?v=43.8';
-import {MusicDirector} from './music.js?v=43.8';
-import {feelFor} from './weapon-feel.js?v=43.8';
-import {blastMix} from './frag.js?v=43.8';
+import {spatialMix} from './combat-feel.js?v=43.9';
+import {MusicDirector} from './music.js?v=43.9';
+import {feelFor} from './weapon-feel.js?v=43.9';
+import {blastMix} from './frag.js?v=43.9';
 // A layered impulse: broadband crack, low body, mechanical action and short reflections.
 // Pure PCM generation keeps the weapon voice testable without an audio device.
 const shotProfiles={

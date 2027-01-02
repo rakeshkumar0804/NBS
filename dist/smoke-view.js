@@ -1,4 +1,5 @@
-import {SMOKE,smokeVolume} from './smoke.js?v=43.8';
+import {SMOKE,smokeVolume} from './smoke.js?v=43.9';
+import {smokeStepsFor} from './reduced-motion.js?v=43.9';
 
 // A single bounded volume per smoke: no overlapping solid spheres or flat cards.
 // The small shared 3D noise texture keeps the fragment work bounded on laptops.
@@ -8,7 +9,10 @@ export function buildSmokeView({THREE,scene,camera}){
  const noise=new THREE.Data3DTexture(data,size,size,size);
  noise.format=THREE.RedFormat;noise.minFilter=noise.magFilter=THREE.LinearFilter;
  noise.wrapS=noise.wrapT=noise.wrapR=THREE.RepeatWrapping;noise.unpackAlignment=1;noise.needsUpdate=true;
- const geometry=new THREE.SphereGeometry(1,40,24),clouds=new Map();let steps=14;
+ const geometry=new THREE.SphereGeometry(1,40,24),clouds=new Map(),pool=[];let steps=14,allocated=0;
+ // Pool: a finished cloud's mesh+material is reused for the next smoke
+ // instead of allocating a new ShaderMaterial (and recompiling) per throw.
+ const POOL_MAX=6;
  const vertexShader=`
  varying vec3 vLocal;
  #include <fog_pars_vertex>
@@ -57,25 +61,36 @@ export function buildSmokeView({THREE,scene,camera}){
   #include <colorspace_fragment>
   #include <fog_fragment>
  }`;
- function remove(id,mesh){scene.remove(mesh);mesh.material.dispose();clouds.delete(id);}
+ function release(id,mesh){clouds.delete(id);mesh.visible=false;
+  if(pool.length<POOL_MAX)pool.push(mesh);
+  else{scene.remove(mesh);mesh.material.dispose();}}
+ function acquire(seed){
+  let mesh=pool.pop();
+  if(!mesh){
+   allocated++;
+   const material=new THREE.ShaderMaterial({vertexShader,fragmentShader,transparent:true,depthWrite:false,fog:true,
+    uniforms:THREE.UniformsUtils.merge([THREE.UniformsLib.fog,{
+     uNoise:{value:noise},uCamera:{value:new THREE.Vector3()},uScale:{value:new THREE.Vector3()},
+     uTime:{value:0},uSeed:{value:0},uOpacity:{value:1},uExtinction:{value:SMOKE.extinction},uSteps:{value:steps}
+    }])});
+   // Uniform cloning must not duplicate the shared texture's GPU allocation.
+   material.uniforms.uNoise.value=noise;
+   mesh=new THREE.Mesh(geometry,material);mesh.name='smoke-volume';scene.add(mesh);
+  }
+  mesh.material.uniforms.uSeed.value=seed;
+  mesh.material.uniforms.uSteps.value=steps;
+  mesh.visible=true;
+  return mesh;
+ }
  return {
   // Fragment steps per cloud: the only per-cloud cost knob. One draw
   // call per cloud either way; phone/low take fewer, softer steps.
-  setQuality(quality,touch=false){steps=quality==='high'?20:quality==='low'?(touch?8:10):(touch?12:14);for(const[,m]of clouds)m.material.uniforms.uSteps.value=steps;},
+  setQuality(quality,touch=false){steps=smokeStepsFor(quality,touch);for(const[,m]of clouds)m.material.uniforms.uSteps.value=steps;},
   steps:()=>steps,
   update(game,reducedMotion=false,visible=true){
    for(const s of game.smokes){
     let mesh=clouds.get(s.id);
-    if(!mesh){
-     const material=new THREE.ShaderMaterial({vertexShader,fragmentShader,transparent:true,depthWrite:false,fog:true,
-      uniforms:THREE.UniformsUtils.merge([THREE.UniformsLib.fog,{
-       uNoise:{value:noise},uCamera:{value:new THREE.Vector3()},uScale:{value:new THREE.Vector3()},
-       uTime:{value:0},uSeed:{value:s.id*.713},uOpacity:{value:1},uExtinction:{value:SMOKE.extinction},uSteps:{value:steps}
-      }])});
-     // Uniform cloning must not duplicate the shared texture's GPU allocation.
-     material.uniforms.uNoise.value=noise;
-     mesh=new THREE.Mesh(geometry,material);mesh.name='smoke-volume';scene.add(mesh);clouds.set(s.id,mesh);
-    }
+    if(!mesh){mesh=acquire(s.id*.713);clouds.set(s.id,mesh);}
     const v=smokeVolume(s),u=mesh.material.uniforms;
     mesh.visible=visible;mesh.position.set(v.x,v.y,v.z);mesh.scale.set(v.radius,v.height,v.radius);mesh.updateMatrixWorld();
     u.uCamera.value.copy(camera.position);mesh.worldToLocal(u.uCamera.value);u.uScale.value.copy(mesh.scale);
@@ -83,9 +98,10 @@ export function buildSmokeView({THREE,scene,camera}){
     // Back faces keep the volume visible when the camera enters it.
     mesh.material.side=u.uCamera.value.lengthSq()<1?THREE.BackSide:THREE.FrontSide;
    }
-   for(const[id,mesh]of clouds)if(!game.smokes.some(s=>s.id===id))remove(id,mesh);
+   for(const[id,mesh]of clouds)if(!game.smokes.some(s=>s.id===id))release(id,mesh);
   },
-  clear(){for(const[id,mesh]of clouds)remove(id,mesh);},
-  dispose(){this.clear();geometry.dispose();noise.dispose();}
+  clear(){for(const[id,mesh]of[...clouds])release(id,mesh);},
+  poolStats:()=>({allocated,pooled:pool.length,active:clouds.size}),
+  dispose(){this.clear();for(const mesh of pool){scene.remove(mesh);mesh.material.dispose();}pool.length=0;geometry.dispose();noise.dispose();}
  };
 }

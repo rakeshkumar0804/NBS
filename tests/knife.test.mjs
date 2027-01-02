@@ -8,7 +8,7 @@ function arena(enemyYaw=Math.PI){
  const g=createGame({seed:12});g.practice=true;g.phase='active';g.events=[];
  Object.assign(g.player,{x:40,y:0,z:45,yaw:0,pitch:0,hp:100,weapon:'rifle',knifeCooldown:0,switching:0});
  const e={id:99,role:'rifleman',character:'operator',ability:createAbilityState('operator'),
-  x:40,y:0,z:43.8,eye:1.62,hp:100,maxHp:100,yaw:enemyYaw,vx:0,vz:0,state:'patrol',alert:0,aim:0,
+  x:40,y:0,z:43.9,eye:1.62,hp:100,maxHp:100,yaw:enemyYaw,vx:0,vz:0,state:'patrol',alert:0,aim:0,
   cooldown:0,deploy:0,burst:0,shotTimer:0,strife:1,lastAttackAt:-1,fireReady:false,decision:.5,
   path:[],pathTimer:999,flank:1,hit:0,deadFor:0,roundsFired:0,reloadTime:0,stagger:0,stance:0,
   lastSeen:null,contactAge:99,radio:0,tacticTime:0,reposition:0,stepTravel:0};
