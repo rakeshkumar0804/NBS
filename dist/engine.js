@@ -1,30 +1,30 @@
-import {startStory,updateStory,finishStory,storyChapter,STORY_CHAPTERS} from './story.js?v=44.7';
-import {FRAG,fragDamage} from './frag.js?v=44.7';
-import {startFrontline,updateFrontline,recordFrontlineKill,finishFrontline,FRONTLINE_LIMITS} from './frontline.js?v=44.7';
-import {startTraining,updateTraining,trainingCanShoot,recordTrainingShot,trainingTargetDown,trainingBlast} from './training.js?v=44.7';
-import {startCombatTraining,updateCombatTraining,downCombatPlayer,recordCombatKill,COMBAT_LIMITS,combatCanFight} from './combat-training.js?v=44.7';
+import {startStory,updateStory,finishStory,storyChapter,STORY_CHAPTERS} from './story.js?v=44.8';
+import {FRAG,fragDamage} from './frag.js?v=44.8';
+import {startFrontline,updateFrontline,recordFrontlineKill,finishFrontline,FRONTLINE_LIMITS} from './frontline.js?v=44.8';
+import {startTraining,updateTraining,trainingCanShoot,recordTrainingShot,trainingTargetDown,trainingBlast} from './training.js?v=44.8';
+import {startCombatTraining,updateCombatTraining,downCombatPlayer,recordCombatKill,COMBAT_LIMITS,combatCanFight} from './combat-training.js?v=44.8';
 // Fixed-step combat simulation. Metres; yaw 0 faces north (-Z).
-import {MAP,ARENA,PLAYER_SPAWN,ZONES,zoneAt,COVER,PLATFORMS,RAMPS,ROOFS,SUPPLIES,BARRELS,SPAWNS,floorHeight} from './world.js?v=44.7';
+import {MAP,ARENA,PLAYER_SPAWN,ZONES,zoneAt,COVER,PLATFORMS,RAMPS,ROOFS,SUPPLIES,BARRELS,SPAWNS,floorHeight} from './world.js?v=44.8';
 export {ARENA,PLAYER_SPAWN,ZONES,zoneAt,COVER,PLATFORMS,RAMPS,ROOFS,SUPPLIES,BARRELS,SPAWNS,floorHeight};
-import { MISSIONS, WEAPONS, weaponById, configuredWeapon, missionAt, DIFFICULTIES } from './operations.js?v=44.7';
-import {recoilKick,handlingFor,settleWeapon,playerBulletDamage,stoppingTime} from './combat-feel.js?v=44.7';
-import {polygonPlanes,overlapsSolid,rayPrism} from './rock-shape.js?v=44.7';
-import {enemyProfile} from './enemy-profiles.js?v=44.7';
-import {DUEL,createDuel,duelSpawns,duelInZone,duelZoneStep,duelDeathWinner,duelCapWinner,duelApplyRound,duelWeaponProfile,duelSearchPoints,duelChooseCover,duelFlankRoute,duelCampStep,duelTactic,DUEL_KIT,duelUtilityDecision,duelBushBlocks} from './duel.js?v=44.7';
+import { MISSIONS, WEAPONS, weaponById, configuredWeapon, missionAt, DIFFICULTIES } from './operations.js?v=44.8';
+import {recoilKick,handlingFor,settleWeapon,playerBulletDamage,stoppingTime} from './combat-feel.js?v=44.8';
+import {polygonPlanes,overlapsSolid,rayPrism} from './rock-shape.js?v=44.8';
+import {enemyProfile} from './enemy-profiles.js?v=44.8';
+import {DUEL,createDuel,duelSpawns,duelInZone,duelZoneStep,duelDeathWinner,duelCapWinner,duelApplyRound,duelWeaponProfile,duelSearchPoints,duelChooseCover,duelFlankRoute,duelCampStep,duelTactic,DUEL_KIT,duelUtilityDecision,duelBushBlocks} from './duel.js?v=44.8';
 export {DUEL,duelWeaponProfile,MOLOTOV,CHARACTERS};
-import {CHARACTERS,cleanCharacter,randomCharacter,createAbilityState,tickAbility,tryUseAbility,pingReveal,isSilent,kitForCharacter,aiAbilityDecision,characterHp,characterSpeedScale,electricDamage,shieldActive,shieldHitDistance,damageShield,characterModeEligible,aiCharacterForSpawn,characterHpScale} from './characters.js?v=44.7';
-import {SMOKE,smokeObscures,smokeExposure} from './smoke.js?v=44.7';
-import {gaitFor,surfaceFor,aiHearingRadius,GAIT_RADIUS} from './footsteps.js?v=44.7';
-import {MOLOTOV,molotovDamage,molotovSmokeOut,molotovRadiusAt,molotovBurns} from './molotov.js?v=44.7';
-import {THROW,stepThrow,warningAudible} from './throwables.js?v=44.7';
-import {KNIFE,isBackstab,knifeDamage,knifeInArc,knifeSpeedScale} from './knife.js?v=44.7';
-import {reloadCuesCrossed} from './weapon-feel.js?v=44.7';
-import {healHearingRadius} from './heal-ring.js?v=44.7';
+import {CHARACTERS,cleanCharacter,randomCharacter,createAbilityState,tickAbility,tryUseAbility,pingReveal,isSilent,kitForCharacter,aiAbilityDecision,characterHp,characterSpeedScale,electricDamage,shieldActive,shieldHitDistance,damageShield,characterModeEligible,aiCharacterForSpawn,characterHpScale} from './characters.js?v=44.8';
+import {SMOKE,smokeObscures,smokeExposure} from './smoke.js?v=44.8';
+import {gaitFor,surfaceFor,aiHearingRadius,GAIT_RADIUS} from './footsteps.js?v=44.8';
+import {MOLOTOV,molotovDamage,molotovSmokeOut,molotovRadiusAt,molotovBurns} from './molotov.js?v=44.8';
+import {THROW,stepThrow,warningAudible} from './throwables.js?v=44.8';
+import {KNIFE,isBackstab,knifeDamage,knifeInArc,knifeSpeedScale} from './knife.js?v=44.8';
+import {reloadCuesCrossed} from './weapon-feel.js?v=44.8';
+import {healHearingRadius} from './heal-ring.js?v=44.8';
 export {KNIFE};
-import {PATROLS} from './world.js?v=44.7';
-import {rampPlane,coverVolumes} from './terrain.js?v=44.7';
-import {createObjectives,objectiveGoal,objectiveInRange,updateObjectives} from './objectives.js?v=44.7';
-import {LIVE_GRID,GRID_SECTORS,createLiveGrid,updateLiveGrid,breakerNear,tripSector,visionRange,muzzleReveal,aiBreakerDecision,createAiHold,stepAiHold,floorDamage,floorEscape,inFloorZone,voltRemoteTarget,voltRemoteTrigger} from './live-grid.js?v=44.7';
+import {PATROLS} from './world.js?v=44.8';
+import {rampPlane,coverVolumes} from './terrain.js?v=44.8';
+import {createObjectives,objectiveGoal,objectiveInRange,updateObjectives} from './objectives.js?v=44.8';
+import {LIVE_GRID,GRID_SECTORS,createLiveGrid,updateLiveGrid,breakerNear,tripSector,visionRange,muzzleReveal,aiBreakerDecision,createAiHold,stepAiHold,floorDamage,floorEscape,inFloorZone,voltRemoteTarget,voltRemoteTrigger} from './live-grid.js?v=44.8';
 export {LIVE_GRID};
 export {objectiveGoal,objectiveInRange};
 export { MISSIONS, WEAPONS, weaponById, missionAt, DIFFICULTIES };
@@ -483,7 +483,7 @@ export function planGrenadeEscape(e,threat){
 function beginEnemyReload(g,e){
  const profile=profileOf(e);e.reloadTotal=e.reloadTime=profile.reload;e.aim=e.burst=0;e.state='reloading';
  g.events.push({type:'enemyReload',id:e.id,weapon:profile.weapon,duration:e.reloadTotal,x:e.x,y:e.y+1.2,z:e.z});
- if(!e.lastSeen)return;
+ if(!e.lastSeen||e.climbGoal)return;
  const goal=chooseCombatPosition(g,e,e.lastSeen,true);
  if(len(e,goal)>11||len(e,goal)<.8||lineOfSight({x:e.lastSeen.x,y:e.y+1.4,z:e.lastSeen.z},{x:goal.x,y:floorHeight(goal.x,goal.z)+1.3,z:goal.z}))return;
  const path=findPath(e,goal,{maxVisited:350,maxSteps:17});
@@ -657,8 +657,25 @@ function updateEnemies(g,dt){
    e.heardAt={x:Math.round(p.x/2)*2,z:Math.round(p.z/2)*2};
    if(e.alert>.22){e.lastSeen={...e.heardAt};e.contactAge=0;e.contactKind='heard';e.investigate=1;
     e.yaw=Math.atan2(-(e.heardAt.x-e.x),-(e.heardAt.z-e.z));}}
-  else{e.alert=Math.max(0,e.alert-dt*(awareMap()&&e.alert>=.55?.06:.12));if(e.contactAge>(awareMap()?14:10)){e.lastSeen=null;}}
+  else{e.alert=Math.max(0,e.alert-dt*(awareMap()&&e.alert>=.55?.06:.12));if(e.contactAge>(e.climbGoal?25:awareMap()?14:10)){e.lastSeen=null;}}
   const contact=e.lastSeen||e.searchGoal||currentMission(g).focus;
+  // Elevated contact (watchtower balcony, decks): close-assault roles climb
+  // after a seen player, and anyone who cannot see the contact climbs to
+  // investigate the remembered spot instead of milling around below until
+  // the memory decays. The goal is a snapshot of legitimate knowledge
+  // (seen/heard/damage) — it never tracks a silently moved player — and it
+  // latches until arrival or 25 s so alert decay cannot turn the climber
+  // back halfway up the stairs. Roles that can see and shoot from below
+  // (rifleman/marksman/heavy/grenadier) keep shooting up.
+  if(awareMap()&&!g.duel){
+   const contactY=e.lastSeen?floorHeight(contact.x,contact.z):e.y;
+   if(e.climbGoal&&(g.time>e.climbGoal.until||len(e,e.climbGoal)<1.4&&Math.abs(e.y-e.climbGoal.y)<1&&!canSee))e.climbGoal=null;
+   if(e.lastSeen&&contactY-e.y>1.6&&e.alert>=.55&&(e.role==='rusher'||e.role==='breacher'||!canSee))
+    e.climbGoal={x:contact.x,z:contact.z,y:contactY,until:g.time+25};
+   else if(canSee&&e.climbGoal&&contactY<e.climbGoal.y-1.6)e.climbGoal=null; // seen back at ground level: chase normally
+   else if(canSee&&e.climbGoal&&contactY>=e.climbGoal.y-1.6)Object.assign(e.climbGoal,{x:contact.x,z:contact.z,y:contactY,until:g.time+25}); // seen still up there: engage on the deck, never path back down to a standoff
+   if(e.burst>0||e.aim>0||e.reloadTime>0){e.climbAnchor=null;e.climbStuck=0;}
+  }
   if(canSee||e.alert>=.55&&e.lastSeen||!awareMap())e.yaw=Math.atan2(-(contact.x-e.x),-(contact.z-e.z));
   else if(e.searchGoal&&len(e,e.searchGoal)>1.3)e.yaw=Math.atan2(-(e.searchGoal.x-e.x),-(e.searchGoal.z-e.z));
   duelBrainStep(g,e,dt,canSee);
@@ -718,7 +735,7 @@ function updateEnemies(g,dt){
    continue;
   }
   const knifeAware=canSee||(e.alert>=.55&&e.contactAge<1.5&&!smokeBlocks(g,{x:e.x,y:e.y+1.2,z:e.z},eye(p)));
-  if(knifeAware&&(e.knifeCooldown||0)<=0&&distance<=KNIFE.aiApproach&&(distance<=KNIFE.aiRange||e.role==='rusher'||g.duel||e.reloadTime>0)){
+  if(knifeAware&&!(e.climbGoal&&Math.abs(e.y-p.y)>1.2)&&(e.knifeCooldown||0)<=0&&distance<=KNIFE.aiApproach&&(distance<=KNIFE.aiRange||e.role==='rusher'||g.duel||e.reloadTime>0)){
    e.knifeHeld=2.5;
    if(distance<=KNIFE.aiRange&&Math.abs(e.y-p.y)<=1.2){
     e.knifeWindup=KNIFE.aiWindup;e.state='knife';e.aim=0;e.burst=0;
@@ -736,9 +753,9 @@ function updateEnemies(g,dt){
    }
   }
   if(moveDefensively(g,e,dt))continue;
-  if(e.reloadTime>0){e.state='reloading';e.reloadTime=Math.max(0,e.reloadTime-dt);e.aim=0;if(canSee)strafeBurst(g,e,dt,.5);if(!e.reloadTime){e.roundsFired=0;e.cooldown=Math.max(e.cooldown,.3);}continue;}
+  if(e.reloadTime>0){e.state='reloading';e.reloadTime=Math.max(0,e.reloadTime-dt);e.aim=0;if(canSee&&!e.climbGoal)strafeBurst(g,e,dt,.5);if(!e.reloadTime){e.roundsFired=0;e.cooldown=Math.max(e.cooldown,.3);}continue;}
   if(e.burst>0){
-   e.state='firing';e.shotTimer-=dt;if(canSee)strafeBurst(g,e,dt);
+   e.state='firing';e.shotTimer-=dt;if(canSee&&!e.climbGoal)strafeBurst(g,e,dt);
    const blind=!canSee&&e.blindBurst>0&&!!e.blindTarget;
    if(!canSee&&!blind){e.burst=0;e.cooldown=.2;}
    else if(e.shotTimer<=0){enemyFire(g,e,blind?e.blindTarget:target,{blind});e.burst--;if(blind)e.blindBurst--;e.shotTimer=profile.interval;
@@ -796,7 +813,7 @@ function updateEnemies(g,dt){
    g.events.push({type:'enemyGrenade',id:e.id,x:e.x,y:e.y+1.4,z:e.z});
    continue;
   }
-  const blindPlan=blindFirePlan(g,e,canSee);
+  const blindPlan=e.climbGoal&&e.y<e.climbGoal.y-1?null:blindFirePlan(g,e,canSee); // a climber keeps climbing, no blind bursts on the stairs
   if(blindPlan){
    const shooters=g.enemies.filter(ally=>ally!==e&&ally.hp>0&&(ally.burst>0||ally.aim>0)).length;
    if(shooters<tuning.attackers){e.blindBurst=blindPlan.burst;e.burst=blindPlan.burst;e.blindTarget=blindPlan.target;e.shotTimer=BLIND_FIRE.reaction;e.state='firing';
@@ -805,15 +822,15 @@ function updateEnemies(g,dt){
   e.fireReady=canSee&&e.alert>=1&&e.cooldown<=0&&e.aim===0;
   const attackers=g.enemies.filter(ally=>ally!==e&&ally.hp>0&&(ally.burst>0||ally.aim>0)).length;
   const hasPriority=!g.enemies.some(ally=>ally!==e&&ally.hp>0&&ally.fireReady&&((ally.lastAttackAt??-1)<(e.lastAttackAt??-1)||((ally.lastAttackAt??-1)===(e.lastAttackAt??-1)&&ally.id<e.id)));
-  if(canSee&&e.alert>=1&&e.cooldown<=0&&(e.aim>0||hasPriority&&attackers<tuning.attackers&&g.time>=(g.nextAttackAt||0))){
+  if(canSee&&!(e.climbGoal&&e.y<e.climbGoal.y-1)&&e.alert>=1&&e.cooldown<=0&&(e.aim>0||hasPriority&&attackers<tuning.attackers&&g.time>=(g.nextAttackAt||0))){
    if(e.aim===0){g.nextAttackAt=g.time+tuning.attackSpacing;e.lastAttackAt=g.time;e.fireReady=false;}
-   e.state='aiming';e.aim+=dt;strafeBurst(g,e,dt,e.role==='marksman'?.3:.4);
+   e.state='aiming';e.aim+=dt;if(!e.climbGoal)strafeBurst(g,e,dt,e.role==='marksman'?.3:.4);
    const windup=Math.max(g.duel?.10:.35,profile.windup-g.missionIndex*.045)*tuning.reaction;
    if(e.aim>=windup){e.aim=0;e.burst=Math.min(profile.burst,profile.magazine-(e.roundsFired||0));e.shotTimer=0;}
    continue;
   }
   e.aim=0;
-  if(e.lastSeen&&(e.reposition||!e.tacticTime)){
+  if(e.lastSeen&&!e.climbGoal&&(e.reposition||!e.tacticTime)){
    const retreat=e.role!=='rusher'&&e.hp<e.maxHp*(g.duel?.2:awareMap()?AWARENESS.retreatHp:.65);
    e.tacticGoal=chooseCombatPosition(g,e,contact,retreat);e.tacticTime=retreat?2.2:e.investigate?1.6:2.8+random(g);e.investigate=0;e.pathTimer=0;e.reposition=0;
   }
@@ -821,20 +838,34 @@ function updateEnemies(g,dt){
   const duelMove=!!brainGoal&&len(e,brainGoal)>1.1&&e.brain.mode!=='hold-zone'&&(e.brain.mode!=='cover'||!canSee||g.time<e.brain.movingUntil);
   const flanking=e.lastSeen&&(e.role==='rusher'||e.id%3===0||e.hp<e.maxHp*(g.duel?.2:awareMap()?AWARENESS.retreatHp:.65)||!canSee)||duelMove&&e.brain.mode==='flank';
   const coveredPush=e.role==='rusher'&&e.lastSeen&&e.contactAge<3&&g.enemies.some(a=>a!==e&&a.hp>0&&len(a,e)<28&&(a.aim>0||a.burst>0));
-  e.state=duelMove?(e.brain.mode==='flee'?'fleeing-fire':e.brain.mode==='flank'?'flanking':e.brain.mode==='retreat'?'retreating':e.brain.mode==='zone'?'zone':'cover'):coveredPush?'pushing':flanking?'flanking':canSee?'hunting':'searching';
+  e.state=e.climbGoal?'climbing':duelMove?(e.brain.mode==='flee'?'fleeing-fire':e.brain.mode==='flank'?'flanking':e.brain.mode==='retreat'?'retreating':e.brain.mode==='zone'?'zone':'cover'):coveredPush?'pushing':flanking?'flanking':canSee?'hunting':'searching';
   const atTacticGoal=e.tacticGoal&&len(e,e.tacticGoal)<1.4;
-  if(canSee&&(!flanking||awareMap()&&atTacticGoal)&&!duelMove&&distance<34&&Math.abs(e.y-p.y)<.5){
+  if(canSee&&!e.climbGoal&&(!flanking||awareMap()&&atTacticGoal)&&!duelMove&&distance<34&&Math.abs(e.y-p.y)<.5){
    if(e.decision<=0){e.strife=random(g)>.5?1:-1;e.decision=awareMap()?(g.difficulty==='veteran'?.4:g.difficulty==='recruit'?.8:.55)+random(g)*.7:.65+random(g)*1.2;}
    const desired=awareMap()?Math.max(6,profile.preferred-2):profile.preferred,away=distance<desired-(awareMap()?5:4)?(awareMap()?-.55:-1):distance>desired+3?(awareMap()?1:.7):0,n=Math.max(.1,distance);
    e.vx=((p.x-e.x)/n*away*(g.duel?4.6:awareMap()?3.2:2.7)+(p.z-e.z)/n*e.strife*(g.duel?(e.ads?1.5:3.0):awareMap()?(ROLE_STRAFE[e.role]??1.1)*1.25:1.6))*enemySpeedScale(e);e.vz=((p.z-e.z)/n*away*(g.duel?4.6:awareMap()?3.2:2.7)-(p.x-e.x)/n*e.strife*(g.duel?(e.ads?1.5:3.0):awareMap()?(ROLE_STRAFE[e.role]??1.1)*1.25:1.6))*enemySpeedScale(e);
   }else{
    if(!e.lastSeen&&e.patrolRoute?.length&&len(e,contact)<1.3){e.patrolWait=(e.patrolWait||0)+dt;e.yaw=(e.guardYaw??e.yaw)+Math.sin(g.time*.8+e.id*1.7)*(awareMap()?.95:0);if(e.patrolWait>(g.duel?.25:awareMap()?(g.difficulty==='veteran'?.2:.35):1.2)){e.patrolIndex=(e.patrolIndex+1)%e.patrolRoute.length;e.searchGoal={...e.patrolRoute[e.patrolIndex]};e.patrolWait=0;e.pathTimer=0;}else continue;}
-   let goal=duelMove?brainGoal:e.lastSeen?(e.tacticTime>0?e.tacticGoal:contact):e.searchGoal||contact;
+   let goal=e.climbGoal||(duelMove?brainGoal:e.lastSeen?(e.tacticTime>0?e.tacticGoal:contact):e.searchGoal||contact);
    // Reaching an empty firing angle triggers a search of the last observed position.
    if(goal&&len(e,goal)<1&&!canSee)goal=contact;
-   if(e.pathTimer<=0){e.path=findPath(e,goal||contact);e.pathTimer=.75+random(g)*.5;}
+   if(e.pathTimer<=0){e.path=findPath(e,goal||contact);e.pathTimer=e.climbGoal?.35:.75+random(g)*.5;}
    while(e.path.length&&len(e,e.path[0])<.22)e.path.shift();
-   if(e.path.length){const n=e.path[0],d=Math.max(.01,len(e,n)),speed=((e.role==='rusher'?(coveredPush?5.35:4.9):e.role==='heavy'?2.65:e.role==='marksman'?3.0:3.7)+(awareMap()&&e.alert>=.55?.35:0)+(g.duel?2.0:0)+g.missionIndex*.12)*enemySpeedScale(e);e.vx=(n.x-e.x)/d*speed;e.vz=(n.z-e.z)/d*speed;}
+   if(e.path.length){const n=e.path[0],d=Math.max(.01,len(e,n)),speed=((e.role==='rusher'?(coveredPush?5.35:4.9):e.role==='heavy'?2.65:e.role==='marksman'?3.0:3.7)+(awareMap()&&e.alert>=.55?.35:0)+(g.duel?2.0:0)+g.missionIndex*.12)*enemySpeedScale(e);e.vx=(n.x-e.x)/d*speed;e.vz=(n.z-e.z)/d*speed;
+    // Unstick a climber wedged on a landing turn, screen wall or a queued
+    // ally: if it barely moved for 1.2 s while pathing up, sidestep and
+    // repath instead of grinding against the corner forever.
+    if(e.climbGoal){
+     if(!e.climbAnchor)e.climbAnchor={x:e.x,z:e.z};
+     e.climbStuck=(e.climbStuck||0)+dt;
+     if(e.climbStuck>=1.2){
+      if(Math.hypot(e.x-e.climbAnchor.x,e.z-e.climbAnchor.z)<.35){
+       e.unstickUntil=g.time+.45;e.unstickDir={x:-(n.z-e.z)/d*e.flank,z:(n.x-e.x)/d*e.flank};e.flank*=-1;e.pathTimer=0;
+      }
+      e.climbAnchor={x:e.x,z:e.z};e.climbStuck=0;
+     }
+     if(g.time<(e.unstickUntil||0)&&e.unstickDir){e.vx=e.unstickDir.x*3+(n.x-e.x)/d*1.5;e.vz=e.unstickDir.z*3+(n.z-e.z)/d*1.5;}
+    }}
   }
   // Separation prevents a squad from standing inside one another at a corner.
   for(const ally of g.enemies){if(ally===e||ally.hp<=0)continue;const d=len(e,ally);if(d>.01&&d<.85){e.vx+=(e.x-ally.x)/d*(.85-d)*3;e.vz+=(e.z-ally.z)/d*(.85-d)*3;}}

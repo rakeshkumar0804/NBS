@@ -1,6 +1,6 @@
 // Story chapters live on District 09, Dry Dock, Redstone and Citadel; Substation has no chapter (its Story button plays Endless there).
 export const STORY_MAPS=['district','harbor','quarry','citadel'];
-export const BUILD_VERSION='44.7';
+export const BUILD_VERSION='44.8';
 export function mapDestination(mapId,mode='frontline',daily=false,omitMode=false,wave=false){
  const selected=['story','campaign','frontline','duel'].includes(mode)?mode:'frontline';
  const query=new URLSearchParams({map:selected==='duel'?'duel':selected==='story'&&!STORY_MAPS.includes(mapId)?'district':mapId});

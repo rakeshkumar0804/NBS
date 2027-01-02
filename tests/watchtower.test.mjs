@@ -116,3 +116,62 @@ test('watchtower: balcony covers two lanes only, two places below shoot up',()=>
  assert.ok(E.findPath({x:-48,z:-8},{x:-43,z:-14}).length,'AI path mesa -> deck');
  assert.ok(E.findPath({x:-48,z:-8},{x:-38,z:-23}).length,'mesa spawn -> hold point');
 });
+
+// Condition 3 (Rakesh): AI must path up the stairs without getting stuck,
+// and must not stand idle below. These run the real engine simulation.
+function climbSim({role='rusher',ex=-43,ez=-6,px=-42.6,pz=-13.4,seen=true,secs=30,input={},onStep=null,count=1}={}){
+ const g=E.createGame({missionIndex:1,seed:11});
+ g.phase='active';g.missionSpawned=999;g.enemies=g.enemies.slice(0,1);
+ while(g.enemies.length<count)g.enemies.push({...g.enemies[0],id:100+g.enemies.length,path:[],ability:null,character:null});
+ Object.assign(g.player,{x:px,z:pz,y:E.floorHeight(px,pz),hp:100000,maxHp:100000,vx:0,vz:0});
+ g.enemies.forEach((e,i)=>Object.assign(e,{id:2+i,role,x:ex-i*1.2,z:ez+i*.8,y:E.floorHeight(ex-i*1.2,ez+i*.8),
+  hp:500,maxHp:500,alert:1,deploy:0,cooldown:0,path:[],pathTimer:0,tacticTime:0,tacticGoal:null,reposition:0,
+  investigate:seen?0:1,contactAge:seen?0:1,contactKind:seen?'seen':'heard',lastSeen:{x:px,z:pz},
+  flank:i%2?-1:1,radio:99,grenadeAt:999,molotovsLeft:0,climbGoal:null}));
+ const arrive=g.enemies.map(()=>-1);let shots=0,moved=0,px0=g.enemies[0].x,pz0=g.enemies[0].z;
+ for(let n=0;n<secs*30;n++){
+  g.player.hp=100000;if(onStep)onStep(g);
+  E.step(g,input,1/30);
+  shots+=g.events.filter(ev=>ev.type==='enemyShot').length;g.events.length=0;
+  moved+=Math.hypot(g.enemies[0].x-px0,g.enemies[0].z-pz0);px0=g.enemies[0].x;pz0=g.enemies[0].z;
+  g.enemies.forEach((e,i)=>{if(arrive[i]<0&&e.y>12)arrive[i]=g.time;});
+ }
+ return {g,arrive,shots,moved};
+}
+
+test('watchtower AI: hidden player is investigated up the stairs, no idle below',()=>{
+ for(const role of ['rifleman','rusher','grenadier','breacher']){
+  const {g,arrive}=climbSim({role,px:-43.6,pz:-13.6,seen:false,secs:25,input:{crouch:true}});
+  assert.ok(arrive[0]>0&&arrive[0]<20,`${role} reaches balcony (${arrive[0]})`);
+  assert.ok(g.enemies[0].y>12,`${role} ends on the balcony engaging`);
+ }
+});
+
+test('watchtower AI: seen close-assault climbs, seen rifleman shoots up instead of idling',()=>{
+ for(const role of ['rusher','breacher']){
+  const {arrive}=climbSim({role,secs:35});
+  assert.ok(arrive[0]>0&&arrive[0]<30,`${role} climbs to a seen player (${arrive[0]})`);
+ }
+ const {shots,moved}=climbSim({role:'rifleman',secs:20});
+ assert.ok(shots>10&&moved>10,`rifleman shoots up and repositions (${shots} shots, ${moved.toFixed(0)}m)`);
+});
+
+test('watchtower AI: three climbers queue on the stairs without permanent block',()=>{
+ const {arrive,g}=climbSim({role:'rusher',secs:30,count:3});
+ assert.ok(arrive.every(t=>t>0&&t<20),`all three arrive (${arrive.map(t=>t.toFixed(1))})`);
+ assert.ok(g.enemies.every(e=>e.y>12),'all three end on the balcony');
+});
+
+test('watchtower AI: player jumps down, climber follows back down; silent move is not tracked',()=>{
+ let jumped=false;
+ const {g}=climbSim({role:'rusher',secs:40,onStep:g=>{
+  if(g.time>=6&&!jumped){jumped=true;Object.assign(g.player,{x:-43,z:-4,y:5.4});}}});
+ const e=g.enemies[0];
+ assert.equal(e.climbGoal,null,'climb latch clears when the player is seen below');
+ assert.ok(e.y<6&&Math.hypot(e.x-g.player.x,e.z-g.player.z)<8,'enemy comes back down and engages');
+ let goalAt5=null;
+ climbSim({role:'rifleman',px:-43.6,pz:-13.6,seen:false,secs:8,input:{crouch:true},onStep:g=>{
+  if(g.time>=3)Object.assign(g.player,{x:-41.2,z:-15.8,y:12.55});
+  if(g.time>=5&&!goalAt5)goalAt5=g.enemies[0].climbGoal&&{...g.enemies[0].climbGoal};}});
+ assert.deepEqual({x:goalAt5.x,z:goalAt5.z},{x:-43.6,z:-13.6},'goal stays the remembered spot, no wallhack');
+});
