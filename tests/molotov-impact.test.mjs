@@ -46,8 +46,8 @@ test('Engine: spreading pool burns only inside its current radius, never through
 
 test('Smoke grenade puts the fire out over 1s; no damage after, scorch stays',()=>{
  const fire={x:0,y:0,z:0,age:2,life:6};
- assert.equal(molotovSmokeOut(fire,[{x:MOLOTOV.radius+3.4,y:0,z:0,life:5}]),true,'overlapping cloud smothers');
- assert.equal(molotovSmokeOut(fire,[{x:MOLOTOV.radius+3.6,y:0,z:0,life:5}]),false,'cloud clear of the pool does not');
+ assert.equal(molotovSmokeOut(fire,[{x:MOLOTOV.radius+4.9,y:0,z:0,life:5}]),true,'cloud edge touching the pool smothers');
+ assert.equal(molotovSmokeOut(fire,[{x:MOLOTOV.radius+5.1,y:0,z:0,life:5}]),false,'cloud clear of the pool does not');
  assert.ok(molotovRadiusAt({age:2,outAge:.5})<MOLOTOV.radius/2+.01,'pool shrinks while smothered');
  assert.equal(molotovRadiusAt({age:2,outAge:MOLOTOV.extinguishSeconds}),0,'pool gone after extinguish time');
  const g=E.createGame({practice:true,seed:7});g.phase='active';g.enemies=[];g.events=[];

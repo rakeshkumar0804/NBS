@@ -67,15 +67,15 @@ test('MED progression eventIds carry a per-completion nonce',()=>{
 });
 test('MED cache versions unified to one version',()=>{
  const versions=new Set([...(html+game).matchAll(/\?v=(\d+\.\d+)/g)].map(m=>m[1]));
- assert.deepEqual([...versions],['43.7']);
- assert.match(site,/weapons-view\.js\?v=43.7/);
+ assert.deepEqual([...versions],['43.8']);
+ assert.match(site,/weapons-view\.js\?v=43.8/);
 });
 test('MED fresh=1 leaks closed: cinematic, map capture, training links, export/import',()=>{
  const flow=new OpeningFlow({getItem:()=>'1',setItem(){throw new Error('write')}},null,true);
  assert.equal(flow.seen,false);flow.finish(); // must not write
  assert.match(game,/for\(const m of MAPS\)\{if\(FRESH_SIM\)break;/);
  assert.equal((game.match(/if\(!FRESH_SIM\)try\{localStorage\.setItem\('nbs-map-capture/g)||[]).length,2);
- assert.equal(trainingDestination('range','district',true),'?map=training&return=district&v=43.7&fresh=1');
+ assert.equal(trainingDestination('range','district',true),'?map=training&return=district&v=43.8&fresh=1');
  assert.match(lobby,/trainingDestination\('range',returnMap,freshSim\)/);
  assert.match(game,/FRESH SIMULATION · NOTHING TO EXPORT/);
  assert.match(game,/FRESH SIMULATION · IMPORT DISABLED/);
@@ -170,7 +170,7 @@ test('desktop deep-check: hidden entry, duel briefing/headers/cards, HUD bounds,
  assert.match(style,/#kill-feed\{max-width:min\(320px,38vw\)\}/);
  assert.match(lobbyCss,/#opening\[data-state=title\]\{background-position:62% center\}/);
  assert.match(lobby,/duel-disabled/);assert.match(lobby,/getRunMode\(\)==='duel'\)\{e\.preventDefault\(\);return;\}/);
- assert.match(nav,/BUILD_VERSION='43.7'/);assert.match(nav,/v:BUILD_VERSION/);
+ assert.match(nav,/BUILD_VERSION='43.8'/);assert.match(nav,/v:BUILD_VERSION/);
  assert.doesNotMatch(html+site,/1–5|1-5 weapons/);
  assert.match(lobby,/chapterCheckpoint&&!freshSim/);
  assert.match(html,/Back to lobby/);assert.doesNotMatch(html,/Back to title/);
