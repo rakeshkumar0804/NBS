@@ -1,7 +1,7 @@
-import {spatialMix} from './combat-feel.js?v=43.4';
-import {MusicDirector} from './music.js?v=43.4';
-import {feelFor} from './weapon-feel.js?v=43.4';
-import {blastMix} from './frag.js?v=43.4';
+import {spatialMix} from './combat-feel.js?v=43.5';
+import {MusicDirector} from './music.js?v=43.5';
+import {feelFor} from './weapon-feel.js?v=43.5';
+import {blastMix} from './frag.js?v=43.5';
 // A layered impulse: broadband crack, low body, mechanical action and short reflections.
 // Pure PCM generation keeps the weapon voice testable without an audio device.
 const shotProfiles={
@@ -175,11 +175,17 @@ export class CombatAudio {
   if(name==='shotgunPump'){this.noise(t,.075,.23,1750,b,'bandpass');this.noise(t+.11,.06,.19,2900,b,'highpass');}
   if(name==='fragPin'){this.noise(t,.04,.12,4200,b,'bandpass');this.oscillator(2900,t,.07,'sine',.07,b,1900);this.noise(t+.09,.05,.09,2600,b,'bandpass');}
   if(name==='fragThrow'){this.noise(t,.035,.16,3600,b,'bandpass');this.oscillator(2100,t,.05,'sine',.06,b,1300);this.noise(t+.05,.055,.15,3300,b,'bandpass');this.noise(t+.16,.10,.09,800,b,'lowpass');}
-  if(name==='fragBounce'||name==='smokeBounce'){const bus=this.spatialBus(position),sf=position.surface,metal=sf==='metal',grass=sf==='grass',sand=sf==='sand',v=(name==='smokeBounce'?.55:1)*(.35+.65*(position.strength??.6))*(position.roll?.6:1);
+  if(name==='smokeBounce'){const bus=this.spatialBus(position),sf=position.surface,metal=sf==='metal',grass=sf==='grass',sand=sf==='sand',v=.85*(.35+.65*(position.strength??.6))*(position.roll?.55:1);
+   // Hollow tin can: bright clank plus a low can-body resonance that
+   // rings a little — clearly not the solid frag thud.
+   this.noise(t,grass?.08:.045,(grass?.06:sand?.08:.15)*v,metal?3800:grass?850:sand?1900:2100,bus,'bandpass');
+   if(!grass){this.oscillator(metal?1180:860,t,.16,'sine',.10*v,bus,metal?760:560);this.oscillator(metal?640:470,t,.22,'triangle',.07*v,bus,320);}}
+  if(name==='fragBounce'){const bus=this.spatialBus(position),sf=position.surface,metal=sf==='metal',grass=sf==='grass',sand=sf==='sand',v=(.35+.65*(position.strength??.6))*(position.roll?.6:1);
    this.noise(t,grass?.09:.05,(grass?.07:sand?.09:.16)*v,metal?3400:grass?800:sand?1600:1300,bus,metal||sand?'bandpass':'lowpass');
    if(metal)this.oscillator(2350,t,.09,'sine',.09*v,bus,1400);else if(!grass)this.oscillator(sand?150:260,t,.06,'triangle',.08*v,bus,110);}
   if(name==='fragBeep'){const bus=this.spatialBus(position),urgent=(position.fuse??.5)<=.35;this.oscillator(urgent?2090:1560,t,.055,'sine',urgent?.17:.12,bus,urgent?2090:1560);}
-  if(name==='smokeThrow'){this.noise(t,.06,.12,3000,b,'bandpass');this.noise(t+.12,.1,.07,750,b,'lowpass');}
+  if(name==='smokePin'){this.noise(t,.04,.11,3900,b,'bandpass');this.oscillator(2400,t,.07,'sine',.06,b,1600);this.noise(t+.09,.05,.08,2300,b,'bandpass');}
+  if(name==='smokeThrow'){this.noise(t,.035,.15,3300,b,'bandpass');this.oscillator(1750,t,.05,'sine',.05,b,1100);this.noise(t+.06,.06,.12,3000,b,'bandpass');this.noise(t+.18,.1,.07,750,b,'lowpass');}
   if(name==='knifeSwing'){const bus=position&&Number.isFinite(position.distance)?this.spatialBus(position):b;this.noise(t,.14,.16,2600,bus,'bandpass');this.noise(t+.05,.10,.10,1500,bus,'bandpass');}
   if(name==='knifeRaise'){const bus=this.spatialBus(position);this.noise(t,.10,.13,3200,bus,'bandpass');this.oscillator(1900,t,.08,'sine',.06,bus,1200);}
   if(name==='knifeHit'){const bus=position&&Number.isFinite(position.distance)?this.spatialBus(position):b;this.markCombat();this.noise(t,.09,.24,700,bus,'lowpass');this.oscillator(120,t,.12,'sine',.22,bus,55);}

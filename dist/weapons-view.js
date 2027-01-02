@@ -1,6 +1,7 @@
-import {batchMeshSiblings} from './render-budget.js?v=43.4';
-import {buildMolotovModel} from './molotov-model.js?v=43.4';
-import {buildFragModel} from './frag-model.js?v=43.4';
+import {batchMeshSiblings} from './render-budget.js?v=43.5';
+import {buildMolotovModel} from './molotov-model.js?v=43.5';
+import {buildFragModel} from './frag-model.js?v=43.5';
+import {buildSmokeModel} from './smoke-model.js?v=43.5';
 // Detailed weapon models share sight and reload anchors with the simulation view.
 export function buildWeaponModels({THREE,camera,muzzleMat,displayOnly=false}){
  const models=new Map(),geometries=new Map();
@@ -163,6 +164,19 @@ export function buildWeaponModels({THREE,camera,muzzleMat,displayOnly=false}){
   const flash=mesh(new THREE.ConeGeometry(.02,.05,6),muzzleMat,muzzle,0,0,0);flash.visible=false;
   const eject=new THREE.Group();root.add(eject);
   models.set('frag',{root,magazine,muzzle,flash,light:sharedLight,handguard:null,bolt:null,eject,grenade,
+   setExtended(){},animateBolt(){},animateReload(){}});
+ }
+ // Smoke can in hand while aiming (hold G): grey-green can, lever, pin
+ // and ring, gripping hand. Pin pull driven from game.js via applySmokePin.
+ {
+  const root=new THREE.Group();root.name='weapon-smoke';root.visible=false;camera.add(root);
+  const can=buildSmokeModel(THREE,{scale:1.2});can.rotation.z=.2;can.rotation.x=-.15;root.add(can);
+  if(!displayOnly){hand(root,.01,-.06,.01,-.3);arm(root,[.06,-.14,.08],[.16,-.40,.46],.046,sleeve);}
+  const magazine=new THREE.Group();root.add(magazine);
+  const muzzle=new THREE.Group();muzzle.position.set(0,.18,0);root.add(muzzle);muzzle.visible=false;
+  const flash=mesh(new THREE.ConeGeometry(.02,.05,6),muzzleMat,muzzle,0,0,0);flash.visible=false;
+  const eject=new THREE.Group();root.add(eject);
+  models.set('smoke',{root,magazine,muzzle,flash,light:sharedLight,handguard:null,bolt:null,eject,can,
    setExtended(){},animateBolt(){},animateReload(){}});
  }
  return models;

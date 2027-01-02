@@ -1,8 +1,9 @@
-import {objectiveGoal} from './objectives.js?v=43.4';
-import {buildMolotovModel,animateMolotovFlame,molotovSpin} from './molotov-model.js?v=43.4';
-import {buildFragModel,applyFragPin,fragSpin} from './frag-model.js?v=43.4';
-import {MOLOTOV,molotovRadiusAt} from './molotov.js?v=43.4';
-import {fireCountsFor,flameFlicker} from './reduced-motion.js?v=43.4';
+import {objectiveGoal} from './objectives.js?v=43.5';
+import {buildMolotovModel,animateMolotovFlame,molotovSpin} from './molotov-model.js?v=43.5';
+import {buildFragModel,applyFragPin,fragSpin} from './frag-model.js?v=43.5';
+import {buildSmokeModel,applySmokePin,smokeSpin} from './smoke-model.js?v=43.5';
+import {MOLOTOV,molotovRadiusAt} from './molotov.js?v=43.5';
+import {fireCountsFor,flameFlicker} from './reduced-motion.js?v=43.5';
 // Small world markers and visible fused projectiles. No global enemy outlines.
 export function buildObjectiveView({THREE,scene,box,cylinder,ring,materials}){
  const root=new THREE.Group();scene.add(root);const amber=new THREE.MeshBasicMaterial({color:'#ffca78'}),green=new THREE.MeshBasicMaterial({color:'#93efbc'}),grenadeMat=new THREE.MeshStandardMaterial({color:'#5a634b',roughness:.85,metalness:.2}),lightMat=new THREE.MeshBasicMaterial({color:'#ff8d58'});
@@ -14,7 +15,7 @@ export function buildObjectiveView({THREE,scene,box,cylinder,ring,materials}){
  const device=new THREE.Group();marker.add(device);box(0,.19,0,.5,.38,.35,materials.dark,device);box(0,.39,0,.44,.035,.28,amber,device);cylinder(0,.7,0,.024,.6,materials.edge,device,8);
  const diamond=new THREE.Mesh(new THREE.OctahedronGeometry(.18),amber);diamond.position.y=1.5;marker.add(diamond);
  const grenadeGeo=new THREE.IcosahedronGeometry(.12,1),fuses=new Map();
- const smokeMat2=new THREE.MeshStandardMaterial({color:'#8b979c',roughness:.6,metalness:.35,emissive:'#d7e6e8',emissiveIntensity:.25});
+ 
  // Molotov fire: billboarded flame sprites with a procedural canvas texture.
  // No cone geometry anywhere in the fire — cones read as solid triangles.
  const flameTex=makeMolotovFlameTexture(THREE),softTex=makeSoftDiscTexture(THREE),scorchTex=makeScorchTexture(THREE);
@@ -79,13 +80,13 @@ export function buildObjectiveView({THREE,scene,box,cylinder,ring,materials}){
    else if(b.kind==='frag'){const grenade=buildFragModel(THREE,{scale:1.2});applyFragPin(grenade,1,true);mesh.add(grenade);
     const light=new THREE.Mesh(grenadeGeo,lightMat);light.scale.setScalar(.2);light.position.y=.16;light.name='fuse-light';mesh.add(light);
     burstLever(b.x,b.y,b.z);}
-   else{mesh.add(new THREE.Mesh(grenadeGeo,smokeMat2));const light=new THREE.Mesh(grenadeGeo,lightMat);light.scale.setScalar(.27);light.position.y=.13;light.name='fuse-light';mesh.add(light);}
+   else{const can=buildSmokeModel(THREE,{scale:1.15});applySmokePin(can,1,true);mesh.add(can);burstLever(b.x,b.y,b.z);}
    root.add(mesh);fuses.set(b.id,mesh);}
    mesh.position.set(b.x,b.y,b.z);
    if(b.kind==='molotov'){const spin=molotovSpin(time,b.id);mesh.rotation.set(spin.x,spin.y,spin.z);animateMolotovFlame(mesh.children[0],time,b.id);}
    else if(b.kind==='frag'){const spin=fragSpin(time,b.id);mesh.rotation.set(spin.x,spin.y,spin.z);
     const light=mesh.getObjectByName('fuse-light');if(light)light.visible=reducedMotion?true:Math.sin(time*(b.fuse<.35?44:b.fuse<1?26:14))>0;}
-   else{mesh.rotation.set(reducedMotion?0:time*7,reducedMotion?0:time*4,0);const light=mesh.getObjectByName('fuse-light');if(light)light.visible=reducedMotion?true:Math.sin(time*10)>0;}}
+   else{const spin=smokeSpin(reducedMotion?0:time,b.id);mesh.rotation.set(spin.x,spin.y,reducedMotion?0:spin.z);}}
   const fireIds=new Set((g.fires||[]).map(f=>f.id));
   for(const [id,mesh] of fires)if(!fireIds.has(id)){root.remove(mesh);mesh.userData.embers.geometry.dispose();fires.delete(id);const sc=scorches.get(id);if(sc&&!sc.deadAt)sc.deadAt=time;}
   for(const [id,sc] of scorches){if(sc.deadAt){const left=1-(time-sc.deadAt)/MOLOTOV.scorchSeconds;if(left<=0){root.remove(sc.mesh);sc.mesh.material.dispose();sc.mesh.geometry.dispose();scorches.delete(id);}else sc.mesh.material.opacity=.88*left;}}

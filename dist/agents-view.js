@@ -1,8 +1,9 @@
-import {enemyProfile,ENEMY_PROFILES} from './enemy-profiles.js?v=43.4';
-import {buildMolotovModel,animateMolotovFlame} from './molotov-model.js?v=43.4';
-import {buildFragModel,applyFragPin} from './frag-model.js?v=43.4';
-import {guardedFlash} from './flash-guard.js?v=43.4';
-import {cloneCharacterBody,createRigAnimator,loadCharacterTemplate,buildCharacterRifle,CHARACTER_GLB,attachGunToRightHand,updateGunOnRightHand,TPP_GRIPS} from './wren-model.js?v=43.4';
+import {enemyProfile,ENEMY_PROFILES} from './enemy-profiles.js?v=43.5';
+import {buildMolotovModel,animateMolotovFlame} from './molotov-model.js?v=43.5';
+import {buildFragModel,applyFragPin} from './frag-model.js?v=43.5';
+import {buildSmokeModel,applySmokePin} from './smoke-model.js?v=43.5';
+import {guardedFlash} from './flash-guard.js?v=43.5';
+import {cloneCharacterBody,createRigAnimator,loadCharacterTemplate,buildCharacterRifle,CHARACTER_GLB,attachGunToRightHand,updateGunOnRightHand,TPP_GRIPS} from './wren-model.js?v=43.5';
 
 // Standard enemy agents. Templates share their geometry and materials
 // across reinforcements; articulated limbs remain separate for live posing.
@@ -182,8 +183,8 @@ export function buildAgentModels({THREE,scene}){
   (async()=>{
    try{
     const [{GLTFLoader},{MeshoptDecoder}]=await Promise.all([
-     import('./vendor/GLTFLoader.js?v=43.4'),
-     import('./vendor/meshopt_decoder.module.js?v=43.4')]);
+     import('./vendor/GLTFLoader.js?v=43.5'),
+     import('./vendor/meshopt_decoder.module.js?v=43.5')]);
     const loader=new GLTFLoader();loader.setMeshoptDecoder(MeshoptDecoder);
     const soldier=await loader.loadAsync(new URL('./assets/characters/soldier.glb',import.meta.url).href);
     for(const glbId of Object.keys(CHARACTER_GLB)){
@@ -256,6 +257,8 @@ export function buildAgentModels({THREE,scene}){
   agent.molotovBottle.position.set(.38,1.58,-.18);agent.molotovBottle.rotation.set(-.3,0,.25);root.add(agent.molotovBottle);
   agent.fragGrenade=buildFragModel(THREE,{scale:1.2});agent.fragGrenade.visible=false;
   agent.fragGrenade.position.set(.38,1.56,-.18);agent.fragGrenade.rotation.set(-.3,0,.25);root.add(agent.fragGrenade);
+  agent.smokeCan=buildSmokeModel(THREE,{scale:1.15});agent.smokeCan.visible=false;
+  agent.smokeCan.position.set(.38,1.57,-.18);agent.smokeCan.rotation.set(-.3,0,.25);root.add(agent.smokeCan);
   root.rotation.y=e.yaw;if(e.duelOpponent)setHighlight(agent,true,.52);return agent;
  }
  return {
@@ -313,8 +316,9 @@ export function buildAgentModels({THREE,scene}){
     const darkFlash=time<(b.darkFlashUntil||0);
     b.molotovBottle.visible=(e.molotovWindup||0)>0;if(b.molotovBottle.visible)animateMolotovFlame(b.molotovBottle,time,e.id);
     b.fragGrenade.visible=(e.fragWindup||0)>0;if(b.fragGrenade.visible)applyFragPin(b.fragGrenade,1-(e.fragWindup||0)/.45,false);
-    if(w.holder)w.holder.visible=!b.molotovBottle.visible&&!b.fragGrenade.visible;
-    w.flash.visible=time<b.fireUntil&&!b.molotovBottle.visible&&!b.fragGrenade.visible;w.flash.scale.setScalar(darkFlash?2.8:1);
+    b.smokeCan.visible=(e.smokeWindup||0)>0;if(b.smokeCan.visible)applySmokePin(b.smokeCan,1-(e.smokeWindup||0)/.45,false);
+    if(w.holder)w.holder.visible=!b.molotovBottle.visible&&!b.fragGrenade.visible&&!b.smokeCan.visible;
+    w.flash.visible=time<b.fireUntil&&!b.molotovBottle.visible&&!b.fragGrenade.visible&&!b.smokeCan.visible;w.flash.scale.setScalar(darkFlash?2.8:1);
     b.indicator.visible=e.state==='aiming'||e.deploy>0||darkFlash;
     b.indicator.lookAt(camera.position);b.indicator.scale.setScalar(.80+Math.min(1,e.aim||0)*.45);
     return;
@@ -365,7 +369,8 @@ export function buildAgentModels({THREE,scene}){
    b.weapon.position.y=-.07+(e.ads?.16:0)+Math.sin(stride*2)*.011*moving+((e.knifeWindup||0)>0?.28:0);
    b.molotovBottle.visible=(e.molotovWindup||0)>0;if(b.molotovBottle.visible)animateMolotovFlame(b.molotovBottle,time,e.id);
    b.fragGrenade.visible=(e.fragWindup||0)>0;if(b.fragGrenade.visible)applyFragPin(b.fragGrenade,1-(e.fragWindup||0)/.45,false);
-   b.weapon.visible=!b.molotovBottle.visible&&!b.fragGrenade.visible;
+    b.smokeCan.visible=(e.smokeWindup||0)>0;if(b.smokeCan.visible)applySmokePin(b.smokeCan,1-(e.smokeWindup||0)/.45,false);
+   b.weapon.visible=!b.molotovBottle.visible&&!b.fragGrenade.visible&&!b.smokeCan.visible;
    b.weapon.rotation.x=(e.knifeWindup||0)>0?-.9:(e.knifeSwing||0)>0?.7*Math.sin((1-e.knifeSwing/.28)*Math.PI):0;
    b.magazine.position.y=-.13-reach*.10;
    const hx=loading?.13-reach*.10:.12,hy=loading?-.12-reach*.25:-.07,hz=loading?-.30+reach*.20:(e.role==='rusher'?-.44:-.55);
