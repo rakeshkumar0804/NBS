@@ -306,7 +306,7 @@ test('duel phase3 kit: 1 frag, 1 smoke, 1 molotov both sides, reset each round',
  assert.match(engine,/kit:kitForCharacter\(DUEL_KIT,d\.aiCharacter\)/,'AI kit from its character, reset every round');
  assert.match(engine,/g\.fires=\[\]/,'fires cleared between rounds');
  const game=readSrc(new URL('../dist/game.js',import.meta.url),'utf8');
- assert.match(game,/throwMolotov\(game\)/,'molotov key wired');
+ assert.match(game,/releaseThrowAim\('molotov'\)/,'molotov hold-release wired');
  assert.match(game,/onMolotov:/,'touch molotov wired');
  assert.match(game,/INCOMING MOLOTOV/,'warning indicator for AI molotov');
  const html=readSrc(new URL('../dist/index.html',import.meta.url),'utf8');

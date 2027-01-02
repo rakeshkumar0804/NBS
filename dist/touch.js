@@ -1,4 +1,4 @@
-import {createGyroTracker,createGyroSensorRace,orientationYawPitch,requestGyroPermissions} from './gyro.js?v=42.5';
+import {createGyroTracker,createGyroSensorRace,orientationYawPitch,requestGyroPermissions} from './gyro.js?v=42.6';
 const $=id=>document.getElementById(id);
 export const isTouchDevice=()=>typeof matchMedia==='function'&&matchMedia('(pointer:coarse)').matches;
 export function createTouchControls({onLook,onShoot,onAim,onReload,onJump,onHeal,onSmoke,onFrag,onMolotov,onDash,onAbility,onSwitchWeapon,onPause,onInteractTap,onGyro,onGyroMessage,onPeek}){
@@ -79,9 +79,9 @@ export function createTouchControls({onLook,onShoot,onAim,onReload,onJump,onHeal
  hold('touch-reload',onReload);
  hold('touch-jump',onJump);
  hold('touch-heal',()=>{clearSprint();onHeal();});
- hold('touch-smoke',onSmoke);
- hold('touch-frag',onFrag);
- hold('touch-molotov',onMolotov);
+ hold('touch-smoke',()=>onSmoke('down'),()=>onSmoke('up'));
+ hold('touch-frag',()=>onFrag('down'),()=>onFrag('up'));
+ hold('touch-molotov',()=>onMolotov('down'),()=>onMolotov('up'));
  hold('touch-dash',onDash);
  hold('touch-ability',onAbility);
  hold('touch-weapon',onSwitchWeapon);

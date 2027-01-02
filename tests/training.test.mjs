@@ -45,13 +45,13 @@ test('Reflex countdown, target expiry, scoring and a single 30-second completion
 });
 test('Aborting a drill or restarting clears targets and ordnance without inventing completed results',()=>{
  const g=E.createGame();T.startTraining(g,'reflex');advance(g,4);T.startTraining(g,'grenade');assert.equal(g.training.result,null);assert.equal(g.enemies.length,0);assert.equal(g.events.some(e=>e.type==='trainingComplete'),false);
- E.throwFrag(g);E.throwSmoke(g);assert.equal(g.grenades.length,1);assert.equal(g.smokes.length,1);T.startTraining(g,'precision',{distance:50});assert.equal(g.grenades.length,0);assert.equal(g.smokes.length,0);assert.equal(g.enemies.length,3);assert.equal(g.training.stats.shots,0);assert.equal(g.player.x,-8);
+ E.throwFrag(g);E.throwSmoke(g);assert.equal(g.grenades.length,2,'frag + smoke canister in flight');assert.equal(g.smokes.length,0,'smoke pops on its fuse');T.startTraining(g,'precision',{distance:50});assert.equal(g.grenades.length,0);assert.equal(g.smokes.length,0);assert.equal(g.enemies.length,3);assert.equal(g.training.stats.shots,0);assert.equal(g.player.x,-8);
 });
 test('Grenade rings are measured from the throw line and live explosions give accurate feedback without self-damage',()=>{
  const g=E.createGame();T.startTraining(g,'grenade');for(const ring of W.GRENADE_RINGS)assert.ok(Math.abs(Math.hypot(ring.x-g.player.x,ring.z-g.player.z)-parseInt(ring.label))<.001);
  const ring=W.GRENADE_RINGS[1];E.explodeFrag(g,{x:ring.x,y:0,z:ring.z});assert.equal(g.training.lastBlast.score,100);assert.equal(g.training.lastBlast.distance,0);E.explodeFrag(g,{x:ring.x+2,y:0,z:ring.z});assert.equal(g.training.lastBlast.score,60);
  E.explodeFrag(g,{...g.player});assert.equal(g.player.hp,100);assert.equal(g.training.lastBlast.score,0);assert.ok(E.throwFrag(g));advance(g,2.5);assert.equal(g.grenades.length,0);assert.ok(g.training.lastBlast);assert.equal(g.player.frags,1);
- for(let i=0;i<10;i++){T.refillTraining(g);E.throwSmoke(g);}assert.equal(g.smokes.length,3);
+ for(let i=0;i<10;i++){T.refillTraining(g);E.throwSmoke(g);advance(g,1.05);}assert.equal(g.smokes.length,3,'three-cloud cap counts canisters in flight');
 });
 test('All station terminals and firing lines are physically reachable from the range entrance',()=>{
  for(const s of W.TRAINING_STATIONS){const g=E.createGame();walk(g,{x:s.x,z:s.z+1.5});assert.equal(T.nearbyTrainingStation(g)?.id,s.id);}

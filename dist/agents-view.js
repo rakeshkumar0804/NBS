@@ -1,6 +1,6 @@
-import {enemyProfile,ENEMY_PROFILES} from './enemy-profiles.js?v=42.5';
-import {guardedFlash} from './flash-guard.js?v=42.5';
-import {cloneCharacterBody,createRigAnimator,loadCharacterTemplate,buildCharacterRifle,CHARACTER_GLB,attachGunToRightHand,updateGunOnRightHand,TPP_GRIPS} from './wren-model.js?v=42.5';
+import {enemyProfile,ENEMY_PROFILES} from './enemy-profiles.js?v=42.6';
+import {guardedFlash} from './flash-guard.js?v=42.6';
+import {cloneCharacterBody,createRigAnimator,loadCharacterTemplate,buildCharacterRifle,CHARACTER_GLB,attachGunToRightHand,updateGunOnRightHand,TPP_GRIPS} from './wren-model.js?v=42.6';
 
 // Standard enemy agents. Templates share their geometry and materials
 // across reinforcements; articulated limbs remain separate for live posing.
@@ -180,8 +180,8 @@ export function buildAgentModels({THREE,scene}){
   (async()=>{
    try{
     const [{GLTFLoader},{MeshoptDecoder}]=await Promise.all([
-     import('./vendor/GLTFLoader.js?v=42.5'),
-     import('./vendor/meshopt_decoder.module.js?v=42.5')]);
+     import('./vendor/GLTFLoader.js?v=42.6'),
+     import('./vendor/meshopt_decoder.module.js?v=42.6')]);
     const loader=new GLTFLoader();loader.setMeshoptDecoder(MeshoptDecoder);
     const soldier=await loader.loadAsync(new URL('./assets/characters/soldier.glb',import.meta.url).href);
     for(const glbId of Object.keys(CHARACTER_GLB)){
@@ -270,7 +270,8 @@ export function buildAgentModels({THREE,scene}){
    }
    const glbOn=setGlb(b,wantGlb?e.character:null);
    // Duel opponent keeps its stronger rim; touch play gets a lighter one.
-   if(e.duelOpponent)setHighlight(b,true,.52);else setHighlight(b,!!highlight,.22);
+   // 'off' = smoke between camera and enemy: no highlight through smoke.
+    if(highlight==='off')setHighlight(b,false,0);else if(e.duelOpponent)setHighlight(b,true,.52);else setHighlight(b,!!highlight,.22);
    setDark(b,!!b.darkSector);
    b.root.position.set(e.x+Math.cos(e.yaw)*(e.peek||0),e.y,e.z-Math.sin(e.yaw)*(e.peek||0));const turn=Math.atan2(Math.sin(e.yaw-b.yaw),Math.cos(e.yaw-b.yaw));b.yaw+=turn*(1-Math.exp(-dt*14));b.root.rotation.y=b.yaw;
    if(glbOn){

@@ -8,26 +8,27 @@ const advance=(g,seconds)=>{for(let t=0;t<seconds-1e-7;t+=1/120)step(g,{},1/120)
 
 test('Looking down deploys near the feet; level aim still reaches across a lane',()=>{
  const g=createGame({practice:true});Object.assign(g.player,{x:40,z:45,yaw:0,pitch:0});
- assert.ok(throwSmoke(g));assert.equal(g.smokes[0].z,31);
- g.player.pitch=-1.2;assert.ok(throwSmoke(g));const close=g.smokes[1];
- assert.ok(Math.hypot(close.x-g.player.x,close.z-g.player.z)<1);
+ assert.ok(throwSmoke(g));assert.equal(g.smokes.length,0,'canister in flight first');advance(g,1.1);
+ assert.ok(g.smokes[0].z<34&&g.smokes[0].z>30,'level throw lands across the lane: '+g.smokes[0].z);
+ g.player.pitch=-1.2;g.player.throwCooldown=0;assert.ok(throwSmoke(g));advance(g,1.1);const close=g.smokes[1];
+ assert.ok(Math.hypot(close.x-g.player.x,close.z-g.player.z)<3.5,'down throw is a short drop');
  assert.equal(close.y,0);assert.equal(g.player.smokes,0);
  assert.equal(throwSmoke(g),false);assert.equal(g.smokes.length,2);
 });
 test('Point-blank walls never push the deployment point through the collision face',()=>{
  const g=createGame({practice:true});Object.assign(g.player,{x:-16,z:30.3,yaw:0,pitch:0});
  const hit=worldImpact(eye(g.player),direction(0),14);assert.ok(hit.distance<1);
- throwSmoke(g);assert.ok(g.smokes[0].z>hit.point.z+.3);assert.ok(g.smokes[0].z<=g.player.z);assert.equal(g.smokes[0].y,0);
+ throwSmoke(g);advance(g,1.1);assert.ok(g.smokes[0].z>hit.point.z+.3,'canister bounces back, never through the wall');assert.equal(g.smokes[0].y,0);
 });
 test('Downward deployment follows the actual ramp, deck and low cover top',()=>{
  for(const p of [{x:-10,z:-33,y:floorHeight(-10,-33)},{x:0,z:-40,y:3.6},{x:0,z:34,y:2}]){
   const g=createGame({practice:true});Object.assign(g.player,{...p,yaw:0,pitch:-1.35});
-  throwSmoke(g);const s=g.smokes[0],surface=worldImpact({x:s.x,y:p.y+1.7,z:s.z},{x:0,y:-1,z:0},20);
-  assert.ok(surface);assert.ok(Math.abs(s.y-surface.point.y)<.001);assert.ok(s.y>0);
+  throwSmoke(g);advance(g,1.1);const s=g.smokes[0],surface=worldImpact({x:s.x,y:p.y+1.7,z:s.z},{x:0,y:-1,z:0},20);
+  assert.ok(surface);assert.ok(Math.abs(s.y-surface.point.y)<.001,'cloud sits on the surface it landed on');assert.ok(s.y>=0);
  }
 });
 test('Quick cover blooms, respects its vertical bounds, and clears during the visible fade',()=>{
- const g=createGame({practice:true});Object.assign(g.player,{x:40,z:45});throwSmoke(g);
+ const g=createGame({practice:true});Object.assign(g.player,{x:40,z:45});throwSmoke(g);advance(g,1.1);
  const s=g.smokes[0],a={x:s.x,y:1.5,z:s.z+10},b={x:s.x,y:1.5,z:s.z-10};
  const initial=smokeVolume(s).radius;assert.ok(smokeBlocks(g,a,b));advance(g,.5);
  assert.ok(smokeVolume(s).radius>initial);assert.equal(smokeVolume(s).radius,5);

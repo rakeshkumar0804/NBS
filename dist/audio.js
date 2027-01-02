@@ -1,5 +1,5 @@
-import {spatialMix} from './combat-feel.js?v=42.5';
-import {MusicDirector} from './music.js?v=42.5';
+import {spatialMix} from './combat-feel.js?v=42.6';
+import {MusicDirector} from './music.js?v=42.6';
 // A layered impulse: broadband crack, low body, mechanical action and short reflections.
 // Pure PCM generation keeps the weapon voice testable without an audio device.
 const shotProfiles={
@@ -167,7 +167,11 @@ export class CombatAudio {
   if(name==='weapon'){this.noise(t,.08,.13,2800,b,'bandpass');tone(250,.045,.05,'triangle',180);}
   if(name==='shotgunPump'){this.noise(t,.075,.23,1750,b,'bandpass');this.noise(t+.11,.06,.19,2900,b,'highpass');}
   if(name==='fragThrow'){this.noise(t,.055,.15,3300,b,'bandpass');this.noise(t+.12,.10,.09,800,b,'lowpass');}
-  if(name==='fragBounce'){const bus=this.spatialBus(position);this.noise(t,.055,.15,1400,bus,'bandpass');this.oscillator(290,t,.07,'triangle',.07,bus,120);}
+  if(name==='fragBounce'||name==='smokeBounce'){const bus=this.spatialBus(position),sf=position.surface,metal=sf==='metal',grass=sf==='grass',sand=sf==='sand',v=(name==='smokeBounce'?.55:1)*(.35+.65*(position.strength??.6))*(position.roll?.6:1);
+   this.noise(t,grass?.09:.05,(grass?.07:sand?.09:.16)*v,metal?3400:grass?800:sand?1600:1300,bus,metal||sand?'bandpass':'lowpass');
+   if(metal)this.oscillator(2350,t,.09,'sine',.09*v,bus,1400);else if(!grass)this.oscillator(sand?150:260,t,.06,'triangle',.08*v,bus,110);}
+  if(name==='fragBeep'){const bus=this.spatialBus(position),urgent=(position.fuse??.5)<=.35;this.oscillator(urgent?2090:1560,t,.055,'sine',urgent?.17:.12,bus,urgent?2090:1560);}
+  if(name==='smokeThrow'){this.noise(t,.06,.12,3000,b,'bandpass');this.noise(t+.12,.1,.07,750,b,'lowpass');}
   if(name==='armor'){tone(1800,.08,.12,'sine',1000);this.noise(t,.04,.07,4200,b);}
   if(name==='enemy')this.gunshot(true,position,position?.weapon);
   if(name==='enemyStep'){this.director.duckForStep(t);const bus=this.spatialBus(position),sf=position.surface,metal=sf==='metal',grass=sf==='grass',sand=sf==='sand',weight=(position.heavy?1.2:1)*Math.max(.04,Math.min(1,position.volume??.5));this.noise(t,grass?.13:sand?.11:.085,(grass?.10:sand?.12:.18)*weight,grass?900:sand?1700:metal?1650:650,bus,metal||sand?'bandpass':'lowpass');this.oscillator(metal?180:grass?60:85,t,.085,'sine',(grass?.05:.12)*weight,bus,metal?110:42);}
@@ -177,9 +181,9 @@ export class CombatAudio {
   if(name==='magInserted'){this.noise(t,.08,.21,1700,b,'bandpass');tone(180,.05,.07,'triangle',110);}
   if(name==='explosion'){const bus=this.spatialBus(position),source=this.ctx.createBufferSource();source.buffer=this.blastBuffer;source.connect(bus);source.start(t);source.onended=()=>source.disconnect();this.duckUntil=Math.max(this.duckUntil,t+.65);}
   if(name==='molotovThrow'){this.noise(t,.06,.13,2600,b,'bandpass');this.noise(t+.1,.12,.08,700,b,'lowpass');}
-  if(name==='molotovFire'){const bus=this.spatialBus(position);this.noise(t,.08,.22,3200,bus,'highpass');this.noise(t+.06,1.1,.20,900,bus,'bandpass');this.noise(t+.3,1.4,.10,500,bus,'lowpass');}
+  if(name==='molotovFire'){const bus=this.spatialBus(position);this.noise(t,.05,.26,5200,bus,'highpass');this.oscillator(3100,t,.07,'sine',.07,bus,1900);this.noise(t+.03,.09,.22,3200,bus,'highpass');this.noise(t+.06,1.1,.20,900,bus,'bandpass');this.noise(t+.3,1.4,.10,500,bus,'lowpass');}
   if(name==='molotovOut'){const bus=this.spatialBus(position);this.noise(t,.5,.10,2400,bus,'highpass');}
-  if(name==='smoke'){const bus=this.spatialBus(position);this.noise(t,.1,.2,2200,bus,'bandpass');this.noise(t+.12,.7,.12,1800,bus,'lowpass');}
+  if(name==='smoke'){const bus=this.spatialBus(position);this.noise(t,.07,.24,2600,bus,'bandpass');this.noise(t+.08,1.6,.15,3400,bus,'highpass');this.noise(t+.2,1.2,.10,1500,bus,'lowpass');this.duckUntil=Math.max(this.duckUntil,t+.4);}
   if(name==='bandage'){this.noise(t,.4,.13,3500,b,'bandpass');this.noise(t+.5,.25,.08,2200,b,'bandpass');}
   if(name==='heal'){tone(520,.16,.12,'sine');this.oscillator(780,t+.12,.22,'sine',.12,b);}
   if(name==='hit'){tone(1450,.05,.16,'sine',980);}

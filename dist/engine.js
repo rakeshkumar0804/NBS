@@ -1,25 +1,26 @@
-import {startStory,updateStory,finishStory,storyChapter,STORY_CHAPTERS} from './story.js?v=42.5';
-import {FRAG,fragDamage} from './frag.js?v=42.5';
-import {startFrontline,updateFrontline,recordFrontlineKill,finishFrontline,FRONTLINE_LIMITS} from './frontline.js?v=42.5';
-import {startTraining,updateTraining,trainingCanShoot,recordTrainingShot,trainingTargetDown,trainingBlast} from './training.js?v=42.5';
-import {startCombatTraining,updateCombatTraining,downCombatPlayer,recordCombatKill,COMBAT_LIMITS,combatCanFight} from './combat-training.js?v=42.5';
+import {startStory,updateStory,finishStory,storyChapter,STORY_CHAPTERS} from './story.js?v=42.6';
+import {FRAG,fragDamage} from './frag.js?v=42.6';
+import {startFrontline,updateFrontline,recordFrontlineKill,finishFrontline,FRONTLINE_LIMITS} from './frontline.js?v=42.6';
+import {startTraining,updateTraining,trainingCanShoot,recordTrainingShot,trainingTargetDown,trainingBlast} from './training.js?v=42.6';
+import {startCombatTraining,updateCombatTraining,downCombatPlayer,recordCombatKill,COMBAT_LIMITS,combatCanFight} from './combat-training.js?v=42.6';
 // Fixed-step combat simulation. Metres; yaw 0 faces north (-Z).
-import {MAP,ARENA,PLAYER_SPAWN,ZONES,zoneAt,COVER,PLATFORMS,RAMPS,ROOFS,SUPPLIES,BARRELS,SPAWNS,floorHeight} from './world.js?v=42.5';
+import {MAP,ARENA,PLAYER_SPAWN,ZONES,zoneAt,COVER,PLATFORMS,RAMPS,ROOFS,SUPPLIES,BARRELS,SPAWNS,floorHeight} from './world.js?v=42.6';
 export {ARENA,PLAYER_SPAWN,ZONES,zoneAt,COVER,PLATFORMS,RAMPS,ROOFS,SUPPLIES,BARRELS,SPAWNS,floorHeight};
-import { MISSIONS, WEAPONS, weaponById, configuredWeapon, missionAt, DIFFICULTIES } from './operations.js?v=42.5';
-import {recoilKick,handlingFor,settleWeapon,playerBulletDamage,stoppingTime} from './combat-feel.js?v=42.5';
-import {polygonPlanes,overlapsSolid,rayPrism} from './rock-shape.js?v=42.5';
-import {enemyProfile} from './enemy-profiles.js?v=42.5';
-import {DUEL,createDuel,duelSpawns,duelInZone,duelZoneStep,duelDeathWinner,duelCapWinner,duelApplyRound,duelWeaponProfile,duelSearchPoints,duelChooseCover,duelFlankRoute,duelCampStep,duelTactic,DUEL_KIT,duelUtilityDecision,duelBushBlocks} from './duel.js?v=42.5';
+import { MISSIONS, WEAPONS, weaponById, configuredWeapon, missionAt, DIFFICULTIES } from './operations.js?v=42.6';
+import {recoilKick,handlingFor,settleWeapon,playerBulletDamage,stoppingTime} from './combat-feel.js?v=42.6';
+import {polygonPlanes,overlapsSolid,rayPrism} from './rock-shape.js?v=42.6';
+import {enemyProfile} from './enemy-profiles.js?v=42.6';
+import {DUEL,createDuel,duelSpawns,duelInZone,duelZoneStep,duelDeathWinner,duelCapWinner,duelApplyRound,duelWeaponProfile,duelSearchPoints,duelChooseCover,duelFlankRoute,duelCampStep,duelTactic,DUEL_KIT,duelUtilityDecision,duelBushBlocks} from './duel.js?v=42.6';
 export {DUEL,duelWeaponProfile,MOLOTOV,CHARACTERS};
-import {CHARACTERS,cleanCharacter,randomCharacter,createAbilityState,tickAbility,tryUseAbility,pingReveal,isSilent,kitForCharacter,aiAbilityDecision,characterHp,characterSpeedScale,electricDamage,shieldActive,shieldHitDistance,damageShield,characterModeEligible,aiCharacterForSpawn,characterHpScale} from './characters.js?v=42.5';
-import {SMOKE,smokeObscures,smokeExposure} from './smoke.js?v=42.5';
-import {gaitFor,surfaceFor,aiHearingRadius,GAIT_RADIUS} from './footsteps.js?v=42.5';
-import {MOLOTOV,molotovDamage,molotovSmokeOut} from './molotov.js?v=42.5';
-import {PATROLS} from './world.js?v=42.5';
-import {rampPlane,coverVolumes} from './terrain.js?v=42.5';
-import {createObjectives,objectiveGoal,objectiveInRange,updateObjectives} from './objectives.js?v=42.5';
-import {LIVE_GRID,GRID_SECTORS,createLiveGrid,updateLiveGrid,breakerNear,tripSector,visionRange,muzzleReveal,aiBreakerDecision,createAiHold,stepAiHold,floorDamage,floorEscape,inFloorZone,voltRemoteTarget,voltRemoteTrigger} from './live-grid.js?v=42.5';
+import {CHARACTERS,cleanCharacter,randomCharacter,createAbilityState,tickAbility,tryUseAbility,pingReveal,isSilent,kitForCharacter,aiAbilityDecision,characterHp,characterSpeedScale,electricDamage,shieldActive,shieldHitDistance,damageShield,characterModeEligible,aiCharacterForSpawn,characterHpScale} from './characters.js?v=42.6';
+import {SMOKE,smokeObscures,smokeExposure} from './smoke.js?v=42.6';
+import {gaitFor,surfaceFor,aiHearingRadius,GAIT_RADIUS} from './footsteps.js?v=42.6';
+import {MOLOTOV,molotovDamage,molotovSmokeOut} from './molotov.js?v=42.6';
+import {THROW,stepThrow,warningAudible} from './throwables.js?v=42.6';
+import {PATROLS} from './world.js?v=42.6';
+import {rampPlane,coverVolumes} from './terrain.js?v=42.6';
+import {createObjectives,objectiveGoal,objectiveInRange,updateObjectives} from './objectives.js?v=42.6';
+import {LIVE_GRID,GRID_SECTORS,createLiveGrid,updateLiveGrid,breakerNear,tripSector,visionRange,muzzleReveal,aiBreakerDecision,createAiHold,stepAiHold,floorDamage,floorEscape,inFloorZone,voltRemoteTarget,voltRemoteTrigger} from './live-grid.js?v=42.6';
 export {LIVE_GRID};
 export {objectiveGoal,objectiveInRange};
 export { MISSIONS, WEAPONS, weaponById, missionAt, DIFFICULTIES };
@@ -179,19 +180,28 @@ export function reload(g){const p=g.player,w=currentWeapon(g);if(g.phase!=='acti
 export function dash(g,input={}){const p=g.player;if(g.duel||g.phase!=='active'||!canFight(g)||p.dashCooldown>0)return false;cancelHeal(g);let f=input.forward??1,s=input.strafe??0;if(f===0&&s===0)f=1;const n=Math.hypot(f,s),a=direction(p.yaw);p.dashVX=(a.x*f+Math.cos(p.yaw)*s)/n*RULES.dashSpeed;p.dashVZ=(a.z*f-Math.sin(p.yaw)*s)/n*RULES.dashSpeed;p.dash=RULES.dashTime;p.dashCooldown=RULES.dashCooldown;g.events.push({type:'dash'});return true;}
 export function nearbySupply(g){return g.supplies.find(s=>!s.used&&Math.hypot(s.x-g.player.x,s.z-g.player.z,(s.y||0)-g.player.y)<2.6&&lineOfSight(eye(g.player),{x:s.x,y:(s.y||0)+.8,z:s.z}))||null;}
 export function resupply(g){if(g.duel)return false;const s=nearbySupply(g),p=g.player;if(!s||!['active','ready','countdown'].includes(g.phase))return false;if(p.medkits>=3&&ammoFull(p)&&(p.smokes>=2||playerCharacterId(g)==='hush')&&p.frags>=2){g.events.push({type:'notice',message:'SUPPLIES ALREADY FULL'});return false;}s.used=true;if(g.combat||g.frontline)s.cooldown=g.frontline?FRONTLINE_LIMITS.cache:COMBAT_LIMITS.cache;p.medkits=Math.min(3,p.medkits+1);replenishAmmo(p,2);if(playerCharacterId(g)!=='hush')p.smokes=Math.min(2,p.smokes+1);p.frags=Math.min(2,p.frags+1);g.events.push({type:'resupply',name:s.name});return true;}
+// One launch computation for the aim arc and the real throw (throwables.js
+// integrates both), so the previewed landing is the actual landing.
+export function throwLaunch(g,kind){
+ const p=g.player,o=eye(p),d=direction(p.yaw,clamp(p.pitch+THROW.pitchLift,kind==='smoke'?-1.25:-.7,1.1));
+ const offset=Math.max(0,Math.min(.45,worldDistance(o,d,.6)-.16)),spec=THROW[kind];
+ return {kind,x:o.x+d.x*offset,y:o.y+d.y*offset,z:o.z+d.z*offset,
+  vx:d.x*spec.speed,vy:d.y*spec.speed+THROW.upBoost,vz:d.z*spec.speed,fuse:spec.fuse,bounces:0};
+}
 export function throwSmoke(g){
- const p=g.player;if(g.phase!=='active'||!canFight(g))return false;if(g.training?.active){g.events.push({type:'notice',message:'TIMED DRILL · bullets only. T opens practice settings.'});return false;}if(g.training&&g.smokes.length>=3){g.events.push({type:'notice',message:'THREE CLOUDS ACTIVE · wait for smoke to clear'});return false;}
+ const p=g.player;if(g.phase!=='active'||!canFight(g))return false;if(g.training?.active){g.events.push({type:'notice',message:'TIMED DRILL · bullets only. T opens practice settings.'});return false;}if(g.training&&g.smokes.length+g.grenades.filter(b=>b.kind==='smoke').length>=3){g.events.push({type:'notice',message:'THREE CLOUDS ACTIVE · wait for smoke to clear'});return false;}
  if(p.smokes<=0){g.events.push({type:'notice',message:playerCharacterId(g)==='hush'?'HUSH CARRIES NO SMOKE':g.duel?'NO SMOKE LEFT THIS ROUND':'NO SMOKE · RESUPPLY AT A FIELD CACHE'});return false;}
- cancelHeal(g);p.smokes--;
- const o=eye(p),d=direction(p.yaw,p.pitch),hit=worldImpact(o,d,14);
- // Never force a minimum throw past a nearby wall. Looking down gives a short drop.
- const distance=hit?Math.max(0,hit.distance-.35):14;
- const x=clamp(o.x+d.x*distance,ARENA.x0+.4,ARENA.x1-.4),z=clamp(o.z+d.z*distance,ARENA.z0+.4,ARENA.z1-.4);
- const start={x,y:Math.max(.02,o.y+d.y*distance),z};
- const landing=worldImpact(start,{x:0,y:-1,z:0},Math.max(30,start.y+1));
+ cancelHeal(g);p.reload=0;p.smokes--;p.throwCooldown=.75;p.fire=Math.max(p.fire,.45);
+ // A real canister now: it flies, bounces, then pops and hisses (1 s fuse).
+ g.grenades.push({id:++g.serial,...throwLaunch(g,'smoke')});
+ g.events.push({type:'smokeThrow'});return true;
+}
+function deploySmoke(g,b){
+ const x=clamp(b.x,ARENA.x0+.4,ARENA.x1-.4),z=clamp(b.z,ARENA.z0+.4,ARENA.z1-.4);
+ const landing=worldImpact({x,y:b.y+.5,z},{x:0,y:-1,z:0},Math.max(30,b.y+1));
  const y=landing?.point.y??floorHeight(x,z);
- g.smokes.push({id:++g.serial,x,z,y,age:0,life:RULES.smokeTime});
- g.events.push({type:'smoke',x,y:y+1,z});return true;
+ g.smokes.push({id:++g.serial,x,z,y,age:0,life:RULES.smokeTime,fromEnemy:!!b.fromEnemy});
+ g.events.push({type:'smoke',x,y:y+1,z,fromEnemy:!!b.fromEnemy});
 }
 export function nearbyBreaker(g){const near=breakerNear(g.liveGrid,g.player);return near&&lineOfSight(eye(g.player),{x:near.breaker.x,y:near.breaker.y+1.1,z:near.breaker.z})?near:null;}
 export function nearbyObjective(g){const goal=objectiveGoal(g);return goal&&goal.stage==='field'&&goal.kind!=='hold'&&objectiveInRange(g,goal)&&lineOfSight(eye(g.player),{x:goal.x,y:(goal.y||0)+.9,z:goal.z})?goal:null;}
@@ -199,18 +209,16 @@ export function throwFrag(g){
  if(g.training?.active){g.events.push({type:'notice',message:'TIMED DRILL · bullets only. T opens practice settings.'});return false;}
  const p=g.player;if(g.phase!=='active'||!canFight(g)||p.throwCooldown>0||p.switching>0)return false;if(p.frags<=0){if(g.duel)g.events.push({type:'notice',message:'NO FRAG LEFT THIS ROUND'});return false;}
  cancelHeal(g);p.reload=0;p.frags--;p.throwCooldown=.75;p.fire=Math.max(p.fire,.45);
- const o=eye(p),d=direction(p.yaw,clamp(p.pitch+.18,-.7,1.1)),offset=Math.max(0,Math.min(.45,worldDistance(o,d,.6)-.16));
- const b={id:++g.serial,kind:'frag',x:o.x+d.x*offset,y:o.y+d.y*offset,z:o.z+d.z*offset,vx:d.x*15,vy:d.y*15+2.5,vz:d.z*15,fuse:2.4,bounces:0};
- g.grenades.push(b);g.events.push({type:'fragThrow'});return true;
+ g.grenades.push({id:++g.serial,...throwLaunch(g,'frag')});
+ g.events.push({type:'fragThrow'});return true;
 }
 
 export function throwMolotov(g){
  const p=g.player;if(g.phase!=='active'||!canFight(g)||p.throwCooldown>0||p.switching>0)return false;
  if(!(p.molotovs>0)){g.events.push({type:'notice',message:g.duel?'NO MOLOTOV LEFT THIS ROUND':'NO MOLOTOV'});return false;}
  cancelHeal(g);p.reload=0;p.molotovs--;p.throwCooldown=.75;p.fire=Math.max(p.fire,.45);
- const o=eye(p),d=direction(p.yaw,clamp(p.pitch+.18,-.7,1.1)),offset=Math.max(0,Math.min(.45,worldDistance(o,d,.6)-.16));
- const b={id:++g.serial,kind:'molotov',x:o.x+d.x*offset,y:o.y+d.y*offset,z:o.z+d.z*offset,vx:d.x*14,vy:d.y*14+2.5,vz:d.z*14,fuse:6,bounces:0};
- g.grenades.push(b);g.events.push({type:'molotovThrow'});return true;
+ g.grenades.push({id:++g.serial,...throwLaunch(g,'molotov')});
+ g.events.push({type:'molotovThrow'});return true;
 }
 function igniteMolotov(g,b,point){
  const y=floorHeight(point.x,point.z);
@@ -245,12 +253,15 @@ export function explodeFrag(g,b){
 }
 function updateGrenades(g,dt){
  for(const b of g.grenades){
-  b.fuse-=dt;b.vy-=18*dt;const speed=Math.hypot(b.vx,b.vy,b.vz),dir={x:b.vx/speed,y:b.vy/speed,z:b.vz/speed},travel=speed*dt;
-  const hit=worldImpact(b,dir,travel+.13);
-  if(hit&&b.kind==='molotov'){igniteMolotov(g,b,hit.point);b.fuse=0;continue;}
-  if(hit){const n=hit.normal,dot=b.vx*n.x+b.vy*n.y+b.vz*n.z;Object.assign(b,{x:hit.point.x+n.x*.14,y:hit.point.y+n.y*.14,z:hit.point.z+n.z*.14});b.vx=(b.vx-1.48*dot*n.x)*.77;b.vy=(b.vy-1.48*dot*n.y)*.77;b.vz=(b.vz-1.48*dot*n.z)*.77;if(speed>2&&b.bounces++<5)g.events.push({type:'fragBounce',x:b.x,y:b.y,z:b.z});}
-  else{b.x+=b.vx*dt;b.y+=b.vy*dt;b.z+=b.vz*dt;}
-  if(b.fuse<=0){if(b.kind==='molotov')igniteMolotov(g,b,b);else explodeFrag(g,b);}
+  const {impact,beep,expired}=stepThrow(b,dt,(o,d,m)=>worldImpact(o,d,m));
+  if(impact&&b.kind==='molotov'){igniteMolotov(g,b,impact.point);b.fuse=0;continue;}
+  if(impact&&impact.speed>1.2&&(b.bounceAt??-9)<g.time-.1){
+   b.bounceAt=g.time;b.bounces=(b.bounces||0)+1;
+   const surface=impact.normal.y>.7?surfaceFor(MAP.id,impact.point.y):impact.material;
+   g.events.push({type:b.kind==='smoke'?'smokeBounce':'fragBounce',x:b.x,y:b.y,z:b.z,surface,strength:Math.min(1,impact.speed/9),roll:impact.normal.y>.7&&impact.speed<4});
+  }
+  if(beep!==null)g.events.push({type:'fragBeep',x:b.x,y:b.y,z:b.z,fuse:beep});
+  if(expired){if(b.kind==='molotov')igniteMolotov(g,b,b);else if(b.kind==='smoke')deploySmoke(g,b);else explodeFrag(g,b);}
  }
  g.grenades=g.grenades.filter(b=>b.fuse>0);
 }
@@ -427,7 +438,10 @@ function strafeBurst(g,e,dt,scale=1){
 function moveDefensively(g,e,dt){
  if(g.time>=(e.senseAt||0)){
   e.senseAt=g.time+.12;
-  const threat=g.grenades.find(b=>b.fuse>.18&&len(e,b)<10&&Math.abs(b.y-e.y)<5&&lineOfSight({x:e.x,y:e.y+1.45,z:e.z},{x:b.x,y:b.y+.12,z:b.z}));
+  const threat=g.grenades.find(b=>(b.kind==='frag'||!b.kind)&&!b.fromEnemy&&b.fuse>.18&&Math.abs(b.y-e.y)<5&&
+   (len(e,b)<10&&lineOfSight({x:e.x,y:e.y+1.45,z:e.z},{x:b.x,y:b.y+.12,z:b.z})||
+    // Heard, not seen: the fuse beep carries through walls, muffled.
+    b.fuse<=1.0&&warningAudible('beep',len(e,b),!lineOfSight({x:e.x,y:e.y+1.45,z:e.z},{x:b.x,y:b.y+.12,z:b.z}))));
   if(threat&&e.threatId!==threat.id){e.threatId=threat.id;e.threat={x:threat.x,y:threat.y,z:threat.z};e.reactAt=g.time+(e.role==='heavy'?.35:.22)*DIFFICULTIES[g.difficulty].reaction;e.dangerUntil=g.time+threat.fuse+.25;e.escapePicked=false;e.escapeReplanned=false;}
   else if(threat&&e.threat&&len(e.threat,threat)>2.5&&!e.escapeReplanned){Object.assign(e.threat,{x:threat.x,y:threat.y,z:threat.z});e.escapePicked=false;e.escapeReplanned=true;}
  }
@@ -465,8 +479,11 @@ function duelThrowUtility(g,e,kind){
   // Smoke between the AI and the player: cover to push, retreat or cross.
   const dx=p.x-e.x,dz=p.z-e.z,d=Math.max(1,Math.hypot(dx,dz)),step=e.hp<e.maxHp*.4?3:Math.min(7,d*.55);
   const x=clamp(e.x+dx/d*step,ARENA.x0+.4,ARENA.x1-.4),z=clamp(e.z+dz/d*step,ARENA.z0+.4,ARENA.z1-.4);
-  g.smokes.push({id:++g.serial,x,z,y:floorHeight(x,z),age:0,life:RULES.smokeTime,fromEnemy:true});
-  g.events.push({type:'enemyUtility',kind,x,y:floorHeight(x,z)+1,z});
+  // Same canister physics as the player: lobbed to the cover point, pops on fuse.
+  const o={x:e.x,y:e.y+e.eye-.2,z:e.z},flight=.8;
+  g.grenades.push({id:++g.serial,kind:'smoke',x:o.x,y:o.y,z:o.z,vx:(x-o.x)/flight,vz:(z-o.z)/flight,
+   vy:(floorHeight(x,z)-o.y+9*flight*flight)/flight,fuse:THROW.smoke.fuse,bounces:0,fromEnemy:true});
+  g.events.push({type:'enemyUtility',kind,x:e.x,y:e.y+1.4,z:e.z});
   return true;
  }
  const o={x:e.x,y:e.y+e.eye-.2,z:e.z},dx=tx-o.x,dz=tz-o.z,horiz=Math.max(1,Math.hypot(dx,dz));

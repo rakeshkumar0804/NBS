@@ -1,7 +1,7 @@
 import * as THREE from './vendor/three.module.js';
 import {GLTFLoader} from './vendor/GLTFLoader.js';
 import {MeshoptDecoder} from './vendor/meshopt_decoder.module.js';
-import {poseToBind} from './wren-model.js?v=42.5';
+import {poseToBind} from './wren-model.js?v=42.6';
 export const LOBBY_AGENTS={operator:{color:0xeef2f5},wren:{color:0x54e6d8,h:1.68},hush:{color:0x9b6bff,h:1.7},brick:{color:0xff8a3d,h:1.84}};
 const loader=new GLTFLoader().setMeshoptDecoder(MeshoptDecoder),wp=o=>o.getWorldPosition(new THREE.Vector3());
 // Lower the arms on any rig: find the chain by bone position (widest hand on each side).
