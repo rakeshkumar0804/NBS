@@ -56,3 +56,36 @@ export function flameFlicker(time,seed,reducedMotion){
  if(reducedMotion)return STEADY_FLICKER;
  return .84+(Math.sin(time*seed.flick+seed.phase*17)*.18+Math.sin(time*(seed.flick*2.1)+seed.phase*29)*.08);
 }
+
+// Smoke cloud fragment steps per cloud (one draw call either way).
+// Phone takes fewer, softer steps; the cloud stays thick because
+// extinction, not step count, sets opacity.
+export function smokeStepsFor(quality,touch=false){
+ if(quality==='high')return 20;
+ if(quality==='low')return touch?8:10;
+ return touch?12:14;
+}
+export const SMOKE_DRAW_CALLS=1;
+// SphereGeometry(1,40,24) index count: 40*(24-2)*2 cap tris + 2*40.
+export const SMOKE_SPHERE_TRIS=1840;
+
+// Worst phone moment Rakesh asked about: two smoke clouds + one
+// molotov fire on screen together. Smoke adds no particles (shader
+// volume) and no point light; its cost is fragment steps over the
+// pixels the cloud covers, so steps are reported per covered pixel.
+export function twoSmokeOneFireBudget(quality,touch=false){
+ const c=fireCountsFor(quality,touch),steps=smokeStepsFor(quality,touch);
+ const fireParticles=c.flames+c.embers+c.smoke;
+ const fireTris=c.flames*2+c.smoke*2+112+6;
+ return Object.freeze({
+  quality:['high','balanced','low'].includes(quality)?quality:'balanced',
+  touch:!!touch,
+  counts:c,
+  smokeStepsPerCloud:steps,
+  fragmentStepsTwoClouds:steps*2,
+  particles:fireParticles,
+  drawCalls:SMOKE_DRAW_CALLS*2+FIRE_DRAW_CALLS,
+  tris:SMOKE_SPHERE_TRIS*2+fireTris,
+  pointLights:1,
+ });
+}
