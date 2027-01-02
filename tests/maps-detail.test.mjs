@@ -18,7 +18,7 @@ const MAPS=[
    {x:3,z:-8},{x:-35,z:-20},{x:0,z:-42,y:3.6}],
   start:{x:0,z:46},
   targets:[{x:-18,z:20},{x:22,z:10},{x:-34,z:-10},{x:0,z:-32},{x:36,z:-32},{x:-40,z:6}]},
- {name:'Redstone',data:QUARRY,count:80,added:[
+ {name:'Redstone',data:QUARRY,count:81,added:[
    {x:0,z:50,kind:'rock'},{x:38,z:-18,kind:'rock'},{x:44,z:-50,kind:'barrier'},
    {x:-56,z:30,kind:'rock'},{x:18,z:36,kind:'barrier'}],
   points:[QUARRY.PLAYER_SPAWN,...QUARRY.SPAWNS,...QUARRY.PATROLS,...QUARRY.SUPPLIES,...QUARRY.BARRELS,
@@ -94,6 +94,6 @@ for(const map of MAPS){
 test('map detail pass is cache-busted at 35.6 with no stale module versions',()=>{
  const html=readFileSync(new URL('../dist/index.html',import.meta.url),'utf8');
  for(const asset of ['game.js','level.js','world.js','world-district.js','world-expeditions.js','world-citadel.js','citadel-view.js','expedition-view.js'])
-  assert.ok(html.includes(`./${asset}?v=44.6`),asset+' at 35.6 in index');
+  assert.ok(html.includes(`./${asset}?v=44.7`),asset+' at 35.6 in index');
  assert.ok(!html.includes('?v=35.3'),'no stale 35.3 preloads');
 });

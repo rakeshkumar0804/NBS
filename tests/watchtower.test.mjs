@@ -14,7 +14,7 @@ test('watchtower: one switch gates the whole feature',()=>{
  assert.equal(WATCHTOWER_ACCESS,true);
  assert.deepEqual(watchtowerAccessParts(false),{cover:[],platforms:[],ramps:[]});
  const parts=watchtowerAccessParts(true);
- assert.equal(parts.cover.length,4);
+ assert.equal(parts.cover.length,5);
  assert.equal(parts.platforms.length,2);
  assert.equal(parts.ramps.length,2);
  // Everything in the live map came from the switch, nothing else moved.
@@ -83,4 +83,36 @@ test('watchtower: balcony cannot cheese the mesa hold, AI can shoot up',()=>{
  // No enemy spawn or supply on the deck.
  for(const s of [...QUARRY.SPAWNS,...QUARRY.SUPPLIES])
   assert.ok(!(s.x>=-44.4&&s.x<=-40.8&&s.z>=-16.4&&s.z<=-12.8),'nothing spawns on balcony');
+});
+
+test('watchtower: balcony covers two lanes only, two places below shoot up',()=>{
+ // Standing eyes anywhere on the balcony (corners + centre).
+ const eyes=[[-42.6,-13.4],[-41.3,-13.3],[-43.9,-13.3],[-41.3,-15.9],[-43.9,-15.9],[-42.6,-14.6]]
+  .map(([x,z])=>({x,y:12.55+1.62,z}));
+ const sees=(x,z)=>{const fy=E.floorHeight(x,z);return eyes.some(e=>E.lineOfSight(e,{x,y:fy+1.62,z}));};
+ // Covered lanes: High Mesa / south-ramp approach and the canyon bend.
+ assert.ok(sees(-45,32),'mesa south ramp foot covered');
+ assert.ok(sees(-48,45),'base camp approach covered');
+ assert.ok(sees(-19,22),'canyon bend covered');
+ // Screened off: east lane, crusher, arch, cave, north pass, mesa hold.
+ for(const [name,x,z] of [['east lane',44,22],['crusher',43,0],['stone arch',23,27],
+  ['cave',38,-30],['north pass',-6,-44],['mesa hold',-38,-23],['arch approach',14,38]])
+  assert.equal(sees(x,z),false,`${name} screened off`);
+ // Screens are tall built walls, gated by the same switch.
+ const parts=watchtowerAccessParts(true);
+ const screens=parts.cover.filter(c=>c.kind==='wall'&&c.h>=2.2);
+ assert.equal(screens.length,2,'east + west screen walls');
+ assert.deepEqual(watchtowerAccessParts(false).cover,[],'flag off removes screens too');
+ // Two named places below have clear shots up at a standing player:
+ // (1) canyon-bend barrier, (2) High Mesa top south of the tower.
+ const standing={x:-42.6,y:12.55+1.62,z:-13.4};
+ assert.ok(E.lineOfSight({x:-19,y:1.62,z:22},standing),'canyon bend shoots up');
+ assert.ok(E.lineOfSight({x:-43,y:5.4+1.62,z:-6},standing),'mesa top shoots up');
+ // Crouched behind the south railing, the mesa-top shot is blocked.
+ assert.equal(E.lineOfSight({x:-43,y:5.4+1.62,z:-6},{x:-43.6,y:12.55+1.1,z:-13.6}),false,'crouch cover works');
+ // Jump-down gap in the south railing: no cover piece spans it.
+ assert.ok(!parts.cover.some(c=>c.z===-12.95&&Math.abs(-42.3-c.x)<c.w/2),'railing gap open');
+ // AI path up and mesa lanes unchanged by the screens.
+ assert.ok(E.findPath({x:-48,z:-8},{x:-43,z:-14}).length,'AI path mesa -> deck');
+ assert.ok(E.findPath({x:-48,z:-8},{x:-38,z:-23}).length,'mesa spawn -> hold point');
 });

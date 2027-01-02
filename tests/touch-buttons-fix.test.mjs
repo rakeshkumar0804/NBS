@@ -41,5 +41,5 @@ test('boot gates and dead buttons fixed in source',()=>{
  assert.match(game,/allowed=\[\.\.\.\(game\.duel\?WEAPONS\.filter/,'duel WEAP cycles primary+sidearm+knife');
  assert.match(game,/onInteractTap:[\s\S]{0,400}resupply\(game\)/,'USE works at supply caches');
  assert.match(html,/boot-retry/,'boot watchdog retry');
- assert.match(html,/game\.js\?v=44.6/);
+ assert.match(html,/game\.js\?v=44.7/);
 });

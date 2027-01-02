@@ -109,19 +109,26 @@ QUARRY.COVER.push(c(48,1.5,.25,7,1,'barrier',2.4),c(55,1.5,.25,7,1,'barrier',2.4
 // (or revert the single commit that added it) and Redstone is exactly the
 // old map: no stairs, no balcony, no cabin collider, tower is decoration.
 // Route: High Mesa (y5.4) -> switchback ramp-stairs up the west edge ->
-// landing (y10.3) -> east flight -> exposed south balcony (y12.55) in
-// front of the cabin. Slopes stay under the AI nav limit (0.4 m per metre),
-// so enemies can climb after the player; the balcony has only a low
-// railing (crouch cover) and no spawn, so it is a perch, not a bunker.
+// landing (y10.3) -> east flight -> south balcony (y12.55) in front of
+// the cabin. Slopes stay under the AI nav limit (0.4 m per metre), so
+// enemies can climb after the player; no spawn up there.
+// Condition 2 (Rakesh): the balcony must not see the whole map. Tall side
+// screens east (full cabin-to-railing) and west (north of the stair
+// arrival) plus the cabin itself limit it to two lanes: the High Mesa /
+// south-ramp approach and the canyon-bend crossing. East lane, crusher,
+// arch, cave and north pass are screened off. The south railing stays
+// low (crouch cover, standing exposed) with a jump-down gap, so the
+// canyon bend and the mesa top below can both shoot up at it.
 export const WATCHTOWER_ACCESS=true;
 export function watchtowerAccessParts(enabled=WATCHTOWER_ACCESS){
  if(!enabled)return{cover:[],platforms:[],ramps:[]};
  return{
   cover:[
    c(-43,-18,3.6,3.2,2.1,'wall',12.55),          // cabin collider
-   c(-42.6,-12.95,3.6,.25,1,'barrier',12.55),      // balcony south railing
-   c(-40.95,-14.6,.25,3.6,1,'barrier',12.55),    // balcony east railing
-   c(-44.25,-15.7,.25,1.4,1,'barrier',12.55)     // balcony west railing (north of the stair arrival)
+   c(-43.6,-12.95,1.6,.25,1,'barrier',12.55),    // south railing, west segment
+   c(-41.3,-12.95,1,.25,1,'barrier',12.55),      // south railing, east segment (jump-down gap between)
+   c(-40.95,-15.45,.25,7.9,2.2,'wall',12.55),    // east screen wall, cabin past the south railing (wing blocks the diagonal east view)
+   c(-44.25,-15.55,.25,1.7,2.2,'wall',12.55)     // west screen wall, north of the stair arrival
   ],
   platforms:[
    {x0:-53,x1:-50.5,z0:-15.5,z1:-13,h:10.3,base:5.4,watchtower:true},   // switchback landing

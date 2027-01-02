@@ -1,4 +1,4 @@
-import {rockOutline} from './rock-shape.js?v=44.6';
+import {rockOutline} from './rock-shape.js?v=44.7';
 // One terrain definition drives rendering, navigation and bullet collision.
 // A ramp may sit on a raised base (watchtower stairs start on the mesa);
 // base defaults to 0, so every existing ramp is unchanged. h is the top.
