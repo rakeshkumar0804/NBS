@@ -1,6 +1,6 @@
 import * as THREE from './vendor/three.module.js';
-import {buildWeaponModels} from './weapons-view.js?v=44.8';
-import {watchRefit} from './refit.js?v=44.8';
+import {buildWeaponModels} from './weapons-view.js?v=44.9';
+import {watchRefit} from './refit.js?v=44.9';
 const ORDER=['rifle','smg','shotgun','marksman','lmg','sidearm'],SLOT_X=[-1.65,-.99,-.33,.33,.99,1.65];
 // One static preview context: render on open/selection/resize, never in a continuous loop.
 export function createArmoryPreview(canvas){

@@ -175,3 +175,126 @@ test('watchtower AI: player jumps down, climber follows back down; silent move i
   if(g.time>=5&&!goalAt5)goalAt5=g.enemies[0].climbGoal&&{...g.enemies[0].climbGoal};}});
  assert.deepEqual({x:goalAt5.x,z:goalAt5.z},{x:-43.6,z:-13.6},'goal stays the remembered spot, no wallhack');
 });
+
+// Condition 4 (Rakesh): grenade, molotov and smoke behave correctly on
+// the balcony and stairs — no fire floating in the air.
+function throwSim(kind,x,y,z,vx=0,vy=0,vz=0,fuse=6){
+ const g=E.createGame({missionIndex:1,seed:11});g.phase='active';g.missionSpawned=999;g.enemies=[];
+ Object.assign(g.player,{x:0,z:40,y:E.floorHeight(0,40),hp:100});
+ g.grenades.push({id:999,kind,x,y,z,vx,vy,vz,fuse,bounces:0});
+ let fire=null,smoke=null,boom=null;
+ for(let n=0;n<8*60;n++){E.step(g,{},1/60);
+  for(const e of g.events.splice(0))if(e.type==='explosion')boom=e;
+  if(!fire&&g.fires[0])fire={...g.fires[0]};
+  if(!smoke&&g.smokes[0])smoke={...g.smokes[0]};}
+ return {g,fire,smoke,boom};
+}
+
+test('watchtower throwables: molotov pools on the surface it lands on',()=>{
+ // Deck, landing and both stair slopes: pool base = that surface.
+ assert.equal(throwSim('molotov',-42.6,14,-14.6).fire.y,12.55,'balcony deck pool');
+ assert.equal(throwSim('molotov',-51.75,12,-14.25).fire.y,10.3,'landing pool');
+ const f1=throwSim('molotov',-51.75,E.floorHeight(-51.75,-6.5)+1.5,-6.5).fire;
+ assert.ok(Math.abs(f1.y-E.floorHeight(f1.x,f1.z))<.01,'flight 1 pool on the slope');
+ const f2=throwSim('molotov',-47.45,E.floorHeight(-47.45,-14.25)+1.5,-14.25).fire;
+ assert.ok(Math.abs(f2.y-E.floorHeight(f2.x,f2.z))<.01,'flight 2 pool on the slope');
+ // Side hits run down to the foot of the wall — never teleport up
+ // onto the deck above the impact.
+ const side=throwSim('molotov',-42.6,7,-9,0,6,-7).fire;
+ assert.equal(side.y,5.4,'balcony side wall: pool on the mesa at its foot');
+ assert.ok(side.z>-12.8,'pool outside the balcony footprint');
+ const flank=throwSim('molotov',-47,7,-6.5,-8,2,0).fire;
+ assert.equal(flank.y,5.4,'stair flank: pool at the foot of the flight');
+ // Screen/cabin hits from the balcony pool on the deck at their foot.
+ const screen=throwSim('molotov',-42.6,13.8,-14.6,8,1,0).fire;
+ assert.equal(screen.y,12.55,'east screen: pool stays on deck');
+ assert.ok(screen.x<-40.95,'pool on the balcony side of the screen');
+ const cabin=throwSim('molotov',-42.6,13.8,-14.6,0,1,-8).fire;
+ assert.equal(cabin.y,12.55,'cabin wall: pool on deck');
+ // From the balcony down: pool on the mesa.
+ assert.equal(throwSim('molotov',-42.6,14,-13.5,0,2,9).fire.y,5.4,'thrown down pools below');
+ // A balcony pool does not burn the player underneath it.
+ const g=E.createGame({missionIndex:1,seed:11});g.phase='active';g.enemies=[];
+ Object.assign(g.player,{x:-42.6,z:-11,y:5.4,hp:100});
+ g.fires.push({id:1,x:-42.6,y:12.55,z:-13.2,age:1,life:6,tick:0,out:false,outAge:0});
+ for(let n=0;n<2*60;n++)E.step(g,{},1/60);
+ assert.equal(g.player.hp,100,'no burn through the deck');
+});
+
+test('watchtower throwables: smoke clouds at deck/stair height, blocks both ways',()=>{
+ assert.equal(throwSim('smoke',-42.6,13.2,-14.6,0,0,0,1).smoke.y,12.55,'balcony cloud base on deck');
+ const stair=throwSim('smoke',-47.45,E.floorHeight(-47.45,-14.25)+.6,-14.25,0,0,0,1).smoke;
+ assert.ok(Math.abs(stair.y-E.floorHeight(stair.x,stair.z))<.01,'stair cloud base on the slope it settled on');
+ // Popped mid-air on the way up: cloud stays at the can, not snapped
+ // down through the deck to the mesa.
+ const air=throwSim('smoke',-42.6,7,-6,0,11,-6.5,1).smoke;
+ assert.ok(air.y>6.5&&air.y<9,`mid-air pop clouds at the can (${air.y.toFixed(2)})`);
+ const g=E.createGame({missionIndex:1,seed:11});
+ g.smokes.push({id:1,x:-42.6,y:12.55,z:-13.6,age:3,life:12});
+ assert.ok(E.smokeBlocks(g,{x:-42.6,y:7,z:-6},{x:-42.6,y:14.17,z:-13.4}),'blocks mesa looking up');
+ assert.ok(E.smokeBlocks(g,{x:-42.6,y:14.17,z:-13.4},{x:-42.6,y:7,z:-6}),'blocks balcony looking down');
+});
+
+test('watchtower throwables: frag settles/explodes on deck and stairs, rolls down',()=>{
+ const deck=throwSim('frag',-42.6,13.2,-14.6,0,0,0,2.4).boom;
+ assert.ok(Math.abs(deck.y-12.55)<.4,'explodes on the balcony deck');
+ const f2=throwSim('frag',-47.45,E.floorHeight(-47.45,-14.25)+.6,-14.25,0,0,0,2.4).boom;
+ assert.ok(Math.abs(f2.y-E.floorHeight(f2.x,f2.z))<.4,'explodes on the stair surface, not through it');
+ const f1=throwSim('frag',-51.75,E.floorHeight(-51.75,-6.5)+.6,-6.5,0,0,0,2.4).boom;
+ assert.ok(f1.z>-6.5,'rolls/bounces down flight 1');
+ assert.ok(Math.abs(f1.y-E.floorHeight(f1.x,f1.z))<.4,'explodes on the surface below');
+ // Deck blocks blast both ways.
+ for(const [py,gy] of [[12.55,5.6],[5.4,12.7]]){
+  const g=E.createGame({missionIndex:1,seed:11});g.phase='active';g.enemies=[];
+  Object.assign(g.player,{x:-42.6,z:py>10?-13.4:-11,y:py,hp:100});
+  g.grenades.push({id:1,kind:'frag',x:-42.6,y:gy,z:py>10?-11:-13.4,vx:0,vy:0,vz:0,fuse:.01,bounces:0});
+  for(let n=0;n<60;n++)E.step(g,{},1/60);
+  assert.equal(g.player.hp,100,'no blast through the deck');
+ }
+});
+
+test('watchtower throwables: AI grenadier arcs molotov onto the balcony',()=>{
+ const g=E.createGame({missionIndex:1,seed:11});g.phase='active';g.missionSpawned=999;
+ g.enemies=g.enemies.slice(0,1);const e=g.enemies[0];
+ Object.assign(g.player,{x:-42.6,z:-13.4,y:12.55,hp:1000,maxHp:1000});
+ Object.assign(e,{role:'grenadier',x:-42.6,z:-1,y:5.4,hp:500,alert:1,deploy:0,path:[],pathTimer:0,
+  lastSeen:{x:-42.6,z:-13.4},contactAge:0,contactKind:'seen',molotovsLeft:1,radio:99,grenadeAt:0,climbGoal:null});
+ let fire=null;
+ for(let n=0;n<12*30;n++){g.player.hp=1000;E.step(g,{},1/30);g.events.length=0;
+  if(!fire&&g.fires[0])fire={...g.fires[0]};}
+ assert.ok(fire,'grenadier throws');
+ assert.equal(fire.y,12.55,'molotov lands on the balcony, not smashed on its side wall');
+ assert.ok(Math.hypot(fire.x+42.6,fire.z+13.4)<3.2,'pool reaches the player position');
+});
+
+test('watchtower throwables: drawn fire conforms, nothing floats past the edge',async()=>{
+ const THREE=await import('../dist/vendor/three.module.js');
+ const {buildObjectiveView}=await import('../dist/objective-view.js');
+ const scene=new THREE.Scene(),camera=new THREE.PerspectiveCamera();camera.position.set(-42.6,14,-4);
+ const ring=(x,y,z)=>{const m=new THREE.Mesh(new THREE.RingGeometry(2.4,2.5,24),new THREE.MeshBasicMaterial());m.position.set(x,y,z);return m;};
+ const ov=buildObjectiveView({THREE,scene,box(){},cylinder(){},ring,
+  materials:{dark:new THREE.MeshBasicMaterial(),edge:new THREE.MeshBasicMaterial()},floorHeight:E.floorHeight});
+ const g={practice:true,grenades:[],fires:[{id:7,x:-42.6,y:12.55,z:-14.6,age:1,life:5}]};
+ ov.update(g,1.25,true,camera);
+ let flames=null,edge=null,scorch=null;
+ scene.traverse(o=>{if(o.name==='molotov-flames')flames=o;if(o.name==='molotov-edge')edge=o;if(o.name==='molotov-scorch')scorch=o;});
+ // Every visible flame base sits on a real surface at deck height or
+ // the slope below it — none hangs at deck height past the edge.
+ const m=new THREE.Matrix4();let visible=0,clipped=0;
+ for(let i=0;i<flames.count;i++){flames.getMatrixAt(i,m);
+  const lx=m.elements[12],ly=m.elements[13],lz=m.elements[14];
+  const h=Math.hypot(m.elements[4],m.elements[5],m.elements[6]);
+  if(h<.01){clipped++;continue;}
+  visible++;
+  const surface=E.floorHeight(-42.6+lx,-14.6+lz);
+  assert.ok(Math.abs(12.55+ly-surface)<1.75,`flame base near its surface (local y ${ly.toFixed(2)}, surface ${surface})`);
+  assert.ok(surface>10,'no visible flame past the balcony drop');}
+ assert.ok(visible>20&&clipped>0,`pool clipped at the edge (${visible} visible, ${clipped} clipped)`);
+ // Edge ring + scorch vertices follow the surface (skirt at the drop).
+ for(const [name,mesh,scale] of [['edge',edge,1],['scorch',scorch,6.4]]){
+  const pos=mesh.geometry.attributes.position;let skirt=0;
+  for(let i=0;i<pos.count;i++){const dy=pos.getZ(i);
+   assert.ok(dy>=-1.71&&dy<=1.71,`${name} vertex conformed (${dy.toFixed(2)})`);
+   if(dy<=-1.69)skirt++;}
+  assert.ok(skirt>0,`${name} wraps the balcony drop instead of floating flat`);}
+});

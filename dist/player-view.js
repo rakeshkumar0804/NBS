@@ -1,10 +1,10 @@
 import * as THREE from './vendor/three.module.js';
-import {buildWeaponModels} from './weapons-view.js?v=44.8';
-import {buildMolotovModel,animateMolotovFlame} from './molotov-model.js?v=44.8';
-import {buildFragModel,applyFragPin} from './frag-model.js?v=44.8';
-import {buildSmokeModel,applySmokePin} from './smoke-model.js?v=44.8';
-import {lookFor} from './character-models.js?v=44.8';
-import {rigBoneKey,splitRigClip,retargetRigClips,TPP_GRIPS,solveArmIK,placeTppWeapon,gripWorldPoint,rigBones,createRigAnimator,loadCharacterTemplate,CHARACTER_GLB,attachGunToRightHand,updateGunOnRightHand} from './wren-model.js?v=44.8';
+import {buildWeaponModels} from './weapons-view.js?v=44.9';
+import {buildMolotovModel,animateMolotovFlame} from './molotov-model.js?v=44.9';
+import {buildFragModel,applyFragPin} from './frag-model.js?v=44.9';
+import {buildSmokeModel,applySmokePin} from './smoke-model.js?v=44.9';
+import {lookFor} from './character-models.js?v=44.9';
+import {rigBoneKey,splitRigClip,retargetRigClips,TPP_GRIPS,solveArmIK,placeTppWeapon,gripWorldPoint,rigBones,createRigAnimator,loadCharacterTemplate,CHARACTER_GLB,attachGunToRightHand,updateGunOnRightHand} from './wren-model.js?v=44.9';
 export {splitRigClip,retargetRigClips,TPP_GRIPS,solveArmIK,placeTppWeapon,gripWorldPoint};
 // GLTFLoader + MeshoptDecoder are dynamically imported inside
 // loadRiggedOperator() so ~190KB of loader code stays off the
@@ -376,8 +376,8 @@ export function buildPlayerView({THREE,scene,agents,muzzleMat,renderer,camera}){
   let source=null,bodyScene=null;
   try{
    const [{GLTFLoader},{MeshoptDecoder}]=await Promise.all([
-    import('./vendor/GLTFLoader.js?v=44.8'),
-    import('./vendor/meshopt_decoder.module.js?v=44.8')
+    import('./vendor/GLTFLoader.js?v=44.9'),
+    import('./vendor/meshopt_decoder.module.js?v=44.9')
    ]);
    const loader=new GLTFLoader();loader.setMeshoptDecoder(MeshoptDecoder);
    // Use the complete soldier with its own native animation rig. The separate

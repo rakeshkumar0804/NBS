@@ -1,11 +1,20 @@
-import {objectiveGoal} from './objectives.js?v=44.8';
-import {buildMolotovModel,animateMolotovFlame,molotovSpin} from './molotov-model.js?v=44.8';
-import {buildFragModel,applyFragPin,fragSpin} from './frag-model.js?v=44.8';
-import {buildSmokeModel,applySmokePin,smokeSpin} from './smoke-model.js?v=44.8';
-import {MOLOTOV,molotovRadiusAt} from './molotov.js?v=44.8';
-import {fireCountsFor,flameFlicker} from './reduced-motion.js?v=44.8';
+import {objectiveGoal} from './objectives.js?v=44.9';
+import {buildMolotovModel,animateMolotovFlame,molotovSpin} from './molotov-model.js?v=44.9';
+import {buildFragModel,applyFragPin,fragSpin} from './frag-model.js?v=44.9';
+import {buildSmokeModel,applySmokePin,smokeSpin} from './smoke-model.js?v=44.9';
+import {MOLOTOV,molotovRadiusAt} from './molotov.js?v=44.9';
+import {fireCountsFor,flameFlicker} from './reduced-motion.js?v=44.9';
 // Small world markers and visible fused projectiles. No global enemy outlines.
-export function buildObjectiveView({THREE,scene,box,cylinder,ring,materials}){
+export function buildObjectiveView({THREE,scene,box,cylinder,ring,materials,floorHeight=()=>0}){
+ // Fire conforms to the surface it burns on: flame bases, pool glow,
+ // edge ring and scorch sample the real floor height, so a pool on
+ // the watchtower balcony or the stair slope never floats over the
+ // edge or hangs flat across the steps. Parts of the pool that spill
+ // past a drop (balcony edge) are clipped, matching the damage band.
+ const surfaceDy=(f,x,z)=>{const dy=floorHeight(f.x+x,f.z+z)-f.y;return dy<-1.7?null:Math.min(1.7,dy);};
+ const conformPlane=(geo,f,scale)=>{const pos=geo.attributes.position;
+  for(let i=0;i<pos.count;i++){const dy=surfaceDy(f,pos.getX(i)*scale,-pos.getY(i)*scale);pos.setZ(i,dy===null?-1.7:dy);}
+  pos.needsUpdate=true;};
  const root=new THREE.Group();scene.add(root);const amber=new THREE.MeshBasicMaterial({color:'#ffca78'}),green=new THREE.MeshBasicMaterial({color:'#93efbc'}),grenadeMat=new THREE.MeshStandardMaterial({color:'#5a634b',roughness:.85,metalness:.2}),lightMat=new THREE.MeshBasicMaterial({color:'#ff8d58'});
  const marker=new THREE.Group();root.add(marker);const ground=ring(0,.035,0,2.5,.06,amber,marker);ground.rotation.x=-Math.PI/2;
  const beamMat=new THREE.MeshBasicMaterial({color:'#ffb347',transparent:true,opacity:.16,blending:THREE.AdditiveBlending,depthWrite:false,side:THREE.DoubleSide});
@@ -57,14 +66,12 @@ export function buildObjectiveView({THREE,scene,box,cylinder,ring,materials}){
  // edge ring and the point light are built once per slot and reused
  // for the next molotov. Only the per-fire seed values are rewritten.
  const firePool=[],scorchPool=[];let firesAllocated=0;
- const poolPlaneGeo=new THREE.PlaneGeometry(1,1);
- const edgeGeo=new THREE.RingGeometry(MOLOTOV.radius-.14,MOLOTOV.radius,56);
  function buildFireRig(){
   firesAllocated++;
   const mesh=new THREE.Group();mesh.name='molotov-fire';
-  const ground=new THREE.Mesh(poolPlaneGeo,groundGlowMat);ground.name='molotov-ground-glow';ground.rotation.x=-Math.PI/2;ground.position.y=.045;ground.scale.setScalar(6.4);ground.renderOrder=3;mesh.add(ground);
+  const ground=new THREE.Mesh(new THREE.PlaneGeometry(1,1,20,20),groundGlowMat);ground.name='molotov-ground-glow';ground.rotation.x=-Math.PI/2;ground.position.y=.045;ground.scale.setScalar(6.4);ground.renderOrder=3;mesh.add(ground);
   // Bright pool edge: the exact damage boundary, scaled with the pool.
-  const edge=new THREE.Mesh(edgeGeo,new THREE.MeshBasicMaterial({color:'#ffb347',transparent:true,opacity:.55,blending:THREE.AdditiveBlending,depthWrite:false,side:THREE.DoubleSide,toneMapped:false}));
+  const edge=new THREE.Mesh(new THREE.RingGeometry(MOLOTOV.radius-.14,MOLOTOV.radius,56),new THREE.MeshBasicMaterial({color:'#ffb347',transparent:true,opacity:.55,blending:THREE.AdditiveBlending,depthWrite:false,side:THREE.DoubleSide,toneMapped:false}));
   edge.name='molotov-edge';edge.rotation.x=-Math.PI/2;edge.position.y=.06;edge.renderOrder=4;mesh.add(edge);
   const flames=new THREE.InstancedMesh(flameGeo,flameMat,FLAMES);flames.name='molotov-flames';flames.instanceMatrix.setUsage(THREE.DynamicDrawUsage);flames.frustumCulled=false;flames.renderOrder=8;mesh.add(flames);
   const flameSeeds=[];
@@ -89,6 +96,9 @@ export function buildObjectiveView({THREE,scene,box,cylinder,ring,materials}){
   }
   for(let i=0;i<EMBERS;i++){const a=rand()*Math.PI*2,r=2.5*Math.sqrt(rand()),s=u.emberSeeds[i];s.x=Math.cos(a)*r;s.z=Math.sin(a)*r;s.phase=rand();s.speed=.35+rand()*.55;s.drift=rand()*Math.PI*2;}
   for(let i=0;i<SMOKE;i++){const s=u.smokeSeeds[i];s.x=(rand()-.5)*2.4;s.z=(rand()-.5)*2.4;s.phase=rand();s.speed=.16+rand()*.12;}
+  for(const s of [...u.flameSeeds,...u.emberSeeds,...u.smokeSeeds])s.dy=surfaceDy(f,s.x,s.z);
+  conformPlane(u.ground.geometry,f,6.4);
+  conformPlane(u.edge.geometry,f,1);
   return rand;
  }
  function buildFire(f){
@@ -99,10 +109,11 @@ export function buildObjectiveView({THREE,scene,box,cylinder,ring,materials}){
   // so it cannot ride inside the reused rig.
   let scorch=scorchPool.pop();
   if(!scorch){
-   scorch=new THREE.Mesh(poolPlaneGeo,new THREE.MeshBasicMaterial({map:scorchTex,color:'#17100b',transparent:true,opacity:.88,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-2}));
+   scorch=new THREE.Mesh(new THREE.PlaneGeometry(1,1,20,20),new THREE.MeshBasicMaterial({map:scorchTex,color:'#17100b',transparent:true,opacity:.88,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-2}));
    scorch.name='molotov-scorch';scorch.rotation.x=-Math.PI/2;scorch.renderOrder=2;root.add(scorch);
   }
-  scorch.visible=true;scorch.material.opacity=.88;scorch.rotation.z=rand()*Math.PI*2;
+  scorch.visible=true;scorch.material.opacity=.88;scorch.rotation.z=0;
+  conformPlane(scorch.geometry,f,6.4);
   scorch.scale.setScalar(.01);scorch.position.set(f.x,f.y+.025,f.z);
   scorches.set(f.id,{mesh:scorch,deadAt:0});
   fires.set(f.id,mesh);return mesh;
@@ -110,13 +121,17 @@ export function buildObjectiveView({THREE,scene,box,cylinder,ring,materials}){
  function releaseFire(id,mesh){
   fires.delete(id);mesh.visible=false;mesh.userData.light.intensity=0;
   if(firePool.length<4)firePool.push(mesh);
-  else{root.remove(mesh);mesh.userData.embers.geometry.dispose();}
+  else{root.remove(mesh);mesh.userData.embers.geometry.dispose();mesh.userData.ground.geometry.dispose();mesh.userData.edge.geometry.dispose();}
  }
  return{setQuality(quality,touch=false){fireCounts=fireCountsFor(quality,touch);},fireCounts:()=>fireCounts,poolStats:()=>({firesAllocated,firesPooled:firePool.length,shardsAllocated,shardsPooled:shardPool.length,scorchesPooled:scorchPool.length}),update(g,time,visible,camera,reducedMotion=false){
   root.visible=visible;const goal=objectiveGoal(g);marker.visible=!!goal&&visible;
   if(goal){marker.position.set(goal.x,goal.y||0,goal.z);const exfil=goal.kind==='extract';ground.scale.setScalar(goal.radius/2.5);disc.scale.setScalar(goal.radius/2.5);beam.scale.set(goal.radius*.62,1,goal.radius*.62);beamMat.color.set(exfil?'#57e89a':'#ffb347');discMat.color.set(exfil?'#57e89a':'#ffb347');beamMat.opacity=reducedMotion?.15:.13+Math.sin(time*2.4)*.035;ground.material=diamond.material=exfil?green:amber;device.visible=!exfil;diamond.rotation.y=reducedMotion?.6:time*.8;diamond.position.y=reducedMotion?1.5:1.5+Math.sin(time*2)*.08;}
   const ids=new Set(g.grenades.map(b=>b.id));
-  for(const [id,mesh] of fuses)if(!ids.has(id)){if(mesh.userData.kind==='molotov')burstShards(mesh.position.x,mesh.position.y,mesh.position.z);mesh.visible=false;fuses.delete(id);const pk=mesh.userData.kind;if((projectilePool[pk]||[]).length<3)(projectilePool[pk]||(projectilePool[pk]=[])).push(mesh);else root.remove(mesh);}
+  for(const [id,mesh] of fuses)if(!ids.has(id)){if(mesh.userData.kind==='molotov'){const pool=(g.fires||[]).reduce((best,f)=>{const d=Math.hypot(f.x-mesh.position.x,f.z-mesh.position.z);return d<5&&(!best||d<best.d)?{f,d}:best;},null);
+    // Shards burst and settle at the pool base, not mid-air where the
+    // bottle smashed a wall above the floor the fuel ran down to.
+    if(pool)burstShards(pool.f.x,pool.f.y,pool.f.z);else burstShards(mesh.position.x,mesh.position.y,mesh.position.z);}
+   mesh.visible=false;fuses.delete(id);const pk=mesh.userData.kind;if((projectilePool[pk]||[]).length<3)(projectilePool[pk]||(projectilePool[pk]=[])).push(mesh);else root.remove(mesh);}
   for(let i=shards.length-1;i>=0;i--){const m=shards[i],u=m.userData;u.life-=.016;u.vy-=12*.016;m.position.x+=u.vx*.016;m.position.y+=u.vy*.016;m.position.z+=u.vz*.016;
    if(m.position.y<u.floor){m.position.y=u.floor;if(!u.bounced&&u.vy<-1){u.bounced=true;u.vy*=-.35;u.vx*=.6;u.vz*=.6;}else{u.vy=0;u.vx*=.8;u.vz*=.8;}}
    m.rotation.x+=u.spin*.016;m.rotation.y+=u.spin*.7*.016;if(u.life<=0){m.visible=false;shards.splice(i,1);if(shardPool.length<96)shardPool.push(m);else root.remove(m);}}
@@ -134,7 +149,7 @@ export function buildObjectiveView({THREE,scene,box,cylinder,ring,materials}){
    else{const spin=smokeSpin(reducedMotion?0:time,b.id);mesh.rotation.set(spin.x,spin.y,reducedMotion?0:spin.z);}}
   const fireIds=new Set((g.fires||[]).map(f=>f.id));
   for(const [id,mesh] of fires)if(!fireIds.has(id)){releaseFire(id,mesh);const sc=scorches.get(id);if(sc&&!sc.deadAt)sc.deadAt=time;}
-  for(const [id,sc] of scorches){if(sc.deadAt){const left=1-(time-sc.deadAt)/MOLOTOV.scorchSeconds;if(left<=0){sc.mesh.visible=false;scorches.delete(id);if(scorchPool.length<6)scorchPool.push(sc.mesh);else{root.remove(sc.mesh);sc.mesh.material.dispose();}}else sc.mesh.material.opacity=.88*left;}}
+  for(const [id,sc] of scorches){if(sc.deadAt){const left=1-(time-sc.deadAt)/MOLOTOV.scorchSeconds;if(left<=0){sc.mesh.visible=false;scorches.delete(id);if(scorchPool.length<6)scorchPool.push(sc.mesh);else{root.remove(sc.mesh);sc.mesh.material.dispose();sc.mesh.geometry.dispose();}}else sc.mesh.material.opacity=.88*left;}}
   for(const f of g.fires||[]){
    const mesh=fires.get(f.id)||buildFire(f),u=mesh.userData;
    mesh.position.set(f.x,f.y,f.z);
@@ -154,8 +169,8 @@ export function buildObjectiveView({THREE,scene,box,cylinder,ring,materials}){
     const lx=s.x+(reducedMotion?0:Math.sin(time*3.1+s.sway+cycle*4)*.14*cycle),lz=s.z+(reducedMotion?0:Math.cos(time*2.7+s.sway)*.08*cycle);
     const yaw=Math.atan2(camX-(f.x+lx*grow),camZ-(f.z+lz*grow));
     euler.set(0,yaw,reducedMotion?0:Math.sin(time*6+s.sway)*.10);quat.setFromEuler(euler);
-    pos.set(lx,cycle*.5,lz);
-    scl.set(s.w*(1-cycle*.35),s.h*flick*fade*(1-cycle*.42),1);
+    pos.set(lx,(s.dy??0)+cycle*.5,lz);
+    scl.set(s.dy===null?0:s.w*(1-cycle*.35),s.dy===null?0:s.h*flick*fade*(1-cycle*.42),1);
     matrix.compose(pos,quat,scl);u.flames.setMatrixAt(i,matrix);
    }
    u.flames.instanceMatrix.needsUpdate=true;u.flames.visible=fade>.02;
@@ -163,7 +178,7 @@ export function buildObjectiveView({THREE,scene,box,cylinder,ring,materials}){
    u.embers.geometry.setDrawRange(0,fireCounts.embers);
    for(let i=0;i<fireCounts.embers;i++){
     const s=u.emberSeeds[i],cycle=reducedMotion?s.phase:(time*s.speed+s.phase)%1;
-    ep.setXYZ(i,s.x+(reducedMotion?0:Math.sin(time*2+s.drift+cycle*5)*.35*cycle),.25+cycle*2.7,s.z+(reducedMotion?0:Math.cos(time*1.7+s.drift)*.3*cycle));
+    ep.setXYZ(i,s.x+(reducedMotion?0:Math.sin(time*2+s.drift+cycle*5)*.35*cycle),s.dy===null?-10:(s.dy??0)+.25+cycle*2.7,s.z+(reducedMotion?0:Math.cos(time*1.7+s.drift)*.3*cycle));
    }
    ep.needsUpdate=true;u.embers.visible=fade>.05;
    u.smoke.count=fireCounts.smoke;
@@ -171,7 +186,7 @@ export function buildObjectiveView({THREE,scene,box,cylinder,ring,materials}){
     const s=u.smokeSeeds[i],cycle=reducedMotion?s.phase:(time*s.speed+s.phase)%1;
     const lx=s.x+cycle*1.1,lz=s.z-cycle*.5,yaw=Math.atan2(camX-(f.x+lx*grow),camZ-(f.z+lz*grow));
     euler.set(0,yaw,0);quat.setFromEuler(euler);
-    pos.set(lx,1.35+cycle*2.6,lz);const w=1.1+cycle*2.3;scl.set(w,w*1.15,1);
+    pos.set(lx,(s.dy??0)+1.35+cycle*2.6,lz);const w=s.dy===null?0:1.1+cycle*2.3;scl.set(w,w*1.15,1);
     matrix.compose(pos,quat,scl);u.smoke.setMatrixAt(i,matrix);
    }
    u.smoke.instanceMatrix.needsUpdate=true;u.smoke.visible=fade>.12;
