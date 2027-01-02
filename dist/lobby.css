@@ -466,7 +466,7 @@ body.playing #lobby-profile-slot{display:none}
  .lobby-setup-panel{padding:14px;bottom:calc(max(12px,env(safe-area-inset-bottom)) + 80px)}
 }
 
-/* Lobby redesign 42.3: clean premium, calm. Flat background, plain rows
+/* Lobby redesign 42.4: clean premium, calm. Flat background, plain rows
    and dividers, normal-case headings, one weight contrast. No glow,
    no grid, no decorative boxes. Character large and centred. */
 #menu{background:#0b0f13}
@@ -526,34 +526,4 @@ body:not(.playing) #masthead{background:#0b0f13;backdrop-filter:none;border-bott
  .character-hero-copy h2{font-size:32px}
  .lobby-character-rail .character-portrait{height:52px}
  .lobby-character-rail .duel-characters.lobby-characters button{font-size:11px}
-}
-
-/* lobby polish: map backdrop, larger agent, short description, nothing under the start bar */
-.lobby-stage .character-hero{height:clamp(420px,calc(100dvh - 235px),720px);background:linear-gradient(180deg,#0b0f13aa,#0b0f1333 45%,#0b0f13ee),url("./site/media/district09.jpg") center/cover;border-radius:14px;overflow:hidden}
-.lobby-stage .character-hero-copy{max-width:30%;left:20px;bottom:20px;text-shadow:0 2px 10px #000}
-.lobby-stage .character-hero-copy p{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden}
-.lobby-stage .podium-ring{bottom:1%}
-@media (max-width:760px){.lobby-stage .character-hero{height:420px}.lobby-stage .character-hero-copy{max-width:70%}.lobby-stage .character-hero-copy p{display:none}}
-@media (orientation:landscape) and (max-height:500px){.lobby-stage .character-hero{height:calc(100dvh - 130px);min-height:220px}.lobby-stage .character-hero-copy p{display:none}}
-/* phone landscape: nav | agent | characters, start bar along the bottom */
-@media (orientation:landscape) and (max-height:500px){
- #menu #lobby-shell{display:grid!important;grid-template-columns:118px minmax(0,1fr) 190px!important;grid-template-rows:calc(100dvh - 132px)!important;gap:8px!important;align-items:stretch}
- #lobby-shell>.lobby-rail{grid-area:1/1!important;overflow-y:auto;min-width:0}
- #lobby-shell>.lobby-rail>:not(nav):not(:has(button)){display:none}
- #lobby-shell>.lobby-rail nav,#lobby-shell>.lobby-rail nav>*{display:flex;flex-direction:column;width:100%}
- #lobby-shell>#lobby-character-wrap{grid-area:1/2!important;min-width:0}
- #lobby-shell>.lobby-character-rail{grid-area:1/3!important;overflow-y:auto;min-height:0}
- .lobby-stage .character-hero{height:calc(100dvh - 132px)!important;min-height:0}
- .lobby-stage .character-hero-copy{left:8px;bottom:6px;max-width:40%}
- .lobby-stage .character-hero-copy span,.lobby-stage .character-hero-copy p{display:none!important}
- .lobby-stage .character-hero-copy h2{font-size:22px}
-}
-@media (orientation:landscape) and (max-height:500px){
- #menu #lobby-shell{grid-template-rows:calc(100dvh - 180px)!important}
- .lobby-stage .character-hero{height:calc(100dvh - 180px)!important}
- #lobby-shell #lobby-characters{display:flex!important;flex-direction:column!important;gap:4px}
- #lobby-shell #lobby-characters>*{width:100%!important;min-width:0!important;flex:0 0 auto!important;display:flex!important;flex-direction:row!important;align-items:center;gap:8px;text-align:left}
- #lobby-shell #lobby-characters [data-character]{display:flex!important;flex-direction:row!important;align-items:center;gap:8px;text-align:left}
- #lobby-shell #lobby-characters img{width:32px!important;height:38px!important;object-fit:cover;object-position:top;flex:0 0 32px}
- #lobby-shell #lobby-characters small,#lobby-shell #lobby-characters [class*="desc"],#lobby-shell #lobby-characters [class*="try"],#lobby-shell #lobby-characters span span+span{display:none!important}
 }

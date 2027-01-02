@@ -96,7 +96,8 @@ test('footsteps: radii by movement, crouch quiet, landing loud',()=>{
  assert.equal(footstepHearing({speed:9.6}),15,'sprint heard 15m');
  assert.equal(footstepHearing({speed:6.9}),10,'walk heard 10m');
  assert.equal(footstepHearing({speed:3.6}),7,'slow/ADS walk heard 7m');
- assert.equal(footstepHearing({speed:3.5,crouching:true}),5,'crouch heard only 5m');
+ assert.equal(footstepHearing({speed:3.5,crouching:true}),2,'crouch nearly silent: heard only 2m');
+ assert.ok(footstepHearing({speed:9.6,occluded:true})<footstepHearing({speed:9.6}),'walls shrink hearing radius');
  assert.equal(footstepHearing({speed:0}),0,'standing still is silent');
  assert.equal(footstepHearing({speed:6,grounded:false}),0,'airborne makes no steps');
  assert.equal(footstepHearing({landNoise:.5}),14,'landing thud heard 14m');

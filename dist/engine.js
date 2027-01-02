@@ -1,24 +1,25 @@
-import {startStory,updateStory,finishStory,storyChapter,STORY_CHAPTERS} from './story.js?v=42.3';
-import {FRAG,fragDamage} from './frag.js?v=42.3';
-import {startFrontline,updateFrontline,recordFrontlineKill,finishFrontline,FRONTLINE_LIMITS} from './frontline.js?v=42.3';
-import {startTraining,updateTraining,trainingCanShoot,recordTrainingShot,trainingTargetDown,trainingBlast} from './training.js?v=42.3';
-import {startCombatTraining,updateCombatTraining,downCombatPlayer,recordCombatKill,COMBAT_LIMITS,combatCanFight} from './combat-training.js?v=42.3';
+import {startStory,updateStory,finishStory,storyChapter,STORY_CHAPTERS} from './story.js?v=42.4';
+import {FRAG,fragDamage} from './frag.js?v=42.4';
+import {startFrontline,updateFrontline,recordFrontlineKill,finishFrontline,FRONTLINE_LIMITS} from './frontline.js?v=42.4';
+import {startTraining,updateTraining,trainingCanShoot,recordTrainingShot,trainingTargetDown,trainingBlast} from './training.js?v=42.4';
+import {startCombatTraining,updateCombatTraining,downCombatPlayer,recordCombatKill,COMBAT_LIMITS,combatCanFight} from './combat-training.js?v=42.4';
 // Fixed-step combat simulation. Metres; yaw 0 faces north (-Z).
-import {MAP,ARENA,PLAYER_SPAWN,ZONES,zoneAt,COVER,PLATFORMS,RAMPS,ROOFS,SUPPLIES,BARRELS,SPAWNS,floorHeight} from './world.js?v=42.3';
+import {MAP,ARENA,PLAYER_SPAWN,ZONES,zoneAt,COVER,PLATFORMS,RAMPS,ROOFS,SUPPLIES,BARRELS,SPAWNS,floorHeight} from './world.js?v=42.4';
 export {ARENA,PLAYER_SPAWN,ZONES,zoneAt,COVER,PLATFORMS,RAMPS,ROOFS,SUPPLIES,BARRELS,SPAWNS,floorHeight};
-import { MISSIONS, WEAPONS, weaponById, configuredWeapon, missionAt, DIFFICULTIES } from './operations.js?v=42.3';
-import {recoilKick,handlingFor,settleWeapon,playerBulletDamage,stoppingTime} from './combat-feel.js?v=42.3';
-import {polygonPlanes,overlapsSolid,rayPrism} from './rock-shape.js?v=42.3';
-import {enemyProfile} from './enemy-profiles.js?v=42.3';
-import {DUEL,createDuel,duelSpawns,duelInZone,duelZoneStep,duelDeathWinner,duelCapWinner,duelApplyRound,duelWeaponProfile,duelSearchPoints,duelChooseCover,duelFlankRoute,duelCampStep,duelTactic,DUEL_KIT,duelUtilityDecision,duelBushBlocks} from './duel.js?v=42.3';
+import { MISSIONS, WEAPONS, weaponById, configuredWeapon, missionAt, DIFFICULTIES } from './operations.js?v=42.4';
+import {recoilKick,handlingFor,settleWeapon,playerBulletDamage,stoppingTime} from './combat-feel.js?v=42.4';
+import {polygonPlanes,overlapsSolid,rayPrism} from './rock-shape.js?v=42.4';
+import {enemyProfile} from './enemy-profiles.js?v=42.4';
+import {DUEL,createDuel,duelSpawns,duelInZone,duelZoneStep,duelDeathWinner,duelCapWinner,duelApplyRound,duelWeaponProfile,duelSearchPoints,duelChooseCover,duelFlankRoute,duelCampStep,duelTactic,DUEL_KIT,duelUtilityDecision,duelBushBlocks} from './duel.js?v=42.4';
 export {DUEL,duelWeaponProfile,MOLOTOV,CHARACTERS};
-import {CHARACTERS,cleanCharacter,randomCharacter,createAbilityState,tickAbility,tryUseAbility,pingReveal,isSilent,kitForCharacter,aiAbilityDecision,characterHp,characterSpeedScale,electricDamage,shieldActive,shieldHitDistance,damageShield,characterModeEligible,aiCharacterForSpawn,characterHpScale} from './characters.js?v=42.3';
-import {SMOKE,smokeObscures,smokeExposure} from './smoke.js?v=42.3';
-import {MOLOTOV,molotovDamage,molotovSmokeOut} from './molotov.js?v=42.3';
-import {PATROLS} from './world.js?v=42.3';
-import {rampPlane,coverVolumes} from './terrain.js?v=42.3';
-import {createObjectives,objectiveGoal,objectiveInRange,updateObjectives} from './objectives.js?v=42.3';
-import {LIVE_GRID,GRID_SECTORS,createLiveGrid,updateLiveGrid,breakerNear,tripSector,visionRange,muzzleReveal,aiBreakerDecision,createAiHold,stepAiHold,floorDamage,floorEscape,inFloorZone,voltRemoteTarget,voltRemoteTrigger} from './live-grid.js?v=42.3';
+import {CHARACTERS,cleanCharacter,randomCharacter,createAbilityState,tickAbility,tryUseAbility,pingReveal,isSilent,kitForCharacter,aiAbilityDecision,characterHp,characterSpeedScale,electricDamage,shieldActive,shieldHitDistance,damageShield,characterModeEligible,aiCharacterForSpawn,characterHpScale} from './characters.js?v=42.4';
+import {SMOKE,smokeObscures,smokeExposure} from './smoke.js?v=42.4';
+import {gaitFor,surfaceFor,aiHearingRadius,GAIT_RADIUS} from './footsteps.js?v=42.4';
+import {MOLOTOV,molotovDamage,molotovSmokeOut} from './molotov.js?v=42.4';
+import {PATROLS} from './world.js?v=42.4';
+import {rampPlane,coverVolumes} from './terrain.js?v=42.4';
+import {createObjectives,objectiveGoal,objectiveInRange,updateObjectives} from './objectives.js?v=42.4';
+import {LIVE_GRID,GRID_SECTORS,createLiveGrid,updateLiveGrid,breakerNear,tripSector,visionRange,muzzleReveal,aiBreakerDecision,createAiHold,stepAiHold,floorDamage,floorEscape,inFloorZone,voltRemoteTarget,voltRemoteTrigger} from './live-grid.js?v=42.4';
 export {LIVE_GRID};
 export {objectiveGoal,objectiveInRange};
 export { MISSIONS, WEAPONS, weaponById, missionAt, DIFFICULTIES };
@@ -27,18 +28,14 @@ export const RULES=Object.freeze({speed:6.9,sprint:9.6,crouchSpeed:3.5,radius:.3
 // footstep sensing, loud gunfire investigation, spread guard posts, aggression.
 // Substation keeps this older awareness, plus Live Grid vision caps
 // (live-grid.js: 56 m lit / 28 m dark); training stays gentle.
-export const AWARENESS=Object.freeze({visionDot:.16,proximity:9,presence:3.5,sprintHear:15,walkHear:10,slowHear:7,crouchHear:5,landHear:14,gunshotHear:46,suppressedHear:18,radioRadius:32,retreatHp:.35});
+export const AWARENESS=Object.freeze({visionDot:.16,proximity:9,presence:3.5,sprintHear:15,walkHear:10,slowHear:7,crouchHear:2,landHear:14,gunshotHear:46,suppressedHear:18,radioRadius:32,retreatHp:.35});
 // Footsteps are sound, not vision: heard through cover/walls, direction
 // investigated. Sprint loudest, walk medium, crouch quiet but point-blank heard.
-export function footstepHearing({speed=0,crouching=false,grounded=true,landNoise=0,dash=false,silent=false}={}){
+export function footstepHearing({speed=0,crouching=false,grounded=true,landNoise=0,dash=false,silent=false,occluded=false}={}){
  if(silent)return 0; // HUSH silent steps: no footstep sound at all
- if(landNoise>0)return AWARENESS.landHear;
+ if(landNoise>0)return aiHearingRadius({land:true,occluded});
  if(!grounded)return 0;
- if(dash||speed>8)return AWARENESS.sprintHear;
- if(crouching)return speed>1?AWARENESS.crouchHear:0;
- if(speed>4)return AWARENESS.walkHear;
- if(speed>1)return AWARENESS.slowHear;
- return 0;
+ return aiHearingRadius({gait:gaitFor({speed,crouching,dash}),occluded});
 }
 const awareMap=()=>!['substation'].includes(MAP.id)&&!MAP.training&&!MAP.combatTraining;
 const canFight=g=>combatCanFight(g)&&(!g.frontline||g.frontline.state==='fighting')&&(!g.story||g.story.state==='fighting')&&(!g.duel||g.duel.state==='fighting');
@@ -454,7 +451,7 @@ function moveDefensively(g,e,dt){
   e.yaw=Math.atan2(-e.vx,-e.vz);
  }else if(e.defendKind==='retreating')e.defendUntil=Math.min(e.defendUntil,g.time+.45);
  e.stepTravel=(e.stepTravel||0)+Math.hypot(e.vx,e.vz)*dt;
- if(e.stepTravel>=1.55){e.stepTravel=0;if(!isSilent(e.ability))g.events.push({type:'enemyStep',x:e.x,y:e.y+.12,z:e.z,surface:MAP.id==='quarry'?'sand':e.y>.3?'metal':'concrete',heavy:e.role==='heavy'});}
+ if(e.stepTravel>=1.55){e.stepTravel=0;if(!isSilent(e.ability))g.events.push({type:'enemyStep',x:e.x,y:e.y+.12,z:e.z,surface:surfaceFor(MAP.id,e.y),gait:gaitFor({speed:Math.hypot(e.vx||0,e.vz||0),crouching:(e.stance||0)>.6}),heavy:e.role==='heavy'});}
  return true;
 }
 // Duel Phase 3 utility: the AI throws only at seen/heard positions.
@@ -563,7 +560,7 @@ function updateEnemies(g,dt){
   e.cooldown=Math.max(0,e.cooldown-dt);e.pathTimer-=dt;e.decision-=dt;e.radio=Math.max(0,(e.radio||0)-dt);e.contactAge=(e.contactAge??99)+dt;e.tacticTime=Math.max(0,(e.tacticTime||0)-dt);e.vx=e.vz=0;
   if(canSee){const centre=.45+.55*Math.max(0,e.seenDot??1),distRate=distance<8?2.8:distance<18?1.85:distance<32?1.3:.9;
    e.alert=Math.min(1,e.alert+dt*(awareMap()?distRate*centre:1.8)*(g.duel?2.4:1)/tuning.reaction);e.lastSeen={x:p.x,z:p.z};e.contactAge=0;if(!e.radio)shareContact(g,e);}
-  else if(awareMap()&&(()=>{const hear=footstepHearing({speed:Math.hypot(p.vx||0,p.vz||0),crouching:p.crouching,grounded:p.grounded,landNoise:p.landNoise||0,dash:p.dash>0,silent:isSilent(playerAbilityState(g))});
+  else if(awareMap()&&(()=>{const hear=footstepHearing({speed:Math.hypot(p.vx||0,p.vz||0),crouching:p.crouching,grounded:p.grounded,landNoise:p.landNoise||0,dash:p.dash>0,silent:isSilent(playerAbilityState(g)),occluded:!lineOfSight({x:e.x,y:e.y+(e.eye||1.62),z:e.z},eye(p))});
    e.hearRadius=hear;return distance<AWARENESS.presence||distance<hear;})()){
    // Footsteps beside/behind/through a wall: turn toward the sound and
    // investigate its direction. Closer steps alert much faster.
@@ -662,7 +659,7 @@ function updateEnemies(g,dt){
   // Separation prevents a squad from standing inside one another at a corner.
   for(const ally of g.enemies){if(ally===e||ally.hp<=0)continue;const d=len(e,ally);if(d>.01&&d<.85){e.vx+=(e.x-ally.x)/d*(.85-d)*3;e.vz+=(e.z-ally.z)/d*(.85-d)*3;}}
   const oldX=e.x,oldZ=e.z;moveBody(e,e.vx*dt,e.vz*dt,.36);e.y=supportHeight(e.x,e.z);e.vx=(e.x-oldX)/dt;e.vz=(e.z-oldZ)/dt;
-  e.stepTravel=(e.stepTravel||0)+Math.hypot(e.x-oldX,e.z-oldZ);if(e.stepTravel>=1.55){e.stepTravel%=1.55;if(!isSilent(e.ability))g.events.push({type:'enemyStep',x:e.x,y:e.y+.12,z:e.z,surface:MAP.id==='quarry'?'sand':e.y>.3?'metal':'concrete',heavy:e.role==='heavy'});}
+  e.stepTravel=(e.stepTravel||0)+Math.hypot(e.x-oldX,e.z-oldZ);if(e.stepTravel>=1.55){e.stepTravel%=1.55;if(!isSilent(e.ability))g.events.push({type:'enemyStep',x:e.x,y:e.y+.12,z:e.z,surface:surfaceFor(MAP.id,e.y),gait:gaitFor({speed:Math.hypot(e.vx||0,e.vz||0),crouching:(e.stance||0)>.6}),heavy:e.role==='heavy'});}
   const separation=len(e,p);if(separation<.85&&separation>.001)moveBody(e,(e.x-p.x)/separation*(.85-separation),(e.z-p.z)/separation*(.85-separation),.36);
  }
 }

@@ -23,7 +23,7 @@ test('hud=0 boot param and U key drive one session-only toggle',()=>{
 });
 
 test('hidden HUD covers every readout but leaves menus outside #hud usable',()=>{
- assert.match(css,/body\.hud-hidden #hud,body\.hud-hidden #damage-direction\{opacity:0!important;visibility:hidden!important\}/);
+ assert.match(css,/body\.hud-hidden #hud,body\.hud-hidden #damage-direction,body\.hud-hidden #step-cue\{opacity:0!important;visibility:hidden!important\}/);
  // Objective card, radio, ammo, health, timer, crosshair and scope overlay
  // all live inside the one #hud section the class hides.
  const hud=html.slice(html.indexOf('<section id="hud"'),html.indexOf('<div id="touch-hud"'));
@@ -46,11 +46,11 @@ test('recording mode survives Play navigation to another map',()=>{
 });
 
 test('changed assets carry the 35.0 cache version everywhere they load',()=>{
- assert.ok(html.includes('./input.js?v=42.3'),'input.js versioned in index');
- assert.ok(html.includes('./lobby-navigation.js?v=42.3'),'lobby-navigation.js versioned in index');
- assert.ok(html.includes('./style.css?v=42.3'),'style.css versioned in index');
- assert.ok(html.includes('./lobby.js?v=42.3'),'lobby.js versioned in index');
- assert.match(game,/from '\.\/input\.js\?v=42.3'/);
- assert.match(game,/from '\.\/lobby-navigation\.js\?v=42.3'/);
- assert.match(game,/from '\.\/lobby\.js\?v=42.3'/);
+ assert.ok(html.includes('./input.js?v=42.4'),'input.js versioned in index');
+ assert.ok(html.includes('./lobby-navigation.js?v=42.4'),'lobby-navigation.js versioned in index');
+ assert.ok(html.includes('./style.css?v=42.4'),'style.css versioned in index');
+ assert.ok(html.includes('./lobby.js?v=42.4'),'lobby.js versioned in index');
+ assert.match(game,/from '\.\/input\.js\?v=42.4'/);
+ assert.match(game,/from '\.\/lobby-navigation\.js\?v=42.4'/);
+ assert.match(game,/from '\.\/lobby\.js\?v=42.4'/);
 });

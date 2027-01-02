@@ -1,4 +1,4 @@
-import {spatialMix} from './combat-feel.js?v=42.3';
+import {spatialMix} from './combat-feel.js?v=42.4';
 // A layered impulse: broadband crack, low body, mechanical action and short reflections.
 // Pure PCM generation keeps the weapon voice testable without an audio device.
 const shotProfiles={
@@ -145,7 +145,7 @@ export class CombatAudio {
   if(name==='fragBounce'){const bus=this.spatialBus(position);this.noise(t,.055,.15,1400,bus,'bandpass');this.oscillator(290,t,.07,'triangle',.07,bus,120);}
   if(name==='armor'){tone(1800,.08,.12,'sine',1000);this.noise(t,.04,.07,4200,b);}
   if(name==='enemy')this.gunshot(true,position,position?.weapon);
-  if(name==='enemyStep'&&position.distance<26){const bus=this.spatialBus(position),metal=position.surface==='metal',weight=position.heavy?1.2:1;this.noise(t,.085,.18*weight,metal?1650:650,bus,metal?'bandpass':'lowpass');this.oscillator(metal?180:85,t,.085,'sine',.12*weight,bus,metal?110:42);}
+  if(name==='enemyStep'){const bus=this.spatialBus(position),sf=position.surface,metal=sf==='metal',grass=sf==='grass',sand=sf==='sand',weight=(position.heavy?1.2:1)*Math.max(.04,Math.min(1,position.volume??.5));this.noise(t,grass?.13:sand?.11:.085,(grass?.10:sand?.12:.18)*weight,grass?900:sand?1700:metal?1650:650,bus,metal||sand?'bandpass':'lowpass');this.oscillator(metal?180:grass?60:85,t,.085,'sine',(grass?.05:.12)*weight,bus,metal?110:42);}
   if(name==='enemyReload'&&position.distance<24){const bus=this.spatialBus(position);this.noise(t,.09,.23,2300,bus,'bandpass');this.noise(t+.65,.10,.20,1700,bus,'bandpass');this.noise(t+1.7,.07,.25,3300,bus,'bandpass');}
   if(name==='impact'&&position.distance<36){const bus=this.spatialBus(position),metal=position.material==='metal';this.noise(t,metal?.045:.075,metal?.15:.10,metal?4300:950,bus,metal?'highpass':'lowpass');if(metal)this.oscillator(2300,t,.07,'sine',.055,bus,1300);}
   if(name==='shellLoaded'){this.noise(t,.07,.17,1900,b,'bandpass');tone(190,.055,.045,'triangle',130);}
@@ -163,7 +163,7 @@ export class CombatAudio {
   if(name==='damage'){this.noise(t,.16,.2,550,b,'lowpass');tone(70,.16,.2,'sine',36);}
   if(name==='reload'){this.noise(t,.09,.18,2600,b,'bandpass');tone(310,.055,.10,'square',175);}
   if(name==='loaded'){this.noise(t,.08,.21,3400,b,'bandpass');tone(510,.055,.08,'square',295);}
-  if(name==='step'){const sand=position?.surface==='sand',metal=position?.surface==='metal';this.noise(t,sand?.10:.065,sand?.095:.082,sand?1800:metal?1500:620,b,metal?'bandpass':'lowpass');tone(metal?165:78,.065,metal?.065:.062,'sine',metal?95:42);}
+  if(name==='step'){const sf=position?.surface,sand=sf==='sand',metal=sf==='metal',grass=sf==='grass',v=Math.max(.02,Math.min(1,position?.volume??.7));this.noise(t,grass?.12:sand?.10:.065,(grass?.07:sand?.095:.082)*v,grass?850:sand?1800:metal?1500:620,b,metal||sand?'bandpass':'lowpass');tone(metal?165:grass?58:78,.065,(grass?.03:.062)*v,'sine',metal?95:42);}
   if(name==='dash'){this.noise(t,.3,.17,1400,b,'bandpass');tone(160,.2,.08,'sawtooth',45);}
   if(name==='ping'){tone(1560,.28,.16,'sine',1560);this.oscillator(1040,t+.09,.34,'sine',.10,b,1040);this.noise(t,.05,.05,3200,b,'bandpass');}
   if(name==='silent'){this.noise(t,.22,.05,900,b,'lowpass');tone(320,.18,.05,'sine',210);}
