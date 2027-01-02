@@ -71,6 +71,8 @@ test('AI grenadier: telegraphed molotov once, then frag; knowledge-gated',()=>{
  g.grenades=[];g.events=[];g.time+=13;g.enemies[0].cooldown=0;g.enemies[0].aim=0;
  Object.assign(g.player,{x:0,z:46,y:0,hp:100});
  E.step(g,{},1/60);
+ assert.ok(g.events.some(e=>e.type==='enemyGrenade'),'frag warning first');
+ advance(g,.7);
  assert.ok(g.grenades.some(b=>b.kind==='frag'&&b.fromEnemy),'then back to frags');
  // No knowledge, no throw: unseen player far away.
  const h=E.createGame({seed:42});h.phase='active';h.time=5;h.grenades=[];

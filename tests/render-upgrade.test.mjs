@@ -34,10 +34,10 @@ test('Mesh batching preserves geometry, UVs and animated children',()=>{
 });
 test('All detailed first-person weapons stay below 25 normal mesh draws and keep reload/bolt parts attached',()=>{
  const camera=new THREE.PerspectiveCamera(),models=buildWeaponModels({THREE,camera,muzzleMat:new THREE.MeshBasicMaterial({transparent:true})});let shared=null;
- const expected={rifle:8860,smg:8428,shotgun:7756,marksman:10708,lmg:9072,sidearm:4932,knife:896,molotov:2096};
+ const expected={rifle:8860,smg:8428,shotgun:7756,marksman:10708,lmg:9072,sidearm:4932,knife:896,molotov:2096,frag:4896};
  for(const[id,m]of models){m.setExtended(true);m.root.visible=true;let count=0,triangles=0;m.root.traverseVisible(o=>{if(o.isMesh){count++;triangles+=(o.geometry.index?.count||o.geometry.attributes.position.count)/3;}});
   assert.ok(count<=25,id+': '+count);assert.equal(triangles,expected[id],'batching retains the original model surface');
-  m.animateBolt(1);if(id!=='knife'&&id!=='molotov'){assert.ok(m.bolt.parent);assert.ok(m.bolt.position.z>-.1);}m.animateReload({reload:1,reloadShells:2,shellTimer:.2},{shellTime:.45},.4);assert.ok(m.magazine.parent&&(id==='knife'||id==='molotov'||m.handguard.parent));
+  m.animateBolt(1);if(id!=='knife'&&id!=='molotov'&&id!=='frag'){assert.ok(m.bolt.parent);assert.ok(m.bolt.position.z>-.1);}m.animateReload({reload:1,reloadShells:2,shellTimer:.2},{shellTime:.45},.4);assert.ok(m.magazine.parent&&(id==='knife'||id==='molotov'||id==='frag'||m.handguard.parent));
   shared??=m.light;assert.equal(m.light,shared);m.root.visible=false;
  }
  let lights=0;camera.traverse(o=>{if(o.isPointLight)lights++;});assert.equal(lights,1);

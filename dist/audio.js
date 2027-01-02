@@ -1,6 +1,7 @@
-import {spatialMix} from './combat-feel.js?v=43.2';
-import {MusicDirector} from './music.js?v=43.2';
-import {feelFor} from './weapon-feel.js?v=43.2';
+import {spatialMix} from './combat-feel.js?v=43.3';
+import {MusicDirector} from './music.js?v=43.3';
+import {feelFor} from './weapon-feel.js?v=43.3';
+import {blastMix} from './frag.js?v=43.3';
 // A layered impulse: broadband crack, low body, mechanical action and short reflections.
 // Pure PCM generation keeps the weapon voice testable without an audio device.
 const shotProfiles={
@@ -156,7 +157,7 @@ export class CombatAudio {
   if(b===4||b===12)this.noise(t,.09,.03,1800,hall,'bandpass');
   if(b===8)this.noise(t,.25,.022,1200,hall,'bandpass');
  }
- spatialBus(position={}){const c=this.ctx,g=c.createGain(),p=c.createStereoPanner(),f=c.createBiquadFilter(),mix=spatialMix(position);g.gain.value=mix.gain;p.pan.value=mix.pan;f.type='lowpass';f.frequency.value=mix.frequency;g.connect(f).connect(p).connect(this.effects);setTimeout(()=>{g.disconnect();f.disconnect();p.disconnect();},3000);return g;}
+ spatialBus(position={}){const c=this.ctx,g=c.createGain(),p=c.createStereoPanner(),f=c.createBiquadFilter(),mix=spatialMix(position);g.gain.value=mix.gain;p.pan.value=mix.pan;f.type='lowpass';f.frequency.value=position.frequency??mix.frequency;g.connect(f).connect(p).connect(this.effects);setTimeout(()=>{g.disconnect();f.disconnect();p.disconnect();},3000);return g;}
  gunshot(enemy=false,position={},weapon='rifle'){this.markCombat();const c=this.ctx,s=c.createBufferSource(),g=c.createGain(),voice=shotProfiles[weapon]||shotProfiles.rifle,clips=this.shots[(shotProfiles[weapon]?weapon:'rifle')+':'+(position?.space==='room'?'room':'open')];s.buffer=clips[Math.floor(Math.random()*clips.length)];s.playbackRate.value=1+(Math.random()-.5)*.035;g.gain.value=(enemy?.70:1)*voice.gain;const bus=enemy?this.spatialBus(position):this.effects;s.connect(g).connect(bus);s.onended=()=>{s.disconnect();g.disconnect();};s.start();this.duckUntil=c.currentTime+.35;
   // Mechanical signature after the shot: bolt, belt, slide, action click.
   const t=c.currentTime,mech={marksman:[.17,1500,.16],lmg:[.05,2600,.07],sidearm:[.06,3200,.08],smg:[.035,3800,.06],rifle:[.055,3000,.07]}[weapon];
@@ -172,7 +173,8 @@ export class CombatAudio {
   if(name==='shot')this.gunshot(false,position,position?.weapon);
   if(name==='weapon'){this.noise(t,.08,.13,2800,b,'bandpass');tone(250,.045,.05,'triangle',180);}
   if(name==='shotgunPump'){this.noise(t,.075,.23,1750,b,'bandpass');this.noise(t+.11,.06,.19,2900,b,'highpass');}
-  if(name==='fragThrow'){this.noise(t,.055,.15,3300,b,'bandpass');this.noise(t+.12,.10,.09,800,b,'lowpass');}
+  if(name==='fragPin'){this.noise(t,.04,.12,4200,b,'bandpass');this.oscillator(2900,t,.07,'sine',.07,b,1900);this.noise(t+.09,.05,.09,2600,b,'bandpass');}
+  if(name==='fragThrow'){this.noise(t,.035,.16,3600,b,'bandpass');this.oscillator(2100,t,.05,'sine',.06,b,1300);this.noise(t+.05,.055,.15,3300,b,'bandpass');this.noise(t+.16,.10,.09,800,b,'lowpass');}
   if(name==='fragBounce'||name==='smokeBounce'){const bus=this.spatialBus(position),sf=position.surface,metal=sf==='metal',grass=sf==='grass',sand=sf==='sand',v=(name==='smokeBounce'?.55:1)*(.35+.65*(position.strength??.6))*(position.roll?.6:1);
    this.noise(t,grass?.09:.05,(grass?.07:sand?.09:.16)*v,metal?3400:grass?800:sand?1600:1300,bus,metal||sand?'bandpass':'lowpass');
    if(metal)this.oscillator(2350,t,.09,'sine',.09*v,bus,1400);else if(!grass)this.oscillator(sand?150:260,t,.06,'triangle',.08*v,bus,110);}
@@ -190,7 +192,16 @@ export class CombatAudio {
   if(name==='impact'&&position.distance<36){const bus=this.spatialBus(position),metal=position.material==='metal';this.noise(t,metal?.045:.075,metal?.15:.10,metal?4300:950,bus,metal?'highpass':'lowpass');if(metal)this.oscillator(2300,t,.07,'sine',.055,bus,1300);}
   if(name==='shellLoaded'){this.noise(t,.07,.17,1900,b,'bandpass');tone(190,.055,.045,'triangle',130);}
   if(name==='magInserted'){this.noise(t,.08,.21,1700,b,'bandpass');tone(180,.05,.07,'triangle',110);}
-  if(name==='explosion'){const bus=this.spatialBus(position),source=this.ctx.createBufferSource();source.buffer=this.blastBuffer;source.connect(bus);source.start(t);source.onended=()=>source.disconnect();this.duckUntil=Math.max(this.duckUntil,t+.65);}
+  if(name==='explosion'){this.markCombat();const mix=blastMix(position?.distance??0,!!position?.occluded),bus=this.spatialBus({...position,frequency:mix.frequency});
+   const g=this.ctx.createGain();g.gain.value=mix.gain*1.15;
+   const source=this.ctx.createBufferSource();source.buffer=this.blastBuffer;source.playbackRate.value=mix.crack>.4?1:.88;
+   source.connect(g).connect(bus);source.start(t);source.onended=()=>{source.disconnect();g.disconnect();};
+   // Sharp crack only near; low rumble carries far and through walls.
+   if(mix.crack>0)this.noise(t,.07,.34*mix.crack,5200,bus,'highpass');
+   this.oscillator(58,t,.7,'sine',.34*mix.rumble,bus,30);
+   // Brief ear-ring when very close and unobstructed.
+   if(mix.earRing)this.oscillator(4300,t+.05,1.1,'sine',.035,b,4250);
+   this.duckUntil=Math.max(this.duckUntil,t+.65);}
   if(name==='molotovThrow'){this.noise(t,.06,.13,2600,b,'bandpass');this.noise(t+.1,.12,.08,700,b,'lowpass');}
   if(name==='molotovFire'){const bus=this.spatialBus(position);
    // Glass shatter first: bright ticks and falling glass tones, then

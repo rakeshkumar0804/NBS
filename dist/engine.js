@@ -1,29 +1,29 @@
-import {startStory,updateStory,finishStory,storyChapter,STORY_CHAPTERS} from './story.js?v=43.2';
-import {FRAG,fragDamage} from './frag.js?v=43.2';
-import {startFrontline,updateFrontline,recordFrontlineKill,finishFrontline,FRONTLINE_LIMITS} from './frontline.js?v=43.2';
-import {startTraining,updateTraining,trainingCanShoot,recordTrainingShot,trainingTargetDown,trainingBlast} from './training.js?v=43.2';
-import {startCombatTraining,updateCombatTraining,downCombatPlayer,recordCombatKill,COMBAT_LIMITS,combatCanFight} from './combat-training.js?v=43.2';
+import {startStory,updateStory,finishStory,storyChapter,STORY_CHAPTERS} from './story.js?v=43.3';
+import {FRAG,fragDamage} from './frag.js?v=43.3';
+import {startFrontline,updateFrontline,recordFrontlineKill,finishFrontline,FRONTLINE_LIMITS} from './frontline.js?v=43.3';
+import {startTraining,updateTraining,trainingCanShoot,recordTrainingShot,trainingTargetDown,trainingBlast} from './training.js?v=43.3';
+import {startCombatTraining,updateCombatTraining,downCombatPlayer,recordCombatKill,COMBAT_LIMITS,combatCanFight} from './combat-training.js?v=43.3';
 // Fixed-step combat simulation. Metres; yaw 0 faces north (-Z).
-import {MAP,ARENA,PLAYER_SPAWN,ZONES,zoneAt,COVER,PLATFORMS,RAMPS,ROOFS,SUPPLIES,BARRELS,SPAWNS,floorHeight} from './world.js?v=43.2';
+import {MAP,ARENA,PLAYER_SPAWN,ZONES,zoneAt,COVER,PLATFORMS,RAMPS,ROOFS,SUPPLIES,BARRELS,SPAWNS,floorHeight} from './world.js?v=43.3';
 export {ARENA,PLAYER_SPAWN,ZONES,zoneAt,COVER,PLATFORMS,RAMPS,ROOFS,SUPPLIES,BARRELS,SPAWNS,floorHeight};
-import { MISSIONS, WEAPONS, weaponById, configuredWeapon, missionAt, DIFFICULTIES } from './operations.js?v=43.2';
-import {recoilKick,handlingFor,settleWeapon,playerBulletDamage,stoppingTime} from './combat-feel.js?v=43.2';
-import {polygonPlanes,overlapsSolid,rayPrism} from './rock-shape.js?v=43.2';
-import {enemyProfile} from './enemy-profiles.js?v=43.2';
-import {DUEL,createDuel,duelSpawns,duelInZone,duelZoneStep,duelDeathWinner,duelCapWinner,duelApplyRound,duelWeaponProfile,duelSearchPoints,duelChooseCover,duelFlankRoute,duelCampStep,duelTactic,DUEL_KIT,duelUtilityDecision,duelBushBlocks} from './duel.js?v=43.2';
+import { MISSIONS, WEAPONS, weaponById, configuredWeapon, missionAt, DIFFICULTIES } from './operations.js?v=43.3';
+import {recoilKick,handlingFor,settleWeapon,playerBulletDamage,stoppingTime} from './combat-feel.js?v=43.3';
+import {polygonPlanes,overlapsSolid,rayPrism} from './rock-shape.js?v=43.3';
+import {enemyProfile} from './enemy-profiles.js?v=43.3';
+import {DUEL,createDuel,duelSpawns,duelInZone,duelZoneStep,duelDeathWinner,duelCapWinner,duelApplyRound,duelWeaponProfile,duelSearchPoints,duelChooseCover,duelFlankRoute,duelCampStep,duelTactic,DUEL_KIT,duelUtilityDecision,duelBushBlocks} from './duel.js?v=43.3';
 export {DUEL,duelWeaponProfile,MOLOTOV,CHARACTERS};
-import {CHARACTERS,cleanCharacter,randomCharacter,createAbilityState,tickAbility,tryUseAbility,pingReveal,isSilent,kitForCharacter,aiAbilityDecision,characterHp,characterSpeedScale,electricDamage,shieldActive,shieldHitDistance,damageShield,characterModeEligible,aiCharacterForSpawn,characterHpScale} from './characters.js?v=43.2';
-import {SMOKE,smokeObscures,smokeExposure} from './smoke.js?v=43.2';
-import {gaitFor,surfaceFor,aiHearingRadius,GAIT_RADIUS} from './footsteps.js?v=43.2';
-import {MOLOTOV,molotovDamage,molotovSmokeOut,molotovRadiusAt,molotovBurns} from './molotov.js?v=43.2';
-import {THROW,stepThrow,warningAudible} from './throwables.js?v=43.2';
-import {KNIFE,isBackstab,knifeDamage,knifeInArc,knifeSpeedScale} from './knife.js?v=43.2';
-import {reloadCuesCrossed} from './weapon-feel.js?v=43.2';
+import {CHARACTERS,cleanCharacter,randomCharacter,createAbilityState,tickAbility,tryUseAbility,pingReveal,isSilent,kitForCharacter,aiAbilityDecision,characterHp,characterSpeedScale,electricDamage,shieldActive,shieldHitDistance,damageShield,characterModeEligible,aiCharacterForSpawn,characterHpScale} from './characters.js?v=43.3';
+import {SMOKE,smokeObscures,smokeExposure} from './smoke.js?v=43.3';
+import {gaitFor,surfaceFor,aiHearingRadius,GAIT_RADIUS} from './footsteps.js?v=43.3';
+import {MOLOTOV,molotovDamage,molotovSmokeOut,molotovRadiusAt,molotovBurns} from './molotov.js?v=43.3';
+import {THROW,stepThrow,warningAudible} from './throwables.js?v=43.3';
+import {KNIFE,isBackstab,knifeDamage,knifeInArc,knifeSpeedScale} from './knife.js?v=43.3';
+import {reloadCuesCrossed} from './weapon-feel.js?v=43.3';
 export {KNIFE};
-import {PATROLS} from './world.js?v=43.2';
-import {rampPlane,coverVolumes} from './terrain.js?v=43.2';
-import {createObjectives,objectiveGoal,objectiveInRange,updateObjectives} from './objectives.js?v=43.2';
-import {LIVE_GRID,GRID_SECTORS,createLiveGrid,updateLiveGrid,breakerNear,tripSector,visionRange,muzzleReveal,aiBreakerDecision,createAiHold,stepAiHold,floorDamage,floorEscape,inFloorZone,voltRemoteTarget,voltRemoteTrigger} from './live-grid.js?v=43.2';
+import {PATROLS} from './world.js?v=43.3';
+import {rampPlane,coverVolumes} from './terrain.js?v=43.3';
+import {createObjectives,objectiveGoal,objectiveInRange,updateObjectives} from './objectives.js?v=43.3';
+import {LIVE_GRID,GRID_SECTORS,createLiveGrid,updateLiveGrid,breakerNear,tripSector,visionRange,muzzleReveal,aiBreakerDecision,createAiHold,stepAiHold,floorDamage,floorEscape,inFloorZone,voltRemoteTarget,voltRemoteTrigger} from './live-grid.js?v=43.3';
 export {LIVE_GRID};
 export {objectiveGoal,objectiveInRange};
 export { MISSIONS, WEAPONS, weaponById, missionAt, DIFFICULTIES };
@@ -517,6 +517,13 @@ function duelThrowUtility(g,e,kind){
  const err=kind==='smoke'?0:1.1;
  const tx=target.x+(random(g)-.5)*2*err,tz=target.z+(random(g)-.5)*2*err;
  e.kit[kind]--;e.utilityAt=g.time+4;e.cooldown=Math.max(e.cooldown,1);e.aim=0;e.burst=0;
+ if(kind==='frag'){
+  // Telegraphed windup: grenade visible in hand, pin pulling, thrown at
+  // the last-seen snapshot after 0.45s — same fairness as the molotov.
+  e.fragWindup=.45;e.fragTarget={x:tx,z:tz};
+  g.events.push({type:'enemyUtility',kind,x:e.x,y:e.y+1.4,z:e.z});
+  return true;
+ }
  if(kind==='smoke'){
   // Smoke between the AI and the player: cover to push, retreat or cross.
   const dx=p.x-e.x,dz=p.z-e.z,d=Math.max(1,Math.hypot(dx,dz)),step=e.hp<e.maxHp*.4?3:Math.min(7,d*.55);
@@ -719,6 +726,15 @@ function updateEnemies(g,dt){
   // Grenadier molotov (every mode): one per enemy, 0.5 s telegraphed
   // windup with the INCOMING MOLOTOV warning, thrown at the last-seen
   // snapshot (never live tracking), never onto a teammate or its own feet.
+  if((e.fragWindup||0)>0){
+   e.fragWindup-=dt;e.state='throwing';e.aim=0;e.burst=0;
+   if(e.fragWindup<=0&&e.fragTarget){
+    const t=e.fragTarget;e.fragTarget=null;
+    const o={x:e.x,y:e.y+e.eye-.2,z:e.z},dx=t.x-o.x,dz=t.z-o.z,horiz=Math.max(1,Math.hypot(dx,dz)),speed=Math.min(18,Math.max(8,horiz*1.05));
+    g.grenades.push({id:++g.serial,kind:'frag',x:o.x,y:o.y,z:o.z,vx:dx/horiz*speed,vy:Math.max(4.5,horiz*.28+((t.y??p.y)-o.y)*.5),vz:dz/horiz*speed,fuse:2.6,bounces:0,fromEnemy:true});
+   }
+   continue;
+  }
   if((e.molotovWindup||0)>0){
    e.molotovWindup-=dt;e.state='throwing';e.aim=0;e.burst=0;
    if(e.molotovWindup<=0&&e.molotovTarget){
@@ -737,9 +753,11 @@ function updateEnemies(g,dt){
     continue;
    }
    e.grenadeAt=g.time+(profile.grenadeCooldown||12);e.cooldown=Math.max(e.cooldown,1.1);
-   const o={x:e.x,y:e.y+e.eye-.2,z:e.z},dx=p.x-o.x,dz=p.z-o.z,horiz=Math.max(1,Math.hypot(dx,dz)),speed=Math.min(18,Math.max(8,horiz*1.05));
-   g.grenades.push({id:++g.serial,kind:'frag',x:o.x,y:o.y,z:o.z,vx:dx/horiz*speed,vy:Math.max(4.5,horiz*.28+(p.y-o.y)*.5),vz:dz/horiz*speed,fuse:2.6,bounces:0,fromEnemy:true});
+   // 0.45s telegraphed windup: grenade in hand, pin pulling, warning
+   // first, thrown at the snapshot — never instant, never tracking.
+   e.fragWindup=.45;e.fragTarget={x:p.x,z:p.z,y:p.y};
    g.events.push({type:'enemyGrenade',id:e.id,x:e.x,y:e.y+1.4,z:e.z});
+   continue;
   }
   e.fireReady=canSee&&e.alert>=1&&e.cooldown<=0&&e.aim===0;
   const attackers=g.enemies.filter(ally=>ally!==e&&ally.hp>0&&(ally.burst>0||ally.aim>0)).length;

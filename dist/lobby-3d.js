@@ -1,6 +1,6 @@
 // 3D agent on the lobby podium. Agents without a model keep the existing artwork.
 import * as THREE from './vendor/three.module.js';
-import {loadAgent,LOBBY_AGENTS} from './lobby-agents.js?v=43.2';
+import {loadAgent,LOBBY_AGENTS} from './lobby-agents.js?v=43.3';
 const wrap=document.getElementById('lobby-character-wrap'),art=wrap?.querySelector('img');
 if(wrap&&art){
  const canvas=document.createElement('canvas');canvas.style.cssText='position:absolute;inset:0;width:100%;height:100%;z-index:1;touch-action:pan-y;cursor:grab';canvas.setAttribute('aria-hidden','true');art.after(canvas);

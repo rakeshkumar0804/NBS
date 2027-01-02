@@ -59,7 +59,7 @@ test('Bottle visible in hand aiming, TPP and AI windup',()=>{
  assert.match(player,/tppMolotov\.visible=!!molotovAim/,'TPP bottle while aiming');
  const agents=read('dist/agents-view.js');
  assert.match(agents,/molotovBottle\.visible=\(e\.molotovWindup\|\|0\)>0/,'AI bottle during windup');
- // Frag/smoke thrown models untouched.
+ // Smoke thrown model untouched; frag got its own model in item 4.
  const view=read('dist/objective-view.js');
- assert.match(view,/grenadeGeo,b\.kind==='smoke'\?smokeMat2:grenadeMat/,'frag/smoke models unchanged');
+ assert.match(view,/grenadeGeo,smokeMat2/,'smoke model unchanged');
 });

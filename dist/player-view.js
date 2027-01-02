@@ -1,8 +1,9 @@
 import * as THREE from './vendor/three.module.js';
-import {buildWeaponModels} from './weapons-view.js?v=43.2';
-import {buildMolotovModel,animateMolotovFlame} from './molotov-model.js?v=43.2';
-import {lookFor} from './character-models.js?v=43.2';
-import {rigBoneKey,splitRigClip,retargetRigClips,TPP_GRIPS,solveArmIK,placeTppWeapon,gripWorldPoint,rigBones,createRigAnimator,loadCharacterTemplate,CHARACTER_GLB,attachGunToRightHand,updateGunOnRightHand} from './wren-model.js?v=43.2';
+import {buildWeaponModels} from './weapons-view.js?v=43.3';
+import {buildMolotovModel,animateMolotovFlame} from './molotov-model.js?v=43.3';
+import {buildFragModel,applyFragPin} from './frag-model.js?v=43.3';
+import {lookFor} from './character-models.js?v=43.3';
+import {rigBoneKey,splitRigClip,retargetRigClips,TPP_GRIPS,solveArmIK,placeTppWeapon,gripWorldPoint,rigBones,createRigAnimator,loadCharacterTemplate,CHARACTER_GLB,attachGunToRightHand,updateGunOnRightHand} from './wren-model.js?v=43.3';
 export {splitRigClip,retargetRigClips,TPP_GRIPS,solveArmIK,placeTppWeapon,gripWorldPoint};
 // GLTFLoader + MeshoptDecoder are dynamically imported inside
 // loadRiggedOperator() so ~190KB of loader code stays off the
@@ -324,6 +325,7 @@ export function buildPlayerView({THREE,scene,agents,muzzleMat,renderer,camera}){
   model.root.traverse(o=>{if(o.isMesh){o.castShadow=o.receiveShadow=true;o.frustumCulled=false;}});
  }
  const tppMolotov=buildMolotovModel(THREE,{scale:1.1});tppMolotov.visible=false;scene.add(tppMolotov);
+ const tppFrag=buildFragModel(THREE,{scale:1.2});tppFrag.visible=false;scene.add(tppFrag);
  const medkit=new THREE.Group();agent.pose.add(medkit);medkit.position.set(.08,-.13,-.35);
  add(medkit,box,new THREE.MeshStandardMaterial({color:'#dbe3d8',roughness:.85}),'player-medkit-body',[0,0,0],[.23,.15,.12]);
  const medical=new THREE.MeshStandardMaterial({color:'#66c99e',roughness:.75});
@@ -372,8 +374,8 @@ export function buildPlayerView({THREE,scene,agents,muzzleMat,renderer,camera}){
   let source=null,bodyScene=null;
   try{
    const [{GLTFLoader},{MeshoptDecoder}]=await Promise.all([
-    import('./vendor/GLTFLoader.js?v=43.2'),
-    import('./vendor/meshopt_decoder.module.js?v=43.2')
+    import('./vendor/GLTFLoader.js?v=43.3'),
+    import('./vendor/meshopt_decoder.module.js?v=43.3')
    ]);
    const loader=new GLTFLoader();loader.setMeshoptDecoder(MeshoptDecoder);
    // Use the complete soldier with its own native animation rig. The separate
@@ -427,7 +429,7 @@ export function buildPlayerView({THREE,scene,agents,muzzleMat,renderer,camera}){
    rigged.weaponMount.name='operator-weapon-mount';
    rigged.weaponMount.position.set(0,1.30,0);
    rigged.weaponMount.add(gripHands);
-   for(const [id,model]of guns.entries()){if(id==='molotov')continue;
+   for(const [id,model]of guns.entries()){if(id==='molotov'||id==='frag')continue;
     const pose=TPP_WEAPON_POSE[id]||TPP_WEAPON_POSE.rifle;
     model.root.position.set(...pose.pos);
     model.root.scale.setScalar(pose.scale);
@@ -506,9 +508,9 @@ export function buildPlayerView({THREE,scene,agents,muzzleMat,renderer,camera}){
   };},
   muzzlePosition(out){(rigged.ready?rigged.root:agent.root).updateMatrixWorld(true);return active.muzzle.getWorldPosition(out);},
   fire(time){fireUntil=time+.35;},
-  hide(){agent.root.visible=false;rigged.root.visible=false;tppMolotov.visible=false;},
-  update(p,w,{dt,time,camera,reducedMotion,visible,distance,molotovAim=false}){
-   if(!visible){agent.root.visible=false;rigged.root.visible=false;tppMolotov.visible=false;return;}
+  hide(){agent.root.visible=false;rigged.root.visible=false;tppMolotov.visible=false;tppFrag.visible=false;},
+  update(p,w,{dt,time,camera,reducedMotion,visible,distance,molotovAim=false,fragAim=false,fragPin=0}){
+   if(!visible){agent.root.visible=false;rigged.root.visible=false;tppMolotov.visible=false;tppFrag.visible=false;return;}
    if(rigged.ready){
     agent.root.visible=false;rigged.root.visible=distance>.72;
     rigged.root.position.set(p.x||0,p.y||0,p.z||0);rigged.root.rotation.y=p.yaw||0;
@@ -566,9 +568,17 @@ export function buildPlayerView({THREE,scene,agents,muzzleMat,renderer,camera}){
     agent.weapon.visible=false;agent.indicator.visible=false;agent.root.visible=distance>.72;
    }
    medkit.visible=p.healing>0;active=guns.get(w.id)||guns.get('rifle');
-   for(const model of guns.values())model.root.visible=model===active&&!p.healing&&!molotovAim;
+   for(const model of guns.values())model.root.visible=model===active&&!p.healing&&!molotovAim&&!fragAim;
    // Bottle raised in the right hand while aiming a molotov throw (TPP).
    tppMolotov.visible=!!molotovAim&&!p.healing&&distance>.72;
+   // Grenade raised in the right hand while aiming a frag throw (TPP),
+   // pin sliding out as the pull progresses, lever still held down.
+   tppFrag.visible=!!fragAim&&!p.healing&&distance>.72;
+   if(tppFrag.visible){
+    const fx=-Math.sin(p.yaw),fz=-Math.cos(p.yaw),rx=Math.cos(p.yaw),rz=-Math.sin(p.yaw);
+    tppFrag.position.set(p.x+rx*.36+fx*.22,(p.y||0)+1.50+Math.sin(time*2.2)*.012,p.z+rz*.36+fz*.22);
+    tppFrag.rotation.set(-.3,p.yaw,.25);applyFragPin(tppFrag,fragPin,false);
+   }
    if(tppMolotov.visible){
     const fx=-Math.sin(p.yaw),fz=-Math.cos(p.yaw),rx=Math.cos(p.yaw),rz=-Math.sin(p.yaw);
     tppMolotov.position.set(p.x+rx*.36+fx*.22,(p.y||0)+1.52+Math.sin(time*2.2)*.012,p.z+rz*.36+fz*.22);

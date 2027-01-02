@@ -105,7 +105,7 @@ uniform vec3 uMin,uSize3,uWind;
 varying float vFade,vSeed;
 void main(){
  vec3 p=position+uWind*uTime;
- p.y+=sin(uTime*(.25+aSeed*.4)+aSeed*43.2)*.35;
+ p.y+=sin(uTime*(.25+aSeed*.4)+aSeed*43.3)*.35;
  p=uMin+mod(p-uMin,uSize3);
  vec4 mv=modelViewMatrix*vec4(p,1.0);
  float dist=max(.1,-mv.z);

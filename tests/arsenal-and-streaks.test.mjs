@@ -27,8 +27,10 @@ test('Grenadier SAPPER profile throws bounded frag grenades at visible targets',
  g.player.x=0;g.player.z=46;g.player.y=0;
  g.enemies.push({id:99,role:'grenadier',x:0,y:0,z:28,eye:1.62,hp:115,maxHp:115,yaw:0,vx:0,vz:0,state:'patrol',alert:1,aim:0,cooldown:0,deploy:0,burst:0,shotTimer:0,strife:1,lastAttackAt:-1,fireReady:false,decision:0.5,path:[],pathTimer:0,flank:1,hit:0,deadFor:0,roundsFired:0,reloadTime:0});
  E.step(g,{},1/60);
- assert.ok(g.grenades.some(b=>b.fromEnemy),'grenadier launches an enemy frag');
- assert.ok(g.events.some(e=>e.type==='enemyGrenade'),'enemyGrenade event emitted');
+ assert.ok(g.events.some(e=>e.type==='enemyGrenade'),'enemyGrenade warning emitted first');
+ assert.equal(g.grenades.length,0,'windup before release');
+ for(let i=0;i<40;i++)E.step(g,{},1/60);
+ assert.ok(g.grenades.some(b=>b.fromEnemy&&b.kind==='frag'),'grenadier launches an enemy frag after windup');
 });
 
 test('Frontline killstreaks grant ammo at 3, ordnance at 6, and medkit/heal at 10',()=>{

@@ -1,6 +1,7 @@
-import {objectiveGoal} from './objectives.js?v=43.2';
-import {buildMolotovModel,animateMolotovFlame,molotovSpin} from './molotov-model.js?v=43.2';
-import {MOLOTOV,molotovRadiusAt} from './molotov.js?v=43.2';
+import {objectiveGoal} from './objectives.js?v=43.3';
+import {buildMolotovModel,animateMolotovFlame,molotovSpin} from './molotov-model.js?v=43.3';
+import {buildFragModel,applyFragPin,fragSpin} from './frag-model.js?v=43.3';
+import {MOLOTOV,molotovRadiusAt} from './molotov.js?v=43.3';
 // Small world markers and visible fused projectiles. No global enemy outlines.
 export function buildObjectiveView({THREE,scene,box,cylinder,ring,materials}){
  const root=new THREE.Group();scene.add(root);const amber=new THREE.MeshBasicMaterial({color:'#ffca78'}),green=new THREE.MeshBasicMaterial({color:'#93efbc'}),grenadeMat=new THREE.MeshStandardMaterial({color:'#5a634b',roughness:.85,metalness:.2}),lightMat=new THREE.MeshBasicMaterial({color:'#ff8d58'});
@@ -26,6 +27,11 @@ export function buildObjectiveView({THREE,scene,box,cylinder,ring,materials}){
  const shardMat=new THREE.MeshBasicMaterial({color:'#7fd8a0',transparent:true,opacity:.9});
  const splashMat=new THREE.MeshBasicMaterial({color:'#ff8a30',transparent:true,opacity:.85,blending:THREE.AdditiveBlending,depthWrite:false,toneMapped:false});
  const shardGeo=new THREE.TetrahedronGeometry(.035);const shards=[];
+ const leverMat=new THREE.MeshStandardMaterial({color:'#6b6f5e',roughness:.4,metalness:.6});
+ const leverGeo=new THREE.BoxGeometry(.018,.16,.038);
+ // The safety lever flips off at release and flies separately, then settles.
+ function burstLever(x,y,z){const m=new THREE.Mesh(leverGeo,leverMat);m.name='frag-lever-piece';m.position.set(x,y+.1,z);
+  m.userData={vx:1.4,vy:2.6,vz:.8,life:1.1,spin:14,floor:y-1.4,bounced:false};root.add(m);shards.push(m);}
  // Glass shards + fuel splash on impact: fly out, bounce once on the
  // ground, glint, settle. Capped and pooled by life, phone-safe.
  function burstShards(x,y,z){for(let i=0;i<22;i++){const m=new THREE.Mesh(shardGeo,shardMat);m.name='molotov-shard';m.position.set(x,y+.15,z);const a=i/22*Math.PI*2;m.userData={vx:Math.cos(a)*(1.2+(i%4)*.6),vy:2.2+(i%5)*.6,vz:Math.sin(a)*(1.2+(i%3)*.6),life:.9,spin:6+i,floor:y+.03,bounced:false};root.add(m);shards.push(m);}
@@ -69,11 +75,16 @@ export function buildObjectiveView({THREE,scene,box,cylinder,ring,materials}){
    m.rotation.x+=u.spin*.016;m.rotation.y+=u.spin*.7*.016;if(u.life<=0){root.remove(m);shards.splice(i,1);}}
   for(const b of g.grenades){let mesh=fuses.get(b.id);if(!mesh){mesh=new THREE.Group();mesh.userData.kind=b.kind;
    if(b.kind==='molotov'){mesh.add(buildMolotovModel(THREE,{scale:1.15}));}
-   else{mesh.add(new THREE.Mesh(grenadeGeo,b.kind==='smoke'?smokeMat2:grenadeMat));const light=new THREE.Mesh(grenadeGeo,lightMat);light.scale.setScalar(.27);light.position.y=.13;light.name='fuse-light';mesh.add(light);}
+   else if(b.kind==='frag'){const grenade=buildFragModel(THREE,{scale:1.2});applyFragPin(grenade,1,true);mesh.add(grenade);
+    const light=new THREE.Mesh(grenadeGeo,lightMat);light.scale.setScalar(.2);light.position.y=.16;light.name='fuse-light';mesh.add(light);
+    burstLever(b.x,b.y,b.z);}
+   else{mesh.add(new THREE.Mesh(grenadeGeo,smokeMat2));const light=new THREE.Mesh(grenadeGeo,lightMat);light.scale.setScalar(.27);light.position.y=.13;light.name='fuse-light';mesh.add(light);}
    root.add(mesh);fuses.set(b.id,mesh);}
    mesh.position.set(b.x,b.y,b.z);
    if(b.kind==='molotov'){const spin=molotovSpin(time,b.id);mesh.rotation.set(spin.x,spin.y,spin.z);animateMolotovFlame(mesh.children[0],time,b.id);}
-   else{mesh.rotation.set(time*7,time*4,0);const light=mesh.getObjectByName('fuse-light');if(light)light.visible=b.kind!=='frag'||Math.sin(time*(b.fuse<.35?44:b.fuse<1?26:14))>0;}}
+   else if(b.kind==='frag'){const spin=fragSpin(time,b.id);mesh.rotation.set(spin.x,spin.y,spin.z);
+    const light=mesh.getObjectByName('fuse-light');if(light)light.visible=Math.sin(time*(b.fuse<.35?44:b.fuse<1?26:14))>0;}
+   else{mesh.rotation.set(time*7,time*4,0);}}
   const fireIds=new Set((g.fires||[]).map(f=>f.id));
   for(const [id,mesh] of fires)if(!fireIds.has(id)){root.remove(mesh);mesh.userData.embers.geometry.dispose();fires.delete(id);const sc=scorches.get(id);if(sc&&!sc.deadAt)sc.deadAt=time;}
   for(const [id,sc] of scorches){if(sc.deadAt){const left=1-(time-sc.deadAt)/MOLOTOV.scorchSeconds;if(left<=0){root.remove(sc.mesh);sc.mesh.material.dispose();sc.mesh.geometry.dispose();scorches.delete(id);}else sc.mesh.material.opacity=.88*left;}}
