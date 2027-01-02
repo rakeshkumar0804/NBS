@@ -1,4 +1,4 @@
-import {recoilCharacter} from './weapon-feel.js?v=43.1';
+import {recoilCharacter} from './weapon-feel.js?v=43.2';
 // Small, deterministic rules shared by combat, sound and regression checks.
 const patterns={
  rifle:[0,.25,.5,.7,.4,-.25,-.55,-.7],

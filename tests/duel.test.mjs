@@ -414,8 +414,8 @@ test('molotov fire is billboarded flame sprites, no cone triangles',()=>{
  assert.match(view,/rgba\(244,106,18/,'orange in flame gradient');
  assert.doesNotMatch(view,/#fff0b0/,'no white-yellow triangles');
  assert.match(view,/molotov-scorch/,'scorch disc on ground');
- assert.match(view,/\(time-sc\.deadAt\)\/12/,'scorch fades after fire ends');
- assert.deepEqual({...MOLOTOV_FIRE_BUDGET},{flames:96,embers:36,smoke:7,drawCalls:6},'perf budget per fire: many small tongues, still 1 instanced draw');
+ assert.match(view,/\(time-sc\.deadAt\)\/MOLOTOV\.scorchSeconds/,'scorch fades after fire ends');
+ assert.deepEqual({...MOLOTOV_FIRE_BUDGET},{flames:96,embers:36,smoke:7,drawCalls:7},'perf budget per fire: many small tongues, still 1 instanced draw');
  assert.ok(MOLOTOV_FLAME_TONGUES.spread+MOLOTOV_FLAME_TONGUES.maxWidth/2<=MOLOTOV.radius,'flame spread stays inside damage radius');
  assert.equal(MOLOTOV.radius,3.2,'damage radius unchanged');
  // Canvas path: layered teardrop tongues painted with orange-red gradients.

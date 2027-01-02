@@ -1,6 +1,6 @@
-import {spatialMix} from './combat-feel.js?v=43.1';
-import {MusicDirector} from './music.js?v=43.1';
-import {feelFor} from './weapon-feel.js?v=43.1';
+import {spatialMix} from './combat-feel.js?v=43.2';
+import {MusicDirector} from './music.js?v=43.2';
+import {feelFor} from './weapon-feel.js?v=43.2';
 // A layered impulse: broadband crack, low body, mechanical action and short reflections.
 // Pure PCM generation keeps the weapon voice testable without an audio device.
 const shotProfiles={
@@ -192,8 +192,19 @@ export class CombatAudio {
   if(name==='magInserted'){this.noise(t,.08,.21,1700,b,'bandpass');tone(180,.05,.07,'triangle',110);}
   if(name==='explosion'){const bus=this.spatialBus(position),source=this.ctx.createBufferSource();source.buffer=this.blastBuffer;source.connect(bus);source.start(t);source.onended=()=>source.disconnect();this.duckUntil=Math.max(this.duckUntil,t+.65);}
   if(name==='molotovThrow'){this.noise(t,.06,.13,2600,b,'bandpass');this.noise(t+.1,.12,.08,700,b,'lowpass');}
-  if(name==='molotovFire'){const bus=this.spatialBus(position);this.noise(t,.05,.26,5200,bus,'highpass');this.oscillator(3100,t,.07,'sine',.07,bus,1900);this.noise(t+.03,.09,.22,3200,bus,'highpass');this.noise(t+.06,1.1,.20,900,bus,'bandpass');this.noise(t+.3,1.4,.10,500,bus,'lowpass');}
-  if(name==='molotovOut'){const bus=this.spatialBus(position);this.noise(t,.5,.10,2400,bus,'highpass');}
+  if(name==='molotovFire'){const bus=this.spatialBus(position);
+   // Glass shatter first: bright ticks and falling glass tones, then
+   // the fuel whoosh. Spatial, so walls/distance muffle it.
+   this.noise(t,.04,.30,6200,bus,'highpass');this.noise(t+.02,.06,.24,4600,bus,'highpass');this.noise(t+.05,.05,.18,3800,bus,'highpass');
+   for(let i=0;i<4;i++)this.oscillator(3400-i*520,t+i*.035,.09,'sine',.075,bus,1900-i*300);
+   this.noise(t+.06,1.1,.20,900,bus,'bandpass');this.noise(t+.3,1.4,.10,500,bus,'lowpass');this.duckUntil=Math.max(this.duckUntil,t+.5);}
+  if(name==='molotovCrackle'){const bus=this.spatialBus(position);
+   // Burning crackle, kept under footsteps: small pops, low volume.
+   for(let i=0;i<3;i++)this.noise(t+i*.13,.035,.045,1500+i*700,bus,'bandpass');
+   this.noise(t,.4,.035,600,bus,'lowpass');}
+  if(name==='molotovOut'){const bus=this.spatialBus(position);
+   // Steam hiss as smoke smothers the pool.
+   this.noise(t,1,.14,3400,bus,'highpass');this.noise(t+.15,.8,.09,1800,bus,'bandpass');}
   if(name==='smoke'){const bus=this.spatialBus(position);this.noise(t,.07,.24,2600,bus,'bandpass');this.noise(t+.08,1.6,.15,3400,bus,'highpass');this.noise(t+.2,1.2,.10,1500,bus,'lowpass');this.duckUntil=Math.max(this.duckUntil,t+.4);}
   if(name==='bandage'){this.noise(t,.4,.13,3500,b,'bandpass');this.noise(t+.5,.25,.08,2200,b,'bandpass');}
   if(name==='heal'){tone(520,.16,.12,'sine');this.oscillator(780,t+.12,.22,'sine',.12,b);}

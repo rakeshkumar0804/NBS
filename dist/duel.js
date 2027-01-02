@@ -1,9 +1,9 @@
 // Duel mode rules (Phase 1): 1v1 against one AI on Green Hollow.
 // Pure round logic lives here so it is testable without the engine;
 // engine.js wires it to the simulation (spawn, reset, AI, HUD events).
-import {WEAPONS,weaponById} from './operations.js?v=43.1';
-import {DUEL_SPAWNS,DUEL_ZONE,DUEL_SEARCH,DUEL_WORLD,DUEL_BUSHES} from './world-duel.js?v=43.1';
-import {cleanCharacter,createAbilityState} from './characters.js?v=43.1';
+import {WEAPONS,weaponById} from './operations.js?v=43.2';
+import {DUEL_SPAWNS,DUEL_ZONE,DUEL_SEARCH,DUEL_WORLD,DUEL_BUSHES} from './world-duel.js?v=43.2';
+import {cleanCharacter,createAbilityState} from './characters.js?v=43.2';
 
 export const DUEL=Object.freeze({
  winRounds:5,roundCap:120,zoneAt:30,zoneHold:5,zoneRadius:DUEL_ZONE.radius,

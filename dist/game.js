@@ -1,65 +1,65 @@
-import {buildAfterActionReport,renderAfterActionReport} from './after-action.js?v=43.1';
-import {ShoulderCamera,thirdPersonLookTarget,thirdPersonClearanceSafe,cameraTerrainY} from './perspective.js?v=43.1';
-import {buildPlayerView} from './player-view.js?v=43.1';
-import {drawMapCard,drawMapBanner} from './map-preview.js?v=43.1';
-import {createLobbyUI} from './lobby.js?v=43.1';
-import {playDestination,STORY_MAPS} from './lobby-navigation.js?v=43.1';
-import {createTouchControls,isTouchDevice} from './touch.js?v=43.1';
-import {watchRefit} from './refit.js?v=43.1';
-import {installHomeScreenHint} from './home-screen-hint.js?v=43.1';
-import {createStoryUI} from './story-ui.js?v=43.1';
-import {STORY_CHAPTERS,STORY_ORDER,storyChapterAccess} from './story.js?v=43.1';
-import {createOpening} from './opening.js?v=43.1';
-import {createFrontlineUI} from './frontline-ui.js?v=43.1';
-import {createDuelUI,buildCharacterCards,syncCharacterCards} from './duel-ui.js?v=43.1';
-import {chooseDuelPrimary,chooseDuelCharacter,useAbility,CHARACTERS} from './engine.js?v=43.1';
-import {finishFrontline} from './frontline.js?v=43.1';
-import {CITADEL} from './world-citadel.js?v=43.1';
-import {SUBSTATION} from './world-substation.js?v=43.1';
-import {startTraining,refillTraining,nearbyTrainingStation} from './training.js?v=43.1';
-import {buildTrainingTargets} from './training-view.js?v=43.1';
-import {createCombatTrainingUI} from './combat-training-ui.js?v=43.1';
-import {finishCombatTraining,refillCombatTraining,nearCombatExit} from './combat-training.js?v=43.1';
-import {createTrainingUI} from './training-ui.js?v=43.1';
-import {AdaptiveResolution,ShadowBudget,renderProfile,buildLocalLighting} from './render-budget.js?v=43.1';
-import {FrameMeter} from './frame-meter.js?v=43.1';
-import {buildAgentModels} from './agents-view.js?v=43.1';
-import {enemyProfile} from './enemy-profiles.js?v=43.1';
-import {buildExplosionView} from './explosion-view.js?v=43.1';
-import {guardedFlash,flashScale} from './flash-guard.js?v=43.1';
-import {FIRST_CONTACT_HINT_KEY,firstContactMessage,shouldShowFirstContact} from './onboarding.js?v=43.1';
-import {buildSmokeView} from './smoke-view.js?v=43.1';
-import {smokeVolume,smokeExposure,smokeObscures} from './smoke.js?v=43.1';
-import {buildObjectiveView} from './objective-view.js?v=43.1';
-import {buildThrowArcView} from './throw-arc-view.js?v=43.1';
-import {simulateThrow} from './throwables.js?v=43.1';
-import {animateMolotovFlame} from './molotov-model.js?v=43.1';
-import {feelFor} from './weapon-feel.js?v=43.1';
-import {updateObjectiveUI,drawObjectiveMap} from './objective-ui.js?v=43.1';
-import {GRID_SECTORS,sectorDark,FLOOR_ZONES} from './live-grid.js?v=43.1';
-import { SPAWNS } from './world.js?v=43.1';
+import {buildAfterActionReport,renderAfterActionReport} from './after-action.js?v=43.2';
+import {ShoulderCamera,thirdPersonLookTarget,thirdPersonClearanceSafe,cameraTerrainY} from './perspective.js?v=43.2';
+import {buildPlayerView} from './player-view.js?v=43.2';
+import {drawMapCard,drawMapBanner} from './map-preview.js?v=43.2';
+import {createLobbyUI} from './lobby.js?v=43.2';
+import {playDestination,STORY_MAPS} from './lobby-navigation.js?v=43.2';
+import {createTouchControls,isTouchDevice} from './touch.js?v=43.2';
+import {watchRefit} from './refit.js?v=43.2';
+import {installHomeScreenHint} from './home-screen-hint.js?v=43.2';
+import {createStoryUI} from './story-ui.js?v=43.2';
+import {STORY_CHAPTERS,STORY_ORDER,storyChapterAccess} from './story.js?v=43.2';
+import {createOpening} from './opening.js?v=43.2';
+import {createFrontlineUI} from './frontline-ui.js?v=43.2';
+import {createDuelUI,buildCharacterCards,syncCharacterCards} from './duel-ui.js?v=43.2';
+import {chooseDuelPrimary,chooseDuelCharacter,useAbility,CHARACTERS} from './engine.js?v=43.2';
+import {finishFrontline} from './frontline.js?v=43.2';
+import {CITADEL} from './world-citadel.js?v=43.2';
+import {SUBSTATION} from './world-substation.js?v=43.2';
+import {startTraining,refillTraining,nearbyTrainingStation} from './training.js?v=43.2';
+import {buildTrainingTargets} from './training-view.js?v=43.2';
+import {createCombatTrainingUI} from './combat-training-ui.js?v=43.2';
+import {finishCombatTraining,refillCombatTraining,nearCombatExit} from './combat-training.js?v=43.2';
+import {createTrainingUI} from './training-ui.js?v=43.2';
+import {AdaptiveResolution,ShadowBudget,renderProfile,buildLocalLighting} from './render-budget.js?v=43.2';
+import {FrameMeter} from './frame-meter.js?v=43.2';
+import {buildAgentModels} from './agents-view.js?v=43.2';
+import {enemyProfile} from './enemy-profiles.js?v=43.2';
+import {buildExplosionView} from './explosion-view.js?v=43.2';
+import {guardedFlash,flashScale} from './flash-guard.js?v=43.2';
+import {FIRST_CONTACT_HINT_KEY,firstContactMessage,shouldShowFirstContact} from './onboarding.js?v=43.2';
+import {buildSmokeView} from './smoke-view.js?v=43.2';
+import {smokeVolume,smokeExposure,smokeObscures} from './smoke.js?v=43.2';
+import {buildObjectiveView} from './objective-view.js?v=43.2';
+import {buildThrowArcView} from './throw-arc-view.js?v=43.2';
+import {simulateThrow} from './throwables.js?v=43.2';
+import {animateMolotovFlame} from './molotov-model.js?v=43.2';
+import {feelFor} from './weapon-feel.js?v=43.2';
+import {updateObjectiveUI,drawObjectiveMap} from './objective-ui.js?v=43.2';
+import {GRID_SECTORS,sectorDark,FLOOR_ZONES} from './live-grid.js?v=43.2';
+import { SPAWNS } from './world.js?v=43.2';
 import * as THREE from './vendor/three.module.js';
-import { RULES, ARENA, COVER, ZONES, PLATFORMS, RAMPS, floorHeight, zoneAt, MISSIONS, WEAPONS, weaponById, currentWeapon, currentMission, advanceMission, switchWeapon, createGame, step, shoot, quickMelee, reload, dash, heal, throwSmoke, throwFrag, throwMolotov, throwLaunch, worldImpact, resupply, nearbySupply, nearbyObjective, nearbyBreaker, objectiveGoal, traceShot, worldDistance, direction, eye, lineOfSight } from './engine.js?v=43.1';
-import { buildLevel,buildDistrict } from './level.js?v=43.1';
-import {buildExpedition} from './expedition-view.js?v=43.1';
-import {buildCitadel} from './citadel-view.js?v=43.1';
-import {buildSubstation} from './substation-view.js?v=43.1';
-import {buildBallistics} from './ballistics-view.js?v=43.1';
-import { CombatAudio,acousticSpace } from './audio.js?v=43.1';
-import {gaitFor,surfaceFor,audibleStep,bearingFor} from './footsteps.js?v=43.1';
-import { cleanProgress, unlockedMission, recordMission, DIFFICULTIES, configuredWeapon } from './operations.js?v=43.1';
-import { buildWeaponModels } from './weapons-view.js?v=43.1';
-import { MovementInput, keyCode, DEFAULT_BINDS, BIND_LABELS, formatBind, cleanBinds, isBindableCode, adsFovForWeapon, lookSensitivityFactor } from './input.js?v=43.1';
-import {MAP,ROOFS} from './world.js?v=43.1';
-import {handlingFor} from './combat-feel.js?v=43.1';
-import {rockOutline} from './rock-shape.js?v=43.1';
-import {MAPS,DUEL_MAP,progressStorageKey} from './map-catalog.js?v=43.1';
-import {DUEL_WORLD} from './world-duel.js?v=43.1';
-import * as districtLayout from './world-district.js?v=43.1';
-import {HARBOR,QUARRY} from './world-expeditions.js?v=43.1';
-import {loadProfile,saveProfile,award as awardXp,recordCharacterResult,characterRecordLine} from './progression.js?v=43.1';
-import {deathCauseLabel,characterLine} from './characters.js?v=43.1';
-import {AIM_ASSIST,angleDelta,targetAngles,lookSlowdown,applyMagnetism} from './aim-assist.js?v=43.1';
+import { RULES, ARENA, COVER, ZONES, PLATFORMS, RAMPS, floorHeight, zoneAt, MISSIONS, WEAPONS, weaponById, currentWeapon, currentMission, advanceMission, switchWeapon, createGame, step, shoot, quickMelee, reload, dash, heal, throwSmoke, throwFrag, throwMolotov, throwLaunch, worldImpact, resupply, nearbySupply, nearbyObjective, nearbyBreaker, objectiveGoal, traceShot, worldDistance, direction, eye, lineOfSight } from './engine.js?v=43.2';
+import { buildLevel,buildDistrict } from './level.js?v=43.2';
+import {buildExpedition} from './expedition-view.js?v=43.2';
+import {buildCitadel} from './citadel-view.js?v=43.2';
+import {buildSubstation} from './substation-view.js?v=43.2';
+import {buildBallistics} from './ballistics-view.js?v=43.2';
+import { CombatAudio,acousticSpace } from './audio.js?v=43.2';
+import {gaitFor,surfaceFor,audibleStep,bearingFor} from './footsteps.js?v=43.2';
+import { cleanProgress, unlockedMission, recordMission, DIFFICULTIES, configuredWeapon } from './operations.js?v=43.2';
+import { buildWeaponModels } from './weapons-view.js?v=43.2';
+import { MovementInput, keyCode, DEFAULT_BINDS, BIND_LABELS, formatBind, cleanBinds, isBindableCode, adsFovForWeapon, lookSensitivityFactor } from './input.js?v=43.2';
+import {MAP,ROOFS} from './world.js?v=43.2';
+import {handlingFor} from './combat-feel.js?v=43.2';
+import {rockOutline} from './rock-shape.js?v=43.2';
+import {MAPS,DUEL_MAP,progressStorageKey} from './map-catalog.js?v=43.2';
+import {DUEL_WORLD} from './world-duel.js?v=43.2';
+import * as districtLayout from './world-district.js?v=43.2';
+import {HARBOR,QUARRY} from './world-expeditions.js?v=43.2';
+import {loadProfile,saveProfile,award as awardXp,recordCharacterResult,characterRecordLine} from './progression.js?v=43.2';
+import {deathCauseLabel,characterLine} from './characters.js?v=43.2';
+import {AIM_ASSIST,angleDelta,targetAngles,lookSlowdown,applyMagnetism} from './aim-assist.js?v=43.2';
 const $=id=>document.getElementById(id),canvas=$('world');
 document.body.classList.toggle('training-world',MAP.training===true);
 document.body.classList.toggle('combat-training-world',MAP.combatTraining===true);
@@ -129,7 +129,7 @@ const combatUI=createCombatTrainingUI({map:MAP,getGame:()=>game,getMode:()=>mode
 const frontlineUI=createFrontlineUI({map:MAP,getGame:()=>game,getMode:()=>mode,onOpen:openFrontline,onResume:resume,onBank:()=>{finishFrontline(game);consumeEvents();updateHud();},onRestart:()=>start(),onTitle:title,onModeChange:renderMenu});
 const duelUI=createDuelUI({getGame:()=>game,getMode:()=>mode,onChooseCharacter:id=>{if(chooseDuelCharacter(game,id)){settings.duelCharacter=id;saveSettings();duelUI.show('kit');document.querySelector(`#duel-characters [data-character="${id}"]`)?.focus();}},onChoose:id=>{settings.weapon=id;saveSettings();if(chooseDuelPrimary(game,id)){clearEffects();mode='play';hidePanels();clearInput();equipView(game.player.weapon);sound.start();lock();consumeEvents();updateHud();checkOrientation();}},onResume:()=>resume(),onRematch:()=>start(),onTitle:title});
 const lobbyCharacters=$('lobby-characters');
-const tryHref=id=>`?map=training&return=${MAP.training||MAP.combatTraining||MAP.duel?'district':MAP.id}&char=${id}&play=1&v=43.1`;
+const tryHref=id=>`?map=training&return=${MAP.training||MAP.combatTraining||MAP.duel?'district':MAP.id}&char=${id}&play=1&v=43.2`;
 const recordFor=id=>{const r=profile.characterStats?.[id];return r?.matches?`${r.wins}W / ${r.matches-r.wins}L`:null;};
 if(lobbyCharacters)buildCharacterCards(lobbyCharacters,{compact:true,tryHref,recordFor,onPick:id=>{settings.duelCharacter=id;saveSettings();renderMenu();document.querySelector(`#lobby-characters [data-character="${id}"]`)?.focus();}});
 const storyUI=createStoryUI({map:MAP,getGame:()=>game,getMode:()=>mode,getDifficulty:()=>settings.difficulty,onStart:()=>start(),onResume:resume,onTitle:title,onOpen:openStory,onFrontline:()=>{frontlineUI.choose('frontline');title();},sound});
@@ -412,7 +412,7 @@ function renderMenu(){
  $('loadout-options').innerHTML=WEAPONS.map(w=>`<button class="loadout-option ${w.id===weapon.id?'selected':''}" data-weapon="${w.id}" aria-pressed="${w.id===weapon.id}" aria-label="${w.name} ${w.type}"><b>${w.name}</b><small>${w.mode} / ${configuredWeapon(w.id,settings.extendedMags).magazine}</small></button>`).join('');
  for(const button of $('loadout-options').querySelectorAll('button'))button.onclick=()=>{settings.weapon=button.dataset.weapon;saveSettings();renderMenu();};
  rangeUI.menu();combatUI.menu(settings.difficulty);frontlineUI.menu(settings.difficulty);storyUI.menu(frontlineUI.options().runMode);lobby.render(weapon);
- if(lobbyCharacters){syncCharacterCards(lobbyCharacters,settings.duelCharacter);const art=$('lobby-character-art');if(art&&art.dataset.character!==settings.duelCharacter){art.dataset.character=settings.duelCharacter;art.src=`./characters/${settings.duelCharacter}.svg?v=43.1`;art.alt=CHARACTERS[settings.duelCharacter].name+' character artwork';}$('lobby-character-title').textContent=CHARACTERS[settings.duelCharacter].name;$('lobby-character-role').textContent=CHARACTERS[settings.duelCharacter].tag||'';const c=CHARACTERS[settings.duelCharacter];const runMode=frontlineUI.options().runMode;const applies=runMode==='frontline'||runMode==='duel';$('lobby-character-detail').textContent=settings.classicMode?'Classic mode is on: Live Grid and abilities are off. Turn it off in Settings to pick a character.':`${c.name} · ${characterLine(c.id)}.${applies?' Locked when the run starts.':' Your character shows in every mode; the ability works in Duel and Endless/Daily/Wave.'} Some enemies carry characters too, at most two at a time. On phone the ability button takes the dash slot. Your record: ${characterRecordLine(profile)}.`;}
+ if(lobbyCharacters){syncCharacterCards(lobbyCharacters,settings.duelCharacter);const art=$('lobby-character-art');if(art&&art.dataset.character!==settings.duelCharacter){art.dataset.character=settings.duelCharacter;art.src=`./characters/${settings.duelCharacter}.svg?v=43.2`;art.alt=CHARACTERS[settings.duelCharacter].name+' character artwork';}$('lobby-character-title').textContent=CHARACTERS[settings.duelCharacter].name;$('lobby-character-role').textContent=CHARACTERS[settings.duelCharacter].tag||'';const c=CHARACTERS[settings.duelCharacter];const runMode=frontlineUI.options().runMode;const applies=runMode==='frontline'||runMode==='duel';$('lobby-character-detail').textContent=settings.classicMode?'Classic mode is on: Live Grid and abilities are off. Turn it off in Settings to pick a character.':`${c.name} · ${characterLine(c.id)}.${applies?' Locked when the run starts.':' Your character shows in every mode; the ability works in Duel and Endless/Daily/Wave.'} Some enemies carry characters too, at most two at a time. On phone the ability button takes the dash slot. Your record: ${characterRecordLine(profile)}.`;}
  if(focusWeapon)$('loadout-options').querySelector('[data-weapon="'+focusWeapon+'"]')?.focus();
  if(focusMission)$('mission-list').querySelector('[data-mission="'+focusMission+'"]')?.focus();
 }
@@ -477,7 +477,8 @@ function consumeEvents(){
   if(e.type==='enemyUtility'){sound.sound(e.kind==='molotov'?'molotovThrow':e.kind==='smoke'?'smoke':'fragThrow',audioPosition(e));say(e.kind==='molotov'?'INCOMING MOLOTOV · MOVE':e.kind==='smoke'?'AI SMOKE · IT IS MOVING':'INCOMING FRAG · MOVE',1.8);}
   if(e.type==='molotovThrow'){sound.sound('molotovThrow');molotovRaiseUntil=time+.38;}
   if(e.type==='molotovFire'){sound.sound('molotovFire',audioPosition(e));if(e.fromEnemy)say('FIRE ON THE GROUND · DO NOT STAND IN IT',2);}
-  if(e.type==='molotovOut')sound.sound('molotovOut',audioPosition(e));
+  if(e.type==='molotovOut'){sound.sound('molotovOut',audioPosition(e));say('SMOKE PUT THE FIRE OUT',1.6);}
+  if(e.type==='molotovCrackle')sound.sound('molotovCrackle',audioPosition(e));
   if(e.type==='frontlinePressure'){sound.sound('round');say(`PRESSURE ${e.tier} · UP TO ${e.cap} HOSTILES`,3);}
   if(e.type==='frontlineWave'){sound.sound(e.boss?'signal':'round');say(e.boss?`WAVE ${e.wave} · BOSS JUGGERNAUT INBOUND`:`WAVE ${e.wave} · ${e.target} HOSTILES`,3.5);}
   if(e.type==='frontlineWaveClear'){awardProgress({type:'waveClear',wave:e.wave,eventId:`wave:${frontlineRunStamp}:${e.wave}`},true);sound.sound('pickup');say(`WAVE ${e.wave} CLEARED · +35 HP · +300`,3);}
@@ -862,7 +863,7 @@ function frame(){
  }
  if(mode!=='play'){medModel.visible=false;playerView.hide();}const showScope=mode==='play'&&!thirdPersonActive&&game.player.weapon==='marksman'&&aimBlend>.55&&!game.player.healing;$('scope-overlay').hidden=!showScope;$('crosshair').hidden=showScope;$('scope-overlay').classList.toggle('clear-scope',scopeClear);if(showScope){const swayScale=settings.reducedMotion?0:(game.player.crouching?1.4:3.6);$('scope-overlay').style.setProperty('--sway-x',`${Math.sin(time*1.5)*swayScale}px`);$('scope-overlay').style.setProperty('--sway-y',`${Math.cos(time*2.1)*swayScale*.75}px`);$('scope-label').textContent=`${currentWeapon(game).name} / ${scopeZoom}× OPTIC · SCROLL ZOOM · Y ${scopeClear?'FULL':'CLEAR'}`;}
  const animate=mode==='play'||mode==='menu'||mode==='opening'||mode==='help';if(animate){rotors.forEach(f=>f.rotation.z+=dt*3.5);dust.rotation.y=Math.sin(time*.02)*.015;}environment.update(time,camera,animate&&!settings.reducedMotion,game.liveGrid);
- syncBots(animate?dt:0);trainingTargets?.update(game,mode!=='menu'&&mode!=='opening'&&mode!=='help'&&!(mode==='settings'&&panelFrom==='menu'),camera);syncFieldProps();smokeView.update(game,settings.reducedMotion,!['menu','opening','help'].includes(mode)&&!(mode==='settings'&&panelFrom==='menu'));objectiveView.update(game,time,mode!=='menu'&&mode!=='opening'&&mode!=='help'&&!(mode==='settings'&&panelFrom==='menu'),camera);
+ syncBots(animate?dt:0);trainingTargets?.update(game,mode!=='menu'&&mode!=='opening'&&mode!=='help'&&!(mode==='settings'&&panelFrom==='menu'),camera);syncFieldProps();smokeView.update(game,settings.reducedMotion,!['menu','opening','help'].includes(mode)&&!(mode==='settings'&&panelFrom==='menu'));objectiveView.update(game,time,mode!=='menu'&&mode!=='opening'&&mode!=='help'&&!(mode==='settings'&&panelFrom==='menu'),camera,settings.reducedMotion);
  if(throwAim&&mode==='play'&&!endAt&&throwCount(throwAim.kind)>0){const sim=simulateThrow(throwLaunch(game,throwAim.kind),(o,d,m)=>worldImpact(o,d,m));throwArcView.show(throwAim.kind,sim.points,sim.landing,time);}else throwArcView.hide();
  explosionView.update(mode==='play'?dt:0,camera);stampDebugPhase('worldAndAgentSync');
  muzzle.visible=mode==='play'&&!thirdPersonActive&&time<muzzleUntil;muzzleLight.intensity=muzzle.visible?2.6*flashScale('light',settings.reducedMotion):0;if(muzzle.visible){muzzleMesh.rotation.y=Math.random()*Math.PI;muzzleMesh.scale.setScalar((.85+Math.random()*.4)*feelFor(game.player.weapon).muzzleScale*flashScale('muzzle',settings.reducedMotion));muzzle.getWorldPosition(muzzleLight.position);}

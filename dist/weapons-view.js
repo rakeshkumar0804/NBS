@@ -1,5 +1,5 @@
-import {batchMeshSiblings} from './render-budget.js?v=43.1';
-import {buildMolotovModel} from './molotov-model.js?v=43.1';
+import {batchMeshSiblings} from './render-budget.js?v=43.2';
+import {buildMolotovModel} from './molotov-model.js?v=43.2';
 // Detailed weapon models share sight and reload anchors with the simulation view.
 export function buildWeaponModels({THREE,camera,muzzleMat,displayOnly=false}){
  const models=new Map(),geometries=new Map();

@@ -1,29 +1,29 @@
-import {startStory,updateStory,finishStory,storyChapter,STORY_CHAPTERS} from './story.js?v=43.1';
-import {FRAG,fragDamage} from './frag.js?v=43.1';
-import {startFrontline,updateFrontline,recordFrontlineKill,finishFrontline,FRONTLINE_LIMITS} from './frontline.js?v=43.1';
-import {startTraining,updateTraining,trainingCanShoot,recordTrainingShot,trainingTargetDown,trainingBlast} from './training.js?v=43.1';
-import {startCombatTraining,updateCombatTraining,downCombatPlayer,recordCombatKill,COMBAT_LIMITS,combatCanFight} from './combat-training.js?v=43.1';
+import {startStory,updateStory,finishStory,storyChapter,STORY_CHAPTERS} from './story.js?v=43.2';
+import {FRAG,fragDamage} from './frag.js?v=43.2';
+import {startFrontline,updateFrontline,recordFrontlineKill,finishFrontline,FRONTLINE_LIMITS} from './frontline.js?v=43.2';
+import {startTraining,updateTraining,trainingCanShoot,recordTrainingShot,trainingTargetDown,trainingBlast} from './training.js?v=43.2';
+import {startCombatTraining,updateCombatTraining,downCombatPlayer,recordCombatKill,COMBAT_LIMITS,combatCanFight} from './combat-training.js?v=43.2';
 // Fixed-step combat simulation. Metres; yaw 0 faces north (-Z).
-import {MAP,ARENA,PLAYER_SPAWN,ZONES,zoneAt,COVER,PLATFORMS,RAMPS,ROOFS,SUPPLIES,BARRELS,SPAWNS,floorHeight} from './world.js?v=43.1';
+import {MAP,ARENA,PLAYER_SPAWN,ZONES,zoneAt,COVER,PLATFORMS,RAMPS,ROOFS,SUPPLIES,BARRELS,SPAWNS,floorHeight} from './world.js?v=43.2';
 export {ARENA,PLAYER_SPAWN,ZONES,zoneAt,COVER,PLATFORMS,RAMPS,ROOFS,SUPPLIES,BARRELS,SPAWNS,floorHeight};
-import { MISSIONS, WEAPONS, weaponById, configuredWeapon, missionAt, DIFFICULTIES } from './operations.js?v=43.1';
-import {recoilKick,handlingFor,settleWeapon,playerBulletDamage,stoppingTime} from './combat-feel.js?v=43.1';
-import {polygonPlanes,overlapsSolid,rayPrism} from './rock-shape.js?v=43.1';
-import {enemyProfile} from './enemy-profiles.js?v=43.1';
-import {DUEL,createDuel,duelSpawns,duelInZone,duelZoneStep,duelDeathWinner,duelCapWinner,duelApplyRound,duelWeaponProfile,duelSearchPoints,duelChooseCover,duelFlankRoute,duelCampStep,duelTactic,DUEL_KIT,duelUtilityDecision,duelBushBlocks} from './duel.js?v=43.1';
+import { MISSIONS, WEAPONS, weaponById, configuredWeapon, missionAt, DIFFICULTIES } from './operations.js?v=43.2';
+import {recoilKick,handlingFor,settleWeapon,playerBulletDamage,stoppingTime} from './combat-feel.js?v=43.2';
+import {polygonPlanes,overlapsSolid,rayPrism} from './rock-shape.js?v=43.2';
+import {enemyProfile} from './enemy-profiles.js?v=43.2';
+import {DUEL,createDuel,duelSpawns,duelInZone,duelZoneStep,duelDeathWinner,duelCapWinner,duelApplyRound,duelWeaponProfile,duelSearchPoints,duelChooseCover,duelFlankRoute,duelCampStep,duelTactic,DUEL_KIT,duelUtilityDecision,duelBushBlocks} from './duel.js?v=43.2';
 export {DUEL,duelWeaponProfile,MOLOTOV,CHARACTERS};
-import {CHARACTERS,cleanCharacter,randomCharacter,createAbilityState,tickAbility,tryUseAbility,pingReveal,isSilent,kitForCharacter,aiAbilityDecision,characterHp,characterSpeedScale,electricDamage,shieldActive,shieldHitDistance,damageShield,characterModeEligible,aiCharacterForSpawn,characterHpScale} from './characters.js?v=43.1';
-import {SMOKE,smokeObscures,smokeExposure} from './smoke.js?v=43.1';
-import {gaitFor,surfaceFor,aiHearingRadius,GAIT_RADIUS} from './footsteps.js?v=43.1';
-import {MOLOTOV,molotovDamage,molotovSmokeOut} from './molotov.js?v=43.1';
-import {THROW,stepThrow,warningAudible} from './throwables.js?v=43.1';
-import {KNIFE,isBackstab,knifeDamage,knifeInArc,knifeSpeedScale} from './knife.js?v=43.1';
-import {reloadCuesCrossed} from './weapon-feel.js?v=43.1';
+import {CHARACTERS,cleanCharacter,randomCharacter,createAbilityState,tickAbility,tryUseAbility,pingReveal,isSilent,kitForCharacter,aiAbilityDecision,characterHp,characterSpeedScale,electricDamage,shieldActive,shieldHitDistance,damageShield,characterModeEligible,aiCharacterForSpawn,characterHpScale} from './characters.js?v=43.2';
+import {SMOKE,smokeObscures,smokeExposure} from './smoke.js?v=43.2';
+import {gaitFor,surfaceFor,aiHearingRadius,GAIT_RADIUS} from './footsteps.js?v=43.2';
+import {MOLOTOV,molotovDamage,molotovSmokeOut,molotovRadiusAt,molotovBurns} from './molotov.js?v=43.2';
+import {THROW,stepThrow,warningAudible} from './throwables.js?v=43.2';
+import {KNIFE,isBackstab,knifeDamage,knifeInArc,knifeSpeedScale} from './knife.js?v=43.2';
+import {reloadCuesCrossed} from './weapon-feel.js?v=43.2';
 export {KNIFE};
-import {PATROLS} from './world.js?v=43.1';
-import {rampPlane,coverVolumes} from './terrain.js?v=43.1';
-import {createObjectives,objectiveGoal,objectiveInRange,updateObjectives} from './objectives.js?v=43.1';
-import {LIVE_GRID,GRID_SECTORS,createLiveGrid,updateLiveGrid,breakerNear,tripSector,visionRange,muzzleReveal,aiBreakerDecision,createAiHold,stepAiHold,floorDamage,floorEscape,inFloorZone,voltRemoteTarget,voltRemoteTrigger} from './live-grid.js?v=43.1';
+import {PATROLS} from './world.js?v=43.2';
+import {rampPlane,coverVolumes} from './terrain.js?v=43.2';
+import {createObjectives,objectiveGoal,objectiveInRange,updateObjectives} from './objectives.js?v=43.2';
+import {LIVE_GRID,GRID_SECTORS,createLiveGrid,updateLiveGrid,breakerNear,tripSector,visionRange,muzzleReveal,aiBreakerDecision,createAiHold,stepAiHold,floorDamage,floorEscape,inFloorZone,voltRemoteTarget,voltRemoteTrigger} from './live-grid.js?v=43.2';
 export {LIVE_GRID};
 export {objectiveGoal,objectiveInRange};
 export { MISSIONS, WEAPONS, weaponById, missionAt, DIFFICULTIES };
@@ -225,28 +225,37 @@ export function throwMolotov(g){
 }
 function igniteMolotov(g,b,point){
  const y=floorHeight(point.x,point.z);
- g.fires.push({id:++g.serial,x:point.x,y,z:point.z,age:0,life:MOLOTOV.duration,tick:0,fromEnemy:!!b.fromEnemy});
+ g.fires.push({id:++g.serial,x:point.x,y,z:point.z,age:0,life:MOLOTOV.duration,tick:0,crackle:0,out:false,outAge:0,fromEnemy:!!b.fromEnemy});
  g.events.push({type:'molotovFire',x:point.x,y:y+.4,z:point.z,fromEnemy:!!b.fromEnemy});
 }
 function updateFires(g,dt){
  for(const f of g.fires){
   f.age+=dt;f.life-=dt;
-  if(molotovSmokeOut(f,g.smokes)){f.life-=dt*5;if(f.life<=0&&!f.out){f.out=true;g.events.push({type:'molotovOut',x:f.x,y:f.y+.4,z:f.z});}}
+  // Smoke smothers: hiss once, pool shrinks to nothing over
+  // extinguishSeconds (drawn radius and damage radius shrink together).
+  if(!f.out&&molotovSmokeOut(f,g.smokes)){f.out=true;f.outAge=0;g.events.push({type:'molotovOut',x:f.x,y:f.y+.4,z:f.z});}
+  if(f.out){f.outAge+=dt;f.life-=dt*5;}
+  const radius=molotovRadiusAt(f);
+  f.crackle=(f.crackle||0)+dt;
+  if(f.crackle>=.45&&radius>.2){f.crackle=0;g.events.push({type:'molotovCrackle',x:f.x,y:f.y+.4,z:f.z});}
   f.tick+=dt;
-  if(f.tick>=.25&&f.life>0){
+  if(f.tick>=.25&&f.life>0&&radius>0){
    const step=f.tick;f.tick=0;const p=g.player;
+   // Damage area = drawn pool, and never through a wall: a low ray
+   // from the pool centre must reach the body.
+   const burns=body=>molotovBurns(f,body)&&lineOfSight({x:f.x,y:f.y+.35,z:f.z},{x:body.x,y:body.y+.5,z:body.z});
    const pd=Math.hypot(p.x-f.x,p.z-f.z);
-   if(pd<MOLOTOV.radius&&Math.abs(p.y-f.y)<1.7)damagePlayer(g,molotovDamage(pd,step),f,{kind:f.fromEnemy?'enemy-molotov':'own-molotov'});
+   if(burns(p))damagePlayer(g,molotovDamage(pd,step,radius),f,{kind:f.fromEnemy?'enemy-molotov':'own-molotov'});
    for(const e of g.enemies){
     if(e.hp<=0)continue;const ed=Math.hypot(e.x-f.x,e.z-f.z);
-    if(ed<MOLOTOV.radius&&Math.abs(e.y-f.y)<1.7){
-     e.hp-=molotovDamage(ed,step);e.hit=.25;e.alert=Math.max(e.alert,.8);e.reposition=1;
+    if(burns(e)){
+     e.hp-=molotovDamage(ed,step,radius);e.hit=.25;e.alert=Math.max(e.alert,.8);e.reposition=1;
      if(e.hp<=0)kill(g,e,false);
     }
    }
   }
  }
- g.fires=g.fires.filter(f=>f.life>0);
+ g.fires=g.fires.filter(f=>f.life>0&&!(f.out&&f.outAge>=MOLOTOV.extinguishSeconds));
 }
 export function explodeFrag(g,b){
  trainingBlast(g,b);const origin={x:b.x,y:b.y+.12,z:b.z};g.events.push({type:'explosion',...origin});
@@ -473,7 +482,7 @@ function moveDefensively(g,e,dt){
    (len(e,b)<10&&lineOfSight({x:e.x,y:e.y+1.45,z:e.z},{x:b.x,y:b.y+.12,z:b.z})||
     // Heard, not seen: the fuse beep carries through walls, muffled.
     b.fuse<=1.0&&warningAudible('beep',len(e,b),!lineOfSight({x:e.x,y:e.y+1.45,z:e.z},{x:b.x,y:b.y+.12,z:b.z}))));
-  if(!threat){const fire=g.fires?.find(f=>Math.hypot(e.x-f.x,e.z-f.z)<MOLOTOV.radius+.9&&Math.abs(e.y-f.y)<1.7);
+  if(!threat){const fire=g.fires?.find(f=>Math.hypot(e.x-f.x,e.z-f.z)<molotovRadiusAt(f)+.9&&Math.abs(e.y-f.y)<1.7);
    if(fire&&e.threatId!=='fire'+fire.id){e.threatId='fire'+fire.id;e.threat={x:fire.x,y:fire.y,z:fire.z};e.reactAt=g.time;e.dangerUntil=g.time+1.4;e.escapePicked=false;e.escapeReplanned=false;}}
   if(threat&&e.threatId!==threat.id){e.threatId=threat.id;e.threat={x:threat.x,y:threat.y,z:threat.z};e.reactAt=g.time+(e.role==='heavy'?.35:.22)*DIFFICULTIES[g.difficulty].reaction;e.dangerUntil=g.time+threat.fuse+.25;e.escapePicked=false;e.escapeReplanned=false;}
   else if(threat&&e.threat&&len(e.threat,threat)>2.5&&!e.escapeReplanned){Object.assign(e.threat,{x:threat.x,y:threat.y,z:threat.z});e.escapePicked=false;e.escapeReplanned=true;}
@@ -535,7 +544,7 @@ function duelBrainStep(g,e,dt,canSee){
  const camping=duelCampStep(b.watch,canSee?{x:g.player.x,z:g.player.z}:null,dt);
  if(e.hp<b.lastHp-.01){b.suppressedUntil=g.time+2.5;e.reposition=1;}
  b.lastHp=e.hp;
- const fire=g.fires?.find(f=>Math.hypot(e.x-f.x,e.z-f.z)<MOLOTOV.radius+.9&&Math.abs(e.y-f.y)<1.7);
+ const fire=g.fires?.find(f=>Math.hypot(e.x-f.x,e.z-f.z)<molotovRadiusAt(f)+.9&&Math.abs(e.y-f.y)<1.7);
  if(fire){ // Escape the burning area first, whatever the tactic was.
   const dx=e.x-fire.x,dz=e.z-fire.z,d=Math.max(.5,Math.hypot(dx,dz));
   b.mode='flee';b.waypoints=[];b.goal={x:clamp(e.x+dx/d*7,ARENA.x0+1,ARENA.x1-1),z:clamp(e.z+dz/d*7,ARENA.z0+1,ARENA.z1-1)};
