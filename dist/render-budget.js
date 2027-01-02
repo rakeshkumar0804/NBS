@@ -1,5 +1,5 @@
 // Fixed graphics work, independent of simulation difficulty or combat accuracy.
-import {lampFlicker} from './ambience.js?v=42.8';
+import {lampFlicker} from './ambience.js?v=42.9';
 export class AdaptiveResolution{
  constructor(){this.reset();}
  reset(){this.scale=1;this.total=0;this.samples=[];this.slow=0;this.fast=0;this.warmup=2;}

@@ -75,7 +75,17 @@ export const QUARRY={
   // Redstone bigger pass: cover for the long south lane, east crossing,
   // west canyon and drill-camp approach so fights use the whole big map.
   c(-20,46,4,2,1.2),c(36,46,4,2,1.2),c(48,18,3,4,2,'rock'),
-  c(16,-24,4,2,1.25),c(-24,8,3,4,1.8,'rock'),c(56,-34,3,2,1.2)
+  c(16,-24,4,2,1.25),c(-24,8,3,4,1.8,'rock'),c(56,-34,3,2,1.2),
+  // PART 6 Redstone pass: cover hops on every long crossing — south lane,
+  // canyon bend, arch approach, east lane, cave approach, north pass and
+  // the mesa top — mixing crouch barriers, standing rocks, one machine
+  // block and one cargo stack so no lane is a naked sightline.
+  c(-22,52,4,2,1.2),c(-8,42,3,2,1.8,'rock'),c(16,50,4,2,1.2),
+  c(14,38,4,2,1.2),c(-38,18,3,3,1.2),c(-26,14,3,4,1.8,'rock'),
+  c(-22,-6,2,3,1.2),c(24,-20,4,2,1.25),
+  c(30,-18,4,2,1.6,'rock'),c(58,-14,3,4,1.8,'rock'),c(58,-44,3,3,2,'rock'),
+  c(-12,-27,4,2,1.2),c(4,-44,3,2,1.8,'rock'),c(-2,-52,4,2,1.2),
+  c(-40,-2,3,2,1.2,'barrier',5.4),c(-40,44,3,2,1.2)
  ],
  PLATFORMS:[{x0:-54,x1:-24,z0:-30,z1:10,h:5.4},{x0:48,x1:55,z0:-2,z1:5,h:2.4}],
  RAMPS:[{x0:49,x1:53,z0:5,z1:15,h:2.4},{x0:-49,x1:-42,z0:10,z1:32,h:5.4},{x0:-36,x1:-29,z0:-52,z1:-30,h:5.4,high:'max'}],

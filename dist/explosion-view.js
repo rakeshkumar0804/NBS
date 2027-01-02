@@ -1,5 +1,5 @@
 // Pooled layered blasts: fireball, glowing embers, ground wave, debris, and lingering dust.
-import {guardedFlash,flashScale} from './flash-guard.js?v=42.8';
+import {guardedFlash,flashScale} from './flash-guard.js?v=42.9';
 export function buildExplosionView({THREE,scene,floorHeight}){
  const poolSize=4,fragmentCount=36,cloudCount=32,lifetime=3.8,slots=[],root=new THREE.Group();root.name='explosion-pool';scene.add(root);
  const flashGeo=new THREE.SphereGeometry(1,14,8),cloudGeo=new THREE.PlaneGeometry(1,1),fragmentGeo=new THREE.IcosahedronGeometry(1,0),fireGeo=new THREE.PlaneGeometry(1,1),waveGeo=new THREE.TorusGeometry(1,.055,6,48),outerWaveGeo=new THREE.TorusGeometry(1,.028,5,48);

@@ -8,8 +8,8 @@ import {createGame} from '../dist/engine.js';
 
 // Redstone bigger pass: colour variety, details, clear paths and a little
 // more enemies because it is the largest arena (124x112 m).
-test('Redstone cover grew to 60 with the new lane pieces and no overlaps',()=>{
- assert.equal(QUARRY.COVER.length,60);
+test('Redstone cover grew to 76 with the new lane pieces and no overlaps',()=>{
+ assert.equal(QUARRY.COVER.length,76);
  const added=[[-20,46],[36,46],[48,18],[16,-24],[-24,8],[56,-34]];
  for(const [x,z] of added){
   const piece=QUARRY.COVER.find(c=>c.x===x&&c.z===z);
@@ -70,6 +70,6 @@ test('Redstone palette, signs and route paint are in the view at cache 35.6',()=
   assert.ok(view.includes(token),token+' present');
  const html=readFileSync(new URL('../dist/index.html',import.meta.url),'utf8');
  for(const asset of ['game.js','world-expeditions.js','expedition-view.js','story.js','frontline.js'])
-  assert.ok(html.includes(`./${asset}?v=42.8`),asset+' at 35.6');
+  assert.ok(html.includes(`./${asset}?v=42.9`),asset+' at 35.6');
  assert.ok(!html.includes('?v=35.4'),'no stale 35.4 preloads');
 });
