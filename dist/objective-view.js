@@ -1,9 +1,9 @@
-import {objectiveGoal} from './objectives.js?v=44.9';
-import {buildMolotovModel,animateMolotovFlame,molotovSpin} from './molotov-model.js?v=44.9';
-import {buildFragModel,applyFragPin,fragSpin} from './frag-model.js?v=44.9';
-import {buildSmokeModel,applySmokePin,smokeSpin} from './smoke-model.js?v=44.9';
-import {MOLOTOV,molotovRadiusAt} from './molotov.js?v=44.9';
-import {fireCountsFor,flameFlicker} from './reduced-motion.js?v=44.9';
+import {objectiveGoal} from './objectives.js?v=45.0';
+import {buildMolotovModel,animateMolotovFlame,molotovSpin} from './molotov-model.js?v=45.0';
+import {buildFragModel,applyFragPin,fragSpin} from './frag-model.js?v=45.0';
+import {buildSmokeModel,applySmokePin,smokeSpin} from './smoke-model.js?v=45.0';
+import {MOLOTOV,molotovRadiusAt} from './molotov.js?v=45.0';
+import {fireCountsFor,flameFlicker} from './reduced-motion.js?v=45.0';
 // Small world markers and visible fused projectiles. No global enemy outlines.
 export function buildObjectiveView({THREE,scene,box,cylinder,ring,materials,floorHeight=()=>0}){
  // Fire conforms to the surface it burns on: flame bases, pool glow,

@@ -76,10 +76,11 @@ test('watchtower: balcony cannot cheese the mesa hold, AI can shoot up',()=>{
  // Exposed perch: clear sight from the mesa up to the balcony and back.
  assert.ok(E.lineOfSight({x:-51.75,y:10.3+1.62,z:-14.25},{x:-42.6,y:12.55+1.62,z:-14})); // AI climbing the stairs sees the perch
  assert.ok(E.lineOfSight({x:-42.6,y:5.4+1.62,z:-6},{x:-42.6,y:12.55+1.62,z:-13.2})); // at the railing, the player is exposed
- // Cabin collider blocks through the cabin; railing is only crouch height.
+ // Cabin collider blocks through the cabin; railing top is below
+ // standing eyes (exposed) but above jump apex (condition 5).
  assert.equal(E.lineOfSight({x:-43,y:13.6,z:-24},{x:-43,y:13.6,z:-12}),false);
  const rail=QUARRY.COVER.find(c=>c.z===-12.95);
- assert.equal(rail.h,1);
+ assert.equal(rail.h,1.45);
  // No enemy spawn or supply on the deck.
  for(const s of [...QUARRY.SPAWNS,...QUARRY.SUPPLIES])
   assert.ok(!(s.x>=-44.4&&s.x<=-40.8&&s.z>=-16.4&&s.z<=-12.8),'nothing spawns on balcony');
@@ -297,4 +298,78 @@ test('watchtower throwables: drawn fire conforms, nothing floats past the edge',
    assert.ok(dy>=-1.71&&dy<=1.71,`${name} vertex conformed (${dy.toFixed(2)})`);
    if(dy<=-1.69)skirt++;}
   assert.ok(skirt>0,`${name} wraps the balcony drop instead of floating flat`);}
+});
+
+// Condition 5 (Rakesh): crouch and jump must not let anyone clip
+// through railings. The 1.45 m railing (1 m panel + bars + top rail)
+// is above jump apex (1.32 m), so segments cannot be cleared, landed
+// on, or stood on; the gap is the only way down.
+test('watchtower railings: no crouch/jump/dash clip, gap still exits, AI too',()=>{
+ const rails=watchtowerAccessParts(true).cover.filter(c=>c.rail);
+ assert.equal(rails.length,2,'both south segments are railings');
+ assert.ok(rails.every(c=>c.h>1.32&&c.h<1.64),'above jump apex, below standing eyes');
+ assert.deepEqual(watchtowerAccessParts(false).cover,[],'flag off removes railings too');
+ const insideRail=p=>rails.some(c=>Math.abs(p.x-c.x)<c.w/2&&Math.abs(p.z-c.z)<c.d/2&&p.y<c.y+c.h&&p.y+1.8>c.y);
+ const sim=(name,{x,z,yaw=Math.PI,secs=2.5,input={},setup=null})=>{
+  const g=E.createGame({missionIndex:1,seed:11});g.phase='active';g.enemies=[];g.missionSpawned=999;
+  Object.assign(g.player,{x,z,y:E.floorHeight(x,z),yaw,hp:1000,maxHp:1000,vy:0,grounded:true});
+  if(setup)setup(g);
+  let inside=0,stoodOnRail=0,maxZ=-99;
+  for(let n=0;n<secs*60;n++){
+   E.step(g,typeof input==='function'?input(n/60):input,1/60);
+   const p=g.player;maxZ=Math.max(maxZ,p.z);
+   if(insideRail(p))inside++;
+   if(p.grounded&&p.y>12.6)stoodOnRail++;
+  }
+  return {g,inside,stoodOnRail,maxZ};
+ };
+ // Every approach at a segment stays on the balcony, never inside it.
+ const blocked=[
+  ['walk',{x:-43.6,z:-14.5,input:{forward:1}}],
+  ['crouch',{x:-43.6,z:-14.5,input:{forward:1,crouch:true}}],
+  ['sprint',{x:-43.6,z:-15.5,input:{forward:1,sprint:true}}],
+  ['jump walk',{x:-43.6,z:-14.2,input:t=>({forward:1,jump:t>.35&&t<.5})}],
+  ['jump sprint',{x:-43.6,z:-15.5,input:t=>({forward:1,sprint:true,jump:t>.25&&t<.4})}],
+  ['jump+crouch',{x:-43.6,z:-14.2,input:t=>({forward:1,crouch:true,jump:t>.5&&t<.65})}],
+  ['hop onto rail',{x:-43.6,z:-13.6,input:t=>({forward:t<.28?1:(t>.68?-1:0),jump:t<.1})}],
+  ['dash',{x:-43.6,z:-15,setup:g=>E.dash(g,{forward:1}),input:{forward:1}}],
+  ['dash+jump',{x:-43.6,z:-15,setup:g=>E.dash(g,{forward:1}),input:t=>({forward:1,jump:t>.05&&t<.2})}],
+  ['east segment jump',{x:-41.3,z:-14.2,input:t=>({forward:1,sprint:true,jump:t>.2&&t<.35})}],
+ ];
+ for(const [name,opts] of blocked){
+  const r=sim(name,opts);
+  assert.equal(r.inside,0,`${name}: never inside the railing`);
+  assert.equal(r.stoodOnRail,0,`${name}: never stands on the railing`);
+  assert.ok(r.maxZ<-12.8,`${name}: segment not crossed (maxZ ${r.maxZ.toFixed(2)})`);
+  assert.ok(r.g.player.y>12.4,`${name}: ends back on the balcony`);
+ }
+ // Crouch-walking along the railing slides, does not sink in.
+ const along=sim('crouch along',{x:-44,z:-13.45,yaw:-Math.PI/2,secs:1.2,input:{forward:1,crouch:true}});
+ assert.equal(along.inside,0,'crouch along: never inside');
+ assert.ok(along.g.player.x>-43,'crouch along: slides east');
+ // Screens and cabin cannot be jumped through either.
+ for(const [name,opts] of [
+  ['east screen',{x:-42.2,z:-14.6,yaw:-Math.PI/2,input:t=>({forward:1,jump:t>.2&&t<.35})}],
+  ['west screen',{x:-43.6,z:-15.5,yaw:Math.PI/2,input:t=>({forward:1,jump:t>.2&&t<.35})}],
+  ['cabin',{x:-42.6,z:-15.2,yaw:0,input:t=>({forward:1,jump:t>.2&&t<.35})}],
+ ]){
+  const r=sim(name,opts);
+  assert.ok(r.g.player.y>12.4&&r.inside===0,`${name}: jump blocked, stays on balcony`);
+ }
+ // The gap is still the exit: walk and jump through it, land below.
+ for(const [name,input] of [['gap walk',{forward:1}],['gap jump',t=>({forward:1,jump:t>.3&&t<.45})]]){
+  const r=sim(name,{x:-42.3,z:-14.5,secs:3,input});
+  assert.ok(r.g.player.y<6,`${name}: exits through the gap to the mesa`);
+ }
+ // AI on the deck engaging a player below never clips the railing.
+ const g=E.createGame({missionIndex:1,seed:11});g.phase='active';g.missionSpawned=999;
+ g.enemies=g.enemies.slice(0,1);
+ Object.assign(g.player,{x:-42.3,z:-6,y:5.4,hp:100000,maxHp:100000});
+ const e=g.enemies[0];
+ Object.assign(e,{role:'rusher',x:-43.6,z:-14.6,y:12.55,hp:500,alert:1,deploy:0,path:[],
+  lastSeen:{x:-42.3,z:-6},contactAge:0,radio:99,grenadeAt:999});
+ let aiInside=0;
+ for(let n=0;n<20*30;n++){g.player.hp=100000;E.step(g,{},1/30);g.events.length=0;
+  if(insideRail(e))aiInside++;}
+ assert.equal(aiInside,0,'AI never inside the railing');
 });

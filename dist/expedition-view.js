@@ -1,10 +1,10 @@
-import {batchMeshSiblings} from './render-budget.js?v=44.9';
-import {buildSky,buildMotes,buildFlag,ambienceClock,lampFlicker,beaconPulse} from './ambience.js?v=44.9';
-import {buildRamp} from './terrain-view.js?v=44.9';
-import {coverVolumes} from './terrain.js?v=44.9';
-import {buildRockMesh} from './rock-view.js?v=44.9';
-import {MAP,ARENA as G_ARENA,COVER as G_COVER,PLATFORMS as G_PLATFORMS,RAMPS as G_RAMPS,ROOFS as G_ROOFS,ZONES as G_ZONES} from './world.js?v=44.9';
-import {WATCHTOWER_ACCESS} from './world-expeditions.js?v=44.9';
+import {batchMeshSiblings} from './render-budget.js?v=45.0';
+import {buildSky,buildMotes,buildFlag,ambienceClock,lampFlicker,beaconPulse} from './ambience.js?v=45.0';
+import {buildRamp} from './terrain-view.js?v=45.0';
+import {coverVolumes} from './terrain.js?v=45.0';
+import {buildRockMesh} from './rock-view.js?v=45.0';
+import {MAP,ARENA as G_ARENA,COVER as G_COVER,PLATFORMS as G_PLATFORMS,RAMPS as G_RAMPS,ROOFS as G_ROOFS,ZONES as G_ZONES} from './world.js?v=45.0';
+import {WATCHTOWER_ACCESS} from './world-expeditions.js?v=45.0';
 
 export function buildExpedition({THREE,scene,box,cylinder,ring,label,mat,materials,hazardMat,layout,mapId}){
  // layout/mapId let the lobby render a real preview of a non-loaded map;
@@ -40,6 +40,14 @@ export function buildExpedition({THREE,scene,box,cylinder,ring,label,mat,materia
   if(c.kind==='rock')continue;
   const g=new THREE.Group();g.position.set(c.x,c.y||0,c.z);scene.add(g);
   const cargo=[materials.cargoBlue,materials.cargoOrange,materials.cargoWhite][Math.abs(Math.round(c.x+c.z))%3],painted=[materials.tealPaint,materials.ochrePaint,materials.slate][Math.abs(Math.round(c.x*3+c.z))%3],base=c.kind==='cargo'?cargo:c.kind==='rock'?materials.rock:c.kind==='support'?materials.cargoOrange:c.kind==='machine'?materials.steel:(!harbor&&c.kind==='barrier'?painted:materials.wall);
+  if(c.rail){ // watchtower railing: 1 m panel + bars + top rail to the collider height
+   box(0,.5,0,c.w,1,c.d,base,g);
+   box(0,.78,c.d/2+.025,c.w-.1,.22,.025,hazardMat,g);
+   box(0,c.h-.05,0,c.w+.04,.1,c.d+.05,materials.dark,g);
+   box(0,1.22,0,c.w,.06,.08,materials.dark,g);
+   for(let x=-c.w/2+.08;x<c.w/2;x+=.32)box(x,(1+c.h)/2,0,.055,c.h-1,.07,materials.dark,g);
+   continue;
+  }
   box(0,c.h/2,0,c.w,c.h,c.d,base,g);
   if(c.kind==='support')continue;
   box(0,c.h-.07,0,c.w+.04,.14,c.d+.04,materials.edge,g);
@@ -180,7 +188,7 @@ export function buildExpedition({THREE,scene,box,cylinder,ring,label,mat,materia
   box(45,5.6,9,.18,1.4,.18,materials.dark);box(45,6.4,9,.24,.24,.24,materials.expBeacon);
   label('EXCAVATOR',45,3.2,12.62,6,.55,'#f3e3bc','#6e3f24',80);
   // Watchtower rising from the mesa rock block (-43,-18, top y=8.7).
-  for(const [lx,lz] of [[-44.9,-19.4],[-41.4,-19.4],[-44.9,-16.6],[-41.4,-16.6]])box(lx,10.4,lz,.22,3.6,.22,materials.dark);
+  for(const [lx,lz] of [[-45.0,-19.4],[-41.4,-19.4],[-45.0,-16.6],[-41.4,-16.6]])box(lx,10.4,lz,.22,3.6,.22,materials.dark);
   box(-43,12.4,-18,4.4,.3,4,materials.tealPaint);
   if(!WATCHTOWER_ACCESS)box(-43,13.6,-18,3.6,2.1,3.2,materials.cream);
   box(-43,14.85,-18,4.2,.35,3.8,materials.rust);

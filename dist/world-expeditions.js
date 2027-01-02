@@ -119,14 +119,20 @@ QUARRY.COVER.push(c(48,1.5,.25,7,1,'barrier',2.4),c(55,1.5,.25,7,1,'barrier',2.4
 // arch, cave and north pass are screened off. The south railing stays
 // low (crouch cover, standing exposed) with a jump-down gap, so the
 // canyon bend and the mesa top below can both shoot up at it.
+// Condition 5 (Rakesh): crouch and jump must not clip through railings.
+// The south railing is 1.45 m — a 1 m panel with bars and a top rail
+// (rendered as such in expedition-view) — because jump apex is 1.32 m:
+// nobody clears it, lands on it, or stands on it to see over the
+// screens. The gap is the only way down; standing eyes (1.64 m) still
+// clear the top rail, so the perch stays exposed.
 export const WATCHTOWER_ACCESS=true;
 export function watchtowerAccessParts(enabled=WATCHTOWER_ACCESS){
  if(!enabled)return{cover:[],platforms:[],ramps:[]};
  return{
   cover:[
    c(-43,-18,3.6,3.2,2.1,'wall',12.55),          // cabin collider
-   c(-43.6,-12.95,1.6,.25,1,'barrier',12.55),    // south railing, west segment
-   c(-41.3,-12.95,1,.25,1,'barrier',12.55),      // south railing, east segment (jump-down gap between)
+   {...c(-43.6,-12.95,1.6,.25,1.45,'barrier',12.55),rail:true}, // south railing, west segment
+   {...c(-41.3,-12.95,1,.25,1.45,'barrier',12.55),rail:true},   // south railing, east segment (jump-down gap between)
    c(-40.95,-15.45,.25,7.9,2.2,'wall',12.55),    // east screen wall, cabin past the south railing (wing blocks the diagonal east view)
    c(-44.25,-15.55,.25,1.7,2.2,'wall',12.55)     // west screen wall, north of the stair arrival
   ],
