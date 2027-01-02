@@ -1,9 +1,9 @@
-import {objectiveGoal} from './objectives.js?v=43.6';
-import {buildMolotovModel,animateMolotovFlame,molotovSpin} from './molotov-model.js?v=43.6';
-import {buildFragModel,applyFragPin,fragSpin} from './frag-model.js?v=43.6';
-import {buildSmokeModel,applySmokePin,smokeSpin} from './smoke-model.js?v=43.6';
-import {MOLOTOV,molotovRadiusAt} from './molotov.js?v=43.6';
-import {fireCountsFor,flameFlicker} from './reduced-motion.js?v=43.6';
+import {objectiveGoal} from './objectives.js?v=43.7';
+import {buildMolotovModel,animateMolotovFlame,molotovSpin} from './molotov-model.js?v=43.7';
+import {buildFragModel,applyFragPin,fragSpin} from './frag-model.js?v=43.7';
+import {buildSmokeModel,applySmokePin,smokeSpin} from './smoke-model.js?v=43.7';
+import {MOLOTOV,molotovRadiusAt} from './molotov.js?v=43.7';
+import {fireCountsFor,flameFlicker} from './reduced-motion.js?v=43.7';
 // Small world markers and visible fused projectiles. No global enemy outlines.
 export function buildObjectiveView({THREE,scene,box,cylinder,ring,materials}){
  const root=new THREE.Group();scene.add(root);const amber=new THREE.MeshBasicMaterial({color:'#ffca78'}),green=new THREE.MeshBasicMaterial({color:'#93efbc'}),grenadeMat=new THREE.MeshStandardMaterial({color:'#5a634b',roughness:.85,metalness:.2}),lightMat=new THREE.MeshBasicMaterial({color:'#ff8d58'});

@@ -1,4 +1,4 @@
-import {feelFor} from './weapon-feel.js?v=43.6';
+import {feelFor} from './weapon-feel.js?v=43.7';
 // Fixed pools keep sustained fire, buckshot, impacts and brass at six draw calls.
 export function buildBallistics({THREE,scene,floorHeight}){
  const root=new THREE.Group();root.name='combat-effects';scene.add(root);
@@ -19,7 +19,7 @@ export function buildBallistics({THREE,scene,floorHeight}){
   impact(hit,small=false){if(!hit||hit.distance>75)return;const p=marks[hit.material]||marks.concrete,i=p.cursor++%p.count;normal.set(hit.normal.x,hit.normal.y,hit.normal.z);position.set(hit.point.x,hit.point.y,hit.point.z).addScaledVector(normal,.015);quaternion.setFromUnitVectors(axis,normal);scale.setScalar(small?.12:.19);matrix.compose(position,quaternion,scale);p.mesh.setMatrixAt(i,matrix);p.mesh.instanceMatrix.needsUpdate=true;p.life[i]=45;},
   eject(origin,orientation,weapon){const p=weapon==='shotgun'?cases.shell:cases.brass,i=p.cursor++%p.count,o=i*10;p.life[i]=3;p.data[o]=origin.x;p.data[o+1]=origin.y;p.data[o+2]=origin.z;velocity.set(feelFor(weapon).ejectSpeed*(0.85+Math.random()*.4),feelFor(weapon).ejectUp*(0.8+Math.random()*.45),.35+Math.random()*.3).applyQuaternion(orientation);p.data[o+3]=velocity.x;p.data[o+4]=velocity.y;p.data[o+5]=velocity.z;p.data[o+6]=Math.random()*6;p.data[o+7]=Math.random()*6;p.data[o+8]=1;p.data[o+9]=floorHeight(origin.x,origin.z)+.025;},
   burst(point,color,count=7){colour.set(color);for(let n=0;n<count;n++){const i=sparks.cursor++%sparks.count,o=i*10;sparks.life[i]=.28+Math.random()*.26;sparks.data[o]=point.x;sparks.data[o+1]=point.y;sparks.data[o+2]=point.z;sparks.data[o+3]=(Math.random()-.5)*4.6;sparks.data[o+4]=.4+Math.random()*3.4;sparks.data[o+5]=(Math.random()-.5)*4.6;sparks.mesh.setColorAt(i,colour);}sparks.mesh.instanceColor.needsUpdate=true;},
-  tracer(a,b,enemy=false){const i=traceCursor++%traceCount,o=i*6;traceLife[i]=traceMax[i]=enemy?.12:.06;tracePositions.set([a.x,a.y,a.z,b.x,b.y,b.z],o);colour.set(enemy?'#ff7847':'#fff4d1');traceColours.set([colour.r,colour.g,colour.b],i*3);traceGeometry.attributes.position.needsUpdate=true;},
+  tracer(a,b,enemy=false,dim=1){const i=traceCursor++%traceCount,o=i*6;traceLife[i]=traceMax[i]=enemy?.12:.06;tracePositions.set([a.x,a.y,a.z,b.x,b.y,b.z],o);colour.set(enemy?'#ff7847':'#fff4d1').multiplyScalar(dim);traceColours.set([colour.r,colour.g,colour.b],i*3);traceGeometry.attributes.position.needsUpdate=true;},
   update(dt){
    for(const p of Object.values(marks))for(let i=0;i<p.count;i++)if(p.life[i]>0&&(p.life[i]-=dt)<=0)hide(p,i);
    for(const p of Object.values(cases)){
