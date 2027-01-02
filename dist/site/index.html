@@ -1542,7 +1542,7 @@ footer{background:#04070b;padding:clamp(44px,6vw,64px) 0 0}
   var started=false;
   function start(){
     if(started) return; started=true;
-    Promise.all([import('../vendor/three.module.js'), import('../weapons-view.js?v=44.0')]).then(function(mods){
+    Promise.all([import('../vendor/three.module.js'), import('../weapons-view.js?v=44.1')]).then(function(mods){
       var THREE=mods[0], build=mods[1].buildWeaponModels;
       var art=document.getElementById('weaponArt'); if(!art) return;
       var canvas=document.createElement('canvas');
@@ -1588,7 +1588,7 @@ footer{background:#04070b;padding:clamp(44px,6vw,64px) 0 0}
       art.innerHTML=''; art.appendChild(canvas);
       window.__nbsWeapon3D=function(id){ current=id; if(canvas.parentNode!==art){ art.innerHTML=''; art.appendChild(canvas); } draw(); };
       new ResizeObserver(draw).observe(art);
-      import('../refit.js?v=44.0').then(function(m){ m.watchRefit(draw); }).catch(function(){});
+      import('../refit.js?v=44.1').then(function(m){ m.watchRefit(draw); }).catch(function(){});
       draw();
     }).catch(function(){ /* keep the flat art fallback */ });
   }

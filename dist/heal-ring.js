@@ -14,3 +14,27 @@ export function healRingFlashState(kind,lastProgress){
  return{visible:true,kind,progress,symbol:kind==='complete'?'\u2713':'\u2715',
   dashOffset:HEAL_RING_CIRCUMFERENCE*(1-progress)};
 }
+
+// Health-bar ghost: the HP a running medkit will restore, shown faint
+// ahead of the solid bar. Pure so preview, cap and fill cannot disagree
+// with the heal mechanic (HP lands at completion, ghost previews it).
+export function healGhostState(hp,maxHp,healing,healAmount){
+ const max=Math.max(1,Number(maxHp)||100),cur=Math.min(max,Math.max(0,Number(hp)||0));
+ const ghostHp=healing>0?Math.min(Math.max(0,Number(healAmount)||0),max-cur):0;
+ return{visible:ghostHp>0,solidPct:cur/max*100,ghostLeftPct:cur/max*100,
+  ghostWidthPct:ghostHp/max*100,ghostHp,targetHp:cur+ghostHp};
+}
+// Completion fill: solid bar sweeps from the pre-heal HP into the ghost
+// over ~0.5s with a green pulse peaking mid-fill. Reduced motion: the
+// bar is simply at the healed value, no pulse, no sweep.
+export const HEAL_FILL_SECONDS=.5;
+export function healFillState(fromHp,toHp,maxHp,elapsed,reducedMotion=false){
+ const max=Math.max(1,Number(maxHp)||100);
+ const from=Math.min(max,Math.max(0,Number(fromHp)||0)),to=Math.min(max,Math.max(from,Number(toHp)||0));
+ if(reducedMotion||!(elapsed>=0)||elapsed>=HEAL_FILL_SECONDS)
+  return{active:false,solidPct:to/max*100,ghostLeftPct:to/max*100,ghostWidthPct:0,pulse:0,displayHp:to};
+ const t=clamp01(elapsed/HEAL_FILL_SECONDS),ease=1-Math.pow(1-t,3);
+ const shown=from+(to-from)*ease;
+ return{active:true,solidPct:shown/max*100,ghostLeftPct:shown/max*100,
+  ghostWidthPct:(to-shown)/max*100,pulse:Math.sin(Math.PI*t),displayHp:shown};
+}
