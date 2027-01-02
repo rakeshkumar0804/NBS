@@ -1,4 +1,4 @@
-import {batchMeshSiblings} from './render-budget.js?v=42.7';
+import {batchMeshSiblings} from './render-budget.js?v=42.8';
 // Detailed weapon models share sight and reload anchors with the simulation view.
 export function buildWeaponModels({THREE,camera,muzzleMat,displayOnly=false}){
  const models=new Map(),geometries=new Map();
@@ -104,7 +104,16 @@ export function buildWeaponModels({THREE,camera,muzzleMat,displayOnly=false}){
     const loading=p.reload>0;supportHand.visible=supportArm.visible=!loading&&!sidearm;reloadHand.visible=reloadArm.visible=loading;magazine.position.set(0,-.19,-.14);magazine.rotation.set(0,0,0);heldShell.visible=false;
     if(!loading)return;
     if(shotgun){const cycle=p.reloadShells>0?Math.max(0,Math.min(1,1-p.shellTimer/w.shellTime)):1,reach=Math.sin(cycle*Math.PI);reloadHand.position.set(-.11+reach*.09,-.34+reach*.17,-.10-reach*.055);reloadHand.rotation.set(-.3,0,.35);heldShell.visible=p.reloadShells>0&&cycle>.06&&cycle<.9;}
-    else{const drop=t>.13&&t<.66?Math.sin((t-.13)/.53*Math.PI):0;magazine.position.y=-.19-drop*.36;magazine.rotation.x=-drop*.18;reloadHand.position.set(-.035,magazine.position.y-.14,-.11);reloadHand.rotation.set(0,0,.35);if(t>.78){const reach=Math.sin((t-.78)/.22*Math.PI);reloadHand.position.set(-.10,.03-reach*.03,.03);bolt.position.z=-.10+reach*.06;}}
+    else{ // Each gun reloads its own way: SMG mag slap, LMG box swing and
+     // cover pat, marksman bolt work, pistol slide snap, rifle plain swap.
+     const style={rifle:{from:.13,to:.66,depth:.36,tilt:-.18},smg:{from:.10,to:.52,depth:.30,tilt:-.42},marksman:{from:.13,to:.60,depth:.28,tilt:-.12},lmg:{from:.16,to:.72,depth:.22,tilt:.30},sidearm:{from:.12,to:.56,depth:.24,tilt:-.30}}[id]||{from:.13,to:.66,depth:.36,tilt:-.18};
+     const drop=t>style.from&&t<style.to?Math.sin((t-style.from)/(style.to-style.from)*Math.PI):0;
+     magazine.position.y=-.19-drop*style.depth;magazine.rotation.x=drop*style.tilt;
+     reloadHand.position.set(-.035,magazine.position.y-.14,-.11);reloadHand.rotation.set(0,0,.35);
+     if(id==='smg'&&t>.44&&t<.62){const slap=Math.sin((t-.44)/.18*Math.PI);reloadHand.position.y=-.48+slap*.16;}
+     if(id==='lmg'&&t>.72){const pat=Math.sin(Math.min(1,(t-.72)/.28)*Math.PI);reloadHand.position.set(-.06,.10-pat*.05,-.16);reloadHand.rotation.set(-.5,0,.2);}
+     if(t>.78){const reach=Math.sin((t-.78)/.22*Math.PI);reloadHand.position.set(-.10,.03-reach*.03,.03);bolt.position.z=-.10+reach*(id==='marksman'?.10:id==='sidearm'?.05:.06);}
+    }
     handStart.copy(reloadHand.position);armDelta.copy(elbow).sub(handStart);reloadArm.position.copy(handStart).add(elbow).multiplyScalar(.5);reloadArm.scale.y=armDelta.length()/Math.hypot(.13,.20,.31);reloadArm.quaternion.setFromUnitVectors(armUp,armDelta.normalize());
    }
   });

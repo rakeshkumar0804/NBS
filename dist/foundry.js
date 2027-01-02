@@ -1,5 +1,5 @@
 // A readable combat landmark, built around the same solid bounds as the simulation.
-import {COVER as G_COVER} from './world.js?v=42.7';
+import {COVER as G_COVER} from './world.js?v=42.8';
 export function buildFoundry({THREE,scene,box,cylinder,ring,label,mat,materials,hazardMat,cover=G_COVER}){
  const furnace=cover.find(c=>c.kind==='furnace'),{x,z,w,d,h}=furnace;
  mat('firebrick','#80624d',.04,.96);mat('furnaceSteel','#353c3e',.3,.65);mat('furnaceGlow','#ff9c43',.05,.7,'#ff741e',3.2);mat('servicePaint','#3f777c',.12,.8);
@@ -19,7 +19,7 @@ export function buildFoundry({THREE,scene,box,cylinder,ring,label,mat,materials,
  const warm=new THREE.PointLight('#ff7d30',30,13,2);warm.position.set(x,3.5,z+2.8);scene.add(warm);
  const cold=new THREE.PointLight('#8fdbe2',16,10,2);cold.position.set(-40.1,5.4,-28);scene.add(cold);
  // Broken skylight: the open centre admits light; beams stay above fighting height.
- for(const xx of [-42.7,-25.3])box(xx,6.1,-23,.22,.3,21,materials.edge);
+ for(const xx of [-42.8,-25.3])box(xx,6.1,-23,.22,.3,21,materials.edge);
  for(const zz of [-31,-25,-19,-13]){box(-34,6.25,zz,18,.28,.22,materials.furnaceSteel);for(const xx of [-40,-28])box(xx,6.03,zz,2.1,.11,.45,materials.light);}
  box(-33,5.7,-28.5,8,.25,.7,materials.orange);box(-33,5.3,-28.5,1.5,.65,1.2,materials.yellow);cylinder(-33,4.3,-28.5,.035,1.4,materials.dark);ring(-33,3.55,-28.5,.27,.055,materials.edge);
  // A service balcony overlooks both lanes; its concrete base and ramp are solid.
@@ -38,8 +38,8 @@ export function buildFoundry({THREE,scene,box,cylinder,ring,label,mat,materials,
  label('HOT ZONE',x,.06,-20.4,3.4,.5,'#dfb782',null,96).rotation.x=-Math.PI/2;
  // Wall-mounted cabinets, pipe runs and cable trays add scale around the routes.
  for(const zz of [-16,-29]){
-  box(-42.74,1.6,zz,.14,1.5,1.1,materials.servicePaint);box(-42.75,1.6,zz,.05,.85,.7,materials.dark);
-  const conduit=cylinder(-42.7,4.7,zz,.10,2.8,materials.orange);conduit.rotation.x=Math.PI/2;
+  box(-42.84,1.6,zz,.14,1.5,1.1,materials.servicePaint);box(-42.85,1.6,zz,.05,.85,.7,materials.dark);
+  const conduit=cylinder(-42.8,4.7,zz,.10,2.8,materials.orange);conduit.rotation.x=Math.PI/2;
  }
  for(const y of [4.6,5]){const pipe=cylinder(-25.55,y,-24,.12,15,materials.edge);pipe.rotation.x=Math.PI/2;}
  const valve=ring(-25.72,4.6,-23.4,.3,.04,materials.orange);valve.rotation.y=Math.PI/2;

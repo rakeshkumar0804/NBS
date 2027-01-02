@@ -1,5 +1,6 @@
-import {spatialMix} from './combat-feel.js?v=42.7';
-import {MusicDirector} from './music.js?v=42.7';
+import {spatialMix} from './combat-feel.js?v=42.8';
+import {MusicDirector} from './music.js?v=42.8';
+import {feelFor} from './weapon-feel.js?v=42.8';
 // A layered impulse: broadband crack, low body, mechanical action and short reflections.
 // Pure PCM generation keeps the weapon voice testable without an audio device.
 const shotProfiles={
@@ -156,7 +157,12 @@ export class CombatAudio {
   if(b===8)this.noise(t,.25,.022,1200,hall,'bandpass');
  }
  spatialBus(position={}){const c=this.ctx,g=c.createGain(),p=c.createStereoPanner(),f=c.createBiquadFilter(),mix=spatialMix(position);g.gain.value=mix.gain;p.pan.value=mix.pan;f.type='lowpass';f.frequency.value=mix.frequency;g.connect(f).connect(p).connect(this.effects);setTimeout(()=>{g.disconnect();f.disconnect();p.disconnect();},3000);return g;}
- gunshot(enemy=false,position={},weapon='rifle'){this.markCombat();const c=this.ctx,s=c.createBufferSource(),g=c.createGain(),voice=shotProfiles[weapon]||shotProfiles.rifle,clips=this.shots[(shotProfiles[weapon]?weapon:'rifle')+':'+(position?.space==='room'?'room':'open')];s.buffer=clips[Math.floor(Math.random()*clips.length)];s.playbackRate.value=1+(Math.random()-.5)*.035;g.gain.value=(enemy?.70:1)*voice.gain;s.connect(g).connect(enemy?this.spatialBus(position):this.effects);s.onended=()=>{s.disconnect();g.disconnect();};s.start();this.duckUntil=c.currentTime+.35;}
+ gunshot(enemy=false,position={},weapon='rifle'){this.markCombat();const c=this.ctx,s=c.createBufferSource(),g=c.createGain(),voice=shotProfiles[weapon]||shotProfiles.rifle,clips=this.shots[(shotProfiles[weapon]?weapon:'rifle')+':'+(position?.space==='room'?'room':'open')];s.buffer=clips[Math.floor(Math.random()*clips.length)];s.playbackRate.value=1+(Math.random()-.5)*.035;g.gain.value=(enemy?.70:1)*voice.gain;const bus=enemy?this.spatialBus(position):this.effects;s.connect(g).connect(bus);s.onended=()=>{s.disconnect();g.disconnect();};s.start();this.duckUntil=c.currentTime+.35;
+  // Mechanical signature after the shot: bolt, belt, slide, action click.
+  const t=c.currentTime,mech={marksman:[.17,1500,.16],lmg:[.05,2600,.07],sidearm:[.06,3200,.08],smg:[.035,3800,.06],rifle:[.055,3000,.07]}[weapon];
+  if(mech)this.noise(t+mech[0],.05,mech[2]*(enemy?.7:1),mech[1],bus,'bandpass');
+  if(weapon==='marksman')this.noise(t+.30,.045,.13*(enemy?.7:1),2100,bus,'bandpass'); // bolt home
+ }
 
  sound(name,position){
   if(!this.ctx||!this.settings.sound)return;const t=this.ctx.currentTime,b=this.effects;
@@ -178,7 +184,9 @@ export class CombatAudio {
   if(name==='armor'){tone(1800,.08,.12,'sine',1000);this.noise(t,.04,.07,4200,b);}
   if(name==='enemy')this.gunshot(true,position,position?.weapon);
   if(name==='enemyStep'){this.director.duckForStep(t);const bus=this.spatialBus(position),sf=position.surface,metal=sf==='metal',grass=sf==='grass',sand=sf==='sand',weight=(position.heavy?1.2:1)*Math.max(.04,Math.min(1,position.volume??.5));this.noise(t,grass?.13:sand?.11:.085,(grass?.10:sand?.12:.18)*weight,grass?900:sand?1700:metal?1650:650,bus,metal||sand?'bandpass':'lowpass');this.oscillator(metal?180:grass?60:85,t,.085,'sine',(grass?.05:.12)*weight,bus,metal?110:42);}
-  if(name==='enemyReload'&&position.distance<24){const bus=this.spatialBus(position);this.noise(t,.09,.23,2300,bus,'bandpass');this.noise(t+.65,.10,.20,1700,bus,'bandpass');this.noise(t+1.7,.07,.25,3300,bus,'bandpass');}
+  if(name==='enemyReload'&&position.distance<24){const bus=this.spatialBus(position),dur=Math.min(position.duration||2.2,3.2),cues=feelFor(position.weapon).reloadCues;
+   if(position.weapon==='shotgun'){for(let i=0;i<4;i++)this.noise(t+.35+i*.5,.07,.16,1900,bus,'bandpass');}
+   else for(const [at] of cues)this.noise(t+at*dur,.07,.19,at<.2?2200:at<.65?1600:3200,bus,'bandpass');}
   if(name==='impact'&&position.distance<36){const bus=this.spatialBus(position),metal=position.material==='metal';this.noise(t,metal?.045:.075,metal?.15:.10,metal?4300:950,bus,metal?'highpass':'lowpass');if(metal)this.oscillator(2300,t,.07,'sine',.055,bus,1300);}
   if(name==='shellLoaded'){this.noise(t,.07,.17,1900,b,'bandpass');tone(190,.055,.045,'triangle',130);}
   if(name==='magInserted'){this.noise(t,.08,.21,1700,b,'bandpass');tone(180,.05,.07,'triangle',110);}
@@ -193,8 +201,26 @@ export class CombatAudio {
   if(name==='head'){tone(2200,.065,.21,'sine',2850);this.oscillator(3300,t+.012,.055,'triangle',.11,b,2400);}
   if(name==='kill'){tone(720,.12,.17,'triangle',960);this.oscillator(1140,t+.075,.15,'triangle',.14,b);}
   if(name==='damage'){this.markCombat();this.noise(t,.16,.2,550,b,'lowpass');tone(70,.16,.2,'sine',36);}
-  if(name==='reload'){this.noise(t,.09,.18,2600,b,'bandpass');tone(310,.055,.10,'square',175);}
-  if(name==='loaded'){this.noise(t,.08,.21,3400,b,'bandpass');tone(510,.055,.08,'square',295);}
+  if(name==='reloadCue'){const cue=position?.cue,w=position?.weapon,heavy=w==='lmg'||w==='marksman';
+   const click=(at,f,v,d=.06)=>this.noise(t+at,d,v,f,b,'bandpass');
+   if(cue==='magOut'){click(0,heavy?1500:2300,.16);tone(heavy?170:260,.05,.05,'triangle',120);}
+   if(cue==='magIn'){click(0,1700,.21,.08);tone(180,.05,.07,'triangle',110);}
+   if(cue==='magSlap'){click(0,2100,.20,.06);click(.07,2600,.14,.05);}
+   if(cue==='charge'){click(0,1900,.15);click(.11,3200,.20);}
+   if(cue==='slide'){click(0,2800,.14);click(.09,3600,.18);}
+   if(cue==='boltBack'){click(0,1400,.17,.08);tone(220,.07,.06,'triangle',150);}
+   if(cue==='boltForward'){click(0,2000,.19,.07);click(.08,3000,.15,.05);}
+   if(cue==='coverOpen'){click(0,900,.20,.10);tone(140,.09,.09,'triangle',90);}
+   if(cue==='beltRattle'){for(let i=0;i<5;i++)click(i*.07,2400+i*220,.10,.04);}
+   if(cue==='beltSeat'){click(0,1200,.22,.09);tone(130,.07,.10,'triangle',80);}
+   if(cue==='coverClose'){click(0,800,.24,.09);tone(110,.08,.12,'triangle',65);}
+   if(cue==='pump'){this.noise(t,.075,.23,1750,b,'bandpass');this.noise(t+.11,.06,.19,2900,b,'highpass');}}
+  if(name==='reload'){const w=position?.weapon;this.noise(t,.09,.16,w==='lmg'?1200:w==='sidearm'?3000:2400,b,'bandpass');}
+  if(name==='loaded'){const w=position?.weapon;
+   if(w==='shotgun'){this.noise(t,.075,.23,1750,b,'bandpass');this.noise(t+.11,.06,.19,2900,b,'highpass');}
+   else if(w==='marksman'){this.noise(t,.06,.18,2000,b,'bandpass');this.noise(t+.09,.05,.14,3000,b,'bandpass');}
+   else if(w==='sidearm'){this.noise(t,.05,.15,3400,b,'bandpass');}
+   else{this.noise(t,.08,.21,3400,b,'bandpass');tone(510,.055,.08,'square',295);}}
   if(name==='step'){const sf=position?.surface,sand=sf==='sand',metal=sf==='metal',grass=sf==='grass',v=Math.max(.02,Math.min(1,position?.volume??.7));this.noise(t,grass?.12:sand?.10:.065,(grass?.07:sand?.095:.082)*v,grass?850:sand?1800:metal?1500:620,b,metal||sand?'bandpass':'lowpass');tone(metal?165:grass?58:78,.065,(grass?.03:.062)*v,'sine',metal?95:42);}
   if(name==='dash'){this.noise(t,.3,.17,1400,b,'bandpass');tone(160,.2,.08,'sawtooth',45);}
   if(name==='ping'){tone(1560,.28,.16,'sine',1560);this.oscillator(1040,t+.09,.34,'sine',.10,b,1040);this.noise(t,.05,.05,3200,b,'bandpass');}

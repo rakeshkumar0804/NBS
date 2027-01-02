@@ -1,3 +1,4 @@
+import {recoilCharacter} from './weapon-feel.js?v=42.8';
 // Small, deterministic rules shared by combat, sound and regression checks.
 const patterns={
  rifle:[0,.25,.5,.7,.4,-.25,-.55,-.7],
@@ -21,8 +22,8 @@ export function settleWeapon(p,w,time,dt){
  p.recoilPitch=(p.recoilPitch||0)*keep;p.recoilYaw=(p.recoilYaw||0)*keep;p.bloom=Math.max(0,(p.bloom||0)-dt*2.8);
 }
 export function recoilKick(weapon,index=0,ads=false,crouched=false){
- const pattern=patterns[weapon.id]||patterns.rifle,scale=(ads?.55:1)*(crouched?.8:1);
- return {pitch:weapon.kick*scale*(1+Math.min(index,9)*.025),yaw:pattern[index%pattern.length]*weapon.kick*scale*.65};
+ const pattern=patterns[weapon.id]||patterns.rifle,scale=(ads?.55:1)*(crouched?.8:1),character=recoilCharacter(weapon.id,index);
+ return {pitch:weapon.kick*scale*character.pitchScale,yaw:(pattern[index%pattern.length]*.65+character.yawBias)*weapon.kick*scale};
 }
 export function spatialMix({distance=0,pan=0,occluded=false}={}){
  const d=Math.max(0,distance);

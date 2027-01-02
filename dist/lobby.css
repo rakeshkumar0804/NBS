@@ -466,7 +466,7 @@ body.playing #lobby-profile-slot{display:none}
  .lobby-setup-panel{padding:14px;bottom:calc(max(12px,env(safe-area-inset-bottom)) + 80px)}
 }
 
-/* Lobby redesign 42.7: clean premium, calm. Flat background, plain rows
+/* Lobby redesign 42.8: clean premium, calm. Flat background, plain rows
    and dividers, normal-case headings, one weight contrast. No glow,
    no grid, no decorative boxes. Character large and centred. */
 #menu{background:#0b0f13}
