@@ -1,4 +1,4 @@
-import {SMOKE,smokeVolume} from './smoke.js?v=43.5';
+import {SMOKE,smokeVolume} from './smoke.js?v=43.6';
 
 // A single bounded volume per smoke: no overlapping solid spheres or flat cards.
 // The small shared 3D noise texture keeps the fragment work bounded on laptops.
@@ -8,7 +8,7 @@ export function buildSmokeView({THREE,scene,camera}){
  const noise=new THREE.Data3DTexture(data,size,size,size);
  noise.format=THREE.RedFormat;noise.minFilter=noise.magFilter=THREE.LinearFilter;
  noise.wrapS=noise.wrapT=noise.wrapR=THREE.RepeatWrapping;noise.unpackAlignment=1;noise.needsUpdate=true;
- const geometry=new THREE.SphereGeometry(1,40,24),clouds=new Map();
+ const geometry=new THREE.SphereGeometry(1,40,24),clouds=new Map();let steps=14;
  const vertexShader=`
  varying vec3 vLocal;
  #include <fog_pars_vertex>
@@ -22,7 +22,7 @@ export function buildSmokeView({THREE,scene,camera}){
  precision highp sampler3D;
  uniform sampler3D uNoise;
  uniform vec3 uCamera,uScale;
- uniform float uTime,uSeed,uOpacity,uExtinction;
+ uniform float uTime,uSeed,uOpacity,uExtinction,uSteps;
  varying vec3 vLocal;
  #include <fog_pars_fragment>
  float noiseAt(vec3 p){
@@ -33,19 +33,20 @@ export function buildSmokeView({THREE,scene,camera}){
   float b=dot(uCamera,ray),c=dot(uCamera,uCamera)-1.0,disc=b*b-c;
   if(disc<=0.0)discard;
   float root=sqrt(disc),entry=max(0.0,-b-root),leave=-b+root;
-  float stride=(leave-entry)/20.0,metres=length(ray*uScale)*stride;
+  float stride=(leave-entry)/uSteps,metres=length(ray*uScale)*stride;
   vec3 light=vec3(0.0);float alpha=0.0;
-  for(int i=0;i<20;i++){
+  for(int i=0;i<24;i++){if(float(i)>=uSteps)break;
    vec3 p=uCamera+ray*(entry+(float(i)+.5)*stride);
-   vec3 drift=vec3(uTime*.07,-uTime*.11,uTime*.04);
+   float swirl=uTime*.06*(1.0-radius);float cs=cos(swirl),sn=sin(swirl);p.xz=mat2(cs,-sn,sn,cs)*p.xz;
+   vec3 drift=vec3(uTime*.05,-uTime*.08,uTime*.03);
    float n=noiseAt(p*4.5+drift+vec3(uSeed));
    float billow=texture(uNoise,p*.065+drift*.025+vec3(uSeed*.17)).r;
    float radius=length(p);
-   float envelope=1.0-smoothstep(.55,1.0,radius+(.5-billow)*.32*smoothstep(.35,1.0,radius));
+   float envelope=1.0-smoothstep(.28,1.05,radius+(.5-billow)*.42*smoothstep(.2,1.0,radius));
    float density=envelope*(.6+.8*n)*uOpacity;
    float sampleAlpha=1.0-exp(-density*metres*uExtinction);
    float lighting=clamp(.46+p.y*.28+(n-.5)*.55,0.0,1.0);
-   vec3 colour=mix(vec3(.23,.26,.265),vec3(.53,.55,.54),lighting);
+   vec3 colour=mix(vec3(.30,.32,.33),vec3(.62,.63,.62),lighting);
    light+=(1.0-alpha)*sampleAlpha*colour;
    alpha+=(1.0-alpha)*sampleAlpha;
    if(alpha>.995)break;
@@ -58,6 +59,10 @@ export function buildSmokeView({THREE,scene,camera}){
  }`;
  function remove(id,mesh){scene.remove(mesh);mesh.material.dispose();clouds.delete(id);}
  return {
+  // Fragment steps per cloud: the only per-cloud cost knob. One draw
+  // call per cloud either way; phone/low take fewer, softer steps.
+  setQuality(quality,touch=false){steps=quality==='high'?20:quality==='low'?(touch?8:10):(touch?12:14);for(const[,m]of clouds)m.material.uniforms.uSteps.value=steps;},
+  steps:()=>steps,
   update(game,reducedMotion=false,visible=true){
    for(const s of game.smokes){
     let mesh=clouds.get(s.id);
@@ -65,7 +70,7 @@ export function buildSmokeView({THREE,scene,camera}){
      const material=new THREE.ShaderMaterial({vertexShader,fragmentShader,transparent:true,depthWrite:false,fog:true,
       uniforms:THREE.UniformsUtils.merge([THREE.UniformsLib.fog,{
        uNoise:{value:noise},uCamera:{value:new THREE.Vector3()},uScale:{value:new THREE.Vector3()},
-       uTime:{value:0},uSeed:{value:s.id*.713},uOpacity:{value:1},uExtinction:{value:SMOKE.extinction}
+       uTime:{value:0},uSeed:{value:s.id*.713},uOpacity:{value:1},uExtinction:{value:SMOKE.extinction},uSteps:{value:steps}
       }])});
      // Uniform cloning must not duplicate the shared texture's GPU allocation.
      material.uniforms.uNoise.value=noise;

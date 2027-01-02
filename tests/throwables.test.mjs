@@ -56,6 +56,7 @@ test('Smoke canister flies, bounces, pops and really blocks AI sight; hearing st
  advance(g,1.1);assert.equal(g.smokes.length,1,'popped on fuse');
  assert.ok(g.events.some(e=>e.type==='smoke'),'deploy hiss event');
  const e=g.enemies[0];
+ advance(g,1.2); // cloud billows thick over two seconds
  assert.equal(combatSight(g,{x:e.x,y:e.y+1.5,z:e.z},eye(g.player)),false,'AI cannot see through smoke');
  advance(g,2);assert.equal(g.player.hp,100,'no damage through smoke');
  assert.equal(e.burst,0,'AI never fires through smoke');

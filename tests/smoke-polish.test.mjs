@@ -27,16 +27,18 @@ test('Downward deployment follows the actual ramp, deck and low cover top',()=>{
   assert.ok(surface);assert.ok(Math.abs(s.y-surface.point.y)<.001,'cloud sits on the surface it landed on');assert.ok(s.y>=0);
  }
 });
-test('Quick cover blooms, respects its vertical bounds, and clears during the visible fade',()=>{
+test('Cover billows over two seconds, respects its bounds, and clears in the fade',()=>{
  const g=createGame({practice:true});Object.assign(g.player,{x:40,z:45});throwSmoke(g);advance(g,1.1);
  const s=g.smokes[0],a={x:s.x,y:1.5,z:s.z+10},b={x:s.x,y:1.5,z:s.z-10};
- const initial=smokeVolume(s).radius;assert.ok(smokeBlocks(g,a,b));advance(g,.5);
- assert.ok(smokeVolume(s).radius>initial);assert.equal(smokeVolume(s).radius,5);
+ const initial=smokeVolume(s).radius;assert.ok(initial<1.5,'starts at the can');
+ advance(g,1);assert.ok(smokeVolume(s).radius>initial&&smokeVolume(s).radius<5,'still growing at one second');
+ assert.ok(smokeBlocks(g,a,b),'thick core blocks while spreading');
+ advance(g,1.1);assert.equal(smokeVolume(s).radius,5,'full radius at two seconds');
  assert.equal(smokeBlocks(g,{...a,y:5},{...b,y:5}),false);
  assert.equal(smokeBlocks(g,{...a,x:a.x+4.95},{...b,x:b.x+4.95}),false);
- const centre={x:s.x,y:1.8,z:s.z};assert.equal(smokeExposure(g.smokes,centre),1);
- advance(g,9.3);assert.ok(s.life>0);assert.ok(smokeExposure(g.smokes,centre)<.05);
- assert.equal(smokeBlocks(g,a,b),false);advance(g,.3);assert.equal(g.smokes.length,0);
+ const v=smokeVolume(s),centre={x:v.x,y:v.y,z:v.z};assert.equal(smokeExposure(g.smokes,centre),1);
+ advance(g,12.6);assert.ok(s.life>0);assert.ok(smokeExposure(g.smokes,centre)<.05,'thin tail no longer blinds');
+ assert.equal(smokeBlocks(g,a,b),false);advance(g,.4);assert.equal(g.smokes.length,0,'gone at about fifteen seconds');
 });
 test('Visibility uses the thickness of diagonal and vertical paths, without a zero-length hit',()=>{
  const s={x:0,y:0,z:0,age:1,life:10};
@@ -52,7 +54,7 @@ test('Dense inside-smoke haze blinds both sides at close range and clears with t
 });
 test('Smoke rendering shares geometry/noise, freezes motion and releases expired materials',()=>{
  const scene=new THREE.Scene(),camera=new THREE.PerspectiveCamera();camera.position.set(0,1.6,20);
- const view=buildSmokeView({THREE,scene,camera}),g={time:2,smokes:[{id:1,x:0,y:0,z:0,age:1,life:8},{id:2,x:10,y:0,z:0,age:0,life:10}]};
+ const view=buildSmokeView({THREE,scene,camera}),g={time:2,smokes:[{id:1,x:0,y:0,z:0,age:2,life:13},{id:2,x:10,y:0,z:0,age:0,life:15}]};
  view.update(g);const [a,b]=scene.children;
  assert.equal(scene.children.length,2);assert.equal(a.geometry,b.geometry);
  assert.equal(a.material.uniforms.uNoise.value,b.material.uniforms.uNoise.value);

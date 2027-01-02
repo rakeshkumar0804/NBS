@@ -45,7 +45,7 @@ test('Pin pull sequence: pin slides out, lever held, flips only on release; pop 
  assert.deepEqual(smokePinState(0),{pinOut:0,leverAngle:0,pinVisible:true});
  assert.equal(SMOKE_MODEL.pinPullSeconds,.35);
  // Pop timing and cloud unchanged.
- assert.equal(THROW.smoke.fuse,1);assert.equal(SMOKE.radius,5);assert.equal(SMOKE.duration,10);
+ assert.equal(THROW.smoke.fuse,1);assert.equal(SMOKE.radius,5);assert.equal(SMOKE.duration,15);assert.equal(SMOKE.grow,2);
  const spinA=smokeSpin(0,3),spinB=smokeSpin(.5,3);
  assert.ok(Math.abs(spinB.x-spinA.x)>3,'thrown can tumbles');
 });

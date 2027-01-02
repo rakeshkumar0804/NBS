@@ -1,7 +1,7 @@
-import {spatialMix} from './combat-feel.js?v=43.5';
-import {MusicDirector} from './music.js?v=43.5';
-import {feelFor} from './weapon-feel.js?v=43.5';
-import {blastMix} from './frag.js?v=43.5';
+import {spatialMix} from './combat-feel.js?v=43.6';
+import {MusicDirector} from './music.js?v=43.6';
+import {feelFor} from './weapon-feel.js?v=43.6';
+import {blastMix} from './frag.js?v=43.6';
 // A layered impulse: broadband crack, low body, mechanical action and short reflections.
 // Pure PCM generation keeps the weapon voice testable without an audio device.
 const shotProfiles={
@@ -222,7 +222,14 @@ export class CombatAudio {
   if(name==='molotovOut'){const bus=this.spatialBus(position);
    // Steam hiss as smoke smothers the pool.
    this.noise(t,1,.14,3400,bus,'highpass');this.noise(t+.15,.8,.09,1800,bus,'bandpass');}
-  if(name==='smoke'){const bus=this.spatialBus(position);this.noise(t,.07,.24,2600,bus,'bandpass');this.noise(t+.08,1.6,.15,3400,bus,'highpass');this.noise(t+.2,1.2,.10,1500,bus,'lowpass');this.duckUntil=Math.max(this.duckUntil,t+.4);}
+  if(name==='smoke'){const bus=this.spatialBus(position);
+   // Pop, then the hiss of the cloud billowing out over ~2s, settling
+   // soft. Spatial bus keeps it under footsteps at distance.
+   this.noise(t,.07,.24,2600,bus,'bandpass');
+   this.noise(t+.05,2.1,.16,3400,bus,'highpass');
+   this.noise(t+.15,1.8,.10,1500,bus,'lowpass');
+   this.noise(t+1.6,1.4,.045,2600,bus,'highpass');
+   this.duckUntil=Math.max(this.duckUntil,t+.4);}
   if(name==='bandage'){this.noise(t,.4,.13,3500,b,'bandpass');this.noise(t+.5,.25,.08,2200,b,'bandpass');}
   if(name==='heal'){tone(520,.16,.12,'sine');this.oscillator(780,t+.12,.22,'sine',.12,b);}
   if(name==='hit'){tone(1450,.05,.16,'sine',980);}

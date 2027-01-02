@@ -2,7 +2,7 @@
 // drives BOTH the drawn pool and the damage check, so what burns on
 // screen is exactly what hurts: the pool spreads from a splash to the
 // full radius, and shrinks back when smoke smothers it.
-import {SMOKE} from './smoke.js?v=43.5';
+import {SMOKE,smokeVolume,smokeThick} from './smoke.js?v=43.6';
 export const MOLOTOV=Object.freeze({radius:3.2,duration:6,centreDps:20,edgeDps:7,spreadSeconds:.8,startRadius:.7,extinguishSeconds:1,scorchSeconds:25});
 const clamp01=n=>Math.max(0,Math.min(1,n));
 const smooth=n=>{const t=clamp01(n);return t*t*(3-2*t);};
@@ -29,5 +29,8 @@ export function molotovBurns(fire,point){
 // cloud centre within pool radius + 70% of the smoke radius, same
 // height band. The pool then shrinks to nothing over extinguishSeconds.
 export function molotovSmokeOut(fire,clouds){
- return clouds.some(s=>s.life>0&&Math.hypot(s.x-fire.x,s.z-fire.z)<molotovRadiusAt(fire)+SMOKE.radius*.7&&Math.abs((s.y||0)-(fire.y||0))<2.5);
+ // Only a thick cloud smothers: a just-popped wisp or the thin fading
+ // tail does not. Centre is the drifted drawn centre.
+ return clouds.some(s=>{if(!smokeThick(s))return false;const v=smokeVolume(s);
+  return Math.hypot(v.x-fire.x,v.z-fire.z)<molotovRadiusAt(fire)+v.radius*.7&&Math.abs((s.y||0)-(fire.y||0))<2.5;});
 }

@@ -51,7 +51,7 @@ export function makeSmokeBodyTexture(THREE,doc=globalThis.document){
   ctx.font='800 24px Arial, sans-serif';ctx.fillStyle='rgba(232,234,218,.85)';
   ctx.fillText(SMOKE_MODEL.subText,W/2,172);
   ctx.font='700 14px Arial, sans-serif';ctx.fillStyle='rgba(232,234,218,.65)';
-  ctx.fillText('COVER · 10s',W/2,198);
+  ctx.fillText('COVER · 15s',W/2,198);
   // Dents and scratches over the paint and stencil.
   for(let i=0;i<70;i++){ctx.strokeStyle=`rgba(52,60,48,${.3+rand()*.5})`;ctx.lineWidth=1+rand()*2;const x=rand()*W,y=rand()*H;ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x+(rand()-.5)*34,y+(rand()-.5)*10);ctx.stroke();}
   for(let i=0;i<26;i++){ctx.fillStyle=`rgba(20,26,20,${.12+rand()*.2})`;ctx.beginPath();ctx.ellipse(rand()*W,rand()*H,3+rand()*9,2+rand()*5,rand()*3,0,Math.PI*2);ctx.fill();}
