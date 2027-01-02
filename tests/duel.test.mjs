@@ -454,7 +454,7 @@ test('molotov fire is billboarded flame sprites, no cone triangles',()=>{
  assert.ok(scorch,'scorch disc present');
  assert.ok(glow&&glow.isSprite,'glow sprite present');
  assert.ok(glow.scale.x<=5.4&&glow.scale.y<=2.1,'glow halo shrunk, not a big orb');
- assert.equal(scorch.geometry.parameters.width,MOLOTOV.radius*2,'scorch matches damage diameter');
+ assert.equal(scorch.geometry.parameters.width*scorch.scale.x,MOLOTOV.radius*2,'scorch drawn size matches damage diameter (pooled unit plane, scaled)');
  // Billboard yaw follows the camera around the fire.
  const m0=new THREE.Matrix4();flames.getMatrixAt(0,m0);
  camera.position.set(12,2,0);ov.update(g,1.25,true,camera);

@@ -52,7 +52,7 @@ test('Dense inside-smoke haze blinds both sides at close range and clears with t
  assert.ok(smokeObscures([s],a,b));assert.ok(smokeObscures([s],b,a));
  s.life=.2;assert.equal(smokeObscures([s],a,b),false);assert.equal(smokeObscures([],a,b),false);
 });
-test('Smoke rendering shares geometry/noise, freezes motion and releases expired materials',()=>{
+test('Smoke rendering shares geometry/noise, freezes motion and pools expired clouds',()=>{
  const scene=new THREE.Scene(),camera=new THREE.PerspectiveCamera();camera.position.set(0,1.6,20);
  const view=buildSmokeView({THREE,scene,camera}),g={time:2,smokes:[{id:1,x:0,y:0,z:0,age:2,life:13},{id:2,x:10,y:0,z:0,age:0,life:15}]};
  view.update(g);const [a,b]=scene.children;
@@ -64,6 +64,7 @@ test('Smoke rendering shares geometry/noise, freezes motion and releases expired
  let materialDisposed=0,geometryDisposed=0,noiseDisposed=0;
  a.material.addEventListener('dispose',()=>materialDisposed++);b.material.addEventListener('dispose',()=>materialDisposed++);
  a.geometry.addEventListener('dispose',()=>geometryDisposed++);a.material.uniforms.uNoise.value.addEventListener('dispose',()=>noiseDisposed++);
- g.smokes=[];view.update(g);assert.equal(scene.children.length,0);assert.equal(materialDisposed,2);
- view.dispose();assert.equal(geometryDisposed,1);assert.equal(noiseDisposed,1);
+ g.smokes=[];view.update(g);assert.equal(materialDisposed,0,'expired clouds pooled, not disposed');assert.ok(scene.children.every(m=>!m.visible),'pooled clouds hidden');assert.equal(view.poolStats().pooled,2);
+ g.smokes=[{id:3,x:0,y:0,z:0,age:2,life:13}];view.update(g);assert.equal(view.poolStats().allocated,2,'next smoke reuses a pooled cloud');
+ view.dispose();assert.equal(materialDisposed,2,'dispose releases pooled materials');assert.equal(geometryDisposed,1);assert.equal(noiseDisposed,1);
 });
