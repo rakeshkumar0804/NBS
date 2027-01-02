@@ -9,9 +9,16 @@ export function healRingState(healing,total){
  return{visible:left>0,progress,secondsText:left.toFixed(1),
   dashOffset:HEAL_RING_CIRCUMFERENCE*(1-progress)};
 }
+// Interrupted heal: red ring, exact word under the crosshair, medkit
+// kept (consumed only on completion in the engine). One label, no reason
+// variants, so the player reads the same word whatever cancelled it.
+export const HEAL_INTERRUPTED_TEXT='Interrupted';
+export const HEAL_INTERRUPTED_SECONDS=.8;
 export function healRingFlashState(kind,lastProgress){
  const progress=kind==='complete'?1:clamp01(Number(lastProgress)||0);
  return{visible:true,kind,progress,symbol:kind==='complete'?'\u2713':'\u2715',
+  label:kind==='interrupted'?HEAL_INTERRUPTED_TEXT:'',
+  seconds:kind==='interrupted'?HEAL_INTERRUPTED_SECONDS:.45,
   dashOffset:HEAL_RING_CIRCUMFERENCE*(1-progress)};
 }
 
