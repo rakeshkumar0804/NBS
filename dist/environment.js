@@ -1,6 +1,6 @@
 // Authored industrial dressing. All textures are generated locally at startup.
-import {COVER as G_COVER,ROOFS as G_ROOFS} from './world.js?v=44.1';
-import {buildSky,buildMotes,buildFlag,ambienceClock,lampFlicker,beaconPulse} from './ambience.js?v=44.1';
+import {COVER as G_COVER,ROOFS as G_ROOFS} from './world.js?v=44.2';
+import {buildSky,buildMotes,buildFlag,ambienceClock,lampFlicker,beaconPulse} from './ambience.js?v=44.2';
 
 export function buildEnvironment({THREE,scene,box,cylinder,ring,label,mat,materials,cover:COVER=G_COVER,roofs:ROOFS=G_ROOFS}){
  let seed=9081;

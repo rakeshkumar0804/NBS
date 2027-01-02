@@ -1,7 +1,7 @@
-import {spatialMix} from './combat-feel.js?v=44.1';
-import {MusicDirector} from './music.js?v=44.1';
-import {feelFor} from './weapon-feel.js?v=44.1';
-import {blastMix} from './frag.js?v=44.1';
+import {spatialMix} from './combat-feel.js?v=44.2';
+import {MusicDirector} from './music.js?v=44.2';
+import {feelFor} from './weapon-feel.js?v=44.2';
+import {blastMix} from './frag.js?v=44.2';
 // A layered impulse: broadband crack, low body, mechanical action and short reflections.
 // Pure PCM generation keeps the weapon voice testable without an audio device.
 const shotProfiles={
@@ -230,8 +230,10 @@ export class CombatAudio {
    this.noise(t+.15,1.8,.10,1500,bus,'lowpass');
    this.noise(t+1.6,1.4,.045,2600,bus,'highpass');
    this.duckUntil=Math.max(this.duckUntil,t+.4);}
-  if(name==='bandage'){this.noise(t,.4,.13,3500,b,'bandpass');this.noise(t+.5,.25,.08,2200,b,'bandpass');}
-  if(name==='heal'){tone(520,.16,.12,'sine');this.oscillator(780,t+.12,.22,'sine',.12,b);}
+  if(name==='bandage'||name==='healStart'){this.noise(t,.28,.11,4200,b,'bandpass');this.noise(t+.12,.22,.08,2600,b,'bandpass');this.noise(t+.3,.18,.05,1500,b,'lowpass');}
+  if(name==='healLoop'){this.noise(t,.16,.045,2400,b,'bandpass');this.noise(t+.09,.12,.03,1300,b,'lowpass');}
+  if(name==='healCancel'){this.noise(t,.09,.10,3000,b,'highpass');tone(340,.12,.05,'triangle',180);}
+  if(name==='heal'){this.noise(t,.2,.05,1800,b,'lowpass');tone(520,.16,.09,'sine');this.oscillator(780,t+.12,.22,'sine',.09,b);}
   if(name==='hit'){tone(1450,.05,.16,'sine',980);}
   if(name==='head'){tone(2200,.065,.21,'sine',2850);this.oscillator(3300,t+.012,.055,'triangle',.11,b,2400);}
   if(name==='kill'){tone(720,.12,.17,'triangle',960);this.oscillator(1140,t+.075,.15,'triangle',.14,b);}

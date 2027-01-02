@@ -38,3 +38,11 @@ export function healFillState(fromHp,toHp,maxHp,elapsed,reducedMotion=false){
  return{active:true,solidPct:shown/max*100,ghostLeftPct:shown/max*100,
   ghostWidthPct:(to-shown)/max*100,pulse:Math.sin(Math.PI*t),displayHp:shown};
 }
+
+// Heal sounds + enemy hearing: soft kit-open, quiet loop pulses under
+// footsteps, soft done, abrupt interrupt. Nearby enemies hear the kit
+// (9 m clear, 45% through walls) and investigate a 2 m-rounded spot —
+// never exact tracking. HUSH silence is footsteps only, healing is audible.
+export const HEAL_SOUND=Object.freeze({loopEvery:.65,loopVolume:.045,startVolume:.11,doneVolume:.09,hearRadius:9,wallFactor:.45});
+export function healHearingRadius(occluded=false){return HEAL_SOUND.hearRadius*(occluded?HEAL_SOUND.wallFactor:1);}
+export function healLoopDue(healing,now,nextAt){return healing>0&&now>=nextAt;}
