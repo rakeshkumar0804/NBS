@@ -1,4 +1,5 @@
-import {batchMeshSiblings} from './render-budget.js?v=43.0';
+import {batchMeshSiblings} from './render-budget.js?v=43.1';
+import {buildMolotovModel} from './molotov-model.js?v=43.1';
 // Detailed weapon models share sight and reload anchors with the simulation view.
 export function buildWeaponModels({THREE,camera,muzzleMat,displayOnly=false}){
  const models=new Map(),geometries=new Map();
@@ -136,6 +137,18 @@ export function buildWeaponModels({THREE,camera,muzzleMat,displayOnly=false}){
   const flash=mesh(new THREE.ConeGeometry(.02,.05,6),muzzleMat,muzzle,0,0,-.03);flash.rotation.x=-Math.PI/2;flash.visible=false;
   const eject=new THREE.Group();root.add(eject);
   models.set('knife',{root,magazine,muzzle,flash,light:sharedLight,handguard:null,bolt:null,eject,
+   setExtended(){},animateBolt(){},animateReload(){}});
+ }
+ // Molotov in hand while aiming (hold B): bottle, cloth, flame, gripping hand.
+ {
+  const root=new THREE.Group();root.name='weapon-molotov';root.visible=false;camera.add(root);
+  const bottle=buildMolotovModel(THREE,{scale:1.05});bottle.rotation.z=.18;bottle.rotation.x=-.12;root.add(bottle);
+  if(!displayOnly){hand(root,.015,-.075,.01,-.25);arm(root,[.06,-.14,.08],[.16,-.40,.46],.046,sleeve);}
+  const magazine=new THREE.Group();root.add(magazine);
+  const muzzle=new THREE.Group();muzzle.position.set(0,.3,0);root.add(muzzle);muzzle.visible=false;
+  const flash=mesh(new THREE.ConeGeometry(.02,.05,6),muzzleMat,muzzle,0,0,0);flash.visible=false;
+  const eject=new THREE.Group();root.add(eject);
+  models.set('molotov',{root,magazine,muzzle,flash,light:sharedLight,handguard:null,bolt:null,eject,bottle,
    setExtended(){},animateBolt(){},animateReload(){}});
  }
  return models;

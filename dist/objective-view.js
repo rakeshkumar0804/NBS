@@ -1,4 +1,5 @@
-import {objectiveGoal} from './objectives.js?v=43.0';
+import {objectiveGoal} from './objectives.js?v=43.1';
+import {buildMolotovModel,animateMolotovFlame,molotovSpin} from './molotov-model.js?v=43.1';
 // Small world markers and visible fused projectiles. No global enemy outlines.
 export function buildObjectiveView({THREE,scene,box,cylinder,ring,materials}){
  const root=new THREE.Group();scene.add(root);const amber=new THREE.MeshBasicMaterial({color:'#ffca78'}),green=new THREE.MeshBasicMaterial({color:'#93efbc'}),grenadeMat=new THREE.MeshStandardMaterial({color:'#5a634b',roughness:.85,metalness:.2}),lightMat=new THREE.MeshBasicMaterial({color:'#ff8d58'});
@@ -11,7 +12,6 @@ export function buildObjectiveView({THREE,scene,box,cylinder,ring,materials}){
  const diamond=new THREE.Mesh(new THREE.OctahedronGeometry(.18),amber);diamond.position.y=1.5;marker.add(diamond);
  const grenadeGeo=new THREE.IcosahedronGeometry(.12,1),fuses=new Map();
  const smokeMat2=new THREE.MeshStandardMaterial({color:'#8b979c',roughness:.6,metalness:.35,emissive:'#d7e6e8',emissiveIntensity:.25});
- const molotovMat=new THREE.MeshStandardMaterial({color:'#7a4a1e',roughness:.4,metalness:.1,emissive:'#ff6a00',emissiveIntensity:.55});
  // Molotov fire: billboarded flame sprites with a procedural canvas texture.
  // No cone geometry anywhere in the fire — cones read as solid triangles.
  const flameTex=makeMolotovFlameTexture(THREE),softTex=makeSoftDiscTexture(THREE),scorchTex=makeScorchTexture(THREE);
@@ -22,6 +22,9 @@ export function buildObjectiveView({THREE,scene,box,cylinder,ring,materials}){
  const glowMat=new THREE.SpriteMaterial({map:softTex,color:'#ff6a12',transparent:true,opacity:.20,blending:THREE.AdditiveBlending,depthWrite:false,toneMapped:false});
  const groundGlowMat=new THREE.MeshBasicMaterial({map:softTex,color:'#e64a12',transparent:true,opacity:.5,blending:THREE.AdditiveBlending,depthWrite:false,side:THREE.DoubleSide,toneMapped:false});
  const fires=new Map(),scorches=new Map();
+ const shardMat=new THREE.MeshBasicMaterial({color:'#7fd8a0',transparent:true,opacity:.9});
+ const shardGeo=new THREE.TetrahedronGeometry(.035);const shards=[];
+ function burstShards(x,y,z){for(let i=0;i<14;i++){const m=new THREE.Mesh(shardGeo,shardMat);m.name='molotov-shard';m.position.set(x,y+.15,z);const a=i/14*Math.PI*2;m.userData={vx:Math.cos(a)*(1.2+(i%4)*.5),vy:2+(i%5)*.55,vz:Math.sin(a)*(1.2+(i%3)*.5),life:.55,spin:6+i};root.add(m);shards.push(m);}}
  const matrix=new THREE.Matrix4(),quat=new THREE.Quaternion(),euler=new THREE.Euler(),pos=new THREE.Vector3(),scl=new THREE.Vector3(),tint=new THREE.Color();
  const FLAMES=MOLOTOV_FIRE_BUDGET.flames,EMBERS=MOLOTOV_FIRE_BUDGET.embers,SMOKE=MOLOTOV_FIRE_BUDGET.smoke;
  function buildFire(f){
@@ -51,8 +54,16 @@ export function buildObjectiveView({THREE,scene,box,cylinder,ring,materials}){
  return{update(g,time,visible,camera){
   root.visible=visible;const goal=objectiveGoal(g);marker.visible=!!goal&&visible;
   if(goal){marker.position.set(goal.x,goal.y||0,goal.z);const exfil=goal.kind==='extract';ground.scale.setScalar(goal.radius/2.5);disc.scale.setScalar(goal.radius/2.5);beam.scale.set(goal.radius*.62,1,goal.radius*.62);beamMat.color.set(exfil?'#57e89a':'#ffb347');discMat.color.set(exfil?'#57e89a':'#ffb347');beamMat.opacity=.13+Math.sin(time*2.4)*.035;ground.material=diamond.material=exfil?green:amber;device.visible=!exfil;diamond.rotation.y=time*.8;diamond.position.y=1.5+Math.sin(time*2)*.08;}
-  const ids=new Set(g.grenades.map(b=>b.id));for(const [id,mesh] of fuses)if(!ids.has(id)){root.remove(mesh);fuses.delete(id);}
-  for(const b of g.grenades){let mesh=fuses.get(b.id);if(!mesh){mesh=new THREE.Group();mesh.add(new THREE.Mesh(grenadeGeo,b.kind==='molotov'?molotovMat:b.kind==='smoke'?smokeMat2:grenadeMat));const light=new THREE.Mesh(grenadeGeo,lightMat);light.scale.setScalar(.27);light.position.y=.13;mesh.add(light);root.add(mesh);fuses.set(b.id,mesh);}mesh.position.set(b.x,b.y,b.z);mesh.rotation.set(time*7,time*4,0);mesh.children[1].visible=b.kind!=='frag'||Math.sin(time*(b.fuse<.35?44:b.fuse<1?26:14))>0;}
+  const ids=new Set(g.grenades.map(b=>b.id));
+  for(const [id,mesh] of fuses)if(!ids.has(id)){if(mesh.userData.kind==='molotov')burstShards(mesh.position.x,mesh.position.y,mesh.position.z);root.remove(mesh);fuses.delete(id);}
+  for(let i=shards.length-1;i>=0;i--){const m=shards[i],u=m.userData;u.life-=.016;u.vy-=9*.016;m.position.x+=u.vx*.016;m.position.y=Math.max(.03,m.position.y+u.vy*.016);m.position.z+=u.vz*.016;m.rotation.x+=u.spin*.016;m.rotation.y+=u.spin*.7*.016;if(u.life<=0){root.remove(m);shards.splice(i,1);}}
+  for(const b of g.grenades){let mesh=fuses.get(b.id);if(!mesh){mesh=new THREE.Group();mesh.userData.kind=b.kind;
+   if(b.kind==='molotov'){mesh.add(buildMolotovModel(THREE,{scale:1.15}));}
+   else{mesh.add(new THREE.Mesh(grenadeGeo,b.kind==='smoke'?smokeMat2:grenadeMat));const light=new THREE.Mesh(grenadeGeo,lightMat);light.scale.setScalar(.27);light.position.y=.13;light.name='fuse-light';mesh.add(light);}
+   root.add(mesh);fuses.set(b.id,mesh);}
+   mesh.position.set(b.x,b.y,b.z);
+   if(b.kind==='molotov'){const spin=molotovSpin(time,b.id);mesh.rotation.set(spin.x,spin.y,spin.z);animateMolotovFlame(mesh.children[0],time,b.id);}
+   else{mesh.rotation.set(time*7,time*4,0);const light=mesh.getObjectByName('fuse-light');if(light)light.visible=b.kind!=='frag'||Math.sin(time*(b.fuse<.35?44:b.fuse<1?26:14))>0;}}
   const fireIds=new Set((g.fires||[]).map(f=>f.id));
   for(const [id,mesh] of fires)if(!fireIds.has(id)){root.remove(mesh);mesh.userData.embers.geometry.dispose();fires.delete(id);const sc=scorches.get(id);if(sc&&!sc.deadAt)sc.deadAt=time;}
   for(const [id,sc] of scorches){if(sc.deadAt){const left=1-(time-sc.deadAt)/12;if(left<=0){root.remove(sc.mesh);sc.mesh.material.dispose();sc.mesh.geometry.dispose();scorches.delete(id);}else sc.mesh.material.opacity=.88*left;}}
