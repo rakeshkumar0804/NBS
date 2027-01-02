@@ -1,5 +1,5 @@
-import {TRAINING_WORLD,RANGE_LANES,GRENADE_RINGS,TRAINING_STATIONS} from './world-training.js?v=42.9';
-import {batchMeshSiblings} from './render-budget.js?v=42.9';
+import {TRAINING_WORLD,RANGE_LANES,GRENADE_RINGS,TRAINING_STATIONS} from './world-training.js?v=43.0';
+import {batchMeshSiblings} from './render-budget.js?v=43.0';
 
 export function buildTrainingGround({THREE,scene,box,cylinder,ring,label:makeLabel,mat,materials}){
  const label=(...args)=>{const sign=makeLabel(...args);sign.traverse(o=>{if(o.isMesh)o.material.side=THREE.FrontSide;});return sign;};
@@ -36,7 +36,7 @@ export function buildTrainingGround({THREE,scene,box,cylinder,ring,label:makeLab
  for(const x of [7,13,19,25,31]){box(x,.025,5,2,.035,1.5,materials.rangeDark,root);box(x,.035,5.8,2,.025,.06,materials.rangeOrange,root);}
  box(19,.03,5,29,.05,.06,materials.rangeSteel,root);
  for(const r of GRENADE_RINGS){for(const [radius,colour]of [[5,materials.rangePaint],[3,materials.rangeOrange],[1.5,materials.rangeTeal]]){const mesh=ring(r.x,.05,r.z,radius,.055,colour,root);mesh.rotation.x=-Math.PI/2;}const marker=label(r.label,r.x,.07,r.z,3,.8,'#edf2dc','#38716e',100);marker.rotation.x=-Math.PI/2;}
- const walk=label('ARMORY  /  T STATIONS  /  B REFILL',-15,.04,28,24,1,'#355454',null,82);walk.rotation.x=-Math.PI/2;
+ const walk=label('ARMORY  /  T STATIONS  /  O REFILL',-15,.04,28,24,1,'#355454',null,82);walk.rotation.x=-Math.PI/2;
  label('ALL SIX WEAPONS',-32,2.8,27.1,6,.5,'#e5f5e7','#30494c',75);
  for(const x of [-34,-32,-30]){box(x,1.02,27,1.35,.14,.22,materials.rangeDark,root);box(x-.65,1.08,27,.55,.07,.07,materials.rangeSteel,root);box(x+.2,1.11,27,.1,.18,.15,materials.rangeOrange,root);}
  for(const station of TRAINING_STATIONS)label(station.name.toUpperCase(),station.x,2.15,station.z+.36,3.9,.3,'#eff9e3','#30494c',78);

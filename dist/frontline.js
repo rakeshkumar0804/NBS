@@ -1,6 +1,6 @@
-import {WEAPONS,configuredWeapon} from './operations.js?v=42.9';
-import {PLAYER_SPAWN,floorHeight} from './world.js?v=42.9';
-import {FRONTLINE_ZONES} from './frontline-zones.js?v=42.9';
+import {WEAPONS,configuredWeapon} from './operations.js?v=43.0';
+import {PLAYER_SPAWN,floorHeight} from './world.js?v=43.0';
+import {FRONTLINE_ZONES} from './frontline-zones.js?v=43.0';
 export const FRONTLINE_LIMITS=Object.freeze({zoneTime:75,pressureTime:90,hold:15,cache:30,pickups:24,pickupLife:45,maxEnemies:10,maxWaveTarget:48});
 const BASE_CAP={recruit:4,standard:5,veteran:6};
 // Redstone is the largest arena, so it fields one extra hostile at a time.
@@ -30,7 +30,7 @@ export function startFrontline(g,{daily=false,wave=false,day=utcDay(),seed=g.see
  if(daily)seed=dailySeed(g.mapId,g.difficulty,day);
  g.seed=seed>>>0;g.practice=false;g.phase='active';g.missionIndex=0;g.missionKills=0;g.missionSpawned=0;g.missionTime=0;g.results=[];g.events=[];g.enemies=[];g.pickups=[];g.grenades=[];g.smokes=[];g.nextAttackAt=g.time+5;
  g.frontline={state:'countdown',timer:4,elapsed:0,tier:1,round:0,zoneIndex:-1,order:[],seed:g.seed,daily,wave:!!wave,waveNumber:1,waveTarget:waveTargetFor(1,g.mapId),waveKilled:0,waveSpawned:0,waveBreak:0,bossSpawned:false,day,initialSeed:g.seed,held:0,zones:0,streak:0,bestStreak:0,streakLeft:0,multiplier:1,reinforce:0,zoneScore:0,result:null,plan:{name:wave?'Wave Defense':'Frontline',target:Infinity,cap:pressureCapFor(g.difficulty,g.mapId,1),roles:wave?['rifleman','rusher','rifleman']:SQUADS[0].roles,focus:{x:0,z:0},tasks:[],spawn:PLAYER_SPAWN}};
- Object.assign(g.player,{...PLAYER_SPAWN,y:floorHeight(PLAYER_SPAWN.x,PLAYER_SPAWN.z),yaw:0,pitch:0,hp:100,medkits:3,frags:2,smokes:2});
+ Object.assign(g.player,{...PLAYER_SPAWN,y:floorHeight(PLAYER_SPAWN.x,PLAYER_SPAWN.z),yaw:0,pitch:0,hp:100,medkits:3,frags:2,smokes:2,molotovs:2});
  for(const base of WEAPONS){const w=configuredWeapon(base.id,g.player.extendedMags);g.player.inventory[w.id]={ammo:w.magazine,reserve:w.maxReserve};}
  for(const key of Object.keys(g.stats))g.stats[key]=0;
  for(const s of g.supplies){s.used=false;s.cooldown=0;}
@@ -42,14 +42,14 @@ export function recordFrontlineKill(g,base){
  f.streak++;f.bestStreak=Math.max(f.bestStreak,f.streak);f.streakLeft=10;f.multiplier=f.streak>=10?3:f.streak>=6?2:f.streak>=3?1.5:1;
  const p=g.player;
  if(f.streak===3){const w=configuredWeapon(p.weapon,p.extendedMags),a=p.inventory[w.id];a.reserve=Math.min(w.maxReserve,a.reserve+w.magazine);g.events.push({type:'frontlineStreak',streak:3,reward:'AMMO RESUPPLY'});}
- else if(f.streak===6){p.frags=Math.min(2,p.frags+1);if(p.character!=='hush')p.smokes=Math.min(2,p.smokes+1);g.events.push({type:'frontlineStreak',streak:6,reward:'ORDNANCE DROP'});}
+ else if(f.streak===6){p.frags=Math.min(2,p.frags+1);p.molotovs=Math.min(2,(p.molotovs||0)+1);if(p.character!=='hush')p.smokes=Math.min(2,p.smokes+1);g.events.push({type:'frontlineStreak',streak:6,reward:'ORDNANCE DROP'});}
  else if(f.streak===10){p.medkits=Math.min(3,p.medkits+1);p.hp=Math.min(p.maxHp||100,p.hp+25);g.events.push({type:'frontlineStreak',streak:10,reward:'FIELD MEDKIT'});}
  return Math.round(base*f.multiplier);
 }
 function fieldReward(g){
  const f=g.frontline,p=g.player;f.rewarded=true;f.zones++;g.stats.score+=250;
  for(const base of WEAPONS){const w=configuredWeapon(base.id,p.extendedMags),a=p.inventory[w.id];a.reserve=Math.min(w.maxReserve,a.reserve+w.magazine*2);}
- p.medkits=Math.min(3,p.medkits+1);p.frags=Math.min(2,p.frags+1);if(p.character!=='hush')p.smokes=Math.min(2,p.smokes+1);
+ p.medkits=Math.min(3,p.medkits+1);p.frags=Math.min(2,p.frags+1);p.molotovs=Math.min(2,(p.molotovs||0)+1);if(p.character!=='hush')p.smokes=Math.min(2,p.smokes+1);
  g.events.push({type:'frontlineSecured',label:f.zone.label,score:250});
 }
 export function finishFrontline(g,reason='banked'){

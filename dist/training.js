@@ -1,18 +1,18 @@
-import {WEAPONS,configuredWeapon} from './operations.js?v=42.9';
-import {RANGE_LANES,GRENADE_RINGS,TRAINING_STATIONS} from './world-training.js?v=42.9';
+import {WEAPONS,configuredWeapon} from './operations.js?v=43.0';
+import {RANGE_LANES,GRENADE_RINGS,TRAINING_STATIONS} from './world-training.js?v=43.0';
 
 export const TRAINING_DRILLS=[
  {id:'precision',name:'Precision lanes',tag:'10 / 25 / 50 M',description:'Check damage, aim for the head, and control your recoil. Targets reset after each elimination.'},
  {id:'tracking',name:'Moving targets',tag:'TRACK + CONTROL',description:'Follow three strafing targets. Practise short bursts while moving and peeking.'},
  {id:'reflex',name:'Reflex drill',tag:'30 SECOND CHALLENGE',description:'One target at a time. Destroy it before it drops. Real weapon damage; headshots reward precision.'},
- {id:'grenade',name:'Grenade yard',tag:'FRAG + SMOKE',description:'Land a frag inside the marked rings. Learn bounces, distance and smoke placement. B refills equipment.'}
+ {id:'grenade',name:'Grenade yard',tag:'FRAG + SMOKE + MOLOTOV',description:'Land a frag inside the marked rings. Learn bounces, distance, smoke placement and molotov fire. O refills equipment.'}
 ];
 export const RANGE_SPEEDS={steady:{label:'Steady',speed:1.4,window:3},regular:{label:'Regular',speed:2.6,window:2},quick:{label:'Quick',speed:4.1,window:1.25}};
 const emptyStats=()=>({shots:0,hits:0,targets:0,headshots:0,damage:0,missed:0,reactionTotal:0});
 export function rangeRecordKey(weapon,speed){return weapon+':'+speed;}
 export function cleanRangeRecords(raw){const result={};if(!raw||typeof raw!=='object')return result;for(const w of WEAPONS)for(const speed of Object.keys(RANGE_SPEEDS)){const key=rangeRecordKey(w.id,speed),r=raw[key];if(r&&Number.isFinite(r.score)&&r.score>=0&&Number.isFinite(r.targets)&&r.targets>=0&&Number.isFinite(r.accuracy)&&r.accuracy>=0&&r.accuracy<=100)result[key]={score:Math.round(r.score),targets:Math.floor(r.targets),accuracy:Math.round(r.accuracy)};}return result;}
 export function saveRangeRecord(records,result){const next=cleanRangeRecords(records);if(!result||!result.complete)return next;const key=rangeRecordKey(result.weapon,result.speed),old=next[key];if(!old||result.score>old.score||result.score===old.score&&result.accuracy>old.accuracy)next[key]={score:result.score,targets:result.targets,accuracy:result.accuracy};return next;}
-export function refillTraining(g){if(!g.training)return false;const p=g.player;for(const base of WEAPONS){const w=configuredWeapon(base.id,p.extendedMags);p.inventory[w.id].ammo=w.magazine;p.inventory[w.id].reserve=w.maxReserve;}p.hp=100;p.frags=2;p.smokes=2;p.medkits=3;p.reload=p.reloadShells=p.pumpCue=p.healing=0;g.events.push({type:'notice',message:'RANGE REFILL · ALL WEAPONS / FRAGS / SMOKE'});return true;}
+export function refillTraining(g){if(!g.training)return false;const p=g.player;for(const base of WEAPONS){const w=configuredWeapon(base.id,p.extendedMags);p.inventory[w.id].ammo=w.magazine;p.inventory[w.id].reserve=w.maxReserve;}p.hp=100;p.frags=2;p.smokes=2;p.molotovs=2;p.medkits=3;p.reload=p.reloadShells=p.pumpCue=p.healing=0;g.events.push({type:'notice',message:'RANGE REFILL · ALL WEAPONS / FRAGS / SMOKE / MOLOTOV'});return true;}
 function target(id,x,z){return{id,trainingTarget:true,x,z,y:0,homeX:x,homeZ:z,yaw:Math.PI,eye:1.62,hp:100,maxHp:100,state:'range',role:'rifleman',hit:0,aim:0,burst:0,vx:0,vz:0,respawn:0,shownAt:0};}
 function reveal(g,e){e.hp=100;e.state='range';e.hit=0;e.shownAt=g.time;e.respawn=0;}
 function nextReflex(g){const t=g.training;g.seed=(Math.imul(g.seed,1664525)+1013904223)>>>0;const next=(t.lastTarget+1+g.seed%(g.enemies.length-1))%g.enemies.length;t.lastTarget=next;reveal(g,g.enemies[next]);t.window=RANGE_SPEEDS[t.speed].window;t.gap=0;}

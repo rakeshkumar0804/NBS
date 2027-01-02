@@ -1,6 +1,6 @@
-import {COMBAT_PRESSURE,formatCombatTime,nearCombatExit} from './combat-training.js?v=42.9';
-import {COMBAT_WORLD} from './world-combat.js?v=42.9';
-import {MAPS} from './map-catalog.js?v=42.9';
+import {COMBAT_PRESSURE,formatCombatTime,nearCombatExit} from './combat-training.js?v=43.0';
+import {COMBAT_WORLD} from './world-combat.js?v=43.0';
+import {MAPS} from './map-catalog.js?v=43.0';
 const $=id=>document.getElementById(id);
 export function createCombatTrainingUI({map,getGame,getMode,onOpen,onRestart,onResume,onTitle,onLeave,onRefill}){
  const returnId=MAPS.find(m=>m.id===new URLSearchParams(location.search).get('return'))?.id||'district';
@@ -18,7 +18,7 @@ export function createCombatTrainingUI({map,getGame,getMode,onOpen,onRestart,onR
   const lines=[['A / BREACH HOUSE','Rooms, doorways, close fights'],['B / CROSSCOURT','Cover and changing angles'],['C / FLANK ROUTE','Containers + a raised deck']];
   lines.forEach(([title,note],i)=>{c.fillStyle='#d9e5df';c.font='bold 11px monospace';c.fillText(title,265,103+i*48);c.fillStyle='#98b3bc';c.font='10px Arial';c.fillText(note,265,121+i*48);});
  }
- const tips=['Move between the breach house, courtyard and raised deck to practise different fights.','H heals · G throws smoke · V throws a frag. Reinforcements keep coming.','The marked EXIT is behind the staging line. Press F there, or T → Leave training.','Get behind cover before using a medkit. Ammo and equipment refill with B every 30 seconds.'];
+ const tips=['Move between the breach house, courtyard and raised deck to practise different fights.','H heals · G throws smoke · V throws a frag · B throws a molotov. Reinforcements keep coming.','The marked EXIT is behind the staging line. Press F there, or T → Leave training.','Get behind cover before using a medkit. Ammo and equipment refill with O every 30 seconds.'];
  return{
   menu(difficulty){if(!map.combatTraining)return;
    const cap=COMBAT_PRESSURE[difficulty]||8;
@@ -41,8 +41,8 @@ export function createCombatTrainingUI({map,getGame,getMode,onOpen,onRestart,onR
    $('combat-live').textContent=`${alive} / ${c.plan.cap}`;$('combat-total').textContent=g.stats.kills;$('combat-streak').textContent=c.streak;$('combat-deaths').textContent=c.deaths;
    $('combat-status').textContent=protectedNow?`SPAWN PROTECTION · ${Math.ceil(c.protection)}s`:fighting?'REINFORCEMENTS ACTIVE':respawning?'BACK IN THE FIGHT SOON':c.result?'SESSION ENDED':'PREPARE TO FIGHT';
    $('combat-tip-text').textContent=respawning?'Your time and eliminations stay. Full health and equipment on respawn.':protectedNow?'Three seconds of protection to move away from staging.':tips[Math.floor(c.elapsed/12)%tips.length];
-   $('combat-refill').textContent=c.refillCooldown>0?`B · REFILL IN ${Math.ceil(c.refillCooldown)}s`:'B · REFILL SUPPLIES';$('combat-refill').disabled=!fighting||c.refillCooldown>0;
-   $('round-banner').hidden=!waiting;if(waiting){$('banner-label').textContent=respawning?'RESPAWNING / SESSION CONTINUES':'ENDLESS TRAINING / GET READY';$('banner-main').textContent=Math.ceil(c.timer);$('banner-detail').textContent=respawning?'Returning to staging with full health and equipment.':'No time limit. H heals · B refills · T pauses or leaves.';}
+   $('combat-refill').textContent=c.refillCooldown>0?`O · REFILL IN ${Math.ceil(c.refillCooldown)}s`:'O · REFILL SUPPLIES';$('combat-refill').disabled=!fighting||c.refillCooldown>0;
+   $('round-banner').hidden=!waiting;if(waiting){$('banner-label').textContent=respawning?'RESPAWNING / SESSION CONTINUES':'ENDLESS TRAINING / GET READY';$('banner-main').textContent=Math.ceil(c.timer);$('banner-detail').textContent=respawning?'Returning to staging with full health and equipment.':'No time limit. H heals · B molotov · O refills · T pauses or leaves.';}
    if(nearCombatExit(g)){$('interact-hint').hidden=false;$('interact-name').textContent='LEAVE TRAINING';$('interact-detail').textContent='PRESS F · End your session and see results';}
   }
  };

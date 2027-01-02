@@ -1,5 +1,5 @@
-import {WEAPONS,configuredWeapon} from './operations.js?v=42.9';
-import {COMBAT_WORLD} from './world-combat.js?v=42.9';
+import {WEAPONS,configuredWeapon} from './operations.js?v=43.0';
+import {COMBAT_WORLD} from './world-combat.js?v=43.0';
 
 export const COMBAT_PRESSURE=Object.freeze({recruit:6,standard:8,veteran:10});
 export const COMBAT_LIMITS=Object.freeze({refill:30,cache:20,pickups:24,pickupLife:45,respawn:3,protection:3});
@@ -9,7 +9,7 @@ export function formatCombatTime(seconds){const s=Math.max(0,Math.floor(seconds)
 export const nearCombatExit=g=>!!g.combat&&!g.combat.result&&g.combat.state!=='respawning'&&Math.hypot(g.player.x-COMBAT_WORLD.EXIT.x,g.player.z-COMBAT_WORLD.EXIT.z,g.player.y)<2.1;
 
 function restore(g){
- const p=g.player;Object.assign(p,{hp:100,medkits:3,smokes:2,frags:2,reload:0,reloadTotal:0,reloadShells:0,shellTimer:0,healing:0,fire:0,switching:0,throwCooldown:0,pumpCue:0,damageAgo:99,recoilPitch:0,recoilYaw:0,bloom:0,shotChain:0,lastShotAt:-99});
+ const p=g.player;Object.assign(p,{hp:100,medkits:3,smokes:2,frags:2,molotovs:2,reload:0,reloadTotal:0,reloadShells:0,shellTimer:0,healing:0,fire:0,switching:0,throwCooldown:0,pumpCue:0,damageAgo:99,recoilPitch:0,recoilYaw:0,bloom:0,shotChain:0,lastShotAt:-99});
  for(const base of WEAPONS){const w=configuredWeapon(base.id,p.extendedMags);p.inventory[w.id]={ammo:w.magazine,reserve:w.maxReserve};}
  g.supplies=COMBAT_WORLD.SUPPLIES.map(s=>({...s,used:false,cooldown:0}));g.pickups=[];g.grenades=[];g.smokes=[];g.triggerHeld=false;g.triggerQueued=false;
 }
@@ -31,9 +31,9 @@ export function recordCombatKill(g){if(!g.combat)return;g.combat.streak++;g.comb
 export function refillCombatTraining(g){
  const c=g.combat,p=g.player;if(!c||c.result||c.state!=='fighting')return false;
  if(c.refillCooldown>0){g.events.push({type:'notice',message:`FIELD REFILL READY IN ${Math.ceil(c.refillCooldown)}s`});return false;}
- if(p.medkits>=3&&p.smokes>=2&&p.frags>=2&&WEAPONS.every(w=>p.inventory[w.id].reserve>=w.maxReserve)){g.events.push({type:'notice',message:'SUPPLIES FULL · R TO RELOAD / H TO HEAL'});return false;}
+ if(p.medkits>=3&&p.smokes>=2&&p.frags>=2&&p.molotovs>=2&&WEAPONS.every(w=>p.inventory[w.id].reserve>=w.maxReserve)){g.events.push({type:'notice',message:'SUPPLIES FULL · R TO RELOAD / H TO HEAL'});return false;}
  for(const w of WEAPONS)p.inventory[w.id].reserve=w.maxReserve;
- p.medkits=3;p.smokes=2;p.frags=2;c.refillCooldown=COMBAT_LIMITS.refill;
+ p.medkits=3;p.smokes=2;p.frags=2;p.molotovs=2;c.refillCooldown=COMBAT_LIMITS.refill;
  g.events.push({type:'resupply',name:'FIELD REFILL'});return true;
 }
 // Only an explicit leave action ends an endless session.

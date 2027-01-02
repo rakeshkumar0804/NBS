@@ -1,5 +1,5 @@
-import {WEAPONS,configuredWeapon,DIFFICULTIES} from './operations.js?v=42.9';
-import {floorHeight} from './world.js?v=42.9';
+import {WEAPONS,configuredWeapon,DIFFICULTIES} from './operations.js?v=43.0';
+import {floorHeight} from './world.js?v=43.0';
 export const STORY_ID='black-signal-01';
 export const STORY_SAVE_KEY='kinetic-black-signal-v1';
 export const STORY_ID_CH02='black-signal-02';
@@ -81,7 +81,7 @@ export function startStory(g,checkpoint=null){
  g.practice=false;g.phase='active';g.missionIndex=0;g.missionKills=0;g.missionTime=0;g.results=[];g.events=[];g.enemies=[];g.pickups=[];g.grenades=[];g.smokes=[];g.nextAttackAt=g.time+4;
  g.story={chapterId:chapter.id,mapId:g.mapId,stage:0,state:'countdown',timer:3,elapsed:saved?.elapsed||0,stageTime:0,result:null,checkpoint:null,plan:null};
  g.seed=saved?.seed??g.seed;g.time=saved?.elapsed||0;for(const key of statKeys)g.stats[key]=saved?.stats[key]||0;
- const spawn=chapter.stages[saved?.stage||0].spawn;Object.assign(g.player,{...spawn,y:floorHeight(spawn.x,spawn.z),pitch:0,hp:100,medkits:3,frags:2,smokes:2});
+ const spawn=chapter.stages[saved?.stage||0].spawn;Object.assign(g.player,{...spawn,y:floorHeight(spawn.x,spawn.z),pitch:0,hp:100,medkits:3,frags:2,smokes:2,molotovs:2});
  for(const base of WEAPONS){const w=configuredWeapon(base.id,g.player.extendedMags);g.player.inventory[w.id]={ammo:w.magazine,reserve:w.maxReserve};}
  for(const s of g.supplies){s.used=false;s.cooldown=0;}
  enterStage(g,saved?.stage||0,!!saved);return true;
@@ -114,6 +114,6 @@ export function updateStory(g,input,dt,spawn,updateEnemies,sight){
  g.stats.score+=250;
  if(s.stage===3){o.extracted=true;finishStory(g);return;}
  // Supplies are an explicit checkpoint reward; weapon magazines still need reloading.
- p.medkits=Math.min(3,p.medkits+1);p.frags=Math.min(2,p.frags+1);p.smokes=Math.min(2,p.smokes+1);for(const base of WEAPONS){const w=configuredWeapon(base.id,p.extendedMags),a=p.inventory[w.id];a.reserve=Math.min(w.maxReserve,a.reserve+w.magazine*2);}
+ p.medkits=Math.min(3,p.medkits+1);p.frags=Math.min(2,p.frags+1);p.smokes=Math.min(2,p.smokes+1);p.molotovs=Math.min(2,(p.molotovs||0)+1);for(const base of WEAPONS){const w=configuredWeapon(base.id,p.extendedMags),a=p.inventory[w.id];a.reserve=Math.min(w.maxReserve,a.reserve+w.magazine*2);}
  enterStage(g,s.stage+1);
 }
