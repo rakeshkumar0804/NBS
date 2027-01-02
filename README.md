@@ -34,7 +34,7 @@ Gameplay rules are separated from browser rendering, so navigation, combat, obje
 | Rendering | `dist/level.js`, `dist/weapons-view.js`, `dist/agents-view.js`, `dist/player-view.js`, `dist/ambience.js` | Procedural environments, animated weapons and opponents, effects, third-person operator whose hands IK-grip the held weapon in every pose |
 | Interface | `dist/game.js`, `dist/lobby.js`, `dist/opening.js` | Input, lifecycle, lobby, HUD, menus, local persistence |
 | Progression | `dist/progression.js` | XP/levels, cosmetic badges, daily streak/reward, local profile |
-| Audio | `dist/audio.js` | Synthesized gun sounds, music, positional effects, cover muffling |
+| Audio | `dist/audio.js` | Synthesized gun sounds, original lobby/match/combat music (ducked under footsteps), positional effects, cover muffling |
 | Performance | `dist/render-budget.js`, `dist/frame-meter.js` | Adaptive resolution, shadow scheduling, mesh batching, frame diagnostics |
 
 ## Hard problems, and how they were solved
@@ -62,7 +62,7 @@ npm run check
 npm test
 ```
 
-No dependency installation needed. The suite has **523 passing automated tests** plus a source check (module syntax, relative imports, interface IDs, duplicate HTML IDs). Coverage includes weapon cadence and reload interruption, enemy perception and cover behavior, reachable spawns and full campaign progression, story checkpoints, lobby routing, bounded render resources, and HUD geometry (the marker, banner, radio and toast bands swept across phone sizes; see [docs/hud-layout.md](docs/hud-layout.md)).
+No dependency installation needed. The suite has **526 passing automated tests** plus a source check (module syntax, relative imports, interface IDs, duplicate HTML IDs). Coverage includes weapon cadence and reload interruption, enemy perception and cover behavior, reachable spawns and full campaign progression, story checkpoints, lobby routing, bounded render resources, and HUD geometry (the marker, banner, radio and toast bands swept across phone sizes; see [docs/hud-layout.md](docs/hud-layout.md)).
 
 Focused traversal checks:
 

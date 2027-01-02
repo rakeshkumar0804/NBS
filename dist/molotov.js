@@ -1,6 +1,6 @@
 // Molotov tuning shared by combat and tests. Area denial, not instant kill:
 // standing in the centre for the full burn is lethal, crossing it is not.
-import {SMOKE} from './smoke.js?v=42.4';
+import {SMOKE} from './smoke.js?v=42.5';
 export const MOLOTOV=Object.freeze({radius:3.2,duration:6,centreDps:20,edgeDps:7});
 export function molotovDps(distance){
  if(!Number.isFinite(distance)||distance>=MOLOTOV.radius)return 0;
